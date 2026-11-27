@@ -12,8 +12,10 @@ import {
   getExchangeRateHistoryApi,
   convertCurrencyApi,
 } from '@/lib/api/payments';
+import { useTranslation } from '@/components/common';
 
 export function ExchangeRateToolsCard() {
+  const { translateText } = useTranslation();
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState('100');
@@ -64,7 +66,7 @@ export function ExchangeRateToolsCard() {
         <div className="flex items-center gap-2">
           <ArrowRightLeft className="w-4 h-4 text-brand" />
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-            Live NBC Exchange Rate Converter
+            {translateText('Live NBC Exchange Rate Converter')}
           </h4>
         </div>
 
@@ -90,7 +92,7 @@ export function ExchangeRateToolsCard() {
             disabled={converting}
             className="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer disabled:opacity-50"
           >
-            {converting ? '...' : 'Convert'}
+            {converting ? '...' : translateText('Convert')}
           </button>
         </div>
 
@@ -107,7 +109,7 @@ export function ExchangeRateToolsCard() {
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-brand" />
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-              Exchange Rate Audit History
+              {translateText('Exchange Rate Audit History')}
             </h4>
           </div>
           <button
@@ -120,9 +122,9 @@ export function ExchangeRateToolsCard() {
         </div>
 
         {loading ? (
-          <p className="text-xs text-slate-400">Loading rate history...</p>
+          <p className="text-xs text-slate-400">{translateText('Loading rate history...')}</p>
         ) : history.length === 0 ? (
-          <p className="text-xs text-slate-400">No historical exchange rate entries found.</p>
+          <p className="text-xs text-slate-400">{translateText('No historical exchange rate entries found.')}</p>
         ) : (
           <div className="space-y-1.5 max-h-36 overflow-y-auto text-xs">
             {history.map((row: any, i: number) => (

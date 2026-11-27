@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, CheckCircle2, Sliders } from 'lucide-react';
 import { SubscriptionPlan } from './types';
+import { useTranslation } from '@/components/common';
 
 interface SubscriptionPlanCardProps {
   plan: SubscriptionPlan;
@@ -16,8 +17,9 @@ export function SubscriptionPlanCard({
   billingPeriod,
   onConfigure,
 }: SubscriptionPlanCardProps) {
+  const { translateText } = useTranslation();
   const price = billingPeriod === 'monthly' ? plan.priceMonthly : plan.priceAnnual;
-  const cadence = billingPeriod === 'monthly' ? '/month' : '/year';
+  const cadence = billingPeriod === 'monthly' ? translateText('/month') : translateText('/year');
 
   return (
     <motion.div
@@ -31,7 +33,7 @@ export function SubscriptionPlanCard({
       {plan.popular && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-white text-[10px] font-black uppercase tracking-wider shadow-xs flex items-center gap-1">
           <Sparkles className="w-3 h-3" />
-          <span>Most Popular Plan</span>
+          <span>{translateText('Most Popular Plan')}</span>
         </span>
       )}
 
@@ -39,7 +41,7 @@ export function SubscriptionPlanCard({
         <div>
           <h3 className="font-black text-lg text-slate-900">{plan.name}</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            {plan.activeTenantsCount} active store organizations
+            {plan.activeTenantsCount} {translateText('active store organizations')}
           </p>
         </div>
 
@@ -52,18 +54,26 @@ export function SubscriptionPlanCard({
 
         {/* Quota Limits */}
         <div className="space-y-2 text-xs">
-          <p className="font-black text-slate-900 uppercase text-[10px] tracking-wider">Resource Quotas</p>
+          <p className="font-black text-slate-900 uppercase text-[10px] tracking-wider">
+            {translateText('Resource Quotas')}
+          </p>
           <div className="flex justify-between text-slate-600">
-            <span>Store Outlets:</span>
-            <strong className="text-slate-900">{plan.maxOutlets} Max</strong>
+            <span>{translateText('Store Outlets:')}</span>
+            <strong className="text-slate-900">
+              {plan.maxOutlets} {translateText('Max')}
+            </strong>
           </div>
           <div className="flex justify-between text-slate-600">
-            <span>Register Terminals:</span>
-            <strong className="text-slate-900">{plan.maxRegisters} Max</strong>
+            <span>{translateText('Register Terminals:')}</span>
+            <strong className="text-slate-900">
+              {plan.maxRegisters} {translateText('Max')}
+            </strong>
           </div>
           <div className="flex justify-between text-slate-600">
-            <span>Staff Accounts:</span>
-            <strong className="text-slate-900">{plan.maxStaff} Max</strong>
+            <span>{translateText('Staff Accounts:')}</span>
+            <strong className="text-slate-900">
+              {plan.maxStaff} {translateText('Max')}
+            </strong>
           </div>
         </div>
 
@@ -71,11 +81,13 @@ export function SubscriptionPlanCard({
 
         {/* Included Features */}
         <div className="space-y-2 text-xs">
-          <p className="font-black text-slate-900 uppercase text-[10px] tracking-wider">Included Services</p>
+          <p className="font-black text-slate-900 uppercase text-[10px] tracking-wider">
+            {translateText('Included Services')}
+          </p>
           {plan.modulesIncluded.map((mod) => (
             <div key={mod} className="flex items-center gap-2 text-slate-700">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="font-medium">{mod}</span>
+              <span className="font-medium">{translateText(mod)}</span>
             </div>
           ))}
         </div>
@@ -92,7 +104,7 @@ export function SubscriptionPlanCard({
           }`}
         >
           <Sliders className="w-3.5 h-3.5" />
-          <span>Configure Plan Tier</span>
+          <span>{translateText('Configure Plan Tier')}</span>
         </button>
       </div>
     </motion.div>

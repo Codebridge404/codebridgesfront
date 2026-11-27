@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import { useTranslation } from '@/components/common';
 
 interface BakongKhqrCardProps {
   merchantName?: string;
@@ -18,6 +19,7 @@ export function BakongKhqrCard({
   khrEquivalent,
   khqrString,
 }: BakongKhqrCardProps) {
+  const { translateText } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -43,12 +45,12 @@ export function BakongKhqrCard({
           <img src="/BakongKHQR/Bakong.png" alt="Bakong" className="w-4 h-4 rounded-xs object-contain" />
           <span className="text-xs font-black tracking-wider">KHQR</span>
         </div>
-        <span className="text-[8px] font-extrabold opacity-90 tracking-wider uppercase">NBC Cambodia</span>
+        <span className="text-[8px] font-extrabold opacity-90 tracking-wider uppercase">{translateText('NBC Cambodia')}</span>
       </div>
 
       <div className="text-center w-full mb-1.5">
         <p className="text-xs font-black text-slate-800 truncate px-1">
-          {merchantName || 'Bakong Merchant'}
+          {merchantName || translateText('Bakong Merchant')}
         </p>
         <div className="flex items-baseline justify-center gap-1.5 mt-0.5">
           <span className="text-xl font-black text-[#E11933]">
@@ -67,7 +69,7 @@ export function BakongKhqrCard({
       </div>
 
       <p className="text-[9px] font-semibold text-slate-400 mt-2">
-        Scan via Bakong, ABA, Wing, ACLEDA, or any KHQR Bank App
+        {translateText('Scan via Bakong, ABA, Wing, ACLEDA, or any KHQR Bank App')}
       </p>
     </div>
   );

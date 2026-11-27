@@ -3,10 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, RefreshCw, Plus, Search, CheckCircle2 } from 'lucide-react';
 import { getIncomesApi, createIncomeApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { IncomeRecord, IncomeFormData, INCOME_SOURCES } from './types';
 import { RecordIncomeModal } from './RecordIncomeModal';
 
 export function SuperAdminIncomeView() {
+  const { translateText } = useTranslation();
   const [incomes, setIncomes] = useState<IncomeRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -58,11 +60,11 @@ export function SuperAdminIncomeView() {
         amount: '',
         date_received: new Date().toISOString().split('T')[0],
       });
-      setToastMessage('Miscellaneous income recorded successfully!');
+      setToastMessage(translateText('Miscellaneous income recorded successfully!'));
       setTimeout(() => setToastMessage(null), 4000);
       await loadIncomes();
     } catch (err: any) {
-      setToastMessage(err.message || 'Failed to record income.');
+      setToastMessage(err.message || translateText('Failed to record income.'));
       setTimeout(() => setToastMessage(null), 5000);
     } finally {
       setSubmitting(false);
@@ -98,10 +100,10 @@ export function SuperAdminIncomeView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <TrendingUp className="w-7 h-7 text-emerald-600" />
-            Miscellaneous Store Income &amp; Non-POS Revenue
+            {translateText('Miscellaneous Store Income & Non-POS Revenue')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Record non-register revenue streams, catering prepayments, and ancillary income
+            {translateText('Record non-register revenue streams, catering prepayments, and ancillary income')}
           </p>
         </div>
 
@@ -111,25 +113,35 @@ export function SuperAdminIncomeView() {
           className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center gap-2 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Record Miscellaneous Income</span>
+          <span>{translateText('Record Miscellaneous Income')}</span>
         </button>
       </div>
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Total Income Recorded</span>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Total Income Recorded')}
+          </span>
           <p className="text-2xl font-black font-mono text-emerald-600">
             ${totalIncomeSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Income Transactions</span>
-          <p className="text-2xl font-black font-mono text-slate-900">{filteredIncomes.length} Entries</p>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Income Transactions')}
+          </span>
+          <p className="text-2xl font-black font-mono text-slate-900">
+            {filteredIncomes.length} {translateText('Entries')}
+          </p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Settlement Channel</span>
-          <p className="text-2xl font-black text-blue-600">Merchant Float</p>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Settlement Channel')}
+          </span>
+          <p className="text-2xl font-black text-blue-600">
+            {translateText('Merchant Float')}
+          </p>
         </div>
       </div>
 
@@ -139,7 +151,7 @@ export function SuperAdminIncomeView() {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search ref, description or source..."
+            placeholder={translateText('Search ref, description or source...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -152,10 +164,10 @@ export function SuperAdminIncomeView() {
             onChange={(e) => setSourceFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none"
           >
-            <option value="">All Income Sources</option>
+            <option value="">{translateText('All Income Sources')}</option>
             {INCOME_SOURCES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {translateText(s)}
               </option>
             ))}
           </select>
@@ -167,11 +179,11 @@ export function SuperAdminIncomeView() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">Income Ref</th>
-              <th className="py-3 px-4">Income Source</th>
-              <th className="py-3 px-4">Description</th>
-              <th className="py-3 px-4">Amount ($)</th>
-              <th className="py-3 px-4 text-right">Date Received</th>
+              <th className="py-3 px-4">{translateText('Income Ref')}</th>
+              <th className="py-3 px-4">{translateText('Income Source')}</th>
+              <th className="py-3 px-4">{translateText('Description')}</th>
+              <th className="py-3 px-4">{translateText('Amount ($)')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Date Received')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -179,13 +191,13 @@ export function SuperAdminIncomeView() {
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-1 text-emerald-600" />
-                  Loading miscellaneous income records...
+                  {translateText('Loading miscellaneous income records...')}
                 </td>
               </tr>
             ) : filteredIncomes.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slate-400 font-medium">
-                  No miscellaneous income records found. Click &quot;Record Miscellaneous Income&quot; to add your first entry.
+                  {translateText('No miscellaneous income records found. Click "Record Miscellaneous Income" to add your first entry.')}
                 </td>
               </tr>
             ) : (
@@ -194,7 +206,7 @@ export function SuperAdminIncomeView() {
                   <td className="py-3.5 px-4 font-mono font-bold text-slate-900">{inc.income_ref}</td>
                   <td className="py-3.5 px-4 font-bold text-slate-800">
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-extrabold">
-                      {inc.source}
+                      {translateText(inc.source)}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 font-medium">{inc.description}</td>

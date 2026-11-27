@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CreditCard, CheckCircle2, RefreshCw } from 'lucide-react';
 import { getSubscriptionPlansApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { SubscriptionPlan } from './types';
 import { SubscriptionPlanCard } from './SubscriptionPlanCard';
 
 export function SuperAdminBillingView() {
+  const { translateText } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
@@ -61,14 +63,14 @@ export function SuperAdminBillingView() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                Subscription Plans &amp; Tiers
+                {translateText('Subscription Plans & Tiers')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand text-[10px] font-extrabold border border-brand/20 uppercase">
-                Subscriber Hub
+                {translateText('Subscriber Hub')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Manage multi-tenant subscription tiers, storage quotas, subscriber entitlements, and recurring billing cycles.
+              {translateText('Manage multi-tenant subscription tiers, storage quotas, subscriber entitlements, and recurring billing cycles.')}
             </p>
           </div>
         </div>
@@ -84,7 +86,7 @@ export function SuperAdminBillingView() {
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            Monthly Billing
+            {translateText('Monthly Billing')}
           </button>
           <button
             type="button"
@@ -95,8 +97,10 @@ export function SuperAdminBillingView() {
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            <span>Annual (2 Mo Free)</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand text-[9px] font-bold border border-brand/20">Save 17%</span>
+            <span>{translateText('Annual (2 Mo Free)')}</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand text-[9px] font-bold border border-brand/20">
+              {translateText('Save 17%')}
+            </span>
           </button>
         </div>
       </div>
@@ -105,13 +109,19 @@ export function SuperAdminBillingView() {
       {loading ? (
         <div className="py-24 text-center bg-white rounded-3xl border border-slate-200/90 p-8 space-y-3">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto text-brand mb-2" />
-          <p className="text-xs font-bold text-slate-500">Loading dynamic subscription tiers from cloud database...</p>
+          <p className="text-xs font-bold text-slate-500">
+            {translateText('Loading dynamic subscription tiers from cloud database...')}
+          </p>
         </div>
       ) : plans.length === 0 ? (
         <div className="py-20 text-center bg-white rounded-3xl border border-slate-200/90 p-8 space-y-2">
           <CreditCard className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="text-base font-extrabold text-slate-900">No Subscription Tiers Found</h3>
-          <p className="text-xs text-slate-500">Platform subscription tiers are not currently configured in database.</p>
+          <h3 className="text-base font-extrabold text-slate-900">
+            {translateText('No Subscription Tiers Found')}
+          </h3>
+          <p className="text-xs text-slate-500">
+            {translateText('Platform subscription tiers are not currently configured in database.')}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -120,7 +130,9 @@ export function SuperAdminBillingView() {
               key={plan.id}
               plan={plan}
               billingPeriod={billingPeriod}
-              onConfigure={(name) => showToast(`Plan configuration opened for "${name}".`)}
+              onConfigure={(name) =>
+                showToast(`${translateText('Plan configuration opened for')} "${name}".`)
+              }
             />
           ))}
         </div>

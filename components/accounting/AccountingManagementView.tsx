@@ -13,8 +13,10 @@ import {
 } from '@/lib/api';
 import { AddBankAccountModal } from './modals/AddBankAccountModal';
 import { AddIncomeExpenseModal } from './modals/AddIncomeExpenseModal';
+import { useTranslation } from '@/components/common';
 
 function AccountingManagementViewContent({ initialTab }: { initialTab?: string } = {}) {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
   const currentTab = initialTab || searchParams?.get('tab') || 'overview';
 
@@ -119,13 +121,13 @@ function AccountingManagementViewContent({ initialTab }: { initialTab?: string }
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-purple-100">
             <Sparkles className="w-3.5 h-3.5 text-purple-200" />
-            <span>Double-Entry Ledgers &amp; Cash Flow</span>
+            <span>{translateText('Double-Entry Ledgers & Cash Flow')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Accounting &amp; Financial Operations
+            {translateText('Accounting & Financial Operations')}
           </h1>
           <p className="text-xs sm:text-sm text-purple-100 font-medium leading-relaxed max-w-2xl">
-            Double-entry general ledger, Accounts Receivable (AR), Accounts Payable (AP), bank reconciliations, and P&amp;L statements.
+            {translateText('Double-entry general ledger, Accounts Receivable (AR), Accounts Payable (AP), bank reconciliations, and P&L statements.')}
           </p>
         </div>
 
@@ -139,7 +141,7 @@ function AccountingManagementViewContent({ initialTab }: { initialTab?: string }
             className="px-3.5 py-2 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-brand-subtle transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-brand" />
-            <span>Record Expense</span>
+            <span>{translateText('Record Expense')}</span>
           </button>
           <button
             type="button"
@@ -150,7 +152,7 @@ function AccountingManagementViewContent({ initialTab }: { initialTab?: string }
             className="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Record Income</span>
+            <span>{translateText('Record Income')}</span>
           </button>
           <button
             type="button"
@@ -158,7 +160,7 @@ function AccountingManagementViewContent({ initialTab }: { initialTab?: string }
             className="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Bank Account</span>
+            <span>{translateText('Add Bank Account')}</span>
           </button>
         </div>
       </div>
@@ -194,16 +196,19 @@ function AccountingManagementViewContent({ initialTab }: { initialTab?: string }
   );
 }
 
+function AccountingLoadingFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="p-8 text-center text-xs text-slate-400 font-bold flex items-center justify-center gap-2">
+      <Loader2 className="w-4 h-4 animate-spin text-brand" />
+      <span>{translateText('Loading financial ledger...')}</span>
+    </div>
+  );
+}
+
 export function AccountingManagementView(props: { initialTab?: string } = {}) {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-xs text-slate-400 font-bold flex items-center justify-center gap-2">
-          <Loader2 className="w-4 h-4 animate-spin text-brand" />
-          <span>Loading financial ledger...</span>
-        </div>
-      }
-    >
+    <Suspense fallback={<AccountingLoadingFallback />}>
       <AccountingManagementViewContent {...props} />
     </Suspense>
   );

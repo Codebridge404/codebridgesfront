@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { X, Landmark, Loader2, CheckCircle2 } from 'lucide-react';
 import { createBankAccountApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface AddBankAccountModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ interface AddBankAccountModalProps {
 }
 
 export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccountModalProps) {
+  const { translateText } = useTranslation();
   const [bankName, setBankName] = useState('ABA Bank');
   const [accountName, setAccountName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -29,7 +31,7 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!accountName.trim() || !accountNumber.trim()) {
-      alert('Please fill out all required fields.');
+      alert(translateText('Please fill out all required fields.'));
       return;
     }
 
@@ -47,7 +49,7 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to create bank account');
+      alert(err.message || translateText('Failed to create bank account'));
     } finally {
       setSaving(false);
     }
@@ -63,8 +65,8 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
               <Landmark className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Add Bank Account</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Link treasury or merchant depository account</p>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Add Bank Account')}</h3>
+              <p className="text-[11px] text-slate-500 font-medium">{translateText('Link treasury or merchant depository account')}</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
@@ -75,28 +77,28 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-3.5">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Financial Institution *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Financial Institution *')}</label>
             <select
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-brand"
             >
-              <option value="ABA Bank">ABA Bank</option>
-              <option value="Canadia Bank">Canadia Bank</option>
-              <option value="Acleda Bank">Acleda Bank</option>
-              <option value="Wing Bank">Wing Bank</option>
-              <option value="Sathapana Bank">Sathapana Bank</option>
-              <option value="Bakong Central Treasury">Bakong Central Treasury</option>
-              <option value="Cash Vault / Physical Drawer">Cash Vault / Drawer</option>
+              <option value="ABA Bank">{translateText('ABA Bank')}</option>
+              <option value="Canadia Bank">{translateText('Canadia Bank')}</option>
+              <option value="Acleda Bank">{translateText('Acleda Bank')}</option>
+              <option value="Wing Bank">{translateText('Wing Bank')}</option>
+              <option value="Sathapana Bank">{translateText('Sathapana Bank')}</option>
+              <option value="Bakong Central Treasury">{translateText('Bakong Central Treasury')}</option>
+              <option value="Cash Vault / Physical Drawer">{translateText('Cash Vault / Drawer')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Account Holder Name *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Account Holder Name *')}</label>
             <input
               type="text"
               required
-              placeholder="e.g. Freshmart Retail Ops Co."
+              placeholder={translateText('e.g. Freshmart Retail Ops Co.')}
               value={accountName}
               onChange={(e) => setAccountName(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -104,11 +106,11 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Account Number / IBAN *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Account Number / IBAN *')}</label>
             <input
               type="text"
               required
-              placeholder="e.g. 001 234 567"
+              placeholder={translateText('e.g. 001 234 567')}
               value={accountNumber}
               onChange={(e) => setAccountNumber(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -116,7 +118,7 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Base Currency</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Base Currency')}</label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -149,7 +151,7 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -157,7 +159,7 @@ export function AddBankAccountModal({ isOpen, onClose, onSuccess }: AddBankAccou
               className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              <span>Save Bank Account</span>
+              <span>{translateText('Save Bank Account')}</span>
             </button>
           </div>
         </form>

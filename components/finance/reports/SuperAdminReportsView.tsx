@@ -10,11 +10,13 @@ import {
   Clock,
 } from 'lucide-react';
 import { getSalesReportApi, getShiftReportApi, getTaxReportApi, getApiUrl } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { SalesReportTab } from './SalesReportTab';
 import { ShiftReportTab } from './ShiftReportTab';
 import { TaxReportTab } from './TaxReportTab';
 
 export function SuperAdminReportsView() {
+  const { translateText } = useTranslation();
   const [activeTab, setActiveTab] = useState<'sales' | 'shifts' | 'tax'>('sales');
   const [loading, setLoading] = useState(true);
 
@@ -65,10 +67,10 @@ export function SuperAdminReportsView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <BarChart3 className="w-7 h-7 text-brand" />
-            SaaS Revenue Reports
+            {translateText('SaaS Revenue Reports')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Enterprise revenue analysis, profit margins, cashier shift balances &amp; tax settlement reports
+            {translateText('Enterprise revenue analysis, profit margins, cashier shift balances & tax settlement reports')}
           </p>
         </div>
 
@@ -77,7 +79,7 @@ export function SuperAdminReportsView() {
           className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
         >
           <Download className="w-4 h-4 text-brand" />
-          Export {activeTab.toUpperCase()} Report (CSV)
+          {translateText('Export')} {activeTab.toUpperCase()} {translateText('Report (CSV)')}
         </button>
       </div>
 
@@ -91,7 +93,7 @@ export function SuperAdminReportsView() {
               : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
-          <TrendingUp className="w-4 h-4" /> Sales &amp; Profit Margin
+          <TrendingUp className="w-4 h-4" /> {translateText('Sales & Profit Margin')}
         </button>
         <button
           onClick={() => setActiveTab('shifts')}
@@ -101,7 +103,7 @@ export function SuperAdminReportsView() {
               : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
-          <Clock className="w-4 h-4" /> Cashier Shift Summaries
+          <Clock className="w-4 h-4" /> {translateText('Cashier Shift Summaries')}
         </button>
         <button
           onClick={() => setActiveTab('tax')}
@@ -111,7 +113,7 @@ export function SuperAdminReportsView() {
               : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
-          <Receipt className="w-4 h-4" /> Tax &amp; VAT Settlement
+          <Receipt className="w-4 h-4" /> {translateText('Tax & VAT Settlement')}
         </button>
       </div>
 
@@ -119,7 +121,9 @@ export function SuperAdminReportsView() {
       {loading ? (
         <div className="py-24 text-center text-slate-400 space-y-2 bg-white rounded-2xl border border-slate-200">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto text-brand" />
-          <p className="text-xs font-semibold">Generating analytics &amp; financial metrics...</p>
+          <p className="text-xs font-semibold">
+            {translateText('Generating analytics & financial metrics...')}
+          </p>
         </div>
       ) : (
         <>

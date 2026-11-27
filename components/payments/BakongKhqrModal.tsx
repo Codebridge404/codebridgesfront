@@ -18,6 +18,7 @@ import {
 } from '@/lib/api';
 import { BakongKhqrCard } from './BakongKhqrCard';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface BakongKhqrModalProps {
   isOpen: boolean;
@@ -45,6 +46,7 @@ export function BakongKhqrModal({
   onPaymentApproved,
   onSuccess,
 }: BakongKhqrModalProps) {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [khqrData, setKhqrData] = useState<any>(null);
   const [polling, setPolling] = useState(false);
@@ -121,7 +123,7 @@ export function BakongKhqrModal({
       });
       setKhqrData(res.data);
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to generate Bakong KHQR code.');
+      setErrorMessage(err.message || translateText('Failed to generate Bakong KHQR code.'));
     } finally {
       setLoading(false);
     }
@@ -163,16 +165,16 @@ export function BakongKhqrModal({
       });
 
       if (res.paid) {
-        setHashFeedback({ type: 'success', message: 'Payment successfully approved!' });
+        setHashFeedback({ type: 'success', message: translateText('Payment successfully approved!') });
         setTimeout(() => notifyApproved(res), 400);
       } else {
         setHashFeedback({
           type: 'error',
-          message: res.bakong_verification?.response_message || 'Could not verify hash.',
+          message: res.bakong_verification?.response_message || translateText('Could not verify hash.'),
         });
       }
     } catch (err: any) {
-      setHashFeedback({ type: 'error', message: err.message || 'Verification failed' });
+      setHashFeedback({ type: 'error', message: err.message || translateText('Verification failed') });
     } finally {
       setIsVerifyingHash(false);
     }
@@ -185,7 +187,7 @@ export function BakongKhqrModal({
       const res = await simulateBakongPaymentApi(khqrData.attempt_id);
       if (res.paid) notifyApproved(res);
     } catch (err: any) {
-      alert(err.message || 'Simulation failed');
+      alert(err.message || translateText('Simulation failed'));
     } finally {
       setIsSimulating(false);
     }
@@ -216,7 +218,7 @@ export function BakongKhqrModal({
             </div>
             <div>
               <h3 className="font-extrabold text-sm tracking-tight leading-tight">Bakong KHQR</h3>
-              <p className="text-[10px] text-rose-100">National Bank of Cambodia Payment</p>
+              <p className="text-[10px] text-rose-100">{translateText('National Bank of Cambodia Payment')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-rose-800 transition-colors">
@@ -228,14 +230,14 @@ export function BakongKhqrModal({
           {loading ? (
             <div className="py-12 space-y-3">
               <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#E11933]" />
-              <p className="text-xs font-bold text-slate-600">Generating Authentic NBC KHQR Payload...</p>
+              <p className="text-xs font-bold text-slate-600">{translateText('Generating Authentic NBC KHQR Payload...')}</p>
             </div>
           ) : errorMessage ? (
             <div className="py-6 space-y-3">
               <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
               <p className="text-xs font-bold text-rose-600">{errorMessage}</p>
               <button onClick={initKhqrPayment} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700">
-                Retry Request
+                {translateText('Retry Request')}
               </button>
             </div>
           ) : (
@@ -250,23 +252,23 @@ export function BakongKhqrModal({
 
               <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-600 bg-slate-50 py-1.5 rounded-xl border border-slate-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Listening for NBC Bakong API Payment...</span>
+                <span>{translateText('Listening for NBC Bakong API Payment...')}</span>
               </div>
 
               {/* Receipt Transaction Hash Verification */}
               <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-left space-y-1">
                 <div className="flex items-center justify-between">
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    Receipt Transaction Hash
+                    {translateText('Receipt Transaction Hash')}
                   </label>
-                  <span className="text-[9px] text-slate-400 font-mono">e.g. 6d4293a6</span>
+                  <span className="text-[9px] text-slate-400 font-mono">{translateText('e.g. 6d4293a6')}</span>
                 </div>
                 <div className="flex gap-1.5">
                   <input
                     type="text"
                     value={inputHash}
                     onChange={(e) => setInputHash(e.target.value)}
-                    placeholder="Enter receipt hash (e.g. 6d4293a6)"
+                    placeholder={translateText('Enter receipt hash (e.g. 6d4293a6)')}
                     className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-brand"
                   />
                   <button
@@ -276,7 +278,7 @@ export function BakongKhqrModal({
                     className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-extrabold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                   >
                     {isVerifyingHash ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
-                    <span>Confirm</span>
+                    <span>{translateText('Confirm')}</span>
                   </button>
                 </div>
                 {hashFeedback && (
@@ -293,7 +295,7 @@ export function BakongKhqrModal({
                   className="flex-1 py-1.5 px-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-[11px] hover:bg-slate-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-                  {copied ? 'Copied' : 'Copy KHQR'}
+                  {copied ? translateText('Copied') : translateText('Copy KHQR')}
                 </button>
                 <button
                   type="button"
@@ -302,7 +304,7 @@ export function BakongKhqrModal({
                   className="flex-1 py-1.5 px-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-[11px] hover:bg-slate-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${polling ? 'animate-spin' : ''}`} />
-                  Check Status
+                  {translateText('Check Status')}
                 </button>
               </div>
 
@@ -314,7 +316,7 @@ export function BakongKhqrModal({
                   className="w-full py-2 rounded-xl bg-slate-900 hover:bg-black text-amber-400 font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                  {isSimulating ? 'Verifying with Bakong...' : 'Simulate Mobile App Pay (Sandbox)'}
+                  {isSimulating ? translateText('Verifying with Bakong...') : translateText('Simulate Mobile App Pay (Sandbox)')}
                 </button>
               </div>
             </>

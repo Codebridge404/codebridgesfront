@@ -4,8 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, Building2, CreditCard, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { getPurchaseOrdersApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export function BillsApCard() {
+  const { translateText } = useTranslation();
   const [bills, setBills] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,24 +37,24 @@ export function BillsApCard() {
             <ArrowUpRight className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900">Bills &amp; Payables (AP)</h3>
-            <p className="text-xs text-slate-500 font-medium">Supplier invoices scheduled for disbursement</p>
+            <h3 className="font-extrabold text-sm text-slate-900">{translateText('Bills & Payables (AP)')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Supplier invoices scheduled for disbursement')}</p>
           </div>
         </div>
         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
-          {loading ? '...' : `${bills.length} Pending`}
+          {loading ? '...' : `${bills.length} ${translateText('Pending')}`}
         </span>
       </div>
 
       {loading ? (
         <div className="py-8 text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-1.5">
           <Loader2 className="w-4 h-4 animate-spin text-amber-600" />
-          <span>Loading vendor bills...</span>
+          <span>{translateText('Loading vendor bills...')}</span>
         </div>
       ) : bills.length === 0 ? (
         <div className="py-8 text-center text-xs text-slate-400 font-medium space-y-1">
-          <p>No pending vendor bills or open purchase orders.</p>
-          <p className="text-[11px] text-slate-300">All supplier commitments are settled.</p>
+          <p>{translateText('No pending vendor bills or open purchase orders.')}</p>
+          <p className="text-[11px] text-slate-300">{translateText('All supplier commitments are settled.')}</p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -61,7 +63,7 @@ export function BillsApCard() {
               <div className="space-y-0.5 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-xs text-slate-900 truncate">
-                    {b.supplier_name || 'Vendor Supplier'}
+                    {b.supplier_name || translateText('Vendor Supplier')}
                   </span>
                   <span
                     className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${
@@ -70,7 +72,7 @@ export function BillsApCard() {
                         : 'bg-amber-100 text-amber-700'
                     }`}
                   >
-                    {b.status || 'Pending'}
+                    {translateText(b.status || 'Pending')}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 font-mono">
@@ -87,7 +89,7 @@ export function BillsApCard() {
                   className="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-colors flex items-center gap-1"
                 >
                   <CreditCard className="w-3 h-3" />
-                  <span>View</span>
+                  <span>{translateText('View')}</span>
                 </Link>
               </div>
             </div>

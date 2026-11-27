@@ -3,10 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { DollarSign, RefreshCw, Plus, Search, CheckCircle2 } from 'lucide-react';
 import { getExpensesApi, createExpenseApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { OperatingExpense, ExpenseFormData, EXPENSE_CATEGORIES } from './types';
 import { RecordExpenseModal } from './RecordExpenseModal';
 
 export function SuperAdminExpensesView() {
+  const { translateText } = useTranslation();
   const [expenses, setExpenses] = useState<OperatingExpense[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -58,11 +60,11 @@ export function SuperAdminExpensesView() {
         amount: '',
         date_paid: new Date().toISOString().split('T')[0],
       });
-      setToastMessage('Expense recorded successfully in general ledger!');
+      setToastMessage(translateText('Expense recorded successfully in general ledger!'));
       setTimeout(() => setToastMessage(null), 4000);
       await loadExpenses();
     } catch (err: any) {
-      setToastMessage(err.message || 'Failed to record expense.');
+      setToastMessage(err.message || translateText('Failed to record expense.'));
       setTimeout(() => setToastMessage(null), 5000);
     } finally {
       setSubmitting(false);
@@ -98,10 +100,10 @@ export function SuperAdminExpensesView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <DollarSign className="w-7 h-7 text-rose-600" />
-            Operating Expenses &amp; Petty Cash Ledger
+            {translateText('Operating Expenses & Petty Cash Ledger')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Track store overhead costs, rent, electricity, repair bills, and petty cash disbursements
+            {translateText('Track store overhead costs, rent, electricity, repair bills, and petty cash disbursements')}
           </p>
         </div>
 
@@ -111,25 +113,35 @@ export function SuperAdminExpensesView() {
           className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md shadow-rose-600/20 transition-all flex items-center gap-2 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Record New Expense</span>
+          <span>{translateText('Record New Expense')}</span>
         </button>
       </div>
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Total Expenses Recorded</span>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Total Expenses Recorded')}
+          </span>
           <p className="text-2xl font-black font-mono text-rose-600">
             ${totalExpenseSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Expense Records</span>
-          <p className="text-2xl font-black font-mono text-slate-900">{filteredExpenses.length} Entries</p>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Expense Records')}
+          </span>
+          <p className="text-2xl font-black font-mono text-slate-900">
+            {filteredExpenses.length} {translateText('Entries')}
+          </p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">Audit Status</span>
-          <p className="text-2xl font-black text-emerald-600">Double-Entry Verified</p>
+          <span className="text-xs font-bold text-slate-400 uppercase">
+            {translateText('Audit Status')}
+          </span>
+          <p className="text-2xl font-black text-emerald-600">
+            {translateText('Double-Entry Verified')}
+          </p>
         </div>
       </div>
 
@@ -139,7 +151,7 @@ export function SuperAdminExpensesView() {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search ref, description or category..."
+            placeholder={translateText('Search ref, description or category...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
@@ -152,10 +164,10 @@ export function SuperAdminExpensesView() {
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none"
           >
-            <option value="">All Categories</option>
+            <option value="">{translateText('All Categories')}</option>
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {translateText(c)}
               </option>
             ))}
           </select>
@@ -167,11 +179,11 @@ export function SuperAdminExpensesView() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">Expense Ref</th>
-              <th className="py-3 px-4">Category</th>
-              <th className="py-3 px-4">Description</th>
-              <th className="py-3 px-4">Amount ($)</th>
-              <th className="py-3 px-4 text-right">Date Paid</th>
+              <th className="py-3 px-4">{translateText('Expense Ref')}</th>
+              <th className="py-3 px-4">{translateText('Category')}</th>
+              <th className="py-3 px-4">{translateText('Description')}</th>
+              <th className="py-3 px-4">{translateText('Amount ($)')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Date Paid')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -179,13 +191,13 @@ export function SuperAdminExpensesView() {
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-1 text-rose-600" />
-                  Loading operating expenses...
+                  {translateText('Loading operating expenses...')}
                 </td>
               </tr>
             ) : filteredExpenses.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slate-400 font-medium">
-                  No operating expenses found. Click &quot;Record New Expense&quot; to add your first entry.
+                  {translateText('No operating expenses found. Click "Record New Expense" to add your first entry.')}
                 </td>
               </tr>
             ) : (
@@ -194,7 +206,7 @@ export function SuperAdminExpensesView() {
                   <td className="py-3.5 px-4 font-mono font-bold text-slate-900">{e.expense_ref}</td>
                   <td className="py-3.5 px-4 font-bold text-slate-800">
                     <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-100 text-[10px] font-extrabold">
-                      {e.category}
+                      {translateText(e.category)}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 font-medium">{e.description}</td>

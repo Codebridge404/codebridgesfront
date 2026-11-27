@@ -17,6 +17,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AccountingAccessTab, AccountingSettingsTab } from './AccountingSettingsTab';
+import { useTranslation } from '@/components/common';
 
 interface AccountingTabPanelsProps {
   currentTab: string;
@@ -43,6 +44,7 @@ export function AccountingTabPanels({
   settingsSaved,
   setSettingsSaved,
 }: AccountingTabPanelsProps) {
+  const { translateText } = useTranslation();
   if (currentTab === 'overview') {
     return (
       <div className="space-y-6">
@@ -63,16 +65,16 @@ export function AccountingTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-brand" />
-              <span>Chart of Accounts (COA)</span>
+              <span>{translateText('Chart of Accounts (COA)')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Double-entry ledger chart of accounts structure</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Double-entry ledger chart of accounts structure')}</p>
           </div>
           <Link
             href="/super-admin/finance/bank-accounts"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Manage Bank Accounts</span>
+            <span>{translateText('Manage Bank Accounts')}</span>
           </Link>
         </div>
 
@@ -80,10 +82,10 @@ export function AccountingTabPanels({
           <table className="w-full text-xs">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Code</th>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Account Name</th>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Classification</th>
-                <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">Current Balance</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Code')}</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Account Name')}</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Classification')}</th>
+                <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">{translateText('Current Balance')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -91,13 +93,13 @@ export function AccountingTabPanels({
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-slate-400 font-medium">
                     <Loader2 className="w-5 h-5 animate-spin mx-auto text-brand mb-1" />
-                    Loading live Chart of Accounts...
+                    {translateText('Loading live Chart of Accounts...')}
                   </td>
                 </tr>
               ) : bankAccounts.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-slate-400 font-medium">
-                    No bank accounts or ledger classifications configured in database.
+                    {translateText('No bank accounts or ledger classifications configured in database.')}
                   </td>
                 </tr>
               ) : (
@@ -107,7 +109,7 @@ export function AccountingTabPanels({
                     <td className="px-4 py-3 font-extrabold text-slate-900">{a.bank_name || a.name || 'ABA Bank USD'}</td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                        {a.type || a.account_type || 'Current Asset'}
+                        {a.type || a.account_type || translateText('Current Asset')}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-mono font-black text-slate-900">
@@ -148,34 +150,34 @@ export function AccountingTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <Landmark className="w-4 h-4 text-brand" />
-              <span>Bank Feeds &amp; Reconciliation</span>
+              <span>{translateText('Bank Feeds & Reconciliation')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Bakong KHQR, ABA PayWay, and commercial bank statement matching</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Bakong KHQR, ABA PayWay, and commercial bank statement matching')}</p>
           </div>
           <Link
             href="/super-admin/finance/reconciliation"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Launch Batch Audit</span>
+            <span>{translateText('Launch Batch Audit')}</span>
           </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-purple-50 border border-purple-100">
-            <span className="text-[11px] font-bold text-slate-500">Matched Transactions</span>
-            <p className="text-xl font-black text-slate-900">{loadingRecon ? '...' : `${reconciliationStats.resolved} Settled`}</p>
-            <p className="text-[10px] text-slate-400">Reconciled gateway payments</p>
+            <span className="text-[11px] font-bold text-slate-500">{translateText('Matched Transactions')}</span>
+            <p className="text-xl font-black text-slate-900">{loadingRecon ? '...' : `${reconciliationStats.resolved} ${translateText('Settled')}`}</p>
+            <p className="text-[10px] text-slate-400">{translateText('Reconciled gateway payments')}</p>
           </div>
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-100">
-            <span className="text-[11px] font-bold text-slate-500">Unreconciled Exceptions</span>
-            <p className="text-xl font-black text-amber-700">{loadingRecon ? '...' : `${reconciliationStats.pending} Pending Review`}</p>
-            <p className="text-[10px] text-amber-600 font-medium">Flagged for manual audit</p>
+            <span className="text-[11px] font-bold text-slate-500">{translateText('Unreconciled Exceptions')}</span>
+            <p className="text-xl font-black text-amber-700">{loadingRecon ? '...' : `${reconciliationStats.pending} ${translateText('Pending Review')}`}</p>
+            <p className="text-[10px] text-amber-600 font-medium">{translateText('Flagged for manual audit')}</p>
           </div>
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-            <span className="text-[11px] font-bold text-slate-500">Discrepancy Variance</span>
+            <span className="text-[11px] font-bold text-slate-500">{translateText('Discrepancy Variance')}</span>
             <p className="text-xl font-black text-emerald-700 font-mono">{loadingRecon ? '...' : `$${Number(reconciliationStats.discrepancy).toFixed(2)}`}</p>
-            <p className="text-[10px] text-emerald-600 font-medium">Payment gateway delta</p>
+            <p className="text-[10px] text-emerald-600 font-medium">{translateText('Payment gateway delta')}</p>
           </div>
         </div>
       </div>
@@ -189,23 +191,23 @@ export function AccountingTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <FileSpreadsheet className="w-4 h-4 text-brand" />
-              <span>Journal Entries &amp; Vouchers</span>
+              <span>{translateText('Journal Entries & Vouchers')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Manual debit/credit adjustments and fiscal closing entries</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Manual debit/credit adjustments and fiscal closing entries')}</p>
           </div>
           <Link
             href="/super-admin/finance/expenses"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Journal Voucher</span>
+            <span>{translateText('New Journal Voucher')}</span>
           </Link>
         </div>
 
         <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <span className="text-xs font-bold text-slate-500">Posted Ledger Entries (Expenses &amp; Miscellaneous Revenue)</span>
-          <p className="text-2xl font-black text-slate-900 font-mono">{journalVouchersCount} Balanced Entries</p>
-          <p className="text-xs text-slate-400">All posted entries are validated with double-entry balanced debit/credits.</p>
+          <span className="text-xs font-bold text-slate-500">{translateText('Posted Ledger Entries (Expenses & Miscellaneous Revenue)')}</span>
+          <p className="text-2xl font-black text-slate-900 font-mono">{journalVouchersCount} {translateText('Balanced Entries')}</p>
+          <p className="text-xs text-slate-400">{translateText('All posted entries are validated with double-entry balanced debit/credits.')}</p>
         </div>
       </div>
     );
@@ -218,15 +220,15 @@ export function AccountingTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-brand" />
-              <span>P&amp;L &amp; Balance Sheet</span>
+              <span>{translateText('P&L & Balance Sheet')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Profit &amp; Loss statements, EBITDA margins, and Balance Sheet ledger</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Profit & Loss statements, EBITDA margins, and Balance Sheet ledger')}</p>
           </div>
           <Link
             href="/super-admin/finance/reports"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
-            <span>Full Financial Reports Studio</span>
+            <span>{translateText('Full Financial Reports Studio')}</span>
           </Link>
         </div>
         <CashFlowTrajectoryCard />

@@ -19,8 +19,10 @@ import {
 } from '@/lib/api';
 import { ReconciliationException, ReconciliationSummary } from './types';
 import { ReconciliationResolveModal } from './ReconciliationResolveModal';
+import { useTranslation } from '@/components/common';
 
 export function SuperAdminReconciliationView() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [runningBatch, setRunningBatch] = useState(false);
   const [classifying, setClassifying] = useState(false);
@@ -61,9 +63,12 @@ export function SuperAdminReconciliationView() {
       setClassifying(true);
       const res = await classifyReconciliationApi();
       await loadReconciliationData();
-      alert(res?.message || 'Auto-classification complete: discrepancies categorized into amount, fee, and missing status.');
+      alert(
+        res?.message ||
+          translateText('Auto-classification complete: discrepancies categorized into amount, fee, and missing status.')
+      );
     } catch (err: any) {
-      alert(err.message || 'Failed to auto-classify exceptions.');
+      alert(err.message || translateText('Failed to auto-classify exceptions.'));
     } finally {
       setClassifying(false);
     }
@@ -75,7 +80,7 @@ export function SuperAdminReconciliationView() {
       await runReconciliationApi();
       await loadReconciliationData();
     } catch (err: any) {
-      alert(err.message || 'Failed to run batch audit.');
+      alert(err.message || translateText('Failed to run batch audit.'));
     } finally {
       setRunningBatch(false);
     }
@@ -95,7 +100,7 @@ export function SuperAdminReconciliationView() {
       setResolutionNotes('');
       await loadReconciliationData();
     } catch (err: any) {
-      alert(err.message || 'Failed to resolve exception.');
+      alert(err.message || translateText('Failed to resolve exception.'));
     } finally {
       setResolving(false);
     }
@@ -115,10 +120,10 @@ export function SuperAdminReconciliationView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <FileCheck2 className="w-7 h-7 text-brand" />
-            Payment Gateways &amp; Invoices
+            {translateText('Payment Gateways & Invoices')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Automated auditing of internal POS transactions against payment gateway settlement statements
+            {translateText('Automated auditing of internal POS transactions against payment gateway settlement statements')}
           </p>
         </div>
 
@@ -128,7 +133,7 @@ export function SuperAdminReconciliationView() {
           className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           <Sparkles className={`w-4 h-4 ${classifying ? 'animate-spin' : ''}`} />
-          {classifying ? 'Classifying...' : 'Auto-Classify Exceptions'}
+          {classifying ? translateText('Classifying...') : translateText('Auto-Classify Exceptions')}
         </button>
         <button
           onClick={handleRunBatchAudit}
@@ -136,7 +141,7 @@ export function SuperAdminReconciliationView() {
           className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/25 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           <Zap className={`w-4 h-4 ${runningBatch ? 'animate-spin' : ''}`} />
-          {runningBatch ? 'Running Audit...' : 'Run Batch Reconciliation Audit'}
+          {runningBatch ? translateText('Running Audit...') : translateText('Run Batch Reconciliation Audit')}
         </button>
       </div>
 
@@ -144,31 +149,43 @@ export function SuperAdminReconciliationView() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Discrepancies</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              {translateText('Pending Discrepancies')}
+            </span>
             <AlertTriangle className="w-5 h-5 text-amber-500" />
           </div>
           <p className="text-3xl font-black text-slate-900 font-mono">{summary.pending_count}</p>
-          <p className="text-[11px] text-amber-600 font-semibold">Requires accountant investigation</p>
+          <p className="text-[11px] text-amber-600 font-semibold">
+            {translateText('Requires accountant investigation')}
+          </p>
         </div>
 
         <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Pending Discrepancy Value</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              {translateText('Total Pending Discrepancy Value')}
+            </span>
             <DollarSign className="w-5 h-5 text-rose-500" />
           </div>
           <p className="text-3xl font-black text-rose-600 font-mono">
             ${Number(summary.total_pending_discrepancy || 0).toFixed(2)}
           </p>
-          <p className="text-[11px] text-slate-400">Sum of un-reconciled amount variations</p>
+          <p className="text-[11px] text-slate-400">
+            {translateText('Sum of un-reconciled amount variations')}
+          </p>
         </div>
 
         <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Resolved Exceptions</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              {translateText('Resolved Exceptions')}
+            </span>
             <CheckCircle2 className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-3xl font-black text-emerald-600 font-mono">{summary.resolved_count}</p>
-          <p className="text-[11px] text-emerald-600 font-semibold">Audited &amp; cleared by finance team</p>
+          <p className="text-[11px] text-emerald-600 font-semibold">
+            {translateText('Audited & cleared by finance team')}
+          </p>
         </div>
       </div>
 
@@ -187,7 +204,7 @@ export function SuperAdminReconciliationView() {
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                {st}
+                {translateText(st)}
               </button>
             ))}
           </div>
@@ -196,7 +213,7 @@ export function SuperAdminReconciliationView() {
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search reference or batch code..."
+              placeholder={translateText('Search reference or batch code...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -209,14 +226,14 @@ export function SuperAdminReconciliationView() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Batch Code</th>
-                <th className="py-3 px-4">Merchant Ref</th>
-                <th className="py-3 px-4">Expected ($)</th>
-                <th className="py-3 px-4">Actual ($)</th>
-                <th className="py-3 px-4">Variance ($)</th>
-                <th className="py-3 px-4">Exception Type</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-4">{translateText('Batch Code')}</th>
+                <th className="py-3 px-4">{translateText('Merchant Ref')}</th>
+                <th className="py-3 px-4">{translateText('Expected ($)')}</th>
+                <th className="py-3 px-4">{translateText('Actual ($)')}</th>
+                <th className="py-3 px-4">{translateText('Variance ($)')}</th>
+                <th className="py-3 px-4">{translateText('Exception Type')}</th>
+                <th className="py-3 px-4">{translateText('Status')}</th>
+                <th className="py-3 px-4 text-right">{translateText('Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -224,13 +241,13 @@ export function SuperAdminReconciliationView() {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-slate-400" />
-                    Loading reconciliation exceptions...
+                    {translateText('Loading reconciliation exceptions...')}
                   </td>
                 </tr>
               ) : filteredExceptions.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400 font-semibold">
-                    No reconciliation discrepancy records found matching filters.
+                    {translateText('No reconciliation discrepancy records found matching filters.')}
                   </td>
                 </tr>
               ) : (
@@ -256,7 +273,7 @@ export function SuperAdminReconciliationView() {
                             : 'bg-rose-100 text-rose-700'
                         }`}
                       >
-                        {ex.status}
+                        {translateText(ex.status)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -268,10 +285,12 @@ export function SuperAdminReconciliationView() {
                           }}
                           className="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-hover-hover text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                         >
-                          Resolve Discrepancy
+                          {translateText('Resolve Discrepancy')}
                         </button>
                       ) : (
-                        <span className="text-[11px] font-medium text-slate-400">Resolved</span>
+                        <span className="text-[11px] font-medium text-slate-400">
+                          {translateText('Resolved')}
+                        </span>
                       )}
                     </td>
                   </tr>

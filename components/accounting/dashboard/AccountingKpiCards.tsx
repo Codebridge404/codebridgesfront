@@ -8,8 +8,10 @@ import {
   getSalesReportApi,
   getPurchaseOrdersApi,
 } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export function AccountingKpiCards() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     liquidCash: 0,
@@ -97,40 +99,40 @@ export function AccountingKpiCards() {
 
   const cards = [
     {
-      title: 'Total Liquid Cash',
+      title: translateText('Total Liquid Cash'),
       value: loading ? '...' : `$${metrics.liquidCash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${metrics.bankAccountsCount} Connected Bank Account${metrics.bankAccountsCount === 1 ? '' : 's'}`,
-      change: 'Real-time ledger balance',
+      subtitle: `${metrics.bankAccountsCount} ${translateText(metrics.bankAccountsCount === 1 ? 'Connected Bank Account' : 'Connected Bank Accounts')}`,
+      change: translateText('Real-time ledger balance'),
       isPositive: true,
       icon: Wallet,
       color: 'text-emerald-600',
       bg: 'bg-emerald-100',
     },
     {
-      title: 'Accounts Receivable (AR)',
+      title: translateText('Accounts Receivable (AR)'),
       value: loading ? '...' : `$${metrics.accountsReceivable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${metrics.arCount} Uncollected Order${metrics.arCount === 1 ? '' : 's'}`,
-      change: 'Customer pending payments',
+      subtitle: `${metrics.arCount} ${translateText(metrics.arCount === 1 ? 'Uncollected Order' : 'Uncollected Orders')}`,
+      change: translateText('Customer pending payments'),
       isPositive: true,
       icon: ArrowDownLeft,
       color: 'text-blue-600',
       bg: 'bg-blue-100',
     },
     {
-      title: 'Accounts Payable (AP)',
+      title: translateText('Accounts Payable (AP)'),
       value: loading ? '...' : `$${metrics.accountsPayable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${metrics.apCount} Active Purchase Order${metrics.apCount === 1 ? '' : 's'}`,
-      change: 'Vendor disbursement commitments',
+      subtitle: `${metrics.apCount} ${translateText(metrics.apCount === 1 ? 'Active Purchase Order' : 'Active Purchase Orders')}`,
+      change: translateText('Vendor disbursement commitments'),
       isPositive: false,
       icon: ArrowUpRight,
       color: 'text-amber-600',
       bg: 'bg-amber-100',
     },
     {
-      title: 'Operating Net Profit (MTD)',
+      title: translateText('Operating Net Profit (MTD)'),
       value: loading ? '...' : `$${metrics.netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: metrics.netProfit >= 0 ? 'Positive Operating Cash Flow' : 'Deficit / Overhead High',
-      change: 'Gross revenue minus recorded expenses',
+      subtitle: translateText(metrics.netProfit >= 0 ? 'Positive Operating Cash Flow' : 'Deficit / Overhead High'),
+      change: translateText('Gross revenue minus recorded expenses'),
       isPositive: metrics.netProfit >= 0,
       icon: DollarSign,
       color: 'text-purple-600',

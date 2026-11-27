@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { X, ArrowDownRight, ArrowUpRight, Loader2, CheckCircle2, DollarSign } from 'lucide-react';
 import { createExpenseApi, createIncomeApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface AddIncomeExpenseModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export function AddIncomeExpenseModal({
   onSuccess,
   defaultType = 'expense',
 }: AddIncomeExpenseModalProps) {
+  const { translateText } = useTranslation();
   const [entryType, setEntryType] = useState<'expense' | 'income'>(defaultType);
   const [category, setCategory] = useState(defaultType === 'expense' ? 'Rent & Utilities' : 'Consulting / Sales');
   const [description, setDescription] = useState('');
@@ -37,7 +39,7 @@ export function AddIncomeExpenseModal({
     e.preventDefault();
     const numAmount = parseFloat(amount);
     if (!description.trim() || isNaN(numAmount) || numAmount <= 0) {
-      alert('Please fill out all required fields with a valid amount.');
+      alert(translateText('Please fill out all required fields with a valid amount.'));
       return;
     }
 
@@ -61,7 +63,7 @@ export function AddIncomeExpenseModal({
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to record ledger entry');
+      alert(err.message || translateText('Failed to record ledger entry'));
     } finally {
       setSaving(false);
     }
@@ -80,9 +82,9 @@ export function AddIncomeExpenseModal({
             </div>
             <div>
               <h3 className="font-black text-sm text-slate-900">
-                {entryType === 'expense' ? 'Record General Expense' : 'Record Operating Income'}
+                {entryType === 'expense' ? translateText('Record General Expense') : translateText('Record Operating Income')}
               </h3>
-              <p className="text-[11px] text-slate-500 font-medium">Post journal voucher to general ledger</p>
+              <p className="text-[11px] text-slate-500 font-medium">{translateText('Post journal voucher to general ledger')}</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
@@ -107,7 +109,7 @@ export function AddIncomeExpenseModal({
               }`}
             >
               <ArrowDownRight className="w-3.5 h-3.5" />
-              <span>Expense (Debit)</span>
+              <span>{translateText('Expense (Debit)')}</span>
             </button>
             <button
               type="button"
@@ -122,13 +124,13 @@ export function AddIncomeExpenseModal({
               }`}
             >
               <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>Income (Credit)</span>
+              <span>{translateText('Income (Credit)')}</span>
             </button>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              {entryType === 'expense' ? 'Expense Category *' : 'Income Source *'}
+              {entryType === 'expense' ? translateText('Expense Category *') : translateText('Income Source *')}
             </label>
             <select
               value={category}
@@ -137,32 +139,32 @@ export function AddIncomeExpenseModal({
             >
               {entryType === 'expense' ? (
                 <>
-                  <option value="Rent & Utilities">Rent &amp; Utilities</option>
-                  <option value="Salaries & Payroll">Salaries &amp; Payroll</option>
-                  <option value="Office & Store Supplies">Office &amp; Store Supplies</option>
-                  <option value="Marketing & Advertising">Marketing &amp; Advertising</option>
-                  <option value="Hardware & Software Maintenance">Hardware &amp; Maintenance</option>
-                  <option value="Logistics & Delivery">Logistics &amp; Delivery</option>
-                  <option value="Other Operating Expense">Other Operating Expense</option>
+                  <option value="Rent & Utilities">{translateText('Rent & Utilities')}</option>
+                  <option value="Salaries & Payroll">{translateText('Salaries & Payroll')}</option>
+                  <option value="Office & Store Supplies">{translateText('Office & Store Supplies')}</option>
+                  <option value="Marketing & Advertising">{translateText('Marketing & Advertising')}</option>
+                  <option value="Hardware & Software Maintenance">{translateText('Hardware & Maintenance')}</option>
+                  <option value="Logistics & Delivery">{translateText('Logistics & Delivery')}</option>
+                  <option value="Other Operating Expense">{translateText('Other Operating Expense')}</option>
                 </>
               ) : (
                 <>
-                  <option value="Consulting / Sales">Consulting &amp; Direct Sales</option>
-                  <option value="Service Fees">Service Fees &amp; Retainers</option>
-                  <option value="Interest & Treasury Dividends">Interest &amp; Dividends</option>
-                  <option value="Sublease & Rental">Sublease &amp; Rental</option>
-                  <option value="Miscellaneous Revenue">Miscellaneous Revenue</option>
+                  <option value="Consulting / Sales">{translateText('Consulting & Direct Sales')}</option>
+                  <option value="Service Fees">{translateText('Service Fees & Retainers')}</option>
+                  <option value="Interest & Treasury Dividends">{translateText('Interest & Dividends')}</option>
+                  <option value="Sublease & Rental">{translateText('Sublease & Rental')}</option>
+                  <option value="Miscellaneous Revenue">{translateText('Miscellaneous Revenue')}</option>
                 </>
               )}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Description / Memo *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Description / Memo *')}</label>
             <input
               type="text"
               required
-              placeholder="e.g. Monthly electricity bill for Main Store"
+              placeholder={translateText('e.g. Monthly electricity bill for Main Store')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -171,7 +173,7 @@ export function AddIncomeExpenseModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Amount ($) *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Amount ($) *')}</label>
               <div className="relative">
                 <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
@@ -188,7 +190,7 @@ export function AddIncomeExpenseModal({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Transaction Date *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Transaction Date *')}</label>
               <input
                 type="date"
                 required
@@ -205,7 +207,7 @@ export function AddIncomeExpenseModal({
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -217,7 +219,7 @@ export function AddIncomeExpenseModal({
               }`}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              <span>Post Ledger Entry</span>
+              <span>{translateText('Post Ledger Entry')}</span>
             </button>
           </div>
         </form>
