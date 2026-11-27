@@ -11,6 +11,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { OnlineOrder, getOrderStatusBadge } from './types';
+import { useTranslation } from '@/components/common';
 
 interface OrderCardProps {
   order: OnlineOrder;
@@ -19,6 +20,7 @@ interface OrderCardProps {
 }
 
 export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all">
       {/* Top Banner */}
@@ -35,7 +37,7 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
             order.fulfillment_status
           )}`}
         >
-          {order.fulfillment_status}
+          {translateText(order.fulfillment_status)}
         </span>
       </div>
 
@@ -55,7 +57,9 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
           ) : (
             <Store className="w-3.5 h-3.5 text-brand" />
           )}
-          <span className="capitalize">{order.delivery_type} Fulfillment</span>
+          <span className="capitalize">
+            {translateText(order.delivery_type)} {translateText('Fulfillment')}
+          </span>
         </div>
         {order.delivery_address && (
           <div className="flex items-start gap-2 text-slate-500 text-[11px] pt-1 border-t border-slate-200/60">
@@ -67,7 +71,9 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
 
       {/* Items Breakdown */}
       <div className="space-y-1 text-xs">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ordered Items</p>
+        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          {translateText('Ordered Items')}
+        </p>
         <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
           {(order.lines || []).map((line) => (
             <div key={line.id} className="flex justify-between text-slate-700">
@@ -81,7 +87,7 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
       {/* Footer Total & Action Buttons */}
       <div className="pt-3 border-t border-slate-100 space-y-3">
         <div className="flex justify-between items-baseline font-extrabold text-sm text-slate-900">
-          <span>Grand Total:</span>
+          <span>{translateText('Grand Total')}:</span>
           <span className="text-brand font-mono font-black">${Number(order.grand_total).toFixed(2)}</span>
         </div>
 
@@ -93,7 +99,7 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
               disabled={updatingId === order.id}
               className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <Clock className="w-3.5 h-3.5" /> Start Preparing Order
+              <Clock className="w-3.5 h-3.5" /> {translateText('Start Preparing Order')}
             </button>
           )}
 
@@ -103,7 +109,10 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
               disabled={updatingId === order.id}
               className="w-full py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" /> Mark Ready for {order.delivery_type === 'delivery' ? 'Delivery' : 'Pickup'}
+              <CheckCircle2 className="w-3.5 h-3.5" />{' '}
+              {order.delivery_type === 'delivery'
+                ? translateText('Mark Ready for Delivery')
+                : translateText('Mark Ready for Pickup')}
             </button>
           )}
 
@@ -113,13 +122,13 @@ export function OrderCard({ order, updatingId, onUpdateStatus }: OrderCardProps)
               disabled={updatingId === order.id}
               className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" /> Complete Order
+              <CheckCircle2 className="w-3.5 h-3.5" /> {translateText('Complete Order')}
             </button>
           )}
 
           {order.fulfillment_status === 'completed' && (
             <div className="py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" /> Order Fulfilled & Paid
+              <CheckCircle2 className="w-4 h-4" /> {translateText('Order Fulfilled & Paid')}
             </div>
           )}
         </div>

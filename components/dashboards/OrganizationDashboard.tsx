@@ -15,8 +15,10 @@ import {
   OrgSetupGuideCard,
 } from '@/components/organization/dashboard';
 import { WorkspaceStaffModal } from '@/components/launchpad/WorkspaceStaffModal';
+import { useTranslation } from '@/components/common';
 
 export function OrganizationDashboard() {
+  const { translateText } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [orgName, setOrgName] = useState<string>('My Organization');
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -105,7 +107,7 @@ export function OrganizationDashboard() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Executive Dashboard
+                {translateText('Executive Dashboard')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-brand" />
@@ -113,11 +115,13 @@ export function OrganizationDashboard() {
               </span>
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Tenancy
+                {translateText('Live Tenancy')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Centralized workspace operations hub. Manage store branches, staff roles, and independent business modules.
+              {translateText(
+                'Centralized workspace operations hub. Manage store branches, staff roles, and independent business modules.'
+              )}
             </p>
           </div>
         </div>
@@ -128,10 +132,10 @@ export function OrganizationDashboard() {
             onClick={() => loadOrgData()}
             disabled={loading}
             className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
-            title="Refresh live workspace data"
+            title={translateText('Refresh live workspace data')}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-brand ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>{translateText('Refresh')}</span>
           </button>
           <button
             type="button"
@@ -139,14 +143,14 @@ export function OrganizationDashboard() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Manage Staff</span>
+            <span>{translateText('Manage Staff')}</span>
           </button>
           <Link
             href="/organization/outlets"
             className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <Building2 className="w-4 h-4 text-slate-500" />
-            <span>Store Outlets</span>
+            <span>{translateText('Store Outlets')}</span>
           </Link>
         </div>
       </div>

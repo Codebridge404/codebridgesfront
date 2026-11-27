@@ -18,6 +18,7 @@ import {
   CloseShiftModal,
 } from '@/components/pos/dashboard';
 import { useOrganizationDashboardData } from '@/components/pos/dashboard/useOrganizationDashboardData';
+import { useTranslation } from '@/components/common';
 
 export interface POSDashboardProps {
   user?: any;
@@ -36,6 +37,7 @@ export function POSDashboard({
   onOpenShiftModal: externalOpenShiftModal,
   onCloseShiftModal: externalCloseShiftModal,
 }: POSDashboardProps) {
+  const { translateText } = useTranslation();
   const {
     user,
     orgName,
@@ -68,10 +70,10 @@ export function POSDashboard({
       await syncOfflineSalesApi(queue);
       clearOfflineQueue();
       setOfflineQueueCount(0);
-      alert(`Successfully synced ${queue.length} offline transactions!`);
+      alert(`${translateText('Successfully synced')} ${queue.length} ${translateText('offline transactions!')}`);
       loadDashboardData();
     } catch (err: any) {
-      alert(err.message || 'Offline sync failed.');
+      alert(err.message || translateText('Offline sync failed.'));
     } finally {
       setIsSyncing(false);
     }
@@ -86,7 +88,7 @@ export function POSDashboard({
       loadDashboardData();
       if (onRefreshShift) onRefreshShift();
     } catch (err: any) {
-      alert(err.message || 'Failed to open shift');
+      alert(err.message || translateText('Failed to open shift'));
     } finally {
       setIsProcessing(false);
     }
@@ -110,7 +112,7 @@ export function POSDashboard({
       if (onRefreshShift) onRefreshShift();
     } catch (err: any) {
       if (err.message?.includes('Supervisor PIN')) setShowPinPrompt(true);
-      alert(err.message || 'Failed to close shift');
+      alert(err.message || translateText('Failed to close shift'));
     } finally {
       setIsProcessing(false);
     }

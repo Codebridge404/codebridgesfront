@@ -17,6 +17,7 @@ import { SubscriptionCapacityTab } from './subscription-hub/SubscriptionCapacity
 import { SubscriptionPlansTab } from './subscription-hub/SubscriptionPlansTab';
 import { SubscriptionInvoicesTab } from './subscription-hub/SubscriptionInvoicesTab';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface SubscriptionHubModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export function SubscriptionHubModal({
   user,
   activeOrgName,
 }: SubscriptionHubModalProps) {
+  const { translateText } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
@@ -92,9 +94,9 @@ export function SubscriptionHubModal({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-extrabold text-slate-900">Subscription &amp; Quotas</h3>
+                  <h3 className="text-base font-extrabold text-slate-900">{translateText('Subscription & Quotas')}</h3>
                   <span className="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand border border-brand/20 text-[10px] font-bold backdrop-blur-md">
-                    {activeOrgName || 'Active Workspace'}
+                    {activeOrgName || translateText('Active Workspace')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 font-medium">
@@ -122,7 +124,7 @@ export function SubscriptionHubModal({
                   : 'border-transparent hover:text-slate-800'
               }`}
             >
-              Capacity &amp; Quotas
+              {translateText('Capacity & Quotas')}
             </button>
             <button
               type="button"
@@ -133,7 +135,7 @@ export function SubscriptionHubModal({
                   : 'border-transparent hover:text-slate-800'
               }`}
             >
-              Upgrade Plan
+              {translateText('Upgrade Plan')}
             </button>
             <button
               type="button"
@@ -144,7 +146,7 @@ export function SubscriptionHubModal({
                   : 'border-transparent hover:text-slate-800'
               }`}
             >
-              Invoices &amp; Receipts
+              {translateText('Invoices & Receipts')}
             </button>
           </div>
 
@@ -153,7 +155,7 @@ export function SubscriptionHubModal({
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3">
                 <AppIcons.Loading className="w-8 h-8 text-brand animate-spin" />
-                <p className="text-xs font-bold text-slate-500">Syncing subscription quotas with cloud database...</p>
+                <p className="text-xs font-bold text-slate-500">{translateText('Syncing subscription quotas with cloud database...')}</p>
               </div>
             ) : activeTab === 'quotas' ? (
               <SubscriptionCapacityTab

@@ -23,8 +23,10 @@ import {
 import { appleSpring, pressSpring } from '@/lib/animations';
 import { AnalyticsTimeRange } from './types';
 import { useCrossTenantAnalytics } from './useCrossTenantAnalytics';
+import { useTranslation } from '@/components/common';
 
 export function SuperAdminAnalyticsView() {
+  const { translateText } = useTranslation();
   const [timeRange, setTimeRange] = useState<AnalyticsTimeRange>('30d');
   const { stats, isLoading, error, refetch } = useCrossTenantAnalytics(timeRange);
 
@@ -43,19 +45,21 @@ export function SuperAdminAnalyticsView() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Cross-Tenant Analytics
+                {translateText('Cross-Tenant Analytics')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-brand" />
-                Live Insights
+                {translateText('Live Insights')}
               </span>
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Real-Time Telemetry
+                {translateText('Real-Time Telemetry')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Real-time platform adoption metrics, cross-tenant merchant volume, infrastructure latency, and live audit telemetry.
+              {translateText(
+                'Real-time platform adoption metrics, cross-tenant merchant volume, infrastructure latency, and live audit telemetry.'
+              )}
             </p>
           </div>
         </div>
@@ -66,10 +70,10 @@ export function SuperAdminAnalyticsView() {
             onClick={() => refetch()}
             disabled={isLoading}
             className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
-            title="Refresh analytics data"
+            title={translateText('Refresh analytics data')}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-brand ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>{translateText('Refresh')}</span>
           </button>
 
           {/* Dynamic Time Range Filter */}
@@ -85,7 +89,11 @@ export function SuperAdminAnalyticsView() {
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                {r === '7d' ? 'Last 7d' : r === '30d' ? 'Last 30d' : 'Last 90d'}
+                {r === '7d'
+                  ? translateText('Last 7d')
+                  : r === '30d'
+                  ? translateText('Last 30d')
+                  : translateText('Last 90d')}
               </button>
             ))}
           </div>
@@ -104,7 +112,7 @@ export function SuperAdminAnalyticsView() {
             onClick={() => refetch()}
             className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition-colors cursor-pointer"
           >
-            Retry Connection
+            {translateText('Retry Connection')}
           </button>
         </div>
       )}
@@ -115,13 +123,14 @@ export function SuperAdminAnalyticsView() {
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-              Active Tenant Cohort
+              {translateText('Active Tenant Cohort')}
             </p>
             <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
               {isLoading ? '...' : `${stats.activeTenants} / ${stats.totalTenants}`}
             </p>
             <p className="text-[11px] font-medium text-slate-400 truncate">
-              {stats.newSignupsInRange} new onboarding (Last {timeRange})
+              {stats.newSignupsInRange} {translateText('new onboarding')} (
+              {translateText('Last')} {timeRange})
             </p>
           </div>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-brand bg-brand-subtle border-brand-border/60">
@@ -133,13 +142,13 @@ export function SuperAdminAnalyticsView() {
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-              Platform Recurring Revenue
+              {translateText('Platform Recurring Revenue')}
             </p>
             <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
               {isLoading ? '...' : `$${stats.calculatedMrr.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
             </p>
             <p className="text-[11px] font-medium text-slate-400 truncate">
-              ARR: ${stats.calculatedArr.toLocaleString()} annualized
+              ARR: ${stats.calculatedArr.toLocaleString()} {translateText('annualized')}
             </p>
           </div>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-emerald-600 bg-emerald-50 border-emerald-200/80">
@@ -151,13 +160,14 @@ export function SuperAdminAnalyticsView() {
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-              Outlets &amp; Store Hubs
+              {translateText('Outlets & Store Hubs')}
             </p>
             <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-              {isLoading ? '...' : `${stats.totalOutlets} Outlets`}
+              {isLoading ? '...' : `${stats.totalOutlets} ${translateText('Outlets')}`}
             </p>
             <p className="text-[11px] font-medium text-slate-400 truncate">
-              Across {stats.totalTenants} client workspaces
+              {translateText('Across')} {stats.totalTenants}{' '}
+              {translateText('client workspaces')}
             </p>
           </div>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-amber-600 bg-amber-50 border-amber-200/80">
@@ -169,13 +179,13 @@ export function SuperAdminAnalyticsView() {
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-              Database &amp; Gateway Latency
+              {translateText('Database & Gateway Latency')}
             </p>
             <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
               {isLoading ? '...' : `${stats.dbLatencyMs}ms / ${stats.gatewayLatencyMs}ms`}
             </p>
             <p className="text-[11px] font-medium text-slate-400 truncate">
-              Health: 100% services online
+              {translateText('Health: 100% services online')}
             </p>
           </div>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-purple-600 bg-purple-50 border-purple-200/80">
@@ -192,31 +202,35 @@ export function SuperAdminAnalyticsView() {
             <div>
               <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
                 <Layers className="w-4 h-4 text-brand" />
-                <span>Ecosystem Module Adoption Breakdown</span>
+                <span>{translateText('Ecosystem Module Adoption Breakdown')}</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle text-brand border border-brand/20">
-                  {stats.moduleAdoption.length} Modules
+                  {stats.moduleAdoption.length} {translateText('Modules')}
                 </span>
               </h3>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Dynamic percentage of enrolled client organizations running licensed service suites.
+                {translateText(
+                  'Dynamic percentage of enrolled client organizations running licensed service suites.'
+                )}
               </p>
             </div>
             <Link
               href="/super-admin/platform/modules"
               className="text-xs font-extrabold text-brand hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              <span>Module Registry</span>
+              <span>{translateText('Module Registry')}</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
           {isLoading ? (
             <div className="py-12 text-center text-xs text-slate-400 font-medium animate-pulse">
-              Calculating real ecosystem adoption ratios from live database...
+              {translateText(
+                'Calculating real ecosystem adoption ratios from live database...'
+              )}
             </div>
           ) : stats.moduleAdoption.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-400 font-medium">
-              No platform modules cataloged in registry.
+              {translateText('No platform modules cataloged in registry.')}
             </div>
           ) : (
             <div className="space-y-3.5">
@@ -234,7 +248,8 @@ export function SuperAdminAnalyticsView() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0 font-mono">
                       <span className="text-slate-500 text-[11px]">
-                        {item.enabledCount} of {item.totalTenants} orgs
+                        {item.enabledCount} {translateText('of')} {item.totalTenants}{' '}
+                        {translateText('orgs')}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-black">
                         {item.adoptionPercentage}%
@@ -260,10 +275,12 @@ export function SuperAdminAnalyticsView() {
             <div className="border-b border-slate-100 pb-3">
               <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>Tenancy Tier &amp; Status Distribution</span>
+                <span>{translateText('Tenancy Tier & Status Distribution')}</span>
               </h3>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Breakdown of client workspaces across commercial platform tiers.
+                {translateText(
+                  'Breakdown of client workspaces across commercial platform tiers.'
+                )}
               </p>
             </div>
 
@@ -271,8 +288,12 @@ export function SuperAdminAnalyticsView() {
             <div className="space-y-2.5">
               <div className="p-3 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-black text-slate-900">Enterprise Workspace Tier</p>
-                  <p className="text-[11px] text-slate-500 font-medium">Dedicated high-quota instances ($199/mo)</p>
+                  <p className="text-xs font-black text-slate-900">
+                    {translateText('Enterprise Workspace Tier')}
+                  </p>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {translateText('Dedicated high-quota instances ($199/mo)')}
+                  </p>
                 </div>
                 <div className="text-right">
                   <span className="text-base font-black text-slate-900 font-mono">
@@ -286,8 +307,12 @@ export function SuperAdminAnalyticsView() {
 
               <div className="p-3 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-black text-slate-900">Business Runner Tier</p>
-                  <p className="text-[11px] text-slate-500 font-medium">Standard multi-tenant merchants ($49/mo)</p>
+                  <p className="text-xs font-black text-slate-900">
+                    {translateText('Business Runner Tier')}
+                  </p>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {translateText('Standard multi-tenant merchants ($49/mo)')}
+                  </p>
                 </div>
                 <div className="text-right">
                   <span className="text-base font-black text-slate-900 font-mono">
@@ -303,19 +328,25 @@ export function SuperAdminAnalyticsView() {
             {/* Tenancy State Pills */}
             <div className="grid grid-cols-3 gap-2 pt-1">
               <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 text-center">
-                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Active</span>
+                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+                  {translateText('Active')}
+                </span>
                 <span className="text-sm font-black text-emerald-700 font-mono mt-0.5 block">
                   {stats.activeTenants}
                 </span>
               </div>
               <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 text-center">
-                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Trial</span>
+                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+                  {translateText('Trial')}
+                </span>
                 <span className="text-sm font-black text-amber-700 font-mono mt-0.5 block">
                   {stats.trialTenants}
                 </span>
               </div>
               <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 text-center">
-                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Suspended</span>
+                <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+                  {translateText('Suspended')}
+                </span>
                 <span className="text-sm font-black text-slate-400 font-mono mt-0.5 block">
                   {stats.suspendedTenants}
                 </span>
@@ -324,10 +355,15 @@ export function SuperAdminAnalyticsView() {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-            <span>Identity Users: <strong className="text-slate-800 font-bold">{stats.totalUsers} accounts</strong></span>
+            <span>
+              {translateText('Identity Users')}:{' '}
+              <strong className="text-slate-800 font-bold">
+                {stats.totalUsers} {translateText('accounts')}
+              </strong>
+            </span>
             <span className="text-emerald-700 font-bold flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              RBAC Verified
+              {translateText('RBAC Verified')}
             </span>
           </div>
         </div>
@@ -344,24 +380,32 @@ export function SuperAdminAnalyticsView() {
                   <Building2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900 tracking-tight">Client Organizations Fleet</h3>
-                  <p className="text-xs text-slate-500 font-medium">Real registered merchant workspaces</p>
+                  <h3 className="text-sm font-black text-slate-900 tracking-tight">
+                    {translateText('Client Organizations Fleet')}
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    {translateText('Real registered merchant workspaces')}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle text-brand border border-brand/20">
-                  {stats.tenants.length} Tenants
+                  {stats.tenants.length} {translateText('Tenants')}
                 </span>
               </div>
             </div>
 
             {isLoading ? (
               <div className="py-8 text-center text-xs text-slate-400 font-medium animate-pulse">
-                Synchronizing tenant registry from live cloud database...
+                {translateText(
+                  'Synchronizing tenant registry from live cloud database...'
+                )}
               </div>
             ) : stats.tenants.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400 font-medium">
-                No client organizations registered in the platform yet.
+                {translateText(
+                  'No client organizations registered in the platform yet.'
+                )}
               </div>
             ) : (
               <div className="space-y-2">
@@ -378,7 +422,8 @@ export function SuperAdminAnalyticsView() {
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 font-medium truncate">
-                        {t.businessType} &bull; {t.outletsCount} Store Outlets
+                        {t.businessType} &bull; {t.outletsCount}{' '}
+                        {translateText('Store Outlets')}
                       </p>
                     </div>
 
@@ -393,7 +438,7 @@ export function SuperAdminAnalyticsView() {
                             : 'bg-amber-50 text-amber-700 border-amber-200'
                         }`}
                       >
-                        {t.status}
+                        {translateText(t.status)}
                       </span>
                     </div>
                   </div>
@@ -407,7 +452,7 @@ export function SuperAdminAnalyticsView() {
               href="/super-admin/platform/tenants"
               className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-brand transition-colors"
             >
-              <span>Manage All Client Organizations</span>
+              <span>{translateText('Manage All Client Organizations')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -422,24 +467,30 @@ export function SuperAdminAnalyticsView() {
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900 tracking-tight">Live Platform Audit Trail</h3>
-                  <p className="text-xs text-slate-500 font-medium">Recent security events &amp; administrative logs</p>
+                  <h3 className="text-sm font-black text-slate-900 tracking-tight">
+                    {translateText('Live Platform Audit Trail')}
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    {translateText('Recent security events & administrative logs')}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
-                  {stats.auditLogs.length} Events
+                  {stats.auditLogs.length} {translateText('Events')}
                 </span>
               </div>
             </div>
 
             {isLoading ? (
               <div className="py-8 text-center text-xs text-slate-400 font-medium animate-pulse">
-                Synchronizing security audit trail from live database...
+                {translateText(
+                  'Synchronizing security audit trail from live database...'
+                )}
               </div>
             ) : stats.auditLogs.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400 font-medium">
-                No recent security audit logs recorded.
+                {translateText('No recent security audit logs recorded.')}
               </div>
             ) : (
               <div className="space-y-2">
@@ -474,7 +525,7 @@ export function SuperAdminAnalyticsView() {
               href="/super-admin/security/audit-logs"
               className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-brand transition-colors"
             >
-              <span>View Full Immutable Audit Trail</span>
+              <span>{translateText('View Full Immutable Audit Trail')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

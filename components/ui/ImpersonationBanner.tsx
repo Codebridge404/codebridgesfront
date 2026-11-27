@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, LogOut, Lock, Building2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export function ImpersonationBanner() {
   const router = useRouter();
+  const { language } = useTranslation();
   const [impersonation, setImpersonation] = useState<{
     orgId: string;
     orgName: string;
@@ -53,12 +55,16 @@ export function ImpersonationBanner() {
           <ShieldAlert className="w-3.5 h-3.5 text-amber-200" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span>You are currently impersonating</span>
+          <span>
+            {language === 'km'
+              ? 'អ្នកកំពុងប្រើប្រាស់ក្នុងនាម'
+              : 'You are currently impersonating'}
+          </span>
           <span className="px-2 py-0.5 rounded bg-black/20 font-black underline decoration-amber-300">
             {impersonation.orgName}
           </span>
           <span className="text-amber-100 text-[11px] hidden sm:inline">
-            • Justification: {impersonation.reason}
+            • {language === 'km' ? 'មូលហេតុ' : 'Justification'}: {impersonation.reason}
           </span>
         </div>
       </div>
@@ -68,7 +74,9 @@ export function ImpersonationBanner() {
         className="px-3 py-1 rounded-lg bg-white text-orange-800 hover:bg-amber-50 font-extrabold text-[11px] shadow-xs flex items-center gap-1 transition-all shrink-0"
       >
         <LogOut className="w-3 h-3" />
-        <span>Exit Impersonation</span>
+        <span>
+          {language === 'km' ? 'ចាកចេញពីការប្រើប្រាស់ជំនួស' : 'Exit Impersonation'}
+        </span>
       </button>
     </div>
   );

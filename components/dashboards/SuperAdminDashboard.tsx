@@ -22,8 +22,10 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 function SuperAdminDashboardContent() {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') || 'overview';
 
@@ -66,19 +68,21 @@ function SuperAdminDashboardContent() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Executive Dashboard
+                {translateText('Executive Dashboard')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-brand" />
-                CodeBridges Cloud Platform Engine
+                {translateText('CodeBridges Cloud Platform Engine')}
               </span>
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Fleet
+                {translateText('Live Fleet')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Centralized multi-tenant orchestration, real-time microservices telemetry, dynamic MRR cohorts, and ecosystem provisioning.
+              {translateText(
+                'Centralized multi-tenant orchestration, real-time microservices telemetry, dynamic MRR cohorts, and ecosystem provisioning.'
+              )}
             </p>
           </div>
         </div>
@@ -89,10 +93,10 @@ function SuperAdminDashboardContent() {
             onClick={() => refetch()}
             disabled={isLoading}
             className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
-            title="Refresh live platform telemetry"
+            title={translateText('Refresh live platform telemetry')}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-brand ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh Telemetry</span>
+            <span>{translateText('Refresh Telemetry')}</span>
           </button>
 
           <Link
@@ -100,7 +104,7 @@ function SuperAdminDashboardContent() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <Building2 className="w-4 h-4" />
-            <span>Manage Tenants</span>
+            <span>{translateText('Manage Tenants')}</span>
           </Link>
 
           <Link
@@ -108,7 +112,7 @@ function SuperAdminDashboardContent() {
             className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <Layers className="w-4 h-4 text-slate-500" />
-            <span>Module Registry</span>
+            <span>{translateText('Module Registry')}</span>
           </Link>
         </div>
       </div>
@@ -125,7 +129,7 @@ function SuperAdminDashboardContent() {
             onClick={() => refetch()}
             className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition-colors"
           >
-            Retry Connection
+            {translateText('Retry Connection')}
           </button>
         </div>
       )}
@@ -142,7 +146,7 @@ function SuperAdminDashboardContent() {
           }`}
         >
           <BarChart3 className="w-4 h-4" />
-          <span>Executive Overview</span>
+          <span>{translateText('Executive Overview')}</span>
         </button>
 
         <button
@@ -155,7 +159,7 @@ function SuperAdminDashboardContent() {
           }`}
         >
           <Zap className="w-4 h-4" />
-          <span>MRR & Growth</span>
+          <span>{translateText('MRR & Growth')}</span>
         </button>
 
         <button
@@ -168,7 +172,7 @@ function SuperAdminDashboardContent() {
           }`}
         >
           <Server className="w-4 h-4" />
-          <span>Microservice Health</span>
+          <span>{translateText('Microservice Health')}</span>
         </button>
       </div>
 
@@ -221,18 +225,21 @@ function SuperAdminDashboardContent() {
   );
 }
 
+function SuperAdminDashboardFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="p-12 flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+        <Loader2 className="w-5 h-5 animate-spin text-brand" />
+        <span>{translateText('Loading Platform Operations Cockpit...')}</span>
+      </div>
+    </div>
+  );
+}
+
 export function SuperAdminDashboard() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-12 flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
-            <Loader2 className="w-5 h-5 animate-spin text-brand" />
-            <span>Loading Platform Operations Cockpit...</span>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<SuperAdminDashboardFallback />}>
       <SuperAdminDashboardContent />
     </Suspense>
   );

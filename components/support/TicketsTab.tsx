@@ -3,6 +3,7 @@
 import React from 'react';
 import { MessageSquare, Clock, AlertCircle } from 'lucide-react';
 import { SupportTicket, SupportStats } from './types';
+import { useTranslation } from '@/components/common';
 
 interface TicketsTabProps {
   tickets: SupportTicket[];
@@ -21,13 +22,16 @@ export function TicketsTab({
   onSelectStatus,
   onOpenReply,
 }: TicketsTabProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-4">
       {/* Status Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
         <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-brand" />
-          <span>Active Merchant Inquiries ({tickets.length})</span>
+          <span>
+            {translateText('Active Merchant Inquiries')} ({tickets.length})
+          </span>
         </h3>
 
         <div className="flex items-center gap-1.5 text-xs font-bold overflow-x-auto">
@@ -47,7 +51,7 @@ export function TicketsTab({
                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
-              <span>{st.label}</span>
+              <span>{translateText(st.label)}</span>
               {st.count !== undefined && (
                 <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono ${
                   selectedStatus === st.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
@@ -65,25 +69,25 @@ export function TicketsTab({
         <table className="w-full text-xs">
           <thead className="bg-slate-50/80 border-b border-slate-200/80 text-slate-400 uppercase font-black text-[10px] tracking-wider">
             <tr>
-              <th className="px-5 py-3.5 text-left">Ticket &amp; Inquiry</th>
-              <th className="px-5 py-3.5 text-left">Tenant Organization</th>
-              <th className="px-5 py-3.5 text-left">Category</th>
-              <th className="px-5 py-3.5 text-left">Priority</th>
-              <th className="px-5 py-3.5 text-left">Status</th>
-              <th className="px-5 py-3.5 text-right">Action</th>
+              <th className="px-5 py-3.5 text-left">{translateText('Ticket & Inquiry')}</th>
+              <th className="px-5 py-3.5 text-left">{translateText('Tenant Organization')}</th>
+              <th className="px-5 py-3.5 text-left">{translateText('Category')}</th>
+              <th className="px-5 py-3.5 text-left">{translateText('Priority')}</th>
+              <th className="px-5 py-3.5 text-left">{translateText('Status')}</th>
+              <th className="px-5 py-3.5 text-right">{translateText('Action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-medium">
             {loading ? (
               <tr>
                 <td colSpan={6} className="py-16 text-center text-slate-400 font-bold">
-                  Loading support tickets from cloud database...
+                  {translateText('Loading support tickets from cloud database...')}
                 </td>
               </tr>
             ) : tickets.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-16 text-center text-slate-400 font-bold">
-                  No support tickets found matching the selected criteria.
+                  {translateText('No support tickets found matching the selected criteria.')}
                 </td>
               </tr>
             ) : (
@@ -110,7 +114,7 @@ export function TicketsTab({
                           : 'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}
                     >
-                      {t.priority}
+                      {translateText(t.priority)}
                     </span>
                   </td>
                   <td className="px-5 py-3.5">
@@ -128,7 +132,7 @@ export function TicketsTab({
                       ) : (
                         <Clock className="w-2.5 h-2.5" />
                       )}
-                      <span>{t.status.replace('_', ' ')}</span>
+                      <span>{translateText(t.status.replace('_', ' '))}</span>
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
@@ -137,7 +141,9 @@ export function TicketsTab({
                       onClick={() => onOpenReply(t)}
                       className="px-3.5 py-1.5 rounded-xl bg-brand-subtle hover:bg-brand hover:text-white text-brand border border-brand/20 font-extrabold text-xs transition-colors cursor-pointer"
                     >
-                      {t.response_note ? 'View / Update' : 'Reply'}
+                      {t.response_note
+                        ? translateText('View / Update')
+                        : translateText('Reply')}
                     </button>
                   </td>
                 </tr>

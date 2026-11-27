@@ -12,6 +12,7 @@ import {
   Radio,
 } from 'lucide-react';
 import { ServiceHealthTelemetry } from './useSuperAdminDashboard';
+import { useTranslation } from '@/components/common';
 
 interface MicroserviceHealthMatrixProps {
   telemetry: ServiceHealthTelemetry[];
@@ -24,6 +25,7 @@ export function MicroserviceHealthMatrix({
   onRefresh,
   isLoading = false,
 }: MicroserviceHealthMatrixProps) {
+  const { translateText } = useTranslation();
   const [isPinging, setIsPinging] = useState(false);
 
   const handlePing = async () => {
@@ -43,17 +45,18 @@ export function MicroserviceHealthMatrix({
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              Microservices & Infrastructure Telemetry
+              {translateText('Microservices & Infrastructure Telemetry')}
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              3-Tier Monolith-First Architecture · Single Unified Database
+              {translateText('3-Tier Monolith-First Architecture · Single Unified Database')}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 self-start sm:self-auto">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> All Systems Operational
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />{' '}
+            {translateText('All Systems Operational')}
           </span>
 
           <button
@@ -63,7 +66,7 @@ export function MicroserviceHealthMatrix({
             className="px-3 py-1.5 rounded-xl border border-slate-200/80 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isPinging || isLoading ? 'animate-spin text-brand' : ''}`} />
-            <span>Ping Services</span>
+            <span>{translateText('Ping Services')}</span>
           </button>
         </div>
       </div>
@@ -83,7 +86,9 @@ export function MicroserviceHealthMatrix({
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 font-medium truncate">{svc.domain}</p>
-              <p className="text-[10px] text-slate-400 font-mono">Status: {svc.status}</p>
+              <p className="text-[10px] text-slate-400 font-mono">
+                {translateText('Status')}: {translateText(svc.status)}
+              </p>
             </div>
 
             <div className="text-right shrink-0 space-y-0.5">
@@ -102,7 +107,9 @@ export function MicroserviceHealthMatrix({
         <div className="p-3.5 rounded-2xl bg-brand-subtle/70 border border-brand-border/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-brand" />
-            <span className="font-bold text-slate-700">API Gateway (Nginx)</span>
+            <span className="font-bold text-slate-700">
+              {translateText('API Gateway (Nginx)')}
+            </span>
           </div>
           <span className="font-mono font-black text-brand">Port :8080</span>
         </div>
@@ -110,7 +117,9 @@ export function MicroserviceHealthMatrix({
         <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4 text-emerald-600" />
-            <span className="font-bold text-slate-700">Live Health Check</span>
+            <span className="font-bold text-slate-700">
+              {translateText('Live Health Check')}
+            </span>
           </div>
           <span className="font-mono font-black text-emerald-700">200 OK</span>
         </div>
@@ -118,7 +127,9 @@ export function MicroserviceHealthMatrix({
         <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Database className="w-4 h-4 text-blue-600" />
-            <span className="font-bold text-slate-700">MySQL Database</span>
+            <span className="font-bold text-slate-700">
+              {translateText('MySQL Database')}
+            </span>
           </div>
           <span className="font-mono font-black text-blue-700">Port :3307</span>
         </div>

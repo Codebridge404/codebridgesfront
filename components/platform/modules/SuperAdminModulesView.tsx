@@ -6,7 +6,7 @@ import {
   Lock, Loader2, Search, AlertCircle
 } from 'lucide-react';
 import { ModuleCard } from '@/components/ui';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { apiFetch } from '@/lib/api/client';
 import {
   PlatformModuleRecord, getSuperAdminModulesApi, deletePlatformModuleApi
@@ -14,6 +14,7 @@ import {
 import { PlatformModuleModal, ICON_MAP } from './PlatformModuleModal';
 
 export function SuperAdminModulesView() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<'catalog' | 'licensing'>('catalog');
   const [modules, setModules] = useState<PlatformModuleRecord[]>([]);
@@ -143,12 +144,12 @@ export function SuperAdminModulesView() {
         <div className="space-y-1 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-subtle text-brand text-[11px] font-extrabold uppercase tracking-wider mb-1">
             <Layers className="w-3.5 h-3.5" />
-            <span>Platform Ecosystem Management</span>
+            <span>{translateText('Platform Ecosystem Management')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-            Platform Modules Catalog
+            {translateText('Platform Modules Catalog')}
           </h1>
-          <p className="text-xs text-slate-500 font-medium">Create, edit, delete, and license dynamic modules across tenant workspaces.</p>
+          <p className="text-xs text-slate-500 font-medium">{translateText('Create, edit, delete, and license dynamic modules across tenant workspaces.')}</p>
         </div>
 
         <div className="flex items-center gap-2.5 relative z-10">
@@ -158,7 +159,7 @@ export function SuperAdminModulesView() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-98 text-white text-xs font-black shadow-md shadow-brand/20 flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Register New Module</span>
+            <span>{translateText('Register New Module')}</span>
           </button>
         </div>
       </div>
@@ -172,7 +173,7 @@ export function SuperAdminModulesView() {
             className={`px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'catalog' ? 'bg-brand text-white shadow-xs font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
           >
             <Layers className={`w-3.5 h-3.5 ${activeTab === 'catalog' ? 'text-white' : 'text-brand'}`} />
-            <span>Ecosystem Catalog ({modules.length})</span>
+            <span>{translateText('Ecosystem Catalog')} ({modules.length})</span>
           </button>
           <button
             type="button"
@@ -180,7 +181,7 @@ export function SuperAdminModulesView() {
             className={`px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'licensing' ? 'bg-brand text-white shadow-xs font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
           >
             <Sliders className={`w-3.5 h-3.5 ${activeTab === 'licensing' ? 'text-white' : 'text-brand'}`} />
-            <span>Tenant Licensing</span>
+            <span>{translateText('Tenant Licensing')}</span>
           </button>
         </div>
 
@@ -192,7 +193,7 @@ export function SuperAdminModulesView() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search modules..."
+                placeholder={translateText('Search modules...')}
                 className="pl-8 pr-3 py-1.5 bg-white border border-slate-200/80 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-brand outline-hidden shadow-2xs"
               />
             </div>
@@ -225,7 +226,7 @@ export function SuperAdminModulesView() {
       {loading ? (
         <div className="py-20 flex flex-col items-center justify-center gap-2 text-slate-400">
           <Loader2 className="w-6 h-6 animate-spin text-brand" />
-          <span className="text-xs font-bold">Loading modules from database...</span>
+          <span className="text-xs font-bold">{translateText('Loading modules from database...')}</span>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -252,7 +253,7 @@ export function SuperAdminModulesView() {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setSelectedModule(mod); setModalOpen(true); }}
-                        title="Edit Module Details"
+                        title={translateText('Edit Module Details')}
                         className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -261,7 +262,7 @@ export function SuperAdminModulesView() {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleDelete(mod); }}
-                          title="Delete Module"
+                          title={translateText('Delete Module')}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer border border-transparent hover:border-rose-200"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -270,7 +271,7 @@ export function SuperAdminModulesView() {
                     </div>
                   ) : (
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold flex items-center gap-1 border ${isLicensed ? 'bg-brand text-white border-transparent' : 'bg-slate-200 text-slate-500 border-slate-200'}`}>
-                      {isLicensed ? <><CheckCircle2 className="w-2.5 h-2.5" />Active</> : <><Lock className="w-2.5 h-2.5" />Off</>}
+                      {isLicensed ? <><CheckCircle2 className="w-2.5 h-2.5" />{translateText('Active')}</> : <><Lock className="w-2.5 h-2.5" />{translateText('Off')}</>}
                     </span>
                   )
                 }
@@ -278,7 +279,7 @@ export function SuperAdminModulesView() {
                   activeTab === 'catalog' ? (
                     <div className="flex items-center justify-between w-full text-[10px] font-bold">
                       <span className={`px-2 py-0.5 rounded-full ${mod.bg_pill || 'bg-slate-100 text-slate-700'}`}>{mod.monogram}</span>
-                      <span className="text-slate-400">{mod.adoption_count ?? 0} active tenants</span>
+                      <span className="text-slate-400">{mod.adoption_count ?? 0} {translateText('active tenants')}</span>
                     </div>
                   ) : undefined
                 }

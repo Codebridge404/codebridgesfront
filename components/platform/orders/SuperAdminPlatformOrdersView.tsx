@@ -9,8 +9,10 @@ import {
 import { getOnlineOrdersApi, updateOnlineOrderStatusApi } from '@/lib/api';
 import { OnlineOrder } from './types';
 import { OrderCard } from './OrderCard';
+import { useTranslation } from '@/components/common';
 
 export function SuperAdminPlatformOrdersView() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<OnlineOrder[]>([]);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -60,10 +62,10 @@ export function SuperAdminPlatformOrdersView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <ShoppingBag className="w-7 h-7 text-brand" />
-            Online Order Fulfillment Dashboard
+            {translateText('Online Order Fulfillment Dashboard')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time management & fulfillment tracking for customer storefront orders
+            {translateText('Real-time management & fulfillment tracking for customer storefront orders')}
           </p>
         </div>
 
@@ -73,7 +75,7 @@ export function SuperAdminPlatformOrdersView() {
           className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Orders
+          {translateText('Refresh Orders')}
         </button>
       </div>
 
@@ -91,7 +93,7 @@ export function SuperAdminPlatformOrdersView() {
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              {st}
+              {translateText(st)}
             </button>
           ))}
         </div>
@@ -101,7 +103,7 @@ export function SuperAdminPlatformOrdersView() {
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search order #, customer, phone..."
+            placeholder={translateText('Search order #, customer, phone...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand"
@@ -113,13 +115,13 @@ export function SuperAdminPlatformOrdersView() {
       {loading ? (
         <div className="py-24 text-center text-slate-400 space-y-2">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto text-brand" />
-          <p className="text-xs font-semibold">Fetching customer online orders...</p>
+          <p className="text-xs font-semibold">{translateText('Fetching customer online orders...')}</p>
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="py-24 text-center bg-white rounded-2xl border border-slate-200 space-y-2">
           <ShoppingBag className="w-10 h-10 mx-auto text-slate-300" />
-          <p className="text-sm font-bold text-slate-700">No online orders found</p>
-          <p className="text-xs text-slate-400">Orders placed on the storefront will appear here automatically.</p>
+          <p className="text-sm font-bold text-slate-700">{translateText('No online orders found')}</p>
+          <p className="text-xs text-slate-400">{translateText('Orders placed on the storefront will appear here automatically.')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

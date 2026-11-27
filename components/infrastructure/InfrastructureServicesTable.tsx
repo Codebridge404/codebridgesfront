@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import { Server, CheckCircle2, AlertTriangle, XCircle, Cpu, HardDrive } from 'lucide-react';
 import { ServiceStatus } from './types';
+import { useTranslation } from '@/components/common';
 
 interface InfrastructureServicesTableProps {
   services: ServiceStatus[];
 }
 
 export function InfrastructureServicesTable({ services }: InfrastructureServicesTableProps) {
+  const { translateText } = useTranslation();
   const [filterScope, setFilterScope] = useState<'all' | 'auth' | 'operations' | 'infra'>('all');
 
   const filteredServices = services.filter((s) => {
@@ -39,7 +41,7 @@ export function InfrastructureServicesTable({ services }: InfrastructureServices
                   : 'bg-white/60 hover:bg-white text-slate-700 border border-white/80'
               }`}
             >
-              <span>{scope.label}</span>
+              <span>{translateText(scope.label)}</span>
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                   filterScope === scope.id ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'
@@ -56,13 +58,13 @@ export function InfrastructureServicesTable({ services }: InfrastructureServices
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-white/70 bg-white/40 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-3.5">Service Node</th>
-              <th className="px-5 py-3.5">Subsystem Scope</th>
-              <th className="px-5 py-3.5">Docker Container</th>
-              <th className="px-5 py-3.5">Round-Trip Latency</th>
-              <th className="px-5 py-3.5">Memory &amp; CPU Footprint</th>
-              <th className="px-5 py-3.5">Active Pool</th>
-              <th className="px-5 py-3.5 text-right">Node Health</th>
+              <th className="px-5 py-3.5">{translateText('Service Node')}</th>
+              <th className="px-5 py-3.5">{translateText('Subsystem Scope')}</th>
+              <th className="px-5 py-3.5">{translateText('Docker Container')}</th>
+              <th className="px-5 py-3.5">{translateText('Round-Trip Latency')}</th>
+              <th className="px-5 py-3.5">{translateText('Memory & CPU Footprint')}</th>
+              <th className="px-5 py-3.5">{translateText('Active Pool')}</th>
+              <th className="px-5 py-3.5 text-right">{translateText('Node Health')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/50 text-xs font-semibold text-slate-700">
@@ -135,7 +137,10 @@ export function InfrastructureServicesTable({ services }: InfrastructureServices
                   </td>
 
                   <td className="px-5 py-3.5 font-bold text-slate-800 font-mono">
-                    {s.connections} <span className="text-[10px] font-normal text-slate-400 font-sans">threads</span>
+                    {s.connections}{' '}
+                    <span className="text-[10px] font-normal text-slate-400 font-sans">
+                      {translateText('threads')}
+                    </span>
                   </td>
 
                   <td className="px-5 py-3.5 text-right">
@@ -151,17 +156,17 @@ export function InfrastructureServicesTable({ services }: InfrastructureServices
                       {isHealthy ? (
                         <>
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                          <span>Online</span>
+                          <span>{translateText('Online')}</span>
                         </>
                       ) : isDegraded ? (
                         <>
                           <AlertTriangle className="w-3 h-3 text-amber-600" />
-                          <span>Degraded</span>
+                          <span>{translateText('Degraded')}</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="w-3 h-3 text-rose-600" />
-                          <span>Offline</span>
+                          <span>{translateText('Offline')}</span>
                         </>
                       )}
                     </span>

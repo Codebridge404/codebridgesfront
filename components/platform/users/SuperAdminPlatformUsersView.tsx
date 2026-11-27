@@ -38,10 +38,11 @@ import { CrossTenantUser } from './types';
 import { CrossTenantUsersTable, SortField, SortOrder } from './CrossTenantUsersTable';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
 import { UserDetailModal } from '@/components/security/users/UserDetailModal';
-import { useConfirm } from '@/components/common';
+import { useConfirm, useTranslation } from '@/components/common';
 import { appleSpring } from '@/lib/animations';
 
 export function SuperAdminPlatformUsersView() {
+  const { translateText } = useTranslation();
   const confirm = useConfirm();
   const currentUserId = useMemo(() => getAuthUser()?.id ?? null, []);
   const [users, setUsers] = useState<CrossTenantUser[]>([]);
@@ -396,15 +397,15 @@ export function SuperAdminPlatformUsersView() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                Cross-Tenant Users
+                {translateText('Cross-Tenant Users')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold border border-emerald-200 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Live auth_db API</span>
+                <span>{translateText('Live auth_db API')}</span>
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Real-time user accounts and staff memberships across all subscribed client organizations.
+              {translateText('Real-time user accounts and staff memberships across all subscribed client organizations.')}
             </p>
           </div>
         </div>
@@ -419,7 +420,7 @@ export function SuperAdminPlatformUsersView() {
           className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover-hover text-white font-extrabold text-xs shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loading ? 'animate-spin' : ''}`} />
-          <span>{refreshing || loading ? 'Querying API...' : 'Refresh Users'}</span>
+          <span>{refreshing || loading ? translateText('Querying API...') : translateText('Refresh Users')}</span>
         </button>
       </div>
 
@@ -427,9 +428,9 @@ export function SuperAdminPlatformUsersView() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Users</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Total Users')}</p>
             <p className="text-2xl font-black text-slate-900 mt-0.5">{users.length}</p>
-            <p className="text-[11px] text-slate-400 font-medium">All platform accounts</p>
+            <p className="text-[11px] text-slate-400 font-medium">{translateText('All platform accounts')}</p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center">
             <Users className="w-5 h-5" />
@@ -438,9 +439,9 @@ export function SuperAdminPlatformUsersView() {
 
         <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Accounts</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Active Accounts')}</p>
             <p className="text-2xl font-black text-emerald-600 mt-0.5">{activeCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">Full workspace access</p>
+            <p className="text-[11px] text-slate-400 font-medium">{translateText('Full workspace access')}</p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <CheckCircle2 className="w-5 h-5" />
@@ -449,9 +450,9 @@ export function SuperAdminPlatformUsersView() {
 
         <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Suspended</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Suspended')}</p>
             <p className="text-2xl font-black text-rose-600 mt-0.5">{suspendedCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">Locked accounts</p>
+            <p className="text-[11px] text-slate-400 font-medium">{translateText('Locked accounts')}</p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
             <Ban className="w-5 h-5" />
@@ -460,9 +461,9 @@ export function SuperAdminPlatformUsersView() {
 
         <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Tenants Represented</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Tenants Represented')}</p>
             <p className="text-2xl font-black text-indigo-600 mt-0.5">{uniqueTenantsCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">Client organizations</p>
+            <p className="text-[11px] text-slate-400 font-medium">{translateText('Client organizations')}</p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
             <Building2 className="w-5 h-5" />
@@ -480,7 +481,7 @@ export function SuperAdminPlatformUsersView() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by name, email, organization, or store outlet..."
+              placeholder={translateText('Search by name, email, organization, or store outlet...')}
               className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
             />
             {searchTerm && (
@@ -502,15 +503,15 @@ export function SuperAdminPlatformUsersView() {
               onChange={(e) => setRoleFilter(e.target.value)}
               className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
             >
-              <option value="all">All Roles</option>
-              <option value="super_admin">Super Admin</option>
-              <option value="organization">Organization Owner</option>
-              <option value="admin">Admin</option>
-              <option value="outlet_manager">Store Manager</option>
-              <option value="cashier">POS Cashier</option>
-              <option value="inventory_clerk">Stock Clerk</option>
-              <option value="accountant">Accountant</option>
-              <option value="employee">Employee</option>
+              <option value="all">{translateText('All Roles')}</option>
+              <option value="super_admin">{translateText('Super Admin')}</option>
+              <option value="organization">{translateText('Organization Owner')}</option>
+              <option value="admin">{translateText('Admin')}</option>
+              <option value="outlet_manager">{translateText('Store Manager')}</option>
+              <option value="cashier">{translateText('POS Cashier')}</option>
+              <option value="inventory_clerk">{translateText('Stock Clerk')}</option>
+              <option value="accountant">{translateText('Accountant')}</option>
+              <option value="employee">{translateText('Employee')}</option>
             </select>
 
             {/* Status Filter */}
@@ -519,9 +520,9 @@ export function SuperAdminPlatformUsersView() {
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
             >
-              <option value="all">All Statuses</option>
-              <option value="active">Active Only</option>
-              <option value="suspended">Suspended Only</option>
+              <option value="all">{translateText('All Statuses')}</option>
+              <option value="active">{translateText('Active Only')}</option>
+              <option value="suspended">{translateText('Suspended Only')}</option>
             </select>
 
             {/* Tenant Filter */}
@@ -530,7 +531,7 @@ export function SuperAdminPlatformUsersView() {
               onChange={(e) => setTenantFilter(e.target.value)}
               className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer max-w-[180px] truncate"
             >
-              <option value="all">All Tenants</option>
+              <option value="all">{translateText('All Tenants')}</option>
               {tenantsList.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -543,7 +544,7 @@ export function SuperAdminPlatformUsersView() {
         {/* Results Info & Active Filters Pill */}
         <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
           <p>
-            Showing <span className="font-black text-slate-800">{processedUsers.length}</span> of {users.length} users
+            {translateText('Showing')} <span className="font-black text-slate-800">{processedUsers.length}</span> {translateText('of')} {users.length} {translateText('users')}
           </p>
           {(searchTerm || roleFilter !== 'all' || statusFilter !== 'all' || tenantFilter !== 'all') && (
             <button
@@ -556,7 +557,7 @@ export function SuperAdminPlatformUsersView() {
               }}
               className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
             >
-              Reset All Filters
+              {translateText('Reset All Filters')}
             </button>
           )}
         </div>

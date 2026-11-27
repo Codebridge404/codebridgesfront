@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Megaphone, X, AlertTriangle, AlertOctagon, Info } from 'lucide-react';
 import { getPlatformAnnouncementsApi, PlatformAnnouncement } from '@/lib/api';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export function PlatformAnnouncementBanner() {
+  const { translateText } = useTranslation();
   const [announcement, setAnnouncement] = useState<PlatformAnnouncement | null>(null);
   const [dismissedId, setDismissedId] = useState<number | null>(null);
 
@@ -81,7 +83,7 @@ export function PlatformAnnouncementBanner() {
       <button
         onClick={handleDismiss}
         className="p-1 rounded-lg hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
-        title="Dismiss announcement"
+        title={translateText('Dismiss announcement')}
       >
         <X className="w-3.5 h-3.5" />
       </button>

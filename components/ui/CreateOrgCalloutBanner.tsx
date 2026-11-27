@@ -5,6 +5,7 @@ import { Building2, Plus, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { getAuthUser, getAuthToken } from '@/lib/api';
 import { CreateOrgModal } from '@/components/tenant/CreateOrgModal';
+import { useTranslation } from '@/components/common';
 
 export interface CreateOrgCalloutBannerProps {
   user?: any;
@@ -21,6 +22,7 @@ export function CreateOrgCalloutBanner({
   onOrgCreated,
   useModal = true,
 }: CreateOrgCalloutBannerProps) {
+  const { language, translateText } = useTranslation();
   const [currentUser, setCurrentUser] = useState<any>(userProp || null);
   const [showModal, setShowModal] = useState(false);
 
@@ -91,10 +93,12 @@ export function CreateOrgCalloutBanner({
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 tracking-tight">
-              Create Your Organization Workspace
+              {translateText('Create Your Organization Workspace')}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-              You are currently signed in with a personal account. Set up your organization to activate modules, manage store outlets, and invite team members.
+              {language === 'km'
+                ? 'អ្នកកំពុងចូលប្រើប្រាស់ដោយគណនីផ្ទាល់ខ្លួន។ សូមបង្កើតអង្គភាពរបស់អ្នកដើម្បីបើកដំណើរការម៉ូឌុល គ្រប់គ្រងសាខា និងអញ្ជើញបុគ្គលិក។'
+                : 'You are currently signed in with a personal account. Set up your organization to activate modules, manage store outlets, and invite team members.'}
             </p>
           </div>
         </div>
@@ -106,7 +110,7 @@ export function CreateOrgCalloutBanner({
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Create Organization</span>
+            <span>{translateText('Create Organization')}</span>
           </button>
         ) : (
           <Link
@@ -114,7 +118,7 @@ export function CreateOrgCalloutBanner({
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Create Organization</span>
+            <span>{translateText('Create Organization')}</span>
           </Link>
         )}
       </div>

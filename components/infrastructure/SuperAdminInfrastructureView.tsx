@@ -6,22 +6,24 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive } from 'lucide-react';
+import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive, Layers } from 'lucide-react';
 import { INITIAL_SERVICES, ServiceStatus } from './types';
 import { InfrastructureKpiCards } from './InfrastructureKpiCards';
 import { InfrastructureServicesTable } from './InfrastructureServicesTable';
 import { DatabaseTelemetryView } from './DatabaseTelemetryView';
 import { MinioStorageGovernanceView } from './MinioStorageGovernanceView';
+import { QueueMonitorView } from './QueueMonitorView';
 import { getInfrastructureTelemetryApi, TelemetryData } from '@/lib/api';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function SuperAdminInfrastructureView() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [services, setServices] = useState<ServiceStatus[]>(INITIAL_SERVICES);
   const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage'>('microservices');
+  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage' | 'queues'>('microservices');
 
   const fetchTelemetry = useCallback(async (isManual = false) => {
     try {
@@ -34,12 +36,14 @@ export function SuperAdminInfrastructureView() {
         }
         setLastRefreshed(new Date(res.data.timestamp || Date.now()));
         if (isManual) {
-          toast.success('Live cluster telemetry and container health synchronized!');
+          toast.success(
+            translateText('Live cluster telemetry and container health synchronized!')
+          );
         }
       }
     } catch {
       if (isManual) {
-        toast.error('Failed to ping cluster nodes.');
+        toast.error(translateText('Failed to ping cluster nodes.'));
       }
     } finally {
       setRefreshing(false);
@@ -75,26 +79,30 @@ export function SuperAdminInfrastructureView() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Server Health &amp; Telemetry
+                {translateText('Server Health & Telemetry')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand/10 text-brand border border-brand/20 inline-flex items-center gap-1 backdrop-blur-md">
                 <Sparkles className="w-3.5 h-3.5 text-brand" />
-                Live Telemetry
+                {translateText('Live Telemetry')}
               </span>
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50/80 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5 backdrop-blur-md">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>All {services.length} Nodes Operational</span>
+                <span>
+                  {translateText('All')} {services.length} {translateText('Nodes Operational')}
+                </span>
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Real-time socket heartbeats, container memory allocations, MySQL database connection pools, MinIO S3 storage, and API latency benchmarks.
+              {translateText(
+                'Real-time socket heartbeats, container memory allocations, MySQL database connection pools, MinIO S3 storage, and API latency benchmarks.'
+              )}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
           <span className="text-[11px] text-slate-500 font-medium hidden sm:inline bg-white/60 px-3 py-1.5 rounded-xl border border-white/80 shadow-2xs backdrop-blur-md">
-            Last Ping: {lastRefreshed.toLocaleTimeString()}
+            {translateText('Last Ping')}: {lastRefreshed.toLocaleTimeString()}
           </span>
           <button
             type="button"
@@ -103,7 +111,11 @@ export function SuperAdminInfrastructureView() {
             className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/25 transition-all flex items-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>{refreshing ? 'Pinging Cluster...' : 'Ping Cluster'}</span>
+            <span>
+              {refreshing
+                ? translateText('Pinging Cluster...')
+                : translateText('Ping Cluster')}
+            </span>
           </button>
         </div>
       </div>
@@ -129,7 +141,7 @@ export function SuperAdminInfrastructureView() {
             }`}
           >
             <Server className="w-3.5 h-3.5" />
-            <span>Active Containers &amp; Microservices</span>
+            <span>{translateText('Active Containers & Microservices')}</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 activeTab === 'microservices' ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'
@@ -149,13 +161,13 @@ export function SuperAdminInfrastructureView() {
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Dual Databases</span>
+            <span>{translateText('Dual Databases')}</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 activeTab === 'databases' ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'
               }`}
             >
-              Auth &amp; Operations
+              {translateText('Auth & Operations')}
             </span>
           </button>
 
@@ -169,13 +181,33 @@ export function SuperAdminInfrastructureView() {
             }`}
           >
             <HardDrive className="w-3.5 h-3.5" />
-            <span>MinIO / S3 Object Storage</span>
+            <span>{translateText('MinIO / S3 Object Storage')}</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 activeTab === 'storage' ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'
               }`}
             >
-              Cluster
+              {translateText('Cluster')}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('queues')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === 'queues'
+                ? 'bg-brand text-white shadow-xs'
+                : 'bg-white/60 hover:bg-white/80 text-slate-700 border border-white/80 backdrop-blur-md'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>{translateText('Queues & Cron')}</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                activeTab === 'queues' ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'
+              }`}
+            >
+              {translateText('Jobs')}
             </span>
           </button>
         </div>
@@ -186,7 +218,7 @@ export function SuperAdminInfrastructureView() {
         </div>
       </div>
 
-      {/* 4. Tab Content: Microservices, Dual Databases, or MinIO S3 Object Storage */}
+      {/* 4. Tab Content: Microservices, Dual Databases, MinIO S3 Object Storage, or Queues & Cron */}
       {activeTab === 'microservices' ? (
         <InfrastructureServicesTable services={services} />
       ) : activeTab === 'databases' ? (
@@ -195,8 +227,10 @@ export function SuperAdminInfrastructureView() {
           refreshing={refreshing}
           onRefresh={() => fetchTelemetry(true)}
         />
-      ) : (
+      ) : activeTab === 'storage' ? (
         <MinioStorageGovernanceView />
+      ) : (
+        <QueueMonitorView />
       )}
     </div>
   );

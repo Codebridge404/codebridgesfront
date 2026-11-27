@@ -15,7 +15,7 @@ import {
   Upload, Image as ImageIcon, Trash2
 } from 'lucide-react';
 import { ModuleCard } from '@/components/ui';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { PlatformModuleRecord, createPlatformModuleApi, updatePlatformModuleApi } from '@/lib/api/modules';
 import { Portal } from '@/components/ui/Portal';
 
@@ -68,6 +68,7 @@ interface PlatformModuleModalProps {
 }
 
 export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: PlatformModuleModalProps) {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const isEditing = Boolean(module);
   const [name, setName] = useState('');
@@ -155,7 +156,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('Image file must be smaller than 5MB.');
+      setError(translateText('Image file must be smaller than 5MB.'));
       return;
     }
 
@@ -167,7 +168,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
       setError(null);
     };
     reader.onerror = () => {
-      setError('Failed to read image file.');
+      setError(translateText('Failed to read image file.'));
     };
     reader.readAsDataURL(file);
   };
@@ -178,7 +179,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !category.trim() || !description.trim() || !href.trim()) {
-      setError('Please fill in all required fields.');
+      setError(translateText('Please fill in all required fields.'));
       return;
     }
     setLoading(true);
@@ -226,21 +227,22 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
       if (res?.success) {
         toast.success(
           isEditing
-            ? `Module "${name.trim()}" has been updated successfully!`
-            : `Module "${name.trim()}" has been registered to the platform!`,
-          isEditing ? 'Module Updated' : 'Module Registered'
+            ? `${translateText('Module')} "${name.trim()}" ${translateText('has been updated successfully!')}`
+            : `${translateText('Module')} "${name.trim()}" ${translateText('has been registered to the platform!')}`,
+          isEditing ? translateText('Module Updated') : translateText('Module Registered')
         );
         onSaved();
         onClose();
       } else {
-        const msg = res?.message || 'Failed to save module. Please verify input.';
+        const msg =
+          res?.message || translateText('Failed to save module. Please verify input.');
         setError(msg);
-        toast.error(msg, 'Save Failed');
+        toast.error(msg, translateText('Save Failed'));
       }
     } catch (err: any) {
-      const msg = err?.message || 'Network error occurred while saving.';
+      const msg = err?.message || translateText('Network error occurred while saving.');
       setError(msg);
-      toast.error(msg, 'Network Error');
+      toast.error(msg, translateText('Network Error'));
     } finally {
       setLoading(false);
     }
@@ -260,9 +262,13 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
             </div>
             <div>
               <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
-                {isEditing ? `Customize Module: ${module?.name}` : 'Register New Platform Module'}
+                {isEditing
+                  ? `${translateText('Customize Module')}: ${module?.name}`
+                  : translateText('Register New Platform Module')}
               </h3>
-              <p className="text-[11px] text-slate-500 font-medium">Dynamic catalog card configuration &amp; ecosystem routing.</p>
+              <p className="text-[11px] text-slate-500 font-medium">
+                {translateText('Dynamic catalog card configuration & ecosystem routing.')}
+              </p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
@@ -283,18 +289,22 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Module Name *</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                    {translateText('Module Name *')}
+                  </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="e.g. AI Marketing Copilot"
+                    placeholder={translateText('e.g. AI Marketing Copilot')}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Badge (Monogram)</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                    {translateText('Badge (Monogram)')}
+                  </label>
                   <input
                     type="text"
                     maxLength={4}
@@ -308,7 +318,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Slug Identifier *</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                    {translateText('Slug Identifier *')}
+                  </label>
                   <input
                     type="text"
                     required
@@ -320,7 +332,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Launch Route / URL *</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                    {translateText('Launch Route / URL *')}
+                  </label>
                   <input
                     type="text"
                     required
@@ -333,26 +347,34 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Category Domain *</label>
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                  {translateText('Category Domain *')}
+                </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-brand outline-hidden cursor-pointer"
                 >
                   {CATEGORY_PRESETS.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
+                    <option key={cat} value={cat}>
+                      {translateText(cat)}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Card Description *</label>
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                  {translateText('Card Description *')}
+                </label>
                 <textarea
                   rows={2}
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Summary of suite capabilities, POS integrations, and features displayed on Launchpad."
+                  placeholder={translateText(
+                    'Summary of suite capabilities, POS integrations, and features displayed on Launchpad.'
+                  )}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand outline-hidden resize-none"
                 />
               </div>
@@ -361,10 +383,10 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
               <div className="space-y-2 pt-1 border-t border-slate-100">
                 <div className="flex items-center justify-between">
                   <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700">
-                    Module Icon &amp; Branding Graphic
+                    {translateText('Module Icon & Branding Graphic')}
                   </label>
                   <span className="text-[10px] text-slate-400 font-medium">
-                    Upload image, select preset SVG, or use vector icon
+                    {translateText('Upload image, select preset SVG, or use vector icon')}
                   </span>
                 </div>
 
@@ -378,7 +400,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                     }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
+                    <span>{translateText('Upload Image')}</span>
                   </button>
                   <button
                     type="button"
@@ -388,7 +410,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                     }`}
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Ecosystem SVGs</span>
+                    <span>{translateText('Ecosystem SVGs')}</span>
                   </button>
                   <button
                     type="button"
@@ -398,7 +420,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Vector Icons</span>
+                    <span>{translateText('Vector Icons')}</span>
                   </button>
                 </div>
 
@@ -424,7 +446,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                         <div className="flex items-center gap-2">
                           <label className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand text-xs font-bold text-slate-700 shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition-all active:scale-98">
                             <Upload className="w-3.5 h-3.5 text-brand" />
-                            <span>Choose Image File...</span>
+                            <span>{translateText('Choose Image File...')}</span>
                             <input
                               type="file"
                               accept="image/png,image/svg+xml,image/jpeg,image/webp"
@@ -437,21 +459,25 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                               type="button"
                               onClick={() => { setLogoData(null); setLogoUrl(null); setCustomUrl(''); }}
                               className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
-                              title="Remove custom logo"
+                              title={translateText('Remove custom logo')}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
                         <p className="text-[10px] text-slate-400 font-medium">
-                          Supports SVG, PNG, WebP, JPG (Max 5MB). Live preview automatically renders on the card.
+                          {translateText(
+                            'Supports SVG, PNG, WebP, JPG (Max 5MB). Live preview automatically renders on the card.'
+                          )}
                         </p>
                       </div>
                     </div>
 
                     {/* Or enter direct URL */}
                     <div className="pt-2 border-t border-slate-200/60">
-                      <label className="block text-[10px] font-bold text-slate-500 mb-1">Or enter direct image URL / path:</label>
+                      <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                        {translateText('Or enter direct image URL / path:')}
+                      </label>
                       <input
                         type="text"
                         value={customUrl}
@@ -470,7 +496,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                 {/* Mode 2: Ecosystem SVGs Preset Selector */}
                 {iconMode === 'preset' && (
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                    <p className="text-[10px] font-bold text-slate-500">Pick an official ecosystem graphic:</p>
+                    <p className="text-[10px] font-bold text-slate-500">
+                      {translateText('Pick an official ecosystem graphic:')}
+                    </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {PRESET_MODULE_LOGOS.map((p) => {
                         const isChosen = (logoUrl === p.path) && !logoData;
@@ -528,7 +556,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
 
               {/* Color Preset Palette */}
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">Color Palette Theme</label>
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+                  {translateText('Color Palette Theme')}
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {COLOR_PRESETS.map((p) => (
                     <button
@@ -540,7 +570,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                       }`}
                     >
                       <span className={`w-2.5 h-2.5 rounded-full ${p.pill.split(' ')[0]}`} />
-                      <span>{p.name}</span>
+                      <span>{translateText(p.name)}</span>
                     </button>
                   ))}
                 </div>
@@ -555,7 +585,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                     onChange={(e) => setIsCore(e.target.checked)}
                     className="w-4 h-4 text-brand rounded border-slate-300 focus:ring-brand"
                   />
-                  <span className="text-xs font-bold text-slate-800">Core Platform Module (Enabled by default)</span>
+                  <span className="text-xs font-bold text-slate-800">
+                    {translateText('Core Platform Module (Enabled by default)')}
+                  </span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -564,7 +596,9 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                     onChange={(e) => setIsActive(e.target.checked)}
                     className="w-4 h-4 text-brand rounded border-slate-300 focus:ring-brand"
                   />
-                  <span className="text-xs font-bold text-slate-800">Active / Visible in Catalog</span>
+                  <span className="text-xs font-bold text-slate-800">
+                    {translateText('Active / Visible in Catalog')}
+                  </span>
                 </label>
               </div>
             </div>
@@ -572,15 +606,24 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
             {/* Right Column: Live Card Preview (5 cols) */}
             <div className="lg:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/90 space-y-3 sticky top-0">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Live Card Preview</span>
-                <span className="text-[10px] font-bold text-brand bg-brand-subtle px-2 py-0.5 rounded-full">Launchpad Ready</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {translateText('Live Card Preview')}
+                </span>
+                <span className="text-[10px] font-bold text-brand bg-brand-subtle px-2 py-0.5 rounded-full">
+                  {translateText('Launchpad Ready')}
+                </span>
               </div>
               <ModuleCard
-                name={name || 'Sample Module Title'}
-                category={category || 'Category Domain'}
+                name={name || translateText('Sample Module Title')}
+                category={category || translateText('Category Domain')}
                 icon={IconComp}
                 logoUrl={previewLogoUrl}
-                description={description || 'Module card description will appear here on the Launchpad.'}
+                description={
+                  description ||
+                  translateText(
+                    'Module card description will appear here on the Launchpad.'
+                  )
+                }
                 cardBg={currentTheme.card}
                 size="standard"
                 statusDot={isActive}
@@ -591,7 +634,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                       {monogram || 'MOD'}
                     </span>
                     <span className="text-xs font-extrabold text-brand flex items-center gap-1">
-                      Launch Preview &rarr;
+                      {translateText('Launch Preview')} &rarr;
                     </span>
                   </div>
                 }
@@ -607,7 +650,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
               disabled={loading}
               className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -615,7 +658,11 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-              <span>{isEditing ? 'Save Changes' : 'Register Module'}</span>
+              <span>
+                {isEditing
+                  ? translateText('Save Changes')
+                  : translateText('Register Module')}
+              </span>
             </button>
           </div>
         </form>

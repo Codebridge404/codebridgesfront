@@ -1,0 +1,291 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-11-26
+ * Task: BD-0174 - Cross-Service Queue, Cron & Failed Jobs Monitor UI
+ */
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Layers,
+  RefreshCw,
+  RotateCcw,
+  ServerCrash,
+} from 'lucide-react';
+import {
+  getQueueMonitorOverviewApi,
+  retryFailedQueueJobApi,
+  ServiceQueueMonitorNode,
+} from '@/lib/api/infrastructure';
+import { useToast, useTranslation } from '@/components/common';
+
+function statusBadgeClasses(status: string): string {
+  switch (status) {
+    case 'healthy':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    case 'degraded':
+    case 'stale':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    default:
+      return 'bg-slate-100 text-slate-600 border-slate-200';
+  }
+}
+
+export function QueueMonitorView() {
+  const { translateText } = useTranslation();
+  const toast = useToast();
+  const [services, setServices] = useState<ServiceQueueMonitorNode[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryingKey, setRetryingKey] = useState<string | null>(null);
+
+  const fetchOverview = useCallback(
+    async (isManual = false) => {
+      try {
+        if (isManual) setRefreshing(true);
+        else setLoading(true);
+        setError(null);
+
+        const res = await getQueueMonitorOverviewApi();
+        const list = res?.data?.services;
+        if (Array.isArray(list)) {
+          setServices(list);
+          if (isManual) {
+            toast.success(translateText('Queue & scheduler telemetry refreshed.'));
+          }
+        } else {
+          setServices([]);
+        }
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : translateText('Failed to load queue monitor overview.');
+        setError(msg);
+        if (isManual) toast.error(msg);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [toast]
+  );
+
+  useEffect(() => {
+    fetchOverview(false);
+  }, [fetchOverview]);
+
+  const handleRetryJob = async (serviceName: string, jobId: string) => {
+    const key = `${serviceName}:${jobId}`;
+    try {
+      setRetryingKey(key);
+      const res = await retryFailedQueueJobApi(serviceName, jobId);
+      toast.success(res?.message || `Queued retry for job ${jobId} on ${serviceName}.`);
+      await fetchOverview(false);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : `Failed to retry job ${jobId}.`);
+    } finally {
+      setRetryingKey(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {[0, 1].map((idx) => (
+          <div
+            key={idx}
+            className="h-56 rounded-3xl bg-white/60 border border-white/80 p-6 animate-pulse space-y-4"
+          >
+            <div className="h-5 w-40 bg-slate-200 rounded-lg" />
+            <div className="grid grid-cols-3 gap-3">
+              <div className="h-16 bg-slate-200/80 rounded-2xl" />
+              <div className="h-16 bg-slate-200/80 rounded-2xl" />
+              <div className="h-16 bg-slate-200/80 rounded-2xl" />
+            </div>
+            <div className="h-20 bg-slate-200/60 rounded-2xl" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3 bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+          <Layers className="w-4 h-4 text-brand" />
+          <span>{translateText('Cross-Service Queue Workers, Scheduler Heartbeats & Failed Jobs')}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => fetchOverview(true)}
+          disabled={refreshing}
+          className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>
+            {refreshing
+              ? translateText('Refreshing...')
+              : translateText('Refresh Queues')}
+          </span>
+        </button>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {services.map((svc) => (
+          <div
+            key={svc.name}
+            className="bg-white/65 backdrop-blur-2xl border border-white/85 rounded-3xl p-5 shadow-[0_6px_24px_rgba(31,38,135,0.04)] space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-black text-slate-900">{svc.name}</h3>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                      svc.reachable
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}
+                  >
+                    {svc.reachable
+                      ? translateText('Reachable')
+                      : translateText('Unreachable')}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  {translateText('Connection')}:{' '}
+                  <span className="font-bold text-slate-700">{svc.queue.connection}</span>
+                  {svc.message ? ` — ${svc.message}` : ''}
+                </p>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
+                    svc.queue.worker_status
+                  )}`}
+                >
+                  <Activity className="w-3 h-3" />
+                  {translateText('Worker')}: {translateText(svc.queue.worker_status)}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
+                    svc.scheduler.status
+                  )}`}
+                >
+                  <Clock className="w-3 h-3" />
+                  {translateText('Cron')}: {translateText(svc.scheduler.status)}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {translateText('Pending Jobs')}
+                </p>
+                <p className="text-lg font-black text-slate-900 mt-0.5">
+                  {svc.queue.pending_jobs === null ? '—' : svc.queue.pending_jobs}
+                </p>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {translateText('Failed Jobs')}
+                </p>
+                <p
+                  className={`text-lg font-black mt-0.5 ${
+                    (svc.queue.failed_jobs ?? 0) > 0 ? 'text-rose-600' : 'text-slate-900'
+                  }`}
+                >
+                  {svc.queue.failed_jobs === null ? '—' : svc.queue.failed_jobs}
+                </p>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {translateText('Last Heartbeat')}
+                </p>
+                <p className="text-[11px] font-bold text-slate-700 mt-1 truncate">
+                  {svc.scheduler.last_heartbeat_at
+                    ? new Date(svc.scheduler.last_heartbeat_at).toLocaleTimeString()
+                    : translateText('Not reported')}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <ServerCrash className="w-3.5 h-3.5 text-rose-500" />
+                <span>
+                  {translateText('Recent Failed Jobs')} ({svc.queue.recent_failed_jobs.length})
+                </span>
+              </p>
+
+              {svc.queue.recent_failed_jobs.length === 0 ? (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/60 text-xs font-semibold text-emerald-700 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    {translateText('No failed jobs recorded on')} {svc.name}.
+                  </span>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {svc.queue.recent_failed_jobs.map((job) => {
+                    const key = `${svc.name}:${job.id}`;
+                    const isRetrying = retryingKey === key;
+                    return (
+                      <div
+                        key={job.uuid || job.id}
+                        className="p-3 rounded-2xl bg-white/80 border border-slate-200/80 flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-black text-slate-900 truncate">{job.job_name}</span>
+                            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                              #{job.id} · {job.queue}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-rose-600 font-medium line-clamp-2">
+                            {job.error_summary}
+                          </p>
+                          {job.failed_at && (
+                            <p className="text-[10px] text-slate-400">
+                              Failed at {new Date(job.failed_at).toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRetryJob(svc.name, job.id)}
+                          disabled={isRetrying}
+                          className="px-2.5 py-1.5 rounded-xl bg-brand/10 hover:bg-brand text-brand hover:text-white text-[11px] font-extrabold transition-colors flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                        >
+                          <RotateCcw className={`w-3 h-3 ${isRetrying ? 'animate-spin' : ''}`} />
+                          <span>
+                            {isRetrying ? translateText('Retrying...') : translateText('Retry')}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

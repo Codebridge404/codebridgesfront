@@ -4,6 +4,7 @@ import React from 'react';
 import { SubscriptionPlan } from '@/components/finance/billing/types';
 import { AppIcons } from '@/components/ui/icons';
 import { buttonStyles, cardStyles, badgeStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common';
 
 interface SubscriptionPlansTabProps {
   plans: SubscriptionPlan[];
@@ -18,12 +19,17 @@ export function SubscriptionPlansTab({
   billingPeriod,
   onToggleBillingPeriod,
 }: SubscriptionPlansTabProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h4 className="text-sm font-black text-slate-900">Select Plan Tier</h4>
-          <p className="text-xs text-slate-400 font-medium">Upgrade anytime as your store fleet expands</p>
+          <h4 className="text-sm font-black text-slate-900">
+            {translateText('Select Plan Tier')}
+          </h4>
+          <p className="text-xs text-slate-400 font-medium">
+            {translateText('Upgrade anytime as your store fleet expands')}
+          </p>
         </div>
         <div className="flex items-center bg-slate-100 p-1 rounded-xl">
           <button
@@ -35,7 +41,7 @@ export function SubscriptionPlansTab({
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Monthly
+            {translateText('Monthly')}
           </button>
           <button
             type="button"
@@ -46,7 +52,7 @@ export function SubscriptionPlansTab({
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Annual (Save 20%)
+            {translateText('Annual (Save 20%)')}
           </button>
         </div>
       </div>
@@ -68,27 +74,35 @@ export function SubscriptionPlansTab({
                 <div className="flex items-center justify-between">
                   <h5 className="font-black text-sm text-slate-900">{p.name}</h5>
                   {isCurrent && (
-                    <span className={badgeStyles.brand}>Current</span>
+                    <span className={badgeStyles.brand}>
+                      {translateText('Current')}
+                    </span>
                   )}
                 </div>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-black text-slate-900">${price}</span>
                   <span className="text-xs font-bold text-slate-400">
-                    /{billingPeriod === 'monthly' ? 'mo' : 'yr'}
+                    /{billingPeriod === 'monthly' ? translateText('mo') : translateText('yr')}
                   </span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-600 font-medium pt-2 border-t border-slate-100">
                   <li className="flex items-center gap-1.5">
                     <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>Up to {p.maxOutlets} Outlets</span>
+                    <span>
+                      {translateText('Up to')} {p.maxOutlets} {translateText('Outlets')}
+                    </span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>Up to {p.maxStaff} Staff Accounts</span>
+                    <span>
+                      {translateText('Up to')} {p.maxStaff} {translateText('Staff Accounts')}
+                    </span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>{p.modulesIncluded.length} Integrated Modules</span>
+                    <span>
+                      {p.modulesIncluded.length} {translateText('Integrated Modules')}
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -97,7 +111,9 @@ export function SubscriptionPlansTab({
                 disabled={isCurrent}
                 className={`mt-5 w-full ${isCurrent ? 'bg-slate-100 text-slate-400 cursor-not-allowed py-2 rounded-xl text-xs font-bold' : buttonStyles.primary}`}
               >
-                {isCurrent ? 'Active Plan' : 'Switch to Plan'}
+                {isCurrent
+                  ? translateText('Active Plan')
+                  : translateText('Switch to Plan')}
               </button>
             </div>
           );

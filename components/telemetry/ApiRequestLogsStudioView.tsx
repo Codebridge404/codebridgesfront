@@ -31,8 +31,10 @@ import {
   RequestLogStats,
 } from '@/lib/api';
 import { RequestLogDetailModal } from './RequestLogDetailModal';
+import { useTranslation } from '@/components/common';
 
 export function ApiRequestLogsStudioView() {
+  const { translateText } = useTranslation();
   const [logs, setLogs] = useState<ApiRequestLogItem[]>([]);
   const [stats, setStats] = useState<RequestLogStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -133,11 +135,15 @@ export function ApiRequestLogsStudioView() {
             <Zap className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400">Total API Traffic</p>
+            <p className="text-xs font-bold text-slate-400">
+              {translateText('Total API Traffic')}
+            </p>
             <h3 className="text-xl font-black text-slate-900 mt-0.5">
               {stats?.total_requests?.toLocaleString() ?? '—'}
             </h3>
-            <p className="text-2xs text-slate-400 mt-0.5">Logged gateway requests</p>
+            <p className="text-2xs text-slate-400 mt-0.5">
+              {translateText('Logged gateway requests')}
+            </p>
           </div>
         </div>
 
@@ -146,11 +152,15 @@ export function ApiRequestLogsStudioView() {
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400">Average Latency</p>
+            <p className="text-xs font-bold text-slate-400">
+              {translateText('Average Latency')}
+            </p>
             <h3 className="text-xl font-black text-slate-900 mt-0.5 font-mono">
               {stats?.avg_duration_ms ? `${stats.avg_duration_ms} ms` : '—'}
             </h3>
-            <p className="text-2xs text-slate-400 mt-0.5">Mean execution duration</p>
+            <p className="text-2xs text-slate-400 mt-0.5">
+              {translateText('Mean execution duration')}
+            </p>
           </div>
         </div>
 
@@ -159,11 +169,15 @@ export function ApiRequestLogsStudioView() {
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400">Slow Requests (&gt;500ms)</p>
+            <p className="text-xs font-bold text-slate-400">
+              {translateText('Slow Requests (>500ms)')}
+            </p>
             <h3 className="text-xl font-black text-amber-700 mt-0.5 font-mono">
               {stats?.slow_requests_count?.toLocaleString() ?? 0}
             </h3>
-            <p className="text-2xs text-slate-400 mt-0.5">High latency bottlenecks</p>
+            <p className="text-2xs text-slate-400 mt-0.5">
+              {translateText('High latency bottlenecks')}
+            </p>
           </div>
         </div>
 
@@ -172,7 +186,9 @@ export function ApiRequestLogsStudioView() {
             <Server className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400">Error Responses (4xx/5xx)</p>
+            <p className="text-xs font-bold text-slate-400">
+              {translateText('Error Responses (4xx/5xx)')}
+            </p>
             <h3 className="text-xl font-black text-rose-700 mt-0.5 font-mono">
               {stats
                 ? ((stats.status_distribution['4xx'] || 0) + (stats.status_distribution['5xx'] || 0)).toLocaleString()
@@ -184,8 +200,8 @@ export function ApiRequestLogsStudioView() {
                     (((stats.status_distribution['4xx'] || 0) + (stats.status_distribution['5xx'] || 0)) /
                       stats.total_requests) *
                     100
-                  ).toFixed(1)}% error rate`
-                : 'Zero errors logged'}
+                  ).toFixed(1)}% ${translateText('error rate')}`
+                : translateText('Zero errors logged')}
             </p>
           </div>
         </div>
@@ -204,7 +220,9 @@ export function ApiRequestLogsStudioView() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search by endpoint path, client IP, request ID, or error message..."
+              placeholder={translateText(
+                'Search by endpoint path, client IP, request ID, or error message...'
+              )}
               className="w-full pl-9.5 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all outline-hidden font-medium text-slate-800"
             />
           </div>
@@ -212,7 +230,7 @@ export function ApiRequestLogsStudioView() {
           {/* Min Latency Dropdown */}
           <div className="flex items-center gap-2">
             <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider shrink-0">
-              Min Latency:
+              {translateText('Min Latency')}:
             </span>
             <select
               value={minDurationMs}
@@ -222,11 +240,11 @@ export function ApiRequestLogsStudioView() {
               }}
               className="px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:bg-white text-slate-700 font-semibold cursor-pointer outline-hidden"
             >
-              <option value="0">All Latencies</option>
+              <option value="0">{translateText('All Latencies')}</option>
               <option value="100">&gt; 100 ms</option>
               <option value="250">&gt; 250 ms</option>
-              <option value="500">&gt; 500 ms (Slow)</option>
-              <option value="1000">&gt; 1,000 ms (Critical)</option>
+              <option value="500">{translateText('> 500 ms (Slow)')}</option>
+              <option value="1000">{translateText('> 1,000 ms (Critical)')}</option>
             </select>
 
             <button
@@ -235,7 +253,7 @@ export function ApiRequestLogsStudioView() {
                 fetchLogs();
               }}
               className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
-              title="Refresh telemetry"
+              title={translateText('Refresh telemetry')}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -246,7 +264,7 @@ export function ApiRequestLogsStudioView() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider mr-1">
-              Method:
+              {translateText('Method')}:
             </span>
             {['ALL', 'GET', 'POST', 'PUT', 'DELETE'].map((m) => (
               <button
@@ -269,7 +287,7 @@ export function ApiRequestLogsStudioView() {
 
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider mr-1">
-              Status:
+              {translateText('Status')}:
             </span>
             {[
               { label: 'ALL', val: 'ALL' },
@@ -290,7 +308,7 @@ export function ApiRequestLogsStudioView() {
                     : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
                 }`}
               >
-                {s.label}
+                {translateText(s.label)}
               </button>
             ))}
           </div>
@@ -303,12 +321,12 @@ export function ApiRequestLogsStudioView() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 bg-slate-50/60 text-2xs font-bold uppercase tracking-wider text-slate-400">
-                <th className="py-3 px-4">Method & Status</th>
-                <th className="py-3 px-4">Endpoint Path</th>
-                <th className="py-3 px-4">Duration</th>
-                <th className="py-3 px-4">Caller / IP</th>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-4">{translateText('Method & Status')}</th>
+                <th className="py-3 px-4">{translateText('Endpoint Path')}</th>
+                <th className="py-3 px-4">{translateText('Duration')}</th>
+                <th className="py-3 px-4">{translateText('Caller / IP')}</th>
+                <th className="py-3 px-4">{translateText('Timestamp')}</th>
+                <th className="py-3 px-4 text-right">{translateText('Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
@@ -339,15 +357,19 @@ export function ApiRequestLogsStudioView() {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
                     <Terminal className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                    <p className="font-bold text-slate-600">No request logs match your filters</p>
+                    <p className="font-bold text-slate-600">
+                      {translateText('No request logs match your filters')}
+                    </p>
                     <p className="text-2xs text-slate-400 mt-1">
-                      Try clearing search parameters or adjusting status code filters.
+                      {translateText(
+                        'Try clearing search parameters or adjusting status code filters.'
+                      )}
                     </p>
                     <button
                       onClick={handleResetFilters}
                       className="mt-3 px-3.5 py-1.5 rounded-xl text-2xs font-bold bg-brand text-white shadow-xs hover:bg-brand/90 transition-all cursor-pointer"
                     >
-                      Reset All Filters
+                      {translateText('Reset All Filters')}
                     </button>
                   </td>
                 </tr>
@@ -432,7 +454,7 @@ export function ApiRequestLogsStudioView() {
                             setSelectedLog(log);
                           }}
                           className="p-1.5 text-slate-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-all"
-                          title="Inspect Request"
+                          title={translateText('Inspect Request')}
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -449,8 +471,10 @@ export function ApiRequestLogsStudioView() {
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-3 border-t border-slate-100 bg-slate-50/50 text-xs">
             <span className="text-slate-500">
-              Showing page <strong className="text-slate-800">{page}</strong> of{' '}
-              <strong className="text-slate-800">{totalPages}</strong> ({totalCount} total logs)
+              {translateText('Showing page')}{' '}
+              <strong className="text-slate-800">{page}</strong> {translateText('of')}{' '}
+              <strong className="text-slate-800">{totalPages}</strong> ({totalCount}{' '}
+              {translateText('total logs')})
             </span>
 
             <div className="flex items-center gap-1.5">

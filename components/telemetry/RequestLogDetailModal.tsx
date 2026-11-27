@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { ApiRequestLogItem } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface RequestLogDetailModalProps {
   log: ApiRequestLogItem | null;
@@ -35,6 +36,7 @@ export function RequestLogDetailModal({
   isOpen,
   onClose,
 }: RequestLogDetailModalProps) {
+  const { translateText } = useTranslation();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'payload' | 'params' | 'metadata'>('payload');
 
@@ -111,7 +113,9 @@ export function RequestLogDetailModal({
             <div className="flex items-center gap-2">
               <Clock className={`w-4 h-4 ${isSlow ? 'text-amber-500' : 'text-slate-400'}`} />
               <div>
-                <p className="text-2xs text-slate-400 font-medium">Latency</p>
+                <p className="text-2xs text-slate-400 font-medium">
+                  {translateText('Latency')}
+                </p>
                 <p className={`font-mono font-bold ${isSlow ? 'text-amber-600' : 'text-slate-800'}`}>
                   {log.duration_ms} ms {isSlow && '⚠️'}
                 </p>
@@ -121,7 +125,9 @@ export function RequestLogDetailModal({
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-slate-400" />
               <div>
-                <p className="text-2xs text-slate-400 font-medium">IP Address</p>
+                <p className="text-2xs text-slate-400 font-medium">
+                  {translateText('IP Address')}
+                </p>
                 <p className="font-mono font-semibold text-slate-800 truncate">
                   {log.ip_address}
                 </p>
@@ -131,7 +137,9 @@ export function RequestLogDetailModal({
             <div className="flex items-center gap-2">
               <Server className="w-4 h-4 text-slate-400" />
               <div>
-                <p className="text-2xs text-slate-400 font-medium">Service / Env</p>
+                <p className="text-2xs text-slate-400 font-medium">
+                  {translateText('Service / Env')}
+                </p>
                 <p className="font-semibold text-slate-800 truncate">
                   {log.service_name || 'auth-service'} ({log.environment || 'local'})
                 </p>
@@ -141,9 +149,11 @@ export function RequestLogDetailModal({
             <div className="flex items-center gap-2">
               <Terminal className="w-4 h-4 text-slate-400" />
               <div>
-                <p className="text-2xs text-slate-400 font-medium">User / Client</p>
+                <p className="text-2xs text-slate-400 font-medium">
+                  {translateText('User / Client')}
+                </p>
                 <p className="font-semibold text-slate-800 truncate">
-                  {log.user_name || (log.user_id ? `User #${log.user_id}` : 'Anonymous / Guest')}
+                  {log.user_name || (log.user_id ? `User #${log.user_id}` : translateText('Anonymous / Guest'))}
                 </p>
               </div>
             </div>
@@ -172,7 +182,7 @@ export function RequestLogDetailModal({
               }`}
             >
               <Code2 className="w-4 h-4" />
-              Request Payload / Body
+              {translateText('Request Payload / Body')}
             </button>
             <button
               onClick={() => setActiveTab('params')}
@@ -183,7 +193,7 @@ export function RequestLogDetailModal({
               }`}
             >
               <Layers className="w-4 h-4" />
-              Query & Route Parameters
+              {translateText('Query & Route Parameters')}
             </button>
             <button
               onClick={() => setActiveTab('metadata')}
@@ -194,7 +204,7 @@ export function RequestLogDetailModal({
               }`}
             >
               <Terminal className="w-4 h-4" />
-              Forensic Metadata
+              {translateText('Forensic Metadata')}
             </button>
           </div>
 
@@ -204,7 +214,7 @@ export function RequestLogDetailModal({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-2xs font-bold uppercase tracking-wider text-slate-400">
-                    Sanitized Request Body
+                    {translateText('Sanitized Request Body')}
                   </span>
                   {log.request_data && (
                     <button
@@ -216,12 +226,12 @@ export function RequestLogDetailModal({
                       {copiedKey === 'body' ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          Copied
+                          {translateText('Copied')}
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          Copy JSON
+                          {translateText('Copy JSON')}
                         </>
                       )}
                     </button>
@@ -233,7 +243,9 @@ export function RequestLogDetailModal({
                   </pre>
                 ) : (
                   <div className="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-400">
-                    No body payload recorded for this request (GET or empty payload).
+                    {translateText(
+                      'No body payload recorded for this request (GET or empty payload).'
+                    )}
                   </div>
                 )}
               </div>
@@ -243,27 +255,31 @@ export function RequestLogDetailModal({
               <div className="space-y-4">
                 <div>
                   <span className="text-2xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                    Query Parameters
+                    {translateText('Query Parameters')}
                   </span>
                   {log.query_params && Object.keys(log.query_params).length > 0 ? (
                     <pre className="p-4 rounded-2xl bg-slate-900 text-slate-100 font-mono text-2xs overflow-x-auto">
                       {JSON.stringify(log.query_params, null, 2)}
                     </pre>
                   ) : (
-                    <p className="text-xs text-slate-400 italic">No query parameters.</p>
+                    <p className="text-xs text-slate-400 italic">
+                      {translateText('No query parameters.')}
+                    </p>
                   )}
                 </div>
 
                 <div>
                   <span className="text-2xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                    Route Parameters
+                    {translateText('Route Parameters')}
                   </span>
                   {log.route_params && Object.keys(log.route_params).length > 0 ? (
                     <pre className="p-4 rounded-2xl bg-slate-900 text-slate-100 font-mono text-2xs overflow-x-auto">
                       {JSON.stringify(log.route_params, null, 2)}
                     </pre>
                   ) : (
-                    <p className="text-xs text-slate-400 italic">No route parameters.</p>
+                    <p className="text-xs text-slate-400 italic">
+                      {translateText('No route parameters.')}
+                    </p>
                   )}
                 </div>
               </div>
@@ -273,38 +289,40 @@ export function RequestLogDetailModal({
               <div className="space-y-3">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Request ID:</span>
+                    <span className="text-slate-400">{translateText('Request ID')}:</span>
                     <span className="font-mono text-slate-800 font-bold select-all">
                       {log.request_id}
                     </span>
                   </div>
                   {log.trace_id && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Trace ID:</span>
+                      <span className="text-slate-400">{translateText('Trace ID')}:</span>
                       <span className="font-mono text-slate-800 select-all">{log.trace_id}</span>
                     </div>
                   )}
                   {log.span_id && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Span ID:</span>
+                      <span className="text-slate-400">{translateText('Span ID')}:</span>
                       <span className="font-mono text-slate-800 select-all">{log.span_id}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Timestamp:</span>
+                    <span className="text-slate-400">{translateText('Timestamp')}:</span>
                     <span className="text-slate-800">
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
                   {log.tenant_id && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Tenant ID:</span>
+                      <span className="text-slate-400">{translateText('Tenant ID')}:</span>
                       <span className="font-mono text-slate-800">Tenant #{log.tenant_id}</span>
                     </div>
                   )}
                   {log.user_agent && (
                     <div className="pt-2 border-t border-slate-200">
-                      <span className="text-slate-400 block mb-1">User Agent:</span>
+                      <span className="text-slate-400 block mb-1">
+                        {translateText('User Agent')}:
+                      </span>
                       <p className="font-mono text-2xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200 break-all">
                         {log.user_agent}
                       </p>
@@ -321,7 +339,7 @@ export function RequestLogDetailModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 transition-all cursor-pointer"
             >
-              Close Inspector
+              {translateText('Close Inspector')}
             </button>
           </div>
         </motion.div>

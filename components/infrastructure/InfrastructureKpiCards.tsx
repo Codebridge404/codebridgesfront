@@ -4,6 +4,7 @@ import React from 'react';
 import { CheckCircle2, ShieldCheck, Zap, Server, Database } from 'lucide-react';
 import { ServiceStatus } from './types';
 import { TelemetryData } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface InfrastructureKpiCardsProps {
   services: ServiceStatus[];
@@ -18,6 +19,7 @@ export function InfrastructureKpiCards({
   avgLatency,
   telemetry,
 }: InfrastructureKpiCardsProps) {
+  const { translateText } = useTranslation();
   const healthPct = services.length > 0 ? Math.round((totalHealthy / services.length) * 100) : 100;
   const authDb = telemetry?.authDb;
   const opsDb = telemetry?.operationsDb;
@@ -34,14 +36,19 @@ export function InfrastructureKpiCards({
       <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-emerald-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
         <div className="space-y-0.5 min-w-0 pr-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            Cluster Node Health
+            {translateText('Cluster Node Health')}
           </p>
           <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {totalHealthy} <span className="text-xs font-semibold text-slate-400">/ {services.length} Nodes</span>
+            {totalHealthy}{' '}
+            <span className="text-xs font-semibold text-slate-400">
+              / {services.length} {translateText('Nodes')}
+            </span>
           </p>
           <p className="text-[11px] font-bold text-emerald-600 truncate flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-            <span>{healthPct}% nodes operational</span>
+            <span>
+              {healthPct}% {translateText('nodes operational')}
+            </span>
           </p>
         </div>
         <div className="w-9 h-9 rounded-xl bg-emerald-50/70 border border-emerald-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-emerald-600 group-hover:scale-105 transition-all shadow-2xs">
@@ -53,14 +60,17 @@ export function InfrastructureKpiCards({
       <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
         <div className="space-y-0.5 min-w-0 pr-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            Avg Cluster Latency
+            {translateText('Avg Cluster Latency')}
           </p>
           <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {avgLatency} <span className="text-xs font-semibold text-slate-400">ms round-trip</span>
+            {avgLatency}{' '}
+            <span className="text-xs font-semibold text-slate-400">
+              {translateText('ms round-trip')}
+            </span>
           </p>
           <p className="text-[11px] font-bold text-indigo-600 truncate flex items-center gap-1">
             <Zap className="w-3 h-3 text-indigo-500 shrink-0" />
-            <span>Auth &amp; Ops micro-tier</span>
+            <span>{translateText('Auth & Ops micro-tier')}</span>
           </p>
         </div>
         <div className="w-9 h-9 rounded-xl bg-brand-subtle border border-brand/20 backdrop-blur-md flex items-center justify-center shrink-0 text-brand group-hover:scale-105 transition-all shadow-2xs">
@@ -72,14 +82,17 @@ export function InfrastructureKpiCards({
       <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-teal-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
         <div className="space-y-0.5 min-w-0 pr-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            Container Mesh Fleet
+            {translateText('Container Mesh Fleet')}
           </p>
           <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {services.length} <span className="text-xs font-semibold text-slate-400">Services Active</span>
+            {services.length}{' '}
+            <span className="text-xs font-semibold text-slate-400">
+              {translateText('Services Active')}
+            </span>
           </p>
           <p className="text-[11px] font-bold text-teal-600 truncate flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-teal-500 shrink-0" />
-            <span>Dual Engines &amp; Caches</span>
+            <span>{translateText('Dual Engines & Caches')}</span>
           </p>
         </div>
         <div className="w-9 h-9 rounded-xl bg-teal-50/70 border border-teal-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-teal-600 group-hover:scale-105 transition-all shadow-2xs">
@@ -91,14 +104,19 @@ export function InfrastructureKpiCards({
       <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-blue-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
         <div className="space-y-0.5 min-w-0 pr-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            Dual MySQL Storage
+            {translateText('Dual MySQL Storage')}
           </p>
           <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {totalDbSize} <span className="text-xs font-semibold text-slate-400">MB · {totalTables} tables</span>
+            {totalDbSize}{' '}
+            <span className="text-xs font-semibold text-slate-400">
+              MB · {totalTables} {translateText('tables')}
+            </span>
           </p>
           <p className="text-[11px] font-bold text-blue-600 truncate flex items-center gap-1">
             <Database className="w-3 h-3 text-blue-500 shrink-0" />
-            <span>{totalThreads} combined connection threads</span>
+            <span>
+              {totalThreads} {translateText('combined connection threads')}
+            </span>
           </p>
         </div>
         <div className="w-9 h-9 rounded-xl bg-blue-50/70 border border-blue-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-blue-600 group-hover:scale-105 transition-all shadow-2xs">

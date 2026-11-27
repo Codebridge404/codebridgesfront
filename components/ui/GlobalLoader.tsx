@@ -3,6 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export type LoaderVariant = 'fullscreen' | 'embedded' | 'bar' | 'spinner';
 
@@ -31,6 +32,7 @@ export function GlobalLoader({
   className = '',
   showLogo = true,
 }: GlobalLoaderProps) {
+  const { translateText } = useTranslation();
   // 1. Top Slim Indeterminate Progress Bar
   if (variant === 'bar') {
     return (
@@ -183,12 +185,12 @@ export function GlobalLoader({
         </div>
 
         <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
-          {text}
+          {translateText(text)}
         </h3>
 
         {subtitle && (
           <p className="text-xs text-slate-500 font-medium mt-1.5 leading-relaxed">
-            {subtitle}
+            {translateText(subtitle)}
           </p>
         )}
 

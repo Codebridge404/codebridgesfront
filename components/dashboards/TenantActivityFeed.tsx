@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { AuditActivity } from './useSuperAdminDashboard';
+import { useTranslation } from '@/components/common';
 
 interface TenantActivityFeedProps {
   auditLogs: AuditActivity[];
@@ -20,6 +21,7 @@ interface TenantActivityFeedProps {
 }
 
 export function TenantActivityFeed({ auditLogs, isLoading = false }: TenantActivityFeedProps) {
+  const { translateText } = useTranslation();
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] animate-pulse h-80 space-y-4">
@@ -46,15 +48,19 @@ export function TenantActivityFeed({ auditLogs, isLoading = false }: TenantActiv
               <Activity className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm text-slate-900">Live Audit & Activity Stream</h3>
-              <p className="text-xs text-slate-500 font-medium">Immutable audit trail from the core platform engine</p>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {translateText('Live Audit & Activity Stream')}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                {translateText('Immutable audit trail from the core platform engine')}
+              </p>
             </div>
           </div>
           <Link
             href="/super-admin/security/audit-logs"
             className="text-xs font-extrabold text-brand hover:text-brand-hover transition-colors"
           >
-            Audit Logs →
+            {translateText('Audit Logs')} →
           </Link>
         </div>
 
@@ -63,9 +69,13 @@ export function TenantActivityFeed({ auditLogs, isLoading = false }: TenantActiv
             <div className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-400">
               <ShieldCheck className="w-5 h-5 text-emerald-500" />
             </div>
-            <p className="text-xs font-bold text-slate-700">No Recent Audit Events</p>
+            <p className="text-xs font-bold text-slate-700">
+              {translateText('No Recent Audit Events')}
+            </p>
             <p className="text-[11px] text-slate-400 max-w-[220px]">
-              System actions, mutations, and supervisor authorizations will stream here live.
+              {translateText(
+                'System actions, mutations, and supervisor authorizations will stream here live.'
+              )}
             </p>
           </div>
         ) : (
@@ -85,7 +95,8 @@ export function TenantActivityFeed({ auditLogs, isLoading = false }: TenantActiv
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 truncate leading-relaxed">
-                    By <strong className="text-slate-700 font-semibold">{act.userName}</strong> ({act.ipAddress})
+                    {translateText('By')}{' '}
+                    <strong className="text-slate-700 font-semibold">{act.userName}</strong> ({act.ipAddress})
                   </p>
                   <div className="pt-0.5 flex items-center gap-1.5">
                     <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-[9px] uppercase tracking-wide">
@@ -102,9 +113,11 @@ export function TenantActivityFeed({ auditLogs, isLoading = false }: TenantActiv
       <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          Real-time Audit Logger Active
+          {translateText('Real-time Audit Logger Active')}
         </span>
-        <span className="font-mono text-[10px]">100% Immutable</span>
+        <span className="font-mono text-[10px]">
+          {translateText('100% Immutable')}
+        </span>
       </div>
     </div>
   );

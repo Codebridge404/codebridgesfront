@@ -9,8 +9,10 @@ import {
   InvoicesArCard,
   BillsApCard,
 } from '@/components/accounting/dashboard';
+import { useTranslation } from '@/components/common';
 
 export function AccountingDashboard() {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-3 w-full font-sans pb-6 text-slate-900">
       {/* 1. Header Banner */}
@@ -18,13 +20,15 @@ export function AccountingDashboard() {
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
             <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
-            <span>General Ledger &amp; Financial Accounting</span>
+            <span>{translateText('General Ledger & Financial Accounting')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Accounting &amp; Financial Operations
+            {translateText('Accounting & Financial Operations')}
           </h1>
           <p className="text-xs sm:text-sm text-emerald-100 font-medium leading-relaxed max-w-2xl">
-            Double-entry general ledger, Accounts Receivable (AR), Accounts Payable (AP), bank reconciliations, and P&amp;L statements.
+            {translateText(
+              'Double-entry general ledger, Accounts Receivable (AR), Accounts Payable (AP), bank reconciliations, and P&L statements.'
+            )}
           </p>
         </div>
 
@@ -34,14 +38,14 @@ export function AccountingDashboard() {
             className="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-emerald-50 transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-brand" />
-            <span>Record Expense</span>
+            <span>{translateText('Record Expense')}</span>
           </Link>
           <Link
             href="/super-admin/finance/income"
             className="px-4 py-2.5 rounded-xl bg-emerald-600/60 hover:bg-emerald-600 border border-emerald-400 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Record Income</span>
+            <span>{translateText('Record Income')}</span>
           </Link>
         </div>
       </div>

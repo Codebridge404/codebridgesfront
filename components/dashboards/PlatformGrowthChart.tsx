@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BarChart3, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { GrowthPoint } from './useSuperAdminDashboard';
+import { useTranslation } from '@/components/common';
 
 interface PlatformGrowthChartProps {
   growthData: GrowthPoint[];
@@ -11,6 +12,7 @@ interface PlatformGrowthChartProps {
 }
 
 export function PlatformGrowthChart({ growthData, isLoading = false }: PlatformGrowthChartProps) {
+  const { translateText } = useTranslation();
   const [metric, setMetric] = useState<'mrr' | 'orgs' | 'signups'>('mrr');
 
   if (isLoading) {
@@ -37,8 +39,12 @@ export function PlatformGrowthChart({ growthData, isLoading = false }: PlatformG
               <BarChart3 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm text-slate-900">Platform Trajectory & Growth Cohorts</h3>
-              <p className="text-xs text-slate-500 font-medium">Monthly trajectory aggregated from live tenant registrations</p>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {translateText('Platform Trajectory & Growth Cohorts')}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                {translateText('Monthly trajectory aggregated from live tenant registrations')}
+              </p>
             </div>
           </div>
         </div>
@@ -65,7 +71,7 @@ export function PlatformGrowthChart({ growthData, isLoading = false }: PlatformG
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Organizations
+            {translateText('Organizations')}
           </button>
           <button
             type="button"
@@ -76,7 +82,7 @@ export function PlatformGrowthChart({ growthData, isLoading = false }: PlatformG
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            New Signups
+            {translateText('New Signups')}
           </button>
         </div>
       </div>

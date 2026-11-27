@@ -7,6 +7,7 @@ import { TicketsTab } from './TicketsTab';
 import { AnnouncementsTab } from './AnnouncementsTab';
 import { TicketReplyModal } from './TicketReplyModal';
 import { CreateAnnouncementModal } from './CreateAnnouncementModal';
+import { useTranslation } from '@/components/common';
 import {
   getSupportTicketsApi,
   updateSupportTicketApi,
@@ -17,6 +18,7 @@ import {
 } from '@/lib/api';
 
 export function SuperAdminSupportView() {
+  const { translateText } = useTranslation();
   const [activeTab, setActiveTab] = useState<'tickets' | 'announcements'>('tickets');
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [stats, setStats] = useState<SupportStats | null>(null);
@@ -118,14 +120,16 @@ export function SuperAdminSupportView() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                Global Support Desk &amp; Maintenance Broadcasts
+                {translateText('Global Support Desk & Maintenance Broadcasts')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand text-[10px] font-extrabold border border-brand/20 uppercase">
-                Platform Operations
+                {translateText('Platform Operations')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Respond to cross-tenant issues, provide support resolutions, and publish system maintenance announcements.
+              {translateText(
+                'Respond to cross-tenant issues, provide support resolutions, and publish system maintenance announcements.'
+              )}
             </p>
           </div>
         </div>
@@ -141,7 +145,7 @@ export function SuperAdminSupportView() {
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span>Merchant Tickets</span>
+              <span>{translateText('Merchant Tickets')}</span>
             </button>
             <button
               type="button"
@@ -151,7 +155,7 @@ export function SuperAdminSupportView() {
               }`}
             >
               <Megaphone className="w-3.5 h-3.5" />
-              <span>Announcements</span>
+              <span>{translateText('Announcements')}</span>
             </button>
           </div>
 
@@ -162,7 +166,7 @@ export function SuperAdminSupportView() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search tickets..."
+                placeholder={translateText('Search tickets...')}
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand text-slate-900 placeholder:text-slate-400"
               />
             </div>
