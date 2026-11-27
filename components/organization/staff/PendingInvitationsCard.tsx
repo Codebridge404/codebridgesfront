@@ -13,7 +13,7 @@ import {
   resendInvitationApi,
   revokeInvitationApi,
 } from '@/lib/api/auth';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 interface InvitationItem {
   id: number;
@@ -28,6 +28,7 @@ interface InvitationItem {
 }
 
 export function PendingInvitationsCard() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [invitations, setInvitations] = useState<InvitationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,10 +56,10 @@ export function PendingInvitationsCard() {
     try {
       setBusyId(inv.id);
       await resendInvitationApi(inv.id);
-      toast.success(`Invitation email resent to ${inv.email}.`);
+      toast.success(`${translateText('Invitation email resent to')} ${inv.email}.`);
       await loadInvitations();
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to resend invitation.');
+      toast.error(err?.message || translateText('Failed to resend invitation.'));
     } finally {
       setBusyId(null);
     }
@@ -68,10 +69,10 @@ export function PendingInvitationsCard() {
     try {
       setBusyId(inv.id);
       await revokeInvitationApi(inv.id);
-      toast.success(`Invitation for ${inv.email} revoked.`);
+      toast.success(`${translateText('Invitation for')} ${inv.email} ${translateText('revoked.')}`);
       setInvitations((prev) => prev.filter((item) => item.id !== inv.id));
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to revoke invitation.');
+      toast.error(err?.message || translateText('Failed to revoke invitation.'));
     } finally {
       setBusyId(null);
     }
@@ -90,10 +91,10 @@ export function PendingInvitationsCard() {
           </div>
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">
-              Pending Staff Invitations ({invitations.length})
+              {translateText('Pending Staff Invitations')} ({invitations.length})
             </h3>
             <p className="text-[11px] text-slate-500 font-medium">
-              Track unaccepted workspace invites, resend onboarding links, or revoke expired tokens.
+              {translateText('Track unaccepted workspace invites, resend onboarding links, or revoke expired tokens.')}
             </p>
           </div>
         </div>
@@ -102,7 +103,7 @@ export function PendingInvitationsCard() {
           onClick={loadInvitations}
           disabled={loading}
           className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
-          title="Refresh invitations"
+          title={translateText('Refresh invitations')}
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -111,7 +112,7 @@ export function PendingInvitationsCard() {
       <div className="divide-y divide-slate-100">
         {invitations.map((inv) => {
           const isExpired = inv.expires_at ? new Date(inv.expires_at) < new Date() : false;
-          const roleLabel = inv.role_record?.name || inv.role || 'Staff';
+          const roleLabel = inv.role_record?.name || inv.role || translateText('Staff');
           return (
             <div key={inv.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5 min-w-0">
@@ -122,21 +123,21 @@ export function PendingInvitationsCard() {
                   </span>
                   {inv.accepted_at ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <CheckCircle2 className="w-3 h-3" /> Accepted
+                      <CheckCircle2 className="w-3 h-3" /> {translateText('Accepted')}
                     </span>
                   ) : isExpired ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      <XCircle className="w-3 h-3" /> Expired
+                      <XCircle className="w-3 h-3" /> {translateText('Expired')}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                      <Clock className="w-3 h-3" /> Pending
+                      <Clock className="w-3 h-3" /> {translateText('Pending')}
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  {inv.outlet?.name ? `Outlet: ${inv.outlet.name} · ` : ''}
-                  {inv.expires_at ? `Expires ${new Date(inv.expires_at).toLocaleDateString()}` : ''}
+                  {inv.outlet?.name ? `${translateText('Outlet')}: ${inv.outlet.name} · ` : ''}
+                  {inv.expires_at ? `${translateText('Expires')} ${new Date(inv.expires_at).toLocaleDateString()}` : ''}
                 </p>
               </div>
 
@@ -149,7 +150,7 @@ export function PendingInvitationsCard() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand/10 hover:bg-brand/20 text-brand font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-3 h-3" />
-                    <span>Resend</span>
+                    <span>{translateText('Resend')}</span>
                   </button>
                   <button
                     type="button"
@@ -158,7 +159,7 @@ export function PendingInvitationsCard() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="w-3 h-3" />
-                    <span>Revoke</span>
+                    <span>{translateText('Revoke')}</span>
                   </button>
                 </div>
               )}

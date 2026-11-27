@@ -28,6 +28,7 @@ import {
   updateNotificationProviderApi,
 } from '@/lib/api/notificationProviders';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CreateNotificationProviderModalProps {
   isOpen: boolean;
@@ -96,6 +97,7 @@ export function CreateNotificationProviderModal({
   providerToEdit,
   isSuperAdmin = false,
 }: CreateNotificationProviderModalProps) {
+  const { translateText } = useTranslation();
   const isEditing = Boolean(providerToEdit);
 
   const [name, setName] = useState('');
@@ -276,10 +278,10 @@ export function CreateNotificationProviderModal({
             </div>
             <div>
               <h3 className="text-base font-black text-slate-900">
-                {isEditing ? 'Configure Notification Provider' : 'Connect Notification Provider'}
+                {isEditing ? translateText('Configure Notification Provider') : translateText('Connect Notification Provider')}
               </h3>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Register encrypted dispatch channels for system alerts, receipts, and security events.
+                {translateText('Register encrypted dispatch channels for system alerts, receipts, and security events.')}
               </p>
             </div>
           </div>
@@ -298,7 +300,7 @@ export function CreateNotificationProviderModal({
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-3 text-rose-700 text-xs">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Validation Error</p>
+                <p className="font-bold">{translateText('Validation Error')}</p>
                 <p className="mt-0.5 opacity-90">{error}</p>
               </div>
             </div>
@@ -307,7 +309,7 @@ export function CreateNotificationProviderModal({
           {/* Channel Selector */}
           <div>
             <label className="block text-xs font-black text-slate-700 mb-2">
-              Notification Channel
+              {translateText('Notification Channel')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CHANNELS.map((ch) => {
@@ -330,7 +332,7 @@ export function CreateNotificationProviderModal({
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-black text-slate-900">{ch.name}</p>
+                      <p className="text-xs font-black text-slate-900">{translateText(ch.name)}</p>
                       <p className="text-[10px] text-slate-400 font-medium capitalize">
                         {ch.defaultProvider}
                       </p>
@@ -345,21 +347,21 @@ export function CreateNotificationProviderModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-black text-slate-700 mb-1.5">
-                Provider Name / Identifier *
+                {translateText('Provider Name / Identifier *')}
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Operations Telegram Bot"
+                placeholder={translateText('e.g. Operations Telegram Bot')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
 
             <div>
               <label className="block text-xs font-black text-slate-700 mb-1.5">
-                Target Environment
+                {translateText('Target Environment')}
               </label>
               <select
                 value={environment}
@@ -368,7 +370,7 @@ export function CreateNotificationProviderModal({
               >
                 {ENVIRONMENTS.map((env) => (
                   <option key={env.id} value={env.id}>
-                    {env.label}
+                    {translateText(env.label)}
                   </option>
                 ))}
               </select>
@@ -379,13 +381,13 @@ export function CreateNotificationProviderModal({
           {isSuperAdmin && (
             <div>
               <label className="block text-xs font-black text-slate-700 mb-1.5">
-                Tenant Scoping (Super Admin Global or Tenant ID)
+                {translateText('Tenant Scoping (Super Admin Global or Tenant ID)')}
               </label>
               <input
                 type="text"
                 value={tenantId}
                 onChange={(e) => setTenantId(e.target.value)}
-                placeholder="Leave blank for platform-global dispatcher"
+                placeholder={translateText('Leave blank for platform-global dispatcher')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
@@ -395,12 +397,12 @@ export function CreateNotificationProviderModal({
           <div className="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
             <div className="flex items-center gap-2 text-xs font-black text-slate-800">
               <Shield className="w-4 h-4 text-brand" />
-              <span>AES-256 Encrypted Channel Credentials</span>
+              <span>{translateText('AES-256 Encrypted Channel Credentials')}</span>
             </div>
 
             {isEditing && (
               <p className="text-[11px] text-amber-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200 font-medium">
-                Credentials are encrypted. Leave fields blank to keep existing configured keys.
+                {translateText('Credentials are encrypted. Leave fields blank to keep existing configured keys.')}
               </p>
             )}
 
@@ -408,7 +410,7 @@ export function CreateNotificationProviderModal({
               <div className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Telegram Bot Token *
+                    {translateText('Telegram Bot Token *')}
                   </label>
                   <input
                     type="password"
@@ -421,7 +423,7 @@ export function CreateNotificationProviderModal({
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Default Chat ID or Channel Username *
+                    {translateText('Default Chat ID or Channel Username *')}
                   </label>
                   <input
                     type="text"
@@ -440,7 +442,7 @@ export function CreateNotificationProviderModal({
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      SMTP Host *
+                      {translateText('SMTP Host *')}
                     </label>
                     <input
                       type="text"
@@ -452,7 +454,7 @@ export function CreateNotificationProviderModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Port</label>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">{translateText('Port')}</label>
                     <input
                       type="text"
                       value={smtpPort}
@@ -466,7 +468,7 @@ export function CreateNotificationProviderModal({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Username / API User
+                      {translateText('Username / API User')}
                     </label>
                     <input
                       type="text"
@@ -478,7 +480,7 @@ export function CreateNotificationProviderModal({
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Password / Secret
+                      {translateText('Password / Secret')}
                     </label>
                     <input
                       type="password"
@@ -493,7 +495,7 @@ export function CreateNotificationProviderModal({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      From Address *
+                      {translateText('From Address *')}
                     </label>
                     <input
                       type="email"
@@ -506,7 +508,7 @@ export function CreateNotificationProviderModal({
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      From Name
+                      {translateText('From Name')}
                     </label>
                     <input
                       type="text"
@@ -524,7 +526,7 @@ export function CreateNotificationProviderModal({
               <div className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Webhook Destination URL *
+                    {translateText('Webhook Destination URL *')}
                   </label>
                   <input
                     type="url"
@@ -538,7 +540,7 @@ export function CreateNotificationProviderModal({
                 {channel === 'webhook' && (
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Shared Secret Signature Token
+                      {translateText('Shared Secret Signature Token')}
                     </label>
                     <input
                       type="password"
@@ -557,7 +559,7 @@ export function CreateNotificationProviderModal({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      API Key *
+                      {translateText('API Key *')}
                     </label>
                     <input
                       type="password"
@@ -570,7 +572,7 @@ export function CreateNotificationProviderModal({
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      API Secret
+                      {translateText('API Secret')}
                     </label>
                     <input
                       type="password"
@@ -583,7 +585,7 @@ export function CreateNotificationProviderModal({
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Sender ID (Alphanumeric Mask)
+                    {translateText('Sender ID (Alphanumeric Mask)')}
                   </label>
                   <input
                     type="text"
@@ -607,7 +609,7 @@ export function CreateNotificationProviderModal({
               className="w-4 h-4 rounded-sm border-slate-300 text-brand focus:ring-brand/20 cursor-pointer"
             />
             <label htmlFor="is_enabled_toggle" className="text-xs font-bold text-slate-700 cursor-pointer">
-              Enable provider immediately for real-time dispatching
+              {translateText('Enable provider immediately for real-time dispatching')}
             </label>
           </div>
 
@@ -618,7 +620,7 @@ export function CreateNotificationProviderModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -628,12 +630,12 @@ export function CreateNotificationProviderModal({
               {loading ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving Configuration...</span>
+                  <span>{translateText('Saving Configuration...')}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{isEditing ? 'Save Changes' : 'Register Provider'}</span>
+                  <span>{isEditing ? translateText('Save Changes') : translateText('Register Provider')}</span>
                 </>
               )}
             </button>

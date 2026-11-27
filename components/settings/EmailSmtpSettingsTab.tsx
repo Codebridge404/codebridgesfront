@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface EmailSmtpSettingsTabProps {
   settings: PlatformSettings;
@@ -37,6 +38,7 @@ export function EmailSmtpSettingsTab({
   saved = false,
   onSave,
 }: EmailSmtpSettingsTabProps) {
+  const { translateText } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [testEmail, setTestEmail] = useState('admin@codebridges.com');
   const [sendingTest, setSendingTest] = useState(false);
@@ -64,10 +66,10 @@ export function EmailSmtpSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Mail className="w-4 h-4 text-brand" />
-            <span>Master Transactional Email &amp; SMTP Gateway</span>
+            <span>{translateText('Master Transactional Email & SMTP Gateway')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Configure central mail routing for platform invitation links, password reset tokens, and monthly tenant invoices.
+            {translateText('Configure central mail routing for platform invitation links, password reset tokens, and monthly tenant invoices.')}
           </p>
         </div>
 
@@ -76,7 +78,7 @@ export function EmailSmtpSettingsTab({
           <div className="space-y-1.5 md:col-span-2">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Server className="w-3.5 h-3.5 text-slate-400" />
-              <span>SMTP Host / Relay Domain</span>
+              <span>{translateText('SMTP Host / Relay Domain')}</span>
             </label>
             <input
               type="text"
@@ -88,7 +90,7 @@ export function EmailSmtpSettingsTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Port &amp; Protocol</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Port & Protocol')}</label>
             <div className="flex gap-2">
               <input
                 type="number"
@@ -103,7 +105,7 @@ export function EmailSmtpSettingsTab({
               >
                 <option value="tls">STARTTLS (587)</option>
                 <option value="ssl">SSL / TLS (465)</option>
-                <option value="none">Plaintext (25)</option>
+                <option value="none">{translateText('Plaintext (25)')}</option>
               </select>
             </div>
           </div>
@@ -114,7 +116,7 @@ export function EmailSmtpSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-slate-400" />
-              <span>SMTP Username / API Key</span>
+              <span>{translateText('SMTP Username / API Key')}</span>
             </label>
             <input
               type="text"
@@ -128,7 +130,7 @@ export function EmailSmtpSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-slate-400" />
-              <span>SMTP Password / Secret Token</span>
+              <span>{translateText('SMTP Password / Secret Token')}</span>
             </label>
             <div className="relative">
               <input
@@ -152,25 +154,25 @@ export function EmailSmtpSettingsTab({
         {/* Sender Identity */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Outgoing Sender Display Name</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Outgoing Sender Display Name')}</label>
             <input
               type="text"
               value={settings.senderName}
               onChange={(e) => onChange('senderName', e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
             />
-            <p className="text-[11px] text-slate-400">e.g. CodeBridges Enterprise Team</p>
+            <p className="text-[11px] text-slate-400">{translateText('e.g. CodeBridges Enterprise Team')}</p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">From / Reply-To Email Address</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('From / Reply-To Email Address')}</label>
             <input
               type="email"
               value={settings.senderEmail}
               onChange={(e) => onChange('senderEmail', e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
             />
-            <p className="text-[11px] text-slate-400">e.g. no-reply@codebridges.com</p>
+            <p className="text-[11px] text-slate-400">{translateText('e.g. no-reply@codebridges.com')}</p>
           </div>
         </div>
 
@@ -180,10 +182,10 @@ export function EmailSmtpSettingsTab({
             <div>
               <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                 <Send className="w-3.5 h-3.5 text-brand" />
-                <span>SMTP Handshake Diagnostic Test</span>
+                <span>{translateText('SMTP Handshake Diagnostic Test')}</span>
               </p>
               <p className="text-[11px] text-slate-500 font-medium">
-                Verify authentication, TLS certificates, and delivery to a test inbox without triggering user notifications.
+                {translateText('Verify authentication, TLS certificates, and delivery to a test inbox without triggering user notifications.')}
               </p>
             </div>
           </div>
@@ -193,7 +195,7 @@ export function EmailSmtpSettingsTab({
               type="email"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
-              placeholder="Enter test recipient email"
+              placeholder={translateText('Enter test recipient email')}
               className="w-full sm:flex-1 px-4 py-2 rounded-xl border border-slate-300/80 bg-white text-slate-900 text-xs font-medium focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
             />
             <button
@@ -205,12 +207,12 @@ export function EmailSmtpSettingsTab({
               {sendingTest ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
-                  <span>Connecting...</span>
+                  <span>{translateText('Connecting...')}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Test Email</span>
+                  <span>{translateText('Send Test Email')}</span>
                 </>
               )}
             </button>
@@ -233,17 +235,17 @@ export function EmailSmtpSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving SMTP Settings...</span>
+                <span>{translateText('Saving SMTP Settings...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Settings Saved!</span>
+                <span>{translateText('Settings Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Email &amp; SMTP Gateway</span>
+                <span>{translateText('Save Email & SMTP Gateway')}</span>
               </>
             )}
           </button>

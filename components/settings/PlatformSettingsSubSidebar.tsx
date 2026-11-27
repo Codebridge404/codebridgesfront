@@ -7,6 +7,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   Power,
   Coins,
@@ -102,6 +103,7 @@ export function PlatformSettingsSubSidebar({
   isOpen,
   onToggle,
 }: PlatformSettingsSubSidebarProps) {
+  const { translateText } = useTranslation();
   const [internalOpen, setInternalOpen] = useState(true);
   const isExpanded = isOpen !== undefined ? isOpen : internalOpen;
   const toggle = onToggle || (() => setInternalOpen(!internalOpen));
@@ -115,8 +117,8 @@ export function PlatformSettingsSubSidebar({
       <div className={`px-2 pt-1 flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-2`}>
         {isExpanded && (
           <div className="min-w-0">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">Settings Studio</h2>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">Dynamic Governance Engine</p>
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">{translateText('Settings Studio')}</h2>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">{translateText('Dynamic Governance Engine')}</p>
           </div>
         )}
         <button
@@ -173,7 +175,7 @@ export function PlatformSettingsSubSidebar({
                           isActive ? 'text-brand' : 'text-slate-900'
                         }`}
                       >
-                        {item.label}
+                        {translateText(item.label)}
                       </div>
                       <div className="text-[10px] text-slate-400 truncate font-normal">
                         {item.description}

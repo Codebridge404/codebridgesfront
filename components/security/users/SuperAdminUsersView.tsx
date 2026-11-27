@@ -25,7 +25,7 @@ import {
   UserDetailModal,
   ResetPasswordModal,
 } from './index';
-import { useConfirm, useToast } from '@/components/common';
+import { useConfirm, useToast, useTranslation } from '@/components/common';
 
 const INITIAL_FORM: UserFormData = {
   name: '',
@@ -43,6 +43,7 @@ const INITIAL_FORM: UserFormData = {
 export function SuperAdminUsersView() {
   const confirm = useConfirm();
   const toast = useToast();
+  const { translateText } = useTranslation();
   const currentUserId = useMemo(() => getAuthUser()?.id ?? null, []);
 
   const [users, setUsers] = useState<any[]>([]);
@@ -196,9 +197,9 @@ export function SuperAdminUsersView() {
   const handleBulkActivate = async () => {
     if (selectedUserIds.length === 0) return;
     const confirmed = await confirm({
-      title: 'Bulk Activate Users',
-      description: `Are you sure you want to activate ${selectedUserIds.length} selected user accounts? They will immediately regain platform sign-in access.`,
-      confirmText: 'Activate Selected',
+      title: translateText('Bulk Activate Users'),
+      description: `${translateText('Are you sure you want to activate')} ${selectedUserIds.length} ${translateText('selected user accounts? They will immediately regain platform sign-in access.')}`,
+      confirmText: translateText('Activate Selected'),
       variant: 'success',
     });
     if (!confirmed) return;
@@ -224,9 +225,9 @@ export function SuperAdminUsersView() {
       return;
     }
     const confirmed = await confirm({
-      title: 'Bulk Suspend Users',
-      description: `Are you sure you want to suspend ${targetIds.length} selected user accounts? Their active sessions and sign-in abilities will be revoked.`,
-      confirmText: 'Suspend Selected',
+      title: translateText('Bulk Suspend Users'),
+      description: `${translateText('Are you sure you want to suspend')} ${targetIds.length} ${translateText('selected user accounts? Their active sessions and sign-in abilities will be revoked.')}`,
+      confirmText: translateText('Suspend Selected'),
       variant: 'warning',
     });
     if (!confirmed) return;
@@ -252,9 +253,9 @@ export function SuperAdminUsersView() {
       return;
     }
     const confirmed = await confirm({
-      title: 'Bulk Delete Users',
-      description: `Are you sure you want to permanently delete ${targetIds.length} selected user accounts? This action cannot be undone.`,
-      confirmText: 'Delete Selected',
+      title: translateText('Bulk Delete Users'),
+      description: `${translateText('Are you sure you want to permanently delete')} ${targetIds.length} ${translateText('selected user accounts? This action cannot be undone.')}`,
+      confirmText: translateText('Delete Selected'),
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -387,9 +388,9 @@ export function SuperAdminUsersView() {
       return;
     }
     const confirmed = await confirm({
-      title: 'Delete User Account',
-      description: `Are you sure you want to permanently delete "${name}"? This account will be removed from the platform and linked workspaces. This action cannot be undone.`,
-      confirmText: 'Delete Permanently',
+      title: translateText('Delete User Account'),
+      description: `${translateText('Are you sure you want to permanently delete')} "${name}"? ${translateText('This account will be removed from the platform and linked workspaces. This action cannot be undone.')}`,
+      confirmText: translateText('Delete Permanently'),
       variant: 'danger',
     });
 

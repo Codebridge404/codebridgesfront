@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Building2, Phone, MapPin, Monitor, Users, Power, Edit3 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface StoreCardGridProps {
   stores: any[];
@@ -26,10 +27,12 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
   onToggleActive,
   onEdit,
 }) => {
+  const { translateText } = useTranslation();
+
   if (loading) {
     return (
       <div className="p-12 text-center text-xs text-slate-400 font-medium">
-        Loading store outlets...
+        {translateText('Loading store outlets...')}
       </div>
     );
   }
@@ -38,7 +41,7 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
     return (
       <div className="p-12 text-center space-y-3 bg-transparent rounded-2xl border border-slate-300/80">
         <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
-        <p className="text-xs text-slate-500 font-semibold">No store outlets registered yet</p>
+        <p className="text-xs text-slate-500 font-semibold">{translateText('No store outlets registered yet')}</p>
       </div>
     );
   }
@@ -67,7 +70,7 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
                   st.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-200/50 text-slate-600 border border-slate-300/60'
                 }`}
               >
-                {st.is_active ? 'Active' : 'Inactive'}
+                {st.is_active ? translateText('Active') : translateText('Inactive')}
               </span>
             </div>
 
@@ -90,14 +93,14 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
               <div className="flex items-center gap-2 bg-slate-200/40 border border-slate-300/60 p-2 rounded-xl">
                 <Monitor className="w-4 h-4 text-brand" />
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Registers</p>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">{translateText('Registers')}</p>
                   <p className="font-mono font-bold text-slate-800">{st.registers_count || 0}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 bg-slate-200/40 border border-slate-300/60 p-2 rounded-xl">
                 <Users className="w-4 h-4 text-brand" />
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Staff</p>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">{translateText('Staff')}</p>
                   <p className="font-mono font-bold text-slate-800">{st.staff_count || 0}</p>
                 </div>
               </div>
@@ -112,7 +115,7 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
               }`}
             >
               <Power className="w-3.5 h-3.5" />
-              {st.is_active ? 'Deactivate' : 'Activate'}
+              {st.is_active ? translateText('Deactivate') : translateText('Activate')}
             </button>
 
             <button
@@ -120,7 +123,7 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
               className="px-3 py-1 rounded-lg bg-slate-200/50 hover:bg-slate-200 border border-slate-300/60 text-slate-700 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              Edit
+              {translateText('Edit')}
             </button>
           </div>
         </motion.div>

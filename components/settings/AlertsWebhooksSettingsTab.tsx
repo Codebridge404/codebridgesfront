@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface AlertsWebhooksSettingsTabProps {
   settings: PlatformSettings;
@@ -37,6 +38,7 @@ export function AlertsWebhooksSettingsTab({
   saved = false,
   onSave,
 }: AlertsWebhooksSettingsTabProps) {
+  const { translateText } = useTranslation();
   const [testingWebhook, setTestingWebhook] = useState(false);
   const [testResponse, setTestResponse] = useState<string | null>(null);
 
@@ -47,7 +49,7 @@ export function AlertsWebhooksSettingsTab({
 
     setTimeout(() => {
       setTestingWebhook(false);
-      setTestResponse('Test incident payload delivered successfully. HTTP 200 received from webhook endpoint.');
+      setTestResponse(translateText('Test incident payload delivered successfully. HTTP 200 received from webhook endpoint.'));
       setTimeout(() => setTestResponse(null), 5000);
     }, 900);
   };
@@ -58,10 +60,10 @@ export function AlertsWebhooksSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <BellRing className="w-4 h-4 text-brand" />
-            <span>Real-Time Incident Alerting &amp; Operations Webhooks</span>
+            <span>{translateText('Real-Time Incident Alerting & Operations Webhooks')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Broadcast platform alarms directly to the engineering team via Telegram bots, Slack channels, or custom ops webhooks.
+            {translateText('Broadcast platform alarms directly to the engineering team via Telegram bots, Slack channels, or custom ops webhooks.')}
           </p>
         </div>
 
@@ -70,7 +72,7 @@ export function AlertsWebhooksSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5 text-blue-500" />
-              <span>Telegram Bot API Token</span>
+              <span>{translateText('Telegram Bot API Token')}</span>
             </label>
             <input
               type="text"
@@ -84,7 +86,7 @@ export function AlertsWebhooksSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5 text-blue-500" />
-              <span>Telegram Operations Chat / Channel ID</span>
+              <span>{translateText('Telegram Operations Chat / Channel ID')}</span>
             </label>
             <input
               type="text"
@@ -99,7 +101,7 @@ export function AlertsWebhooksSettingsTab({
           <div className="space-y-1.5 md:col-span-2">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Webhook className="w-3.5 h-3.5 text-amber-500" />
-              <span>Slack / Discord Incoming Webhook URL</span>
+              <span>{translateText('Slack / Discord Incoming Webhook URL')}</span>
             </label>
             <input
               type="url"
@@ -114,7 +116,7 @@ export function AlertsWebhooksSettingsTab({
         {/* Trigger Toggles */}
         <div className="space-y-3 pt-2">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-            Automated Alert Trigger Criteria
+            {translateText('Automated Alert Trigger Criteria')}
           </h3>
 
           <div className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50">
@@ -123,8 +125,8 @@ export function AlertsWebhooksSettingsTab({
                 <HardDrive className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">MinIO / S3 Storage Quota Limit Warning</p>
-                <p className="text-[11px] text-slate-500">Dispatch alert when bucket utilization exceeds 90% total capacity.</p>
+                <p className="text-xs font-bold text-slate-900">{translateText('MinIO / S3 Storage Quota Limit Warning')}</p>
+                <p className="text-[11px] text-slate-500">{translateText('Dispatch alert when bucket utilization exceeds 90% total capacity.')}</p>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
@@ -144,8 +146,8 @@ export function AlertsWebhooksSettingsTab({
                 <AlertTriangle className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">High API Error Rate Spikes (5xx Alerts)</p>
-                <p className="text-[11px] text-slate-500">Alert immediately when 5xx gateway responses exceed 5% over a 5-minute rolling window.</p>
+                <p className="text-xs font-bold text-slate-900">{translateText('High API Error Rate Spikes (5xx Alerts)')}</p>
+                <p className="text-[11px] text-slate-500">{translateText('Alert immediately when 5xx gateway responses exceed 5% over a 5-minute rolling window.')}</p>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
@@ -165,8 +167,8 @@ export function AlertsWebhooksSettingsTab({
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">Brute-Force Login Attack Detection</p>
-                <p className="text-[11px] text-slate-500">Notify security operations when an IP or user account incurs repeated failed auth challenges.</p>
+                <p className="text-xs font-bold text-slate-900">{translateText('Brute-Force Login Attack Detection')}</p>
+                <p className="text-[11px] text-slate-500">{translateText('Notify security operations when an IP or user account incurs repeated failed auth challenges.')}</p>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
@@ -184,8 +186,8 @@ export function AlertsWebhooksSettingsTab({
         {/* Diagnostic Test Ping */}
         <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-slate-900">Webhook Connection Diagnostics</p>
-            <p className="text-[11px] text-slate-500">Send an authenticated test ping payload to verify channel delivery.</p>
+            <p className="text-xs font-bold text-slate-900">{translateText('Webhook Connection Diagnostics')}</p>
+            <p className="text-[11px] text-slate-500">{translateText('Send an authenticated test ping payload to verify channel delivery.')}</p>
           </div>
           <button
             type="button"
@@ -196,12 +198,12 @@ export function AlertsWebhooksSettingsTab({
             {testingWebhook ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
-                <span>Pinging Webhooks...</span>
+                <span>{translateText('Pinging Webhooks...')}</span>
               </>
             ) : (
               <>
                 <Send className="w-3.5 h-3.5" />
-                <span>Send Test Alert</span>
+                <span>{translateText('Send Test Alert')}</span>
               </>
             )}
           </button>
@@ -223,17 +225,17 @@ export function AlertsWebhooksSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Alert Settings...</span>
+                <span>{translateText('Saving Alert Settings...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Settings Saved!</span>
+                <span>{translateText('Settings Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Webhooks &amp; Alerts</span>
+                <span>{translateText('Save Webhooks & Alerts')}</span>
               </>
             )}
           </button>

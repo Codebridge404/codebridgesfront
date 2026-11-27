@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Users, UserPlus, ArrowRight, ShieldCheck } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface OrgStaffPreviewProps {
   staff: any[];
@@ -11,6 +12,7 @@ interface OrgStaffPreviewProps {
 }
 
 export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffPreviewProps) {
+  const { translateText } = useTranslation();
   const displayStaff = staff.slice(0, 4);
 
   return (
@@ -22,20 +24,20 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
               <Users className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-slate-900 tracking-tight">Workspace Staff Roster</h3>
-              <p className="text-xs text-slate-500 font-medium">Active team and store permissions</p>
+              <h3 className="text-sm font-black text-slate-900 tracking-tight">{translateText('Workspace Staff Roster')}</h3>
+              <p className="text-xs text-slate-500 font-medium">{translateText('Active team and store permissions')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle text-brand border border-brand/20">
-              {staff.length} Members
+              {staff.length} {translateText('Members')}
             </span>
             {onOpenManageStaff ? (
               <button
                 type="button"
                 onClick={onOpenManageStaff}
                 className="p-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 shadow-2xs transition-all cursor-pointer"
-                title="Add Staff Member"
+                title={translateText('Add Staff Member')}
               >
                 <UserPlus className="w-3.5 h-3.5" />
               </button>
@@ -43,7 +45,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
               <Link
                 href="/organization/staff"
                 className="p-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 shadow-2xs transition-all cursor-pointer"
-                title="Manage Staff"
+                title={translateText('Manage Staff')}
               >
                 <UserPlus className="w-3.5 h-3.5" />
               </Link>
@@ -53,14 +55,14 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
 
         {loading ? (
           <div className="py-6 text-center text-xs text-slate-400 font-medium animate-pulse">
-            Synchronizing team roster from live cloud database...
+            {translateText('Synchronizing team roster from live cloud database...')}
           </div>
         ) : displayStaff.length === 0 ? (
           <div className="py-6 text-center space-y-2">
             <div className="w-9 h-9 rounded-2xl bg-brand-subtle text-brand mx-auto flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
-            <p className="text-xs text-slate-500 font-medium">No team members invited yet.</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('No team members invited yet.')}</p>
             {onOpenManageStaff ? (
               <button
                 type="button"
@@ -68,7 +70,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:bg-brand-hover transition-all cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Invite First Staff</span>
+                <span>{translateText('Invite First Staff')}</span>
               </button>
             ) : (
               <Link
@@ -76,7 +78,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:bg-brand-hover transition-all"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Invite First Staff</span>
+                <span>{translateText('Invite First Staff')}</span>
               </Link>
             )}
           </div>
@@ -112,7 +114,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
           href="/organization/staff"
           className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-brand transition-colors"
         >
-          <span>Manage Team &amp; Permissions</span>
+          <span>{translateText('Manage Team & Permissions')}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

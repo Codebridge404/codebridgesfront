@@ -17,6 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { Tenant, TIER_CONFIG, STATUS_CONFIG } from './types';
+import { useTranslation } from '@/components/common';
 
 interface TenantTableRowProps {
   tenant: Tenant;
@@ -37,6 +38,7 @@ export function TenantTableRow({
   onToggleSuspend,
   onDelete,
 }: TenantTableRowProps) {
+  const { translateText } = useTranslation();
   const tierConf = TIER_CONFIG[tenant.client_tier] || TIER_CONFIG.free_personal;
   const statusConf = STATUS_CONFIG[tenant.status] || STATUS_CONFIG.active;
   const TierIcon = tierConf.icon;
@@ -82,21 +84,23 @@ export function TenantTableRow({
             )}
           </div>
         ) : (
-          <span className="text-slate-400 italic text-xs">No assigned owner</span>
+          <span className="text-slate-400 italic text-xs">
+            {translateText('No assigned owner')}
+          </span>
         )}
       </td>
 
       {/* Tier */}
       <td className="px-4 py-3.5">
         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${tierConf.color}`}>
-          {tierConf.label}
+          {translateText(tierConf.label)}
         </span>
       </td>
 
       {/* Status */}
       <td className="px-4 py-3.5">
         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${statusConf.color}`}>
-          {statusConf.label}
+          {translateText(statusConf.label)}
         </span>
       </td>
 
@@ -111,7 +115,9 @@ export function TenantTableRow({
               </div>
             </div>
           ) : (
-            <span className="text-slate-400 text-xs">Standard Tier</span>
+            <span className="text-slate-400 text-xs">
+              {translateText('Standard Tier')}
+            </span>
           )}
           <button
             type="button"
@@ -120,10 +126,14 @@ export function TenantTableRow({
               onOpenDrawer(tenant);
             }}
             className="mt-1 px-2 py-0.5 rounded-md bg-brand-subtle text-brand border border-brand/20 text-[10px] font-black flex items-center gap-1 hover:bg-brand hover:text-white transition-all cursor-pointer w-fit"
-            title="Configure Licensed Modules"
+            title={translateText('Configure Licensed Modules')}
           >
             <Layers className="w-2.5 h-2.5" />
-            <span>{enabledCount > 0 ? `${enabledCount} Modules` : 'License Modules'}</span>
+            <span>
+              {enabledCount > 0
+                ? `${enabledCount} ${translateText('Modules')}`
+                : translateText('License Modules')}
+            </span>
           </button>
         </div>
       </td>
@@ -131,15 +141,15 @@ export function TenantTableRow({
       {/* Quotas */}
       <td className="px-4 py-3.5 text-slate-600 font-semibold text-xs">
         <div className="flex items-center gap-3">
-          <span title="Max Outlets" className="inline-flex items-center gap-1">
+          <span title={translateText('Max Outlets')} className="inline-flex items-center gap-1">
             <Store className="w-3.5 h-3.5 text-slate-400" />
             <span>{tenant.max_outlets}</span>
           </span>
-          <span title="Max Registers" className="inline-flex items-center gap-1">
+          <span title={translateText('Max Registers')} className="inline-flex items-center gap-1">
             <Monitor className="w-3.5 h-3.5 text-slate-400" />
             <span>{tenant.max_registers}</span>
           </span>
-          <span title="Max Users" className="inline-flex items-center gap-1">
+          <span title={translateText('Max Users')} className="inline-flex items-center gap-1">
             <Users className="w-3.5 h-3.5 text-slate-400" />
             <span>{tenant.max_users}</span>
           </span>
@@ -156,7 +166,7 @@ export function TenantTableRow({
               onOpenDrawer(tenant);
             }}
             className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
-            title="License Modules & Details"
+            title={translateText('License Modules & Details')}
           >
             <Layers className="w-4 h-4 text-brand" />
           </button>
@@ -168,7 +178,7 @@ export function TenantTableRow({
               onOpenImpersonate(tenant);
             }}
             className="p-1.5 rounded-lg text-brand hover:text-brand-hover hover:bg-brand-subtle transition-colors cursor-pointer"
-            title="Login as Tenant"
+            title={translateText('Login as Tenant')}
           >
             <LogIn className="w-4 h-4" />
           </button>
@@ -177,7 +187,7 @@ export function TenantTableRow({
             type="button"
             onClick={(e) => onOpenEdit(tenant, e)}
             className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-            title="Edit Quotas & Owner"
+            title={translateText('Edit Quotas & Owner')}
           >
             <Edit className="w-4 h-4" />
           </button>
@@ -186,7 +196,7 @@ export function TenantTableRow({
             type="button"
             onClick={(e) => onOpenSub(tenant, e)}
             className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
-            title="Subscription"
+            title={translateText('Subscription')}
           >
             <CreditCard className="w-4 h-4" />
           </button>
@@ -199,7 +209,11 @@ export function TenantTableRow({
                 ? 'text-emerald-600 hover:bg-emerald-50'
                 : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
             }`}
-            title={tenant.status === 'suspended' ? 'Reactivate' : 'Suspend'}
+            title={
+              tenant.status === 'suspended'
+                ? translateText('Reactivate')
+                : translateText('Suspend')
+            }
           >
             {tenant.status === 'suspended' ? <ShieldCheck className="w-4 h-4" /> : <ShieldOff className="w-4 h-4" />}
           </button>
@@ -208,7 +222,7 @@ export function TenantTableRow({
             type="button"
             onClick={(e) => onDelete(tenant, e)}
             className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-            title="Delete Tenant"
+            title={translateText('Delete Tenant')}
           >
             <Trash2 className="w-4 h-4" />
           </button>

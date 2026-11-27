@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiFetch, getAuthUser, setAuthToken, setRefreshToken } from '@/lib/api';
+import { useTranslation } from '@/components/common/LanguageContext';
 import { modalContent, scrimFade, appleSpring } from '@/lib/animations';
 import {
   CreateOrgModalHeader,
@@ -41,6 +42,7 @@ export function CreateOrgModal({
   initialType = 'company',
   onOrgCreated,
 }: CreateOrgModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [workspaceType, setWorkspaceType] = useState<'personal' | 'company'>(initialType);
   const [name, setName] = useState('');
@@ -73,7 +75,7 @@ export function CreateOrgModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Please provide a valid workspace / organization name.');
+      setError(translateText('Please provide a valid workspace / organization name.'));
       return;
     }
 
@@ -212,7 +214,7 @@ export function CreateOrgModal({
               {success && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-emerald-700 text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                  <span>Workspace created & activated successfully!</span>
+                  <span>{translateText('Workspace created & activated successfully!')}</span>
                 </div>
               )}
 

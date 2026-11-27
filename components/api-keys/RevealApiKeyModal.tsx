@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, AlertTriangle, Check, Copy } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 export interface NewKeyData {
   key: string;
@@ -30,6 +31,7 @@ export function RevealApiKeyModal({
   copied,
   onCopy,
 }: RevealApiKeyModalProps) {
+  const { translateText } = useTranslation();
   if (!newKeyData) return null;
 
   return (
@@ -44,7 +46,7 @@ export function RevealApiKeyModal({
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900">API Key Created Successfully!</h3>
+            <h3 className="text-lg font-black text-slate-900">{translateText('API Key Created Successfully!')}</h3>
             <p className="text-xs text-slate-500 font-medium">{newKeyData.name}</p>
           </div>
         </div>
@@ -52,13 +54,13 @@ export function RevealApiKeyModal({
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5 text-xs text-amber-900 font-medium">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
-            <strong>Save this key immediately.</strong> For security reasons, you will not be able to view this full secret key again after closing this window.
+            <strong>{translateText('Save this key immediately.')}</strong> {translateText('For security reasons, you will not be able to view this full secret key again after closing this window.')}
           </span>
         </div>
 
         <div>
           <label className="block text-[11px] font-black uppercase text-slate-400 tracking-wider mb-1">
-            Your Secret API Key
+            {translateText('Your Secret API Key')}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -72,7 +74,7 @@ export function RevealApiKeyModal({
               className="px-4 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-brand/20 transition-all cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Copied!' : 'Copy'}</span>
+              <span>{copied ? translateText('Copied!') : translateText('Copy')}</span>
             </button>
           </div>
         </div>
@@ -82,7 +84,7 @@ export function RevealApiKeyModal({
             onClick={onClose}
             className="w-full py-3.5 bg-brand hover:bg-brand-hover-hover text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer"
           >
-            I Have Saved My Secret API Key
+            {translateText('I Have Saved My Secret API Key')}
           </button>
         </div>
       </motion.div>

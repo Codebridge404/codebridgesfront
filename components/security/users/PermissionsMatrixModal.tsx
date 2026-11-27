@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { Grid, X, Check } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PermissionsMatrixModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export function PermissionsMatrixModal({
   permissionsMatrix,
   onClose,
 }: PermissionsMatrixModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -72,8 +74,8 @@ export function PermissionsMatrixModal({
               <Grid className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-base">RBAC Permissions Matrix</h3>
-              <p className="text-xs text-slate-400">System capabilities mapped against assigned platform roles</p>
+              <h3 className="font-extrabold text-slate-900 text-base">{translateText('RBAC Permissions Matrix')}</h3>
+              <p className="text-xs text-slate-400">{translateText('System capabilities mapped against assigned platform roles')}</p>
             </div>
           </div>
           <button
@@ -89,9 +91,9 @@ export function PermissionsMatrixModal({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70">
-                <th className="p-3 font-extrabold text-slate-900 sticky left-0 bg-slate-50 z-10">Role Definition</th>
-                <th className="p-3 font-extrabold text-slate-900">System Code</th>
-                <th className="p-3 font-extrabold text-slate-900">Assigned Capabilities &amp; Access Controls</th>
+                <th className="p-3 font-extrabold text-slate-900 sticky left-0 bg-slate-50 z-10">{translateText('Role Definition')}</th>
+                <th className="p-3 font-extrabold text-slate-900">{translateText('System Code')}</th>
+                <th className="p-3 font-extrabold text-slate-900">{translateText('Assigned Capabilities & Access Controls')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -116,7 +118,7 @@ export function PermissionsMatrixModal({
                           </span>
                         ))
                       ) : (
-                        <span className="text-slate-400 italic text-[11px]">No specific capabilities assigned</span>
+                        <span className="text-slate-400 italic text-[11px]">{translateText('No specific capabilities assigned')}</span>
                       )}
                     </div>
                   </td>
@@ -132,7 +134,7 @@ export function PermissionsMatrixModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
           >
-            Close Matrix
+            {translateText('Close Matrix')}
           </button>
         </div>
       </motion.div>

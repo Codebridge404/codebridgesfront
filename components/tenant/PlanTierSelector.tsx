@@ -15,6 +15,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from '@/components/common';
 
 export interface PlanTier {
   id: 'free_personal' | 'business_runner' | 'enterprise_org';
@@ -54,6 +55,7 @@ export function PlanTierSelector({
   onSelectPlan,
   onProceedToForm,
 }: PlanTierSelectorProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-12">
       {/* Top Back Action */}
@@ -63,7 +65,7 @@ export function PlanTierSelector({
           className="text-xs font-bold text-slate-500 hover:text-brand flex items-center gap-1.5 transition-colors cursor-pointer bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-2xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Onboarding Launchpad</span>
+          <span>{translateText('Back to Onboarding Launchpad')}</span>
         </Link>
       </div>
 
@@ -76,17 +78,19 @@ export function PlanTierSelector({
       >
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-subtle border border-brand-border/60 text-brand text-[10px] font-bold tracking-wider uppercase shadow-xs">
           <ShieldCheck className="w-3.5 h-3.5 text-brand" />
-          SaaS Cloud POS — Built for Every Business Size
+          {translateText('SaaS Cloud POS — Built for Every Business Size')}
         </div>
         <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight">
-          Start your CodeBridges
+          {translateText('Start your CodeBridges')}
           <br />
           <span className="bg-gradient-to-r from-brand via-brand-hover to-brand bg-clip-text text-transparent">
-            Cloud Workspace
+            {translateText('Cloud Workspace')}
           </span>
         </h1>
         <p className="text-slate-500 text-xs font-medium max-w-xl mx-auto leading-relaxed">
-          Choose the plan that fits your business. From solo street vendor to multi-chain enterprise — all in one powerful platform.
+          {translateText(
+            'Choose the plan that fits your business. From solo street vendor to multi-chain enterprise — all in one powerful platform.'
+          )}
         </p>
       </motion.div>
 
@@ -146,15 +150,21 @@ export function PlanTierSelector({
               <div className="flex items-center gap-3 text-[10px] font-bold tracking-wider uppercase text-slate-600 border-t border-slate-100 pt-3.5 bg-slate-50/70 -mx-6 -mb-1 px-6 py-2.5">
                 <span className="inline-flex items-center gap-1">
                   <Store className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{plan.maxOutlets} Outlets</span>
+                  <span>
+                    {plan.maxOutlets} {translateText('Outlets')}
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Monitor className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{plan.maxRegisters} Registers</span>
+                  <span>
+                    {plan.maxRegisters} {translateText('Registers')}
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Users className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{plan.maxUsers} Users</span>
+                  <span>
+                    {plan.maxUsers} {translateText('Users')}
+                  </span>
                 </span>
               </div>
 
@@ -191,16 +201,20 @@ export function PlanTierSelector({
       {/* Trust Badges */}
       <div className="flex flex-wrap justify-center gap-4 text-slate-600 text-xs font-semibold">
         <span className="flex items-center gap-1.5 bg-white border border-slate-200/80 px-3.5 py-2 rounded-xl shadow-xs">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" /> Enterprise-Grade Security
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />{' '}
+          {translateText('Enterprise-Grade Security')}
         </span>
         <span className="flex items-center gap-1.5 bg-white border border-slate-200/80 px-3.5 py-2 rounded-xl shadow-xs">
-          <Globe className="w-4 h-4 text-blue-600" /> ABA Bakong & KHQR Payments
+          <Globe className="w-4 h-4 text-blue-600" />{' '}
+          {translateText('ABA Bakong & KHQR Payments')}
         </span>
         <span className="flex items-center gap-1.5 bg-white border border-slate-200/80 px-3.5 py-2 rounded-xl shadow-xs">
-          <Lock className="w-4 h-4 text-purple-600" /> Multi-Tenant Data Isolation
+          <Lock className="w-4 h-4 text-purple-600" />{' '}
+          {translateText('Multi-Tenant Data Isolation')}
         </span>
         <span className="flex items-center gap-1.5 bg-white border border-slate-200/80 px-3.5 py-2 rounded-xl shadow-xs">
-          <BarChart3 className="w-4 h-4 text-brand" /> Real-Time Analytics
+          <BarChart3 className="w-4 h-4 text-brand" />{' '}
+          {translateText('Real-Time Analytics')}
         </span>
       </div>
     </div>

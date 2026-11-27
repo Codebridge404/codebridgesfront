@@ -25,9 +25,12 @@ import {
   Check,
   X,
   ArrowUpRight,
+  Languages,
 } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common/LanguageContext';
 import { badgeStyles } from '@/lib/theme';
+import { updateLanguagePreferenceApi } from '@/lib/api/auth';
 import {
   UserThemePreferences,
   DEFAULT_PREFERENCES,
@@ -59,6 +62,7 @@ export function ProfileSettingsDrawer({
   profileRoute,
   onLogout,
 }: ProfileSettingsDrawerProps) {
+  const { t, translateText } = useTranslation();
   const [prefs, setPrefs] = useState<UserThemePreferences>(DEFAULT_PREFERENCES);
   const [savedBadge, setSavedBadge] = useState(false);
 
@@ -91,6 +95,12 @@ export function ProfileSettingsDrawer({
     setPrefs(next);
     if (typeof window !== 'undefined') {
       localStorage.setItem('cb_user_preferences', JSON.stringify(next));
+      if (key === 'language') {
+        localStorage.setItem('cb_pos_lang', String(value));
+        window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: value }));
+        window.dispatchEvent(new CustomEvent('cb_pos_lang_changed', { detail: value }));
+        void updateLanguagePreferenceApi(value as 'en' | 'km');
+      }
       applyUserThemePreferences(next);
       window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: next }));
     }
@@ -189,7 +199,7 @@ export function ProfileSettingsDrawer({
                 >
                   <span className="flex items-center gap-2">
                     <User className="w-3.5 h-3.5 text-brand" />
-                    <span>My Profile</span>
+                    <span>{t('nav.profile')}</span>
                   </span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
@@ -199,12 +209,12 @@ export function ProfileSettingsDrawer({
               <div className="px-4 py-3.5 overflow-y-auto flex-1 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    Display Preferences
+                    {translateText('Display Preferences')}
                   </span>
                   {savedBadge && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
                       <Check className="w-2.5 h-2.5" />
-                      Saved
+                      {translateText('Saved')}
                     </span>
                   )}
                 </div>
@@ -213,7 +223,7 @@ export function ProfileSettingsDrawer({
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Sun className="w-3 h-3 text-brand" />
-                    <span>Theme</span>
+                    <span>{translateText('Theme')}</span>
                   </label>
                   <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/70">
                     {[
@@ -235,7 +245,7 @@ export function ProfileSettingsDrawer({
                           }`}
                         >
                           <Icon className="w-3 h-3" />
-                          <span>{item.label}</span>
+                          <span>{translateText(item.label)}</span>
                         </button>
                       );
                     })}
@@ -246,7 +256,7 @@ export function ProfileSettingsDrawer({
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Palette className="w-3 h-3 text-brand" />
-                    <span>Accent Color</span>
+                    <span>{t('settings.accentColor')}</span>
                   </label>
                   <div className="flex items-center gap-2 flex-wrap">
                     {ACCENT_COLORS.map((c) => {
@@ -275,7 +285,7 @@ export function ProfileSettingsDrawer({
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Type className="w-3 h-3 text-brand" />
-                    <span>Text Size</span>
+                    <span>{t('settings.textSize')}</span>
                   </label>
                   <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/70">
                     {[
@@ -296,7 +306,7 @@ export function ProfileSettingsDrawer({
                               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
-                          {item.label}
+                          {translateText(item.label)}
                         </button>
                       );
                     })}
@@ -308,7 +318,7 @@ export function ProfileSettingsDrawer({
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                       <Layout className="w-3 h-3 text-brand" />
-                      <span>Canvas</span>
+                      <span>{translateText('Canvas Surface')}</span>
                     </label>
                     {prefs.theme !== 'dark' && (
                       <div className="flex items-center gap-1">
@@ -416,7 +426,7 @@ export function ProfileSettingsDrawer({
                       ) : (
                         <VolumeX className="w-3.5 h-3.5 text-slate-400" />
                       )}
-                      <span>Sound Chimes</span>
+                      <span>{t('settings.soundChimes')}</span>
                     </span>
                     <span
                       className={`w-7 h-4 rounded-full transition-colors p-0.5 flex items-center ${
@@ -440,7 +450,7 @@ export function ProfileSettingsDrawer({
                           prefs.highContrast ? 'text-brand' : 'text-slate-400'
                         }`}
                       />
-                      <span>High Contrast</span>
+                      <span>{t('settings.highContrast')}</span>
                     </span>
                     <span
                       className={`w-7 h-4 rounded-full transition-colors p-0.5 flex items-center ${
@@ -453,6 +463,36 @@ export function ProfileSettingsDrawer({
                     </span>
                   </button>
                 </div>
+
+                {/* Language Switcher (English / Khmer) */}
+                <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                  <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <Languages className="w-3 h-3 text-brand" />
+                    <span>Language / ភាសា</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/70">
+                    {[
+                      { id: 'en', label: 'English' },
+                      { id: 'km', label: 'ភាសាខ្មែរ' },
+                    ].map((item) => {
+                      const active = (prefs.language || 'en') === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => updatePreference('language', item.id as 'en' | 'km')}
+                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center ${
+                            active
+                              ? 'bg-brand text-white shadow-2xs'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               {/* Drawer Footer: Reset + Sign Out */}
@@ -463,7 +503,7 @@ export function ProfileSettingsDrawer({
                   className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
+                  <span>{translateText('Reset')}</span>
                 </button>
                 <button
                   type="button"
@@ -474,7 +514,7 @@ export function ProfileSettingsDrawer({
                   className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
+                  <span>{translateText('Sign Out')}</span>
                 </button>
               </div>
             </motion.aside>

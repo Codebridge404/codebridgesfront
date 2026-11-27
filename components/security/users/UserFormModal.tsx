@@ -24,6 +24,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { OutletSelector } from '@/components/inventory-suite';
+import { useTranslation } from '@/components/common';
 
 export interface UserFormData {
   name: string;
@@ -63,6 +64,7 @@ export function UserFormModal({
   tenants = [],
   existingUsers = [],
 }: UserFormModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -101,12 +103,12 @@ export function UserFormModal({
             </div>
             <div>
               <h3 className="font-extrabold text-slate-900 text-lg">
-                {editingUser ? 'Edit User Account' : 'Create User Account'}
+                {editingUser ? translateText('Edit User Account') : translateText('Create User Account')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
                 {editingUser
-                  ? `Update credentials, RBAC permissions, and organization affiliation for #${editingUser.id}`
-                  : 'Provision a new team member with multi-tenant access controls'}
+                  ? `${translateText('Update credentials, RBAC permissions, and organization affiliation for')} #${editingUser.id}`
+                  : translateText('Provision a new team member with multi-tenant access controls')}
               </p>
             </div>
           </div>
@@ -124,7 +126,7 @@ export function UserFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                Full Name <span className="text-rose-500">*</span>
+                {translateText('Full Name')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -133,7 +135,7 @@ export function UserFormModal({
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Vibol Sen"
+                  placeholder={translateText('e.g. Vibol Sen')}
                   className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white transition-all font-medium"
                 />
               </div>
@@ -141,7 +143,7 @@ export function UserFormModal({
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                Email Address <span className="text-rose-500">*</span>
+                {translateText('Email Address')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Mail className={`w-4 h-4 absolute left-3 top-3 ${duplicateUser ? 'text-rose-500' : 'text-slate-400'}`} />
@@ -161,7 +163,7 @@ export function UserFormModal({
               {duplicateUser && (
                 <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1.5">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Email already belongs to {duplicateUser.name} ({duplicateUser.role || 'user'}). Duplicates are not allowed.
+                  {translateText('Email already belongs to')} {duplicateUser.name} ({duplicateUser.role || translateText('user')}). {translateText('Duplicates are not allowed.')}
                 </p>
               )}
             </div>
@@ -171,7 +173,7 @@ export function UserFormModal({
           <div className={`grid grid-cols-1 ${tenants && tenants.length > 0 ? 'sm:grid-cols-2' : ''} gap-3.5`}>
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                Phone Number
+                {translateText('Phone Number')}
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -188,7 +190,7 @@ export function UserFormModal({
             {tenants && tenants.length > 0 && (
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  Tenant Organization
+                  {translateText('Tenant Organization')}
                 </label>
                 <div className="relative">
                   <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -197,10 +199,10 @@ export function UserFormModal({
                     onChange={(e) => setFormData({ ...formData, tenant_id: e.target.value ? Number(e.target.value) : undefined })}
                     className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white cursor-pointer transition-all font-medium"
                   >
-                    <option value="">CodeBridges Platform (Global)</option>
+                    <option value="">{translateText('CodeBridges Platform (Global)')}</option>
                     {tenants.map((t) => (
                       <option key={t.id} value={String(t.id)}>
-                        {t.name || t.company_name || `Tenant #${t.id}`}
+                        {t.name || t.company_name || `${translateText('Tenant')} #${t.id}`}
                       </option>
                     ))}
                   </select>
@@ -214,9 +216,9 @@ export function UserFormModal({
             <label className="block font-bold text-slate-700 mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Camera className="w-3.5 h-3.5 text-slate-400" />
-                Profile Picture URL (Optional)
+                {translateText('Profile Picture URL (Optional)')}
               </span>
-              <span className="text-[10px] text-slate-400 font-normal">Direct image link (JPG, PNG, WebP)</span>
+              <span className="text-[10px] text-slate-400 font-normal">{translateText('Direct image link (JPG, PNG, WebP)')}</span>
             </label>
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand to-brand-hover text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs overflow-hidden select-none">
@@ -236,7 +238,7 @@ export function UserFormModal({
                 type="url"
                 value={formData.avatar_url || ''}
                 onChange={(e) => setFormData({ ...formData, avatar_url: e.target.value })}
-                placeholder="https://images.unsplash.com/... or uploaded photo link"
+                placeholder={translateText('https://images.unsplash.com/... or uploaded photo link')}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white font-mono text-xs transition-all"
               />
             </div>
@@ -246,7 +248,7 @@ export function UserFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                Assigned Role (RBAC) <span className="text-rose-500">*</span>
+                {translateText('Assigned Role (RBAC)')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Shield className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -258,20 +260,20 @@ export function UserFormModal({
                   {dynamicRoles.length > 0 ? (
                     dynamicRoles.map((r) => (
                       <option key={r.id} value={r.slug}>
-                        {r.name} {!r.is_system ? '(Custom Role)' : ''}
+                        {r.name} {!r.is_system ? `(${translateText('Custom Role')})` : ''}
                       </option>
                     ))
                   ) : (
                     <>
-                      <option value="super_admin">Platform Super Admin</option>
-                      <option value="organization">Organization Owner</option>
-                      <option value="admin">Administrator</option>
-                      <option value="outlet_manager">Store Manager</option>
-                      <option value="cashier">Cashier</option>
-                      <option value="inventory_clerk">Stock Clerk</option>
-                      <option value="accountant">Accountant</option>
-                      <option value="meeting_organizer">Meeting Coordinator</option>
-                      <option value="employee">General Employee</option>
+                      <option value="super_admin">{translateText('Platform Super Admin')}</option>
+                      <option value="organization">{translateText('Organization Owner')}</option>
+                      <option value="admin">{translateText('Administrator')}</option>
+                      <option value="outlet_manager">{translateText('Store Manager')}</option>
+                      <option value="cashier">{translateText('Cashier')}</option>
+                      <option value="inventory_clerk">{translateText('Stock Clerk')}</option>
+                      <option value="accountant">{translateText('Accountant')}</option>
+                      <option value="meeting_organizer">{translateText('Meeting Coordinator')}</option>
+                      <option value="employee">{translateText('General Employee')}</option>
                     </>
                   )}
                 </select>
@@ -280,7 +282,7 @@ export function UserFormModal({
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                4-Digit POS PIN Code
+                {translateText('4-Digit POS PIN Code')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -299,7 +301,7 @@ export function UserFormModal({
           {/* Row 4: Store Outlet Selection */}
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              Assigned Outlet / Branch Location
+              {translateText('Assigned Outlet / Branch Location')}
             </label>
             <OutletSelector
               value={formData.outlet_id}
@@ -315,10 +317,10 @@ export function UserFormModal({
             <label className="block font-bold text-slate-700 mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-slate-400" />
-                {editingUser ? 'Password (Leave blank to keep unchanged)' : 'Initial Password'}
+                {editingUser ? translateText('Password (Leave blank to keep unchanged)') : translateText('Initial Password')}
                 {!editingUser && <span className="text-rose-500">*</span>}
               </span>
-              <span className="text-[10px] text-slate-400 font-normal">Min 6 characters</span>
+              <span className="text-[10px] text-slate-400 font-normal">{translateText('Min 6 characters')}</span>
             </label>
             <input
               type="password"
@@ -326,7 +328,7 @@ export function UserFormModal({
               minLength={6}
               value={formData.password || ''}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              placeholder={editingUser ? '••••••••' : 'Enter account password'}
+              placeholder={editingUser ? '••••••••' : translateText('Enter account password')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white font-mono transition-all"
             />
           </div>
@@ -334,11 +336,11 @@ export function UserFormModal({
           {/* Row 6: Account Status Toggle (Active vs Suspended) */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
             <div>
-              <span className="font-extrabold text-slate-900 block text-xs">Account Status</span>
+              <span className="font-extrabold text-slate-900 block text-xs">{translateText('Account Status')}</span>
               <span className="text-[11px] text-slate-500">
                 {formData.is_active !== false
-                  ? 'Account is active and permitted to sign in to platform suites'
-                  : 'Account is suspended and locked out of all microservices'}
+                  ? translateText('Account is active and permitted to sign in to platform suites')
+                  : translateText('Account is suspended and locked out of all microservices')}
               </span>
             </div>
             <button
@@ -350,7 +352,7 @@ export function UserFormModal({
                   : 'bg-rose-50 text-rose-700 border-rose-300'
               }`}
             >
-              {formData.is_active !== false ? 'Active' : 'Suspended'}
+              {formData.is_active !== false ? translateText('Active') : translateText('Suspended')}
             </button>
           </div>
 
@@ -361,14 +363,14 @@ export function UserFormModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer transition-colors"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={saving || Boolean(duplicateUser)}
               className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-extrabold text-xs shadow-md shadow-brand/20 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Processing...' : editingUser ? 'Update Account' : 'Create User Account'}
+              {saving ? translateText('Processing...') : editingUser ? translateText('Update Account') : translateText('Create User Account')}
             </button>
           </div>
         </form>

@@ -9,6 +9,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { resolveMediaUrl, getUserInitials } from '@/lib/mediaUtils';
+import { useTranslation } from '@/components/common';
 import {
   Users,
   Shield,
@@ -68,6 +69,7 @@ export function UserTable({
   tenantMap,
   currentUserId,
 }: UserTableProps) {
+  const { translateText } = useTranslation();
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
 
@@ -129,24 +131,24 @@ export function UserTable({
       {/* Scroll Helper / Controls Subheader */}
       <div className="px-5 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
         <div className="flex items-center gap-2">
-          <span className="font-extrabold text-slate-800">{users.length} Total Users</span>
+          <span className="font-extrabold text-slate-800">{users.length} {translateText('Total Users')}</span>
           <span className="text-slate-300">|</span>
           <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
             <span className="w-1.5 h-1.5 rounded-full bg-brand" />
-            Checkboxes, Identity &amp; Master Actions are pinned
+            {translateText('Checkboxes, Identity & Master Actions are pinned')}
           </span>
           {selectedUserIds.length > 0 && (
             <>
               <span className="text-slate-300">|</span>
               <span className="inline-flex items-center gap-1 font-bold text-brand bg-brand-subtle px-2 py-0.5 rounded-full text-[10px]">
-                {selectedUserIds.length} selected
+                {selectedUserIds.length} {translateText('selected')}
               </span>
             </>
           )}
         </div>
         <div className="flex items-center gap-1.5 text-brand font-bold">
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          <span>Scroll horizontally for full user telemetry</span>
+          <span>{translateText('Scroll horizontally for full user telemetry')}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </div>
       </div>
@@ -154,15 +156,15 @@ export function UserTable({
       {loading ? (
         <div className="p-16 text-center text-xs text-slate-400 font-medium space-y-2">
           <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin mx-auto" />
-          <p>Querying live user records across microservices...</p>
+          <p>{translateText('Querying live user records across microservices...')}</p>
         </div>
       ) : users.length === 0 ? (
         <div className="p-16 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto mb-1">
             <Users className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-900 font-extrabold">No user accounts found</p>
-          <p className="text-xs text-slate-500 font-medium">Try adjusting your search query, role filter, or organization scope.</p>
+          <p className="text-sm text-slate-900 font-extrabold">{translateText('No user accounts found')}</p>
+          <p className="text-xs text-slate-500 font-medium">{translateText('Try adjusting your search query, role filter, or organization scope.')}</p>
         </div>
       ) : (
         /* Horizontal Scroll Viewport */
@@ -181,7 +183,7 @@ export function UserTable({
                     checked={isAllSelected}
                     onChange={onSelectAll}
                     className="w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand cursor-pointer transition-all"
-                    title={isAllSelected ? 'Deselect all users' : 'Select all users'}
+                    title={isAllSelected ? translateText('Deselect all users') : translateText('Select all users')}
                   />
                 </th>
 
@@ -190,7 +192,7 @@ export function UserTable({
                   scope="col"
                   className="sticky left-[48px] z-30 bg-slate-50 w-[200px] min-w-[200px] max-w-[200px] px-4 py-3.5 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]"
                 >
-                  User Account &amp; Identity
+                  {translateText('User Account & Identity')}
                 </th>
 
                 {/* 2. PINNED COLUMN 2: Email Address */}
@@ -198,7 +200,7 @@ export function UserTable({
                   scope="col"
                   className="sticky left-[248px] z-30 bg-slate-50 w-[220px] min-w-[220px] max-w-[220px] px-4 py-3.5 border-r border-slate-200/80"
                 >
-                  Email Address
+                  {translateText('Email Address')}
                 </th>
 
                 {/* 3. PINNED COLUMN 3: Master Actions */}
@@ -206,42 +208,42 @@ export function UserTable({
                   scope="col"
                   className="sticky left-[468px] z-30 bg-slate-50 w-[160px] min-w-[160px] max-w-[160px] px-3.5 py-3.5 text-center border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)]"
                 >
-                  Master Actions
+                  {translateText('Master Actions')}
                 </th>
 
                 {/* 4. SCROLLABLE: Phone */}
                 <th scope="col" className="px-5 py-3.5 min-w-[150px]">
-                  Phone Contact
+                  {translateText('Phone Contact')}
                 </th>
 
                 {/* 5. SCROLLABLE: Role */}
                 <th scope="col" className="px-5 py-3.5 min-w-[170px]">
-                  Assigned Role (RBAC)
+                  {translateText('Assigned Role (RBAC)')}
                 </th>
 
                 {/* 6. SCROLLABLE: Organization / Tenant */}
                 <th scope="col" className="px-5 py-3.5 min-w-[190px]">
-                  Organization / Tenant
+                  {translateText('Organization / Tenant')}
                 </th>
 
                 {/* 7. SCROLLABLE: Assigned Outlet */}
                 <th scope="col" className="px-5 py-3.5 min-w-[160px]">
-                  Store Outlet
+                  {translateText('Store Outlet')}
                 </th>
 
                 {/* 8. SCROLLABLE: POS PIN Code */}
                 <th scope="col" className="px-5 py-3.5 min-w-[130px]">
-                  POS PIN
+                  {translateText('POS PIN')}
                 </th>
 
                 {/* 9. SCROLLABLE: Account Status */}
                 <th scope="col" className="px-5 py-3.5 min-w-[140px]">
-                  Status
+                  {translateText('Status')}
                 </th>
 
                 {/* 10. SCROLLABLE: Registered Date */}
                 <th scope="col" className="px-5 py-3.5 min-w-[150px]">
-                  Registered At
+                  {translateText('Registered At')}
                 </th>
               </tr>
             </thead>
@@ -361,7 +363,7 @@ export function UserTable({
                           type="button"
                           onClick={() => onViewUser(user)}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-                          title="View Complete User Profile"
+                          title={translateText('View Complete User Profile')}
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -371,7 +373,7 @@ export function UserTable({
                           type="button"
                           onClick={() => onResetPassword(user)}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-                          title="Reset Master Password"
+                          title={translateText('Reset Master Password')}
                         >
                           <KeyRound className="w-4 h-4" />
                         </button>
@@ -381,7 +383,7 @@ export function UserTable({
                           type="button"
                           onClick={() => onEditUser(user)}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-                          title="Edit User Details & Roles"
+                          title={translateText('Edit User Details & Roles')}
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -390,7 +392,7 @@ export function UserTable({
                         {isSelf ? (
                           <span
                             className="p-1.5 rounded-lg text-slate-300 cursor-not-allowed"
-                            title="You cannot delete your own active account"
+                            title={translateText('You cannot delete your own active account')}
                           >
                             <Lock className="w-4 h-4" />
                           </span>
@@ -399,7 +401,7 @@ export function UserTable({
                             type="button"
                             onClick={() => onDeleteUser(user.id, user.name)}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Permanently Delete User Account"
+                            title={translateText('Permanently Delete User Account')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -445,7 +447,7 @@ export function UserTable({
                     <td className="px-5 py-3.5 min-w-[160px] text-slate-600">
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
                         <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate max-w-[130px]">{user.outlet_name || 'All Outlets'}</span>
+                        <span className="truncate max-w-[130px]">{user.outlet_name || translateText('All Outlets')}</span>
                       </span>
                     </td>
 
@@ -454,10 +456,10 @@ export function UserTable({
                       {user.pin_code ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] font-mono">
                           <Lock className="w-3.5 h-3.5 text-brand" />
-                          <span>PIN Set</span>
+                          <span>{translateText('PIN Set')}</span>
                         </span>
                       ) : (
-                        <span className="text-[11px] text-slate-400 font-medium">None</span>
+                        <span className="text-[11px] text-slate-400 font-medium">{translateText('None')}</span>
                       )}
                     </td>
 
@@ -474,14 +476,14 @@ export function UserTable({
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                             : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
                         }`}
-                        title={isActive ? 'Click to Suspend Account (Revoke Sign-in Access)' : 'Click to Activate Account (Grant Sign-in Access)'}
+                        title={isActive ? translateText('Click to Suspend Account (Revoke Sign-in Access)') : translateText('Click to Activate Account (Grant Sign-in Access)')}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
                             isActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
                           }`}
                         />
-                        <span>{isActive ? 'Active' : 'Suspended'}</span>
+                        <span>{isActive ? translateText('Active') : translateText('Suspended')}</span>
                       </button>
                     </td>
 
@@ -522,7 +524,7 @@ export function UserTable({
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
                 <span className="px-2.5 py-1 rounded-full bg-brand-subtle text-brand border border-brand/20 font-black text-xs">
-                  {selectedUserIds.length} {selectedUserIds.length === 1 ? 'user' : 'users'} selected
+                  {selectedUserIds.length} {selectedUserIds.length === 1 ? translateText('user') : translateText('users')} {translateText('selected')}
                 </span>
               </div>
 
@@ -533,7 +535,7 @@ export function UserTable({
                   className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Activate</span>
+                  <span>{translateText('Activate')}</span>
                 </button>
 
                 <button
@@ -542,7 +544,7 @@ export function UserTable({
                   className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/90 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
                 >
                   <Ban className="w-3.5 h-3.5" />
-                  <span>Suspend</span>
+                  <span>{translateText('Suspend')}</span>
                 </button>
 
                 <button
@@ -551,17 +553,17 @@ export function UserTable({
                   className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/90 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete</span>
+                  <span>{translateText('Delete')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={onClearSelection}
                   className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Clear all selection"
+                  title={translateText('Clear all selection')}
                 >
                   <X className="w-3.5 h-3.5" />
-                  <span>Clear</span>
+                  <span>{translateText('Clear')}</span>
                 </button>
               </div>
             </motion.div>

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Terminal, Copy, Check } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ApiQuickstartSnippetProps {
   sampleKey: string;
@@ -16,6 +17,7 @@ export function ApiQuickstartSnippet({
   copied,
   onCopy,
 }: ApiQuickstartSnippetProps) {
+  const { translateText } = useTranslation();
   const [codeTab, setCodeTab] = useState<'curl' | 'js' | 'python' | 'php'>('curl');
 
   const snippets = {
@@ -64,9 +66,9 @@ echo $response;`,
             <Terminal className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-black tracking-tight">API Quickstart Integration Examples</h3>
+            <h3 className="text-sm font-black tracking-tight">{translateText('API Quickstart Integration Examples')}</h3>
             <p className="text-xs text-slate-400">
-              Authenticate any external request using the <code className="text-brand font-mono">X-API-Key</code> HTTP header.
+              {translateText('Authenticate any external request using the')} <code className="text-brand font-mono">X-API-Key</code> {translateText('HTTP header.')}
             </p>
           </div>
         </div>
@@ -92,7 +94,7 @@ echo $response;`,
           className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
         >
           {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-          <span>{copied ? 'Copied!' : 'Copy Code'}</span>
+          <span>{copied ? translateText('Copied!') : translateText('Copy Code')}</span>
         </button>
         <pre>{snippets[codeTab]}</pre>
       </div>

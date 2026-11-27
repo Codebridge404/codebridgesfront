@@ -14,8 +14,10 @@ import { getOutletsApi, createOutletApi, updateOutletApi, deleteOutletApi } from
 import { StoreModal } from './StoreModal';
 import { StoreMetricsCards } from './StoreMetricsCards';
 import { StoreCardGrid } from './StoreCardGrid';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminStoresView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [stores, setStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -153,10 +155,10 @@ export const SuperAdminStoresView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Building2 className="w-6 h-6 text-brand" />
-            Retail Branches &amp; Store Outlets
+            {translateText('Retail Branches & Store Outlets')}
           </h1>
           <p className="text-xs text-slate-500">
-            Configure multi-location branches, thermal receipt headers, and branch terminal assignments
+            {translateText('Configure multi-location branches, thermal receipt headers, and branch terminal assignments')}
           </p>
         </div>
 
@@ -167,7 +169,7 @@ export const SuperAdminStoresView: React.FC = () => {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          Create New Store
+          {translateText('Create New Store')}
         </motion.button>
       </motion.div>
 
@@ -207,7 +209,7 @@ export const SuperAdminStoresView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search store name or code..."
+            placeholder={translateText('Search store name or code...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-transparent border border-slate-300/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand font-medium"

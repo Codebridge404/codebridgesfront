@@ -19,6 +19,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common';
 
 interface ProfileSettingsTabProps {
   formData: {
@@ -60,6 +61,8 @@ export function ProfileSettingsTab({
   errorMessage,
   onSave,
 }: ProfileSettingsTabProps) {
+  const { translateText } = useTranslation();
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -95,10 +98,10 @@ export function ProfileSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-brand" />
-            <span>Workspace Branding &amp; Visual Identity</span>
+            <span>{translateText('Workspace Branding & Visual Identity')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            This logo will appear on POS terminals, customer displays, and printed receipts.
+            {translateText('This logo will appear on POS terminals, customer displays, and printed receipts.')}
           </p>
         </div>
 
@@ -115,7 +118,7 @@ export function ProfileSettingsTab({
               ) : (
                 <div className="flex flex-col items-center text-slate-400">
                   <Building2 className="w-8 h-8 stroke-[1.5]" />
-                  <span className="text-[10px] font-bold mt-1 uppercase tracking-wider">No Logo</span>
+                  <span className="text-[10px] font-bold mt-1 uppercase tracking-wider">{translateText('No Logo')}</span>
                 </div>
               )}
             </div>
@@ -125,7 +128,7 @@ export function ProfileSettingsTab({
                 type="button"
                 onClick={handleRemoveLogo}
                 className="absolute -top-2 -right-2 p-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-full shadow-sm transition-transform active:scale-95"
-                title="Remove logo"
+                title={translateText('Remove logo')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -144,7 +147,7 @@ export function ProfileSettingsTab({
                 }`}
               >
                 <Upload className="w-3.5 h-3.5 inline mr-1.5" />
-                Upload File
+                {translateText('Upload File')}
               </button>
 
               <button
@@ -157,7 +160,7 @@ export function ProfileSettingsTab({
                 }`}
               >
                 <LinkIcon className="w-3.5 h-3.5 inline mr-1.5" />
-                Image URL
+                {translateText('Image URL')}
               </button>
             </div>
 
@@ -176,7 +179,7 @@ export function ProfileSettingsTab({
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition-colors"
                 >
                   <Upload className="w-4 h-4 text-slate-500" />
-                  <span>Choose Logo File (PNG, JPG, SVG, WebP up to 5MB)</span>
+                  <span>{translateText('Choose Logo File (PNG, JPG, SVG, WebP up to 5MB)')}</span>
                 </label>
               </div>
             ) : (
@@ -203,14 +206,14 @@ export function ProfileSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Building2 className="w-4 h-4 text-brand" />
-            <span>General Business Information</span>
+            <span>{translateText('General Business Information')}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-medium">Official corporate registration &amp; brand details</p>
+          <p className="text-xs text-slate-500 font-medium">{translateText('Official corporate registration & brand details')}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Display / Store Name</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Display / Store Name')}</label>
             <input
               type="text"
               required
@@ -221,18 +224,18 @@ export function ProfileSettingsTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Official Legal / Entity Name</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Official Legal / Entity Name')}</label>
             <input
               type="text"
               value={formData.legal_name}
               onChange={(e) => setFormData({ ...formData, legal_name: e.target.value })}
-              placeholder="e.g. CodeBridges Co., Ltd."
+              placeholder={translateText('e.g. CodeBridges Co., Ltd.')}
               className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Official Contact Email</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Official Contact Email')}</label>
             <input
               type="email"
               value={formData.email}
@@ -242,7 +245,7 @@ export function ProfileSettingsTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Official Support Phone</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Official Support Phone')}</label>
             <input
               type="tel"
               value={formData.phone}
@@ -253,12 +256,12 @@ export function ProfileSettingsTab({
           </div>
 
           <div className="md:col-span-2 space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Physical Business Address</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Physical Business Address')}</label>
             <textarea
               rows={2}
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              placeholder="Building, Street, Sangkat, Khan, Phnom Penh, Cambodia"
+              placeholder={translateText('Building, Street, Sangkat, Khan, Phnom Penh, Cambodia')}
               className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-medium focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all resize-none"
             />
           </div>
@@ -273,17 +276,17 @@ export function ProfileSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Profile...</span>
+                <span>{translateText('Saving Profile...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Changes Saved!</span>
+                <span>{translateText('Changes Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Workspace Profile</span>
+                <span>{translateText('Save Workspace Profile')}</span>
               </>
             )}
           </button>

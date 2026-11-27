@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings, TierQuotaBlueprint } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface TierQuotasSettingsTabProps {
   settings: PlatformSettings;
@@ -36,6 +37,8 @@ export function TierQuotasSettingsTab({
   saved = false,
   onSave,
 }: TierQuotasSettingsTabProps) {
+  const { translateText } = useTranslation();
+
   const handleUpdateTier = (
     tierKey: 'enterprise_org' | 'business_runner' | 'free_personal',
     field: keyof TierQuotaBlueprint,
@@ -84,10 +87,10 @@ export function TierQuotasSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Layers className="w-4 h-4 text-brand" />
-            <span>Tenant Tier Capacity Blueprints &amp; Onboarding Policies</span>
+            <span>{translateText('Tenant Tier Capacity Blueprints & Onboarding Policies')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Define dynamic default quotas for newly registered organizations and plan upgrades. Changes apply across the entire platform without code edits.
+            {translateText('Define dynamic default quotas for newly registered organizations and plan upgrades. Changes apply across the entire platform without code edits.')}
           </p>
         </div>
 
@@ -108,19 +111,19 @@ export function TierQuotasSettingsTab({
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-black text-slate-900">{tier.name}</h3>
-                      <p className="text-[11px] text-slate-500 font-medium">{tier.tagline}</p>
+                      <h3 className="text-xs font-black text-slate-900">{translateText(tier.name)}</h3>
+                      <p className="text-[11px] text-slate-500 font-medium">{translateText(tier.tagline)}</p>
                     </div>
                   </div>
                   <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white border border-slate-200 text-slate-700">
-                    {tier.badge}
+                    {translateText(tier.badge)}
                   </span>
                 </div>
 
                 {/* Quota Numeric Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-700">Max Outlets</label>
+                    <label className="text-[11px] font-bold text-slate-700">{translateText('Max Outlets')}</label>
                     <input
                       type="number"
                       min="1"
@@ -132,7 +135,7 @@ export function TierQuotasSettingsTab({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-700">Max Registers</label>
+                    <label className="text-[11px] font-bold text-slate-700">{translateText('Max Registers')}</label>
                     <input
                       type="number"
                       min="1"
@@ -144,7 +147,7 @@ export function TierQuotasSettingsTab({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-700">Max Staff Accounts</label>
+                    <label className="text-[11px] font-bold text-slate-700">{translateText('Max Staff Accounts')}</label>
                     <input
                       type="number"
                       min="1"
@@ -158,7 +161,7 @@ export function TierQuotasSettingsTab({
                   <div className="space-y-1">
                     <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-slate-400" />
-                      <span>Trial Days</span>
+                      <span>{translateText('Trial Days')}</span>
                     </label>
                     <input
                       type="number"
@@ -173,7 +176,7 @@ export function TierQuotasSettingsTab({
                   <div className="space-y-1">
                     <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3 text-slate-400" />
-                      <span>Grace Days</span>
+                      <span>{translateText('Grace Days')}</span>
                     </label>
                     <input
                       type="number"
@@ -199,17 +202,17 @@ export function TierQuotasSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Tier Blueprints...</span>
+                <span>{translateText('Saving Tier Blueprints...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Blueprints Saved!</span>
+                <span>{translateText('Blueprints Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Tier Blueprints</span>
+                <span>{translateText('Save Tier Blueprints')}</span>
               </>
             )}
           </button>

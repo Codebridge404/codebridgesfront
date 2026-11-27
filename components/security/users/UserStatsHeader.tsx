@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Grid, UserPlus, Users, CheckCircle2, Shield } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface UserStatsHeaderProps {
   totalUsers: number;
@@ -21,6 +22,8 @@ export function UserStatsHeader({
   onOpenCreateModal,
   onOpenInviteModal,
 }: UserStatsHeaderProps) {
+  const { translateText } = useTranslation();
+
   return (
     <div className="space-y-6">
       {/* Top Header Bar */}
@@ -35,10 +38,10 @@ export function UserStatsHeader({
             <div className="w-9 h-9 rounded-xl bg-brand-subtle text-brand border border-brand/20 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            User Management
+            {translateText('User Management')}
           </h1>
           <p className="text-xs font-medium text-slate-500 mt-1">
-            Manage operational staff accounts, access credentials, and role permission boundaries
+            {translateText('Manage operational staff accounts, access credentials, and role permission boundaries')}
           </p>
         </div>
 
@@ -51,7 +54,7 @@ export function UserStatsHeader({
               className="px-3.5 py-2.5 rounded-xl bg-brand-subtle hover:bg-brand-subtle/80 border border-brand/20 text-brand font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <UserPlus className="w-4 h-4" />
-              Invite Link
+              {translateText('Invite Link')}
             </motion.button>
           )}
 
@@ -62,7 +65,7 @@ export function UserStatsHeader({
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            Add New User
+            {translateText('Add New User')}
           </motion.button>
         </div>
       </motion.div>
@@ -75,7 +78,7 @@ export function UserStatsHeader({
         >
           <div>
             <h4 className="text-2xl font-black text-slate-900">{totalUsers}</h4>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">Total Staff Registered</p>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">{translateText('Total Staff Registered')}</p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-brand-subtle text-brand border border-brand/20 flex items-center justify-center font-bold">
             <Users className="w-5 h-5" />
@@ -88,7 +91,7 @@ export function UserStatsHeader({
         >
           <div>
             <h4 className="text-2xl font-black text-slate-900">{activeUsersCount}</h4>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">Active User Accounts</p>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">{translateText('Active User Accounts')}</p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
             <CheckCircle2 className="w-5 h-5" />
@@ -101,7 +104,7 @@ export function UserStatsHeader({
         >
           <div>
             <h4 className="text-2xl font-black text-slate-900">{superAdminsCount}</h4>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">Admins & Super Admins</p>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">{translateText('Admins & Super Admins')}</p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
             <Shield className="w-5 h-5" />

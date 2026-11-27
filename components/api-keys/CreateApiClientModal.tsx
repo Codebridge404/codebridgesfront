@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { ApiClientType } from '@/lib/api/apiClients';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CreateApiClientModalProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ export function CreateApiClientModal({
   onSubmit,
   submitting,
 }: CreateApiClientModalProps) {
+  const { translateText } = useTranslation();
   const [name, setName] = useState('');
   const [clientType, setClientType] = useState<ApiClientType>('mobile_pos');
   const [customKey, setCustomKey] = useState('');
@@ -99,8 +101,8 @@ export function CreateApiClientModal({
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">Register API Client Application</h3>
-              <p className="text-xs text-slate-400 font-medium">Issue public client credentials and X-App-Key token</p>
+              <h3 className="text-base font-extrabold text-slate-900">{translateText('Register API Client Application')}</h3>
+              <p className="text-xs text-slate-400 font-medium">{translateText('Issue public client credentials and X-App-Key token')}</p>
             </div>
           </div>
           <button
@@ -114,21 +116,21 @@ export function CreateApiClientModal({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
             <label className="block text-xs font-extrabold text-slate-700 mb-1">
-              Application Name *
+              {translateText('Application Name *')}
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Flutter POS Main Register, Delivery Sync Daemon"
+              placeholder={translateText('e.g. Flutter POS Main Register, Delivery Sync Daemon')}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand font-medium placeholder-slate-400"
             />
           </div>
 
           <div>
             <label className="block text-xs font-extrabold text-slate-700 mb-2">
-              Client Application Architecture *
+              {translateText('Client Application Architecture *')}
             </label>
             <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
               {clientTypes.map((item) => {
@@ -148,10 +150,10 @@ export function CreateApiClientModal({
                     </div>
                     <div className="flex-1">
                       <p className={`font-extrabold text-xs ${isSelected ? 'text-brand' : 'text-slate-900'}`}>
-                        {item.label}
+                        {translateText(item.label)}
                       </p>
                       <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-0.5">
-                        {item.desc}
+                        {translateText(item.desc)}
                       </p>
                     </div>
                   </div>
@@ -162,17 +164,17 @@ export function CreateApiClientModal({
 
           <div>
             <label className="block text-xs font-extrabold text-slate-700 mb-1">
-              Custom Client Key (Optional)
+              {translateText('Custom Client Key (Optional)')}
             </label>
             <input
               type="text"
               value={customKey}
               onChange={(e) => setCustomKey(e.target.value)}
-              placeholder="Leave empty to auto-generate 64-char cryptographic key"
+              placeholder={translateText('Leave empty to auto-generate 64-char cryptographic key')}
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand font-mono text-[11px] placeholder-slate-400"
             />
             <p className="text-[10px] text-slate-400 mt-1">
-              If omitted, CodeBridges auto-generates a secure 64-character SHA-256 key matching the platform gateway security scheme.
+              {translateText('If omitted, CodeBridges auto-generates a secure 64-character SHA-256 key matching the platform gateway security scheme.')}
             </p>
           </div>
 
@@ -183,7 +185,7 @@ export function CreateApiClientModal({
               disabled={submitting}
               className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -191,7 +193,7 @@ export function CreateApiClientModal({
               className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-brand/20 active:scale-95 transition-all"
             >
               {submitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              <span>Register Application</span>
+              <span>{translateText('Register Application')}</span>
             </button>
           </div>
         </form>

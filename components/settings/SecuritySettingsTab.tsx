@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface SecuritySettingsTabProps {
   settings?: PlatformSettings;
@@ -49,6 +50,7 @@ export function SecuritySettingsTab({
   saved = false,
   onSave,
 }: SecuritySettingsTabProps) {
+  const { translateText } = useTranslation();
   // Resolve unified values
   const current2FA = settings ? settings.enforce2FA : (enforce2FA ?? true);
   const currentPinSwitch = settings ? settings.allowCashierPinSwitch : (allowCashierPinSwitch ?? true);
@@ -79,7 +81,7 @@ export function SecuritySettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-brand" />
-            <span>Platform Governance &amp; Security Policies</span>
+            <span>{translateText('Platform Governance & Security Policies')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
             Establish organization-wide 2FA requirements, register fast-switching rules, brute-force lockouts, and inactivity logout limits.

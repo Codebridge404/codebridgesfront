@@ -2,12 +2,14 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface CreateOrgModalHeaderProps {
   onClose: () => void;
 }
 
 export function CreateOrgModalHeader({ onClose }: CreateOrgModalHeaderProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-brand-subtle/60 shrink-0">
       <div className="flex items-center gap-3">
@@ -18,10 +20,10 @@ export function CreateOrgModalHeader({ onClose }: CreateOrgModalHeaderProps) {
         />
         <div>
           <h3 className="text-lg font-black text-slate-900 tracking-tight">
-            Create New Workspace
+            {translateText('Create New Workspace')}
           </h3>
           <p className="text-xs font-medium text-slate-500">
-            Instant setup for your store or business
+            {translateText('Instant setup for your store or business')}
           </p>
         </div>
       </div>

@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface OrgSetupGuideCardProps {
   outletsCount: number;
@@ -25,19 +26,20 @@ export function OrgSetupGuideCard({
   activeModulesCount,
   onOpenManageStaff,
 }: OrgSetupGuideCardProps) {
+  const { translateText } = useTranslation();
   const steps = [
     {
       step: '1',
-      title: 'Store Outlets & Terminals',
-      desc: 'Create physical retail branches and POS register terminals.',
+      title: translateText('Store Outlets & Terminals'),
+      desc: translateText('Create physical retail branches and POS register terminals.'),
       completed: outletsCount > 0,
-      badge: outletsCount > 0 ? `${outletsCount} Outlets Active` : 'Setup Required',
+      badge: outletsCount > 0 ? `${outletsCount} ${translateText('Outlets Active')}` : translateText('Setup Required'),
       action: (
         <Link
           href="/organization/outlets"
           className="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>Manage Outlets</span>
+          <span>{translateText('Manage Outlets')}</span>
           <ArrowRight className="w-3 h-3" />
         </Link>
       ),
@@ -46,17 +48,17 @@ export function OrgSetupGuideCard({
     },
     {
       step: '2',
-      title: 'Staff & Dynamic Roles',
-      desc: 'Invite store employees and assign permissions (Cashiers, Managers, Accountants).',
+      title: translateText('Staff & Dynamic Roles'),
+      desc: translateText('Invite store employees and assign permissions (Cashiers, Managers, Accountants).'),
       completed: staffCount > 0,
-      badge: staffCount > 0 ? `${staffCount} Team Members` : 'Invite Team',
+      badge: staffCount > 0 ? `${staffCount} ${translateText('Team Members')}` : translateText('Invite Team'),
       action: (
         <button
           type="button"
           onClick={onOpenManageStaff}
           className="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>Assign Staff Roles</span>
+          <span>{translateText('Assign Staff Roles')}</span>
           <ArrowRight className="w-3 h-3" />
         </button>
       ),
@@ -65,16 +67,16 @@ export function OrgSetupGuideCard({
     },
     {
       step: '3',
-      title: 'Subscribed Service Suites',
-      desc: 'Launch your licensed modules (POS, Meeting System MMS, Inventory, HRM).',
+      title: translateText('Subscribed Service Suites'),
+      desc: translateText('Launch your licensed modules (POS, Meeting System MMS, Inventory, HRM).'),
       completed: activeModulesCount > 0,
-      badge: `${activeModulesCount} Suites Ready`,
+      badge: `${activeModulesCount} ${translateText('Suites Ready')}`,
       action: (
         <a
           href="#business-suites"
           className="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>View Active Suites</span>
+          <span>{translateText('View Active Suites')}</span>
           <ArrowRight className="w-3 h-3" />
         </a>
       ),
@@ -83,16 +85,16 @@ export function OrgSetupGuideCard({
     },
     {
       step: '4',
-      title: 'Branding & Store Settings',
-      desc: 'Configure receipt print headers, dual currencies (USD/KHR), and tax rates.',
+      title: translateText('Branding & Store Settings'),
+      desc: translateText('Configure receipt print headers, dual currencies (USD/KHR), and tax rates.'),
       completed: outletsCount > 0,
-      badge: outletsCount > 0 ? 'Configured' : 'Defaults Active',
+      badge: outletsCount > 0 ? translateText('Configured') : translateText('Defaults Active'),
       action: (
         <Link
           href="/organization/settings"
           className="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>Store Settings</span>
+          <span>{translateText('Store Settings')}</span>
           <ArrowRight className="w-3 h-3" />
         </Link>
       ),
@@ -110,13 +112,13 @@ export function OrgSetupGuideCard({
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Business Operations Roadmap</span>
+              <span>{translateText('Business Operations Roadmap')}</span>
               <span className="px-2 py-0.5 rounded-full bg-brand-subtle text-brand text-[10px] font-extrabold border border-brand/20 uppercase">
-                Getting Started
+                {translateText('Getting Started')}
               </span>
             </h3>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Essential milestones to operate and scale your enterprise workspace after subscribing.
+              {translateText('Essential milestones to operate and scale your enterprise workspace after subscribing.')}
             </p>
           </div>
         </div>

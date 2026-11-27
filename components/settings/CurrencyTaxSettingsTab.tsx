@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings, CashRoundingMode, roundKhrCash } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface CurrencyTaxSettingsTabProps {
   settings: PlatformSettings;
@@ -36,6 +37,7 @@ export function CurrencyTaxSettingsTab({
   saved = false,
   onSave,
 }: CurrencyTaxSettingsTabProps) {
+  const { translateText } = useTranslation();
   const [syncingNbc, setSyncingNbc] = useState(false);
   const [nbcMessage, setNbcMessage] = useState<string | null>(null);
 
@@ -66,7 +68,7 @@ export function CurrencyTaxSettingsTab({
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
               <Coins className="w-4 h-4 text-brand" />
-              <span>National Bank of Cambodia (NBC) Dual-Currency Engine</span>
+              <span>{translateText('National Bank of Cambodia (NBC) Dual-Currency Engine')}</span>
             </h2>
             <button
               type="button"
@@ -75,7 +77,7 @@ export function CurrencyTaxSettingsTab({
               className="px-3 py-1.5 rounded-xl border border-brand/30 bg-brand/10 text-brand text-xs font-bold hover:bg-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncingNbc ? 'animate-spin' : ''}`} />
-              <span>{syncingNbc ? 'Querying NBC Feed...' : 'Sync Live NBC Rate'}</span>
+              <span>{syncingNbc ? translateText('Querying NBC Feed...') : translateText('Sync Live NBC Rate')}</span>
             </button>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-1">
@@ -93,7 +95,7 @@ export function CurrencyTaxSettingsTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
           {/* Base Currency */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">Platform Primary Accounting Currency</label>
+            <label className="block text-xs font-bold text-slate-700">{translateText('Platform Primary Accounting Currency')}</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -124,7 +126,7 @@ export function CurrencyTaxSettingsTab({
           {/* Exchange Rate */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700">
-              Central Exchange Rate (1 USD = X KHR)
+              {translateText('Central Exchange Rate (1 USD = X KHR)')}
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-2.5 text-xs font-black text-slate-400">៛</span>
@@ -272,17 +274,17 @@ export function CurrencyTaxSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Currency &amp; Tax...</span>
+                <span>{translateText('Saving Currency & Tax...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Settings Saved!</span>
+                <span>{translateText('Settings Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Currency &amp; Tax Policies</span>
+                <span>{translateText('Save Currency & Tax Policies')}</span>
               </>
             )}
           </button>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlanTier } from './PlanTierSelector';
+import { useTranslation } from '@/components/common';
 
 export interface TenantFormData {
   workspaceType: 'personal' | 'company';
@@ -49,6 +50,7 @@ export function TenantRegistrationForm({
   loading,
   error,
 }: TenantRegistrationFormProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Top Back Navigation */}
@@ -58,10 +60,10 @@ export function TenantRegistrationForm({
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white/70 hover:bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/80 transition-all cursor-pointer shadow-2xs"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
-          <span>Back to Launchpad</span>
+          <span>{translateText('Back to Launchpad')}</span>
         </Link>
         <span className="text-[11px] font-semibold text-slate-400">
-          Organization Setup
+          {translateText('Organization Setup')}
         </span>
       </div>
 
@@ -75,10 +77,12 @@ export function TenantRegistrationForm({
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                Create Organization Workspace
+                {translateText('Create Organization Workspace')}
               </h2>
               <p className="text-xs font-medium text-slate-500 mt-0.5">
-                Set up your business identity to unlock modules and store operations.
+                {translateText(
+                  'Set up your business identity to unlock modules and store operations.'
+                )}
               </p>
             </div>
           </div>
@@ -95,7 +99,7 @@ export function TenantRegistrationForm({
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>Company</span>
+              <span>{translateText('Company')}</span>
             </button>
             <button
               type="button"
@@ -107,7 +111,7 @@ export function TenantRegistrationForm({
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Personal</span>
+              <span>{translateText('Personal')}</span>
             </button>
           </div>
         </div>
@@ -133,20 +137,26 @@ export function TenantRegistrationForm({
             <div className="flex items-center gap-2 text-slate-400">
               <Building2 className="w-3.5 h-3.5 text-brand" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                1. Organization Details
+                {translateText('1. Organization Details')}
               </h3>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                {formData.workspaceType === 'personal' ? 'Shop / Brand Display Name *' : 'Registered Company Name *'}
+                {formData.workspaceType === 'personal'
+                  ? translateText('Shop / Brand Display Name *')
+                  : translateText('Registered Company Name *')}
               </label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder={formData.workspaceType === 'personal' ? 'e.g. Sokha Coffee Cart' : 'e.g. Dreams Retail Co., Ltd'}
+                placeholder={
+                  formData.workspaceType === 'personal'
+                    ? translateText('e.g. Sokha Coffee Cart')
+                    : translateText('e.g. Dreams Retail Co., Ltd')
+                }
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200/80 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all shadow-2xs"
               />
             </div>
@@ -155,7 +165,7 @@ export function TenantRegistrationForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Industry Category
+                    {translateText('Industry Category')}
                   </label>
                   <div className="relative">
                     <select
@@ -163,18 +173,28 @@ export function TenantRegistrationForm({
                       onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200/80 text-slate-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all shadow-2xs"
                     >
-                      <option value="retail">Retail Store & Boutique</option>
-                      <option value="cafe_restaurant">Cafe & Restaurant / F&B</option>
-                      <option value="wholesale">Wholesale & Supermarket</option>
-                      <option value="service">Services & Healthcare</option>
-                      <option value="solopreneur">Solopreneur & Pop-up Shop</option>
+                      <option value="retail">
+                        {translateText('Retail Store & Boutique')}
+                      </option>
+                      <option value="cafe_restaurant">
+                        {translateText('Cafe & Restaurant / F&B')}
+                      </option>
+                      <option value="wholesale">
+                        {translateText('Wholesale & Supermarket')}
+                      </option>
+                      <option value="service">
+                        {translateText('Services & Healthcare')}
+                      </option>
+                      <option value="solopreneur">
+                        {translateText('Solopreneur & Pop-up Shop')}
+                      </option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Tax / VAT ID (Optional)
+                    {translateText('Tax / VAT ID (Optional)')}
                   </label>
                   <input
                     type="text"
@@ -190,30 +210,32 @@ export function TenantRegistrationForm({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Business Operating Address
+                  {translateText('Business Operating Address')}
                 </label>
                 <input
                   type="text"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="Street No, Sangkat/District, Phnom Penh, Cambodia"
+                  placeholder={translateText(
+                    'Street No, Sangkat/District, Phnom Penh, Cambodia'
+                  )}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200/80 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all shadow-2xs"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Country / Currency
+                  {translateText('Country / Currency')}
                 </label>
                 <select
                   value={formData.country}
                   onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200/80 text-slate-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all shadow-2xs"
                 >
-                  <option value="KH">🇰🇭 Cambodia (USD & KHR)</option>
-                  <option value="TH">🇹🇭 Thailand (THB ฿)</option>
-                  <option value="VN">🇻🇳 Vietnam (VND ₫)</option>
-                  <option value="SG">🇸🇬 Singapore (SGD $)</option>
+                  <option value="KH">🇰🇭 {translateText('Cambodia (USD & KHR)')}</option>
+                  <option value="TH">🇹🇭 {translateText('Thailand (THB ฿)')}</option>
+                  <option value="VN">🇻🇳 {translateText('Vietnam (VND ₫)')}</option>
+                  <option value="SG">🇸🇬 {translateText('Singapore (SGD $)')}</option>
                 </select>
               </div>
             </div>
@@ -224,14 +246,14 @@ export function TenantRegistrationForm({
             <div className="flex items-center gap-2 text-slate-400">
               <User className="w-3.5 h-3.5 text-brand" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                2. Workspace Administrator
+                {translateText('2. Workspace Administrator')}
               </h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Administrator Full Name *
+                  {translateText('Administrator Full Name *')}
                 </label>
                 <input
                   type="text"
@@ -245,7 +267,7 @@ export function TenantRegistrationForm({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Email Address *
+                  {translateText('Email Address *')}
                 </label>
                 <input
                   type="email"
@@ -260,7 +282,7 @@ export function TenantRegistrationForm({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Phone Number (ABA / Bakong)
+                {translateText('Phone Number (ABA / Bakong)')}
               </label>
               <input
                 type="tel"
@@ -283,18 +305,20 @@ export function TenantRegistrationForm({
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Provisioning Cloud Workspace...</span>
+                <span>{translateText('Provisioning Cloud Workspace...')}</span>
               </>
             ) : (
               <>
-                <span>Create Organization Workspace</span>
+                <span>{translateText('Create Organization Workspace')}</span>
                 <ChevronRight className="w-4 h-4" />
               </>
             )}
           </motion.button>
 
           <p className="text-center text-slate-400 text-[10px] font-medium">
-            By creating an organization, you gain access to multi-store fleet management, POS terminals, and inventory suites.
+            {translateText(
+              'By creating an organization, you gain access to multi-store fleet management, POS terminals, and inventory suites.'
+            )}
           </p>
         </form>
       </div>

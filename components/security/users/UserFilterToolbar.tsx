@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Search, Filter, Building2, CheckCircle2, RotateCw } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface UserFilterToolbarProps {
   search: string;
@@ -34,6 +35,8 @@ export function UserFilterToolbar({
   onRefresh,
   isRefreshing = false,
 }: UserFilterToolbarProps) {
+  const { translateText } = useTranslation();
+
   return (
     <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 font-sans">
       {/* Search Input Bar */}
@@ -41,7 +44,7 @@ export function UserFilterToolbar({
         <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
         <input
           type="text"
-          placeholder="Search by name, email, phone..."
+          placeholder={translateText('Search by name, email, phone...')}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white transition-all font-medium"
@@ -59,11 +62,11 @@ export function UserFilterToolbar({
               onChange={(e) => onTenantChange(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white cursor-pointer transition-all"
             >
-              <option value="all">All Organizations</option>
-              <option value="root">CodeBridges Root (Platform)</option>
+              <option value="all">{translateText('All Organizations')}</option>
+              <option value="root">{translateText('CodeBridges Root (Platform)')}</option>
               {tenants.map((t) => (
                 <option key={t.id} value={String(t.id)}>
-                  {t.name || t.company_name || `Tenant #${t.id}`}
+                  {t.name || t.company_name || `${translateText('Tenant')} #${t.id}`}
                 </option>
               ))}
             </select>
@@ -78,7 +81,7 @@ export function UserFilterToolbar({
             onChange={(e) => onRoleChange(e.target.value)}
             className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white capitalize cursor-pointer transition-all"
           >
-            <option value="all">All Roles</option>
+            <option value="all">{translateText('All Roles')}</option>
             {dynamicRoles.length > 0 ? (
               dynamicRoles.map((r) => (
                 <option key={r.id} value={r.slug}>
@@ -87,14 +90,14 @@ export function UserFilterToolbar({
               ))
             ) : (
               <>
-                <option value="super_admin">Super Admin</option>
-                <option value="organization">Organization</option>
-                <option value="employee">Employees (Staff)</option>
-                <option value="cashier">Cashier</option>
-                <option value="inventory_clerk">Stock Clerk</option>
-                <option value="accountant">Accountant</option>
-                <option value="meeting_organizer">Meeting Coordinator</option>
-                <option value="outlet_manager">Store Manager</option>
+                <option value="super_admin">{translateText('Super Admin')}</option>
+                <option value="organization">{translateText('Organization')}</option>
+                <option value="employee">{translateText('Employees (Staff)')}</option>
+                <option value="cashier">{translateText('Cashier')}</option>
+                <option value="inventory_clerk">{translateText('Stock Clerk')}</option>
+                <option value="accountant">{translateText('Accountant')}</option>
+                <option value="meeting_organizer">{translateText('Meeting Coordinator')}</option>
+                <option value="outlet_manager">{translateText('Store Manager')}</option>
               </>
             )}
           </select>
@@ -109,9 +112,9 @@ export function UserFilterToolbar({
               onChange={(e) => onStatusChange(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white cursor-pointer transition-all"
             >
-              <option value="all">All Status</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive / Suspended</option>
+              <option value="all">{translateText('All Status')}</option>
+              <option value="active">{translateText('Active Only')}</option>
+              <option value="inactive">{translateText('Inactive / Suspended')}</option>
             </select>
           </div>
         )}
@@ -123,7 +126,7 @@ export function UserFilterToolbar({
             onClick={onRefresh}
             disabled={isRefreshing}
             className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-brand hover:bg-brand-subtle hover:border-brand/30 transition-all cursor-pointer disabled:opacity-50"
-            title="Refresh Users"
+            title={translateText('Refresh Users')}
           >
             <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand' : ''}`} />
           </button>

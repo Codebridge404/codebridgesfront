@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ApiClientItem } from '@/lib/api/apiClients';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface RevealClientKeyModalProps {
   client: ApiClientItem | null;
@@ -26,6 +27,7 @@ interface RevealClientKeyModalProps {
 }
 
 export function RevealClientKeyModal({ client, onClose }: RevealClientKeyModalProps) {
+  const { translateText } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [snippetTab, setSnippetTab] = useState<'curl' | 'dart' | 'ts'>('curl');
 
@@ -76,7 +78,7 @@ const api = axios.create({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">Client Credentials Issued</h3>
+              <h3 className="text-base font-extrabold text-slate-900">{translateText('Client Credentials Issued')}</h3>
               <p className="text-xs text-slate-400 font-medium">{client.name}</p>
             </div>
           </div>
@@ -91,7 +93,7 @@ const api = axios.create({
         <div className="space-y-4 text-xs">
           <div>
             <label className="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">
-              Public App Key (`X-App-Key`)
+              {translateText('Public App Key')} (`X-App-Key`)
             </label>
             <div className="relative">
               <input
@@ -106,7 +108,7 @@ const api = axios.create({
                 className="absolute right-1.5 top-1.5 px-3 py-1 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-lg border border-slate-200 shadow-2xs flex items-center gap-1 cursor-pointer transition-colors"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <span>{copied ? translateText('Copied') : translateText('Copy')}</span>
               </button>
             </div>
           </div>
@@ -114,7 +116,7 @@ const api = axios.create({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold uppercase text-slate-400">
-                Integration Code Snippets
+                {translateText('Integration Code Snippets')}
               </span>
               <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
                 <button
@@ -153,7 +155,7 @@ const api = axios.create({
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs"
           >
-            Done
+            {translateText('Done')}
           </button>
         </div>
       </motion.div>

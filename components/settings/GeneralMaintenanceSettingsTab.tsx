@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface GeneralMaintenanceSettingsTabProps {
   settings: PlatformSettings;
@@ -38,6 +39,8 @@ export function GeneralMaintenanceSettingsTab({
   saved = false,
   onSave,
 }: GeneralMaintenanceSettingsTabProps) {
+  const { translateText } = useTranslation();
+
   return (
     <form onSubmit={onSave} className="space-y-6">
       {/* 1. Maintenance Mode & Emergency Lock */}
@@ -46,7 +49,7 @@ export function GeneralMaintenanceSettingsTab({
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
               <Power className={`w-4 h-4 ${settings.isMaintenanceMode ? 'text-rose-500 animate-pulse' : 'text-brand'}`} />
-              <span>Platform Maintenance Mode &amp; Emergency Lock</span>
+              <span>{translateText('Platform Maintenance Mode & Emergency Lock')}</span>
             </h2>
             <span
               className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
@@ -55,11 +58,11 @@ export function GeneralMaintenanceSettingsTab({
                   : 'bg-emerald-500/10 text-emerald-600 border border-emerald-300'
               }`}
             >
-              {settings.isMaintenanceMode ? 'Maintenance Active' : 'Normal Operations'}
+              {settings.isMaintenanceMode ? translateText('Maintenance Active') : translateText('Normal Operations')}
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-1">
-            Immediately restrict public and tenant access during scheduled upgrades or emergency maintenance without restarting servers.
+            {translateText('Immediately restrict public and tenant access during scheduled upgrades or emergency maintenance without restarting servers.')}
           </p>
         </div>
 
@@ -68,9 +71,9 @@ export function GeneralMaintenanceSettingsTab({
           <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-300 text-rose-800 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-black">Platform Lock Active</p>
+              <p className="text-xs font-black">{translateText('Platform Lock Active')}</p>
               <p className="text-[11px] text-rose-700 mt-0.5">
-                All tenant webhooks, POS sync, and non-admin logins are gated. Tenants see the custom broadcast message below.
+                {translateText('All tenant webhooks, POS sync, and non-admin logins are gated. Tenants see the custom broadcast message below.')}
               </p>
             </div>
           </div>
@@ -90,9 +93,9 @@ export function GeneralMaintenanceSettingsTab({
                 <Power className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">Enable Platform Maintenance Mode</p>
+                <p className="text-xs font-bold text-slate-900">{translateText('Enable Platform Maintenance Mode')}</p>
                 <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Gate all tenant sessions and show the broadcast maintenance screen.
+                  {translateText('Gate all tenant sessions and show the broadcast maintenance screen.')}
                 </p>
               </div>
             </div>
@@ -114,9 +117,9 @@ export function GeneralMaintenanceSettingsTab({
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">Allow Super Admin Cockpit Bypass</p>
+                <p className="text-xs font-bold text-slate-900">{translateText('Allow Super Admin Cockpit Bypass')}</p>
                 <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Permit active Super Admins to access `/super-admin` console to test and monitor while maintenance is active.
+                  {translateText('Permit active Super Admins to access `/super-admin` console to test and monitor while maintenance is active.')}
                 </p>
               </div>
             </div>
@@ -131,20 +134,44 @@ export function GeneralMaintenanceSettingsTab({
             </label>
           </div>
 
+          {/* 503 Mutation Guard */}
+          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-all">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200 mt-0.5">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-900">{translateText('Block Non-Admin Mutations (HTTP 503 Guard)')}</p>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  {translateText('Return HTTP 503 MAINTENANCE_MODE for all non-Super-Admin POST/PUT/PATCH/DELETE requests during the active window.')}
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.blockMutations)}
+                onChange={(e) => onChange('blockMutations', e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+            </label>
+          </div>
+
           {/* Custom Message */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700">
-              User-Facing Maintenance Broadcast Message
+              {translateText('User-Facing Maintenance Broadcast Message')}
             </label>
             <textarea
               rows={2}
               value={settings.maintenanceMessage}
               onChange={(e) => onChange('maintenanceMessage', e.target.value)}
-              placeholder="System upgrade in progress. Platform services will resume shortly."
+              placeholder={translateText('System upgrade in progress. Platform services will resume shortly.')}
               className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-medium focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all resize-none"
             />
             <p className="text-[11px] text-slate-400">
-              This message is displayed prominently on all tenant login and POS screens when maintenance is enabled.
+              {translateText('This message is displayed prominently on all tenant login and POS screens when maintenance is enabled.')}
             </p>
           </div>
 
@@ -153,7 +180,7 @@ export function GeneralMaintenanceSettingsTab({
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
-                <span>Scheduled Maintenance Start (Optional)</span>
+                <span>{translateText('Scheduled Maintenance Start (Optional)')}</span>
               </label>
               <input
                 type="datetime-local"
@@ -165,7 +192,7 @@ export function GeneralMaintenanceSettingsTab({
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
-                <span>Expected Completion (Optional)</span>
+                <span>{translateText('Expected Completion (Optional)')}</span>
               </label>
               <input
                 type="datetime-local"
@@ -183,16 +210,16 @@ export function GeneralMaintenanceSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Globe className="w-4 h-4 text-brand" />
-            <span>Platform Branding &amp; Legal Metadata</span>
+            <span>{translateText('Platform Branding & Legal Metadata')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Configure system identity, support contacts, and legal documentation links shown across portal footers.
+            {translateText('Configure system identity, support contacts, and legal documentation links shown across portal footers.')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Platform Brand Name</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Platform Brand Name')}</label>
             <input
               type="text"
               value={settings.platformName}
@@ -204,7 +231,7 @@ export function GeneralMaintenanceSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-slate-400" />
-              <span>Platform Support Desk Email</span>
+              <span>{translateText('Platform Support Desk Email')}</span>
             </label>
             <input
               type="email"
@@ -217,7 +244,7 @@ export function GeneralMaintenanceSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-              <span>Documentation / Knowledge Base URL</span>
+              <span>{translateText('Documentation / Knowledge Base URL')}</span>
             </label>
             <input
               type="url"
@@ -230,7 +257,7 @@ export function GeneralMaintenanceSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-slate-400" />
-              <span>Terms of Service URL</span>
+              <span>{translateText('Terms of Service URL')}</span>
             </label>
             <input
               type="url"
@@ -241,7 +268,7 @@ export function GeneralMaintenanceSettingsTab({
           </div>
 
           <div className="space-y-1.5 md:col-span-2">
-            <label className="text-xs font-bold text-slate-700">Portal Copyright Statement</label>
+            <label className="text-xs font-bold text-slate-700">{translateText('Portal Copyright Statement')}</label>
             <input
               type="text"
               value={settings.copyrightFooter}
@@ -260,17 +287,17 @@ export function GeneralMaintenanceSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving General Settings...</span>
+                <span>{translateText('Saving General Settings...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Settings Saved!</span>
+                <span>{translateText('Settings Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save General &amp; Maintenance</span>
+                <span>{translateText('Save General & Maintenance')}</span>
               </>
             )}
           </button>

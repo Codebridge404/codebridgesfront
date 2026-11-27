@@ -23,9 +23,12 @@ import {
   Check,
   X,
   Sparkles,
+  Languages,
 } from 'lucide-react';
 import { appleSpring, pressSpring } from '@/lib/animations';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common/LanguageContext';
+import { updateLanguagePreferenceApi } from '@/lib/api/auth';
 
 export interface UserThemePreferences {
   theme: 'light' | 'dark' | 'system';
@@ -35,6 +38,7 @@ export interface UserThemePreferences {
   canvasStyle: 'mesh' | 'flat' | 'grid';
   soundEnabled: boolean;
   highContrast: boolean;
+  language: 'en' | 'km';
 }
 
 export const DEFAULT_PREFERENCES: UserThemePreferences = {
@@ -45,6 +49,7 @@ export const DEFAULT_PREFERENCES: UserThemePreferences = {
   canvasStyle: 'mesh',
   soundEnabled: true,
   highContrast: false,
+  language: 'en',
 };
 
 export const LIGHT_BG_COLORS = [
@@ -114,6 +119,11 @@ export function applyUserThemePreferences(prefs: UserThemePreferences) {
   } else {
     root.classList.remove('high-contrast');
   }
+
+  // 6. Language (English / Khmer)
+  const activeLang = prefs.language === 'km' ? 'km' : 'en';
+  root.lang = activeLang;
+  root.setAttribute('data-lang', activeLang);
 }
 
 export function getUserThemePreferences(): UserThemePreferences {
@@ -133,6 +143,7 @@ interface UserSettingsModalProps {
 }
 
 export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
+  const { t } = useTranslation();
   const [prefs, setPrefs] = useState<UserThemePreferences>(DEFAULT_PREFERENCES);
   const [savedBadge, setSavedBadge] = useState(false);
 
@@ -148,6 +159,12 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
     setPrefs(next);
     if (typeof window !== 'undefined') {
       localStorage.setItem('cb_user_preferences', JSON.stringify(next));
+      if (key === 'language') {
+        localStorage.setItem('cb_pos_lang', String(value));
+        window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: value }));
+        window.dispatchEvent(new CustomEvent('cb_pos_lang_changed', { detail: value }));
+        void updateLanguagePreferenceApi(value as 'en' | 'km');
+      }
       applyUserThemePreferences(next);
       window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: next }));
     }
@@ -541,6 +558,43 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                   </span>
                 </button>
               </div>
+
+              {/* Language Switcher (English / Khmer) */}
+              <div className="space-y-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
+                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                  <Languages className="w-3 h-3 text-brand" />
+                  <span>Language / ភាសា</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'en', label: 'English', badge: 'EN' },
+                    { id: 'km', label: 'ភាសាខ្មែរ', badge: 'KH' },
+                  ].map((item) => {
+                    const active = (prefs.language || 'en') === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => updatePreference('language', item.id as 'en' | 'km')}
+                        className={`px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                          active
+                            ? 'border-brand bg-brand-subtle/50 dark:bg-brand/15 shadow-xs ring-1 ring-brand'
+                            : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700'
+                        }`}
+                      >
+                        <span className={`text-xs font-extrabold ${active ? 'text-brand' : 'text-slate-700 dark:text-slate-200'}`}>
+                          {item.label}
+                        </span>
+                        <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${
+                          active ? 'bg-brand text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-300'
+                        }`}>
+                          {item.badge}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* Unified Modal Footer (matches Modal.tsx) */}
@@ -551,14 +605,14 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                 className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
+                <span>{t('common.reset')}</span>
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
-                Done
+                {t('common.done')}
               </button>
             </div>
           </motion.div>

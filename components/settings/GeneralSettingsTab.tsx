@@ -3,6 +3,7 @@
 import React from 'react';
 import { Sliders, Mail, DollarSign, Calendar, Percent, Globe, Save, Check, Loader2 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface GeneralSettingsTabProps {
   platformName: string;
@@ -35,16 +36,17 @@ export function GeneralSettingsTab({
   saved = false,
   onSave,
 }: GeneralSettingsTabProps) {
+  const { translateText } = useTranslation();
   return (
     <form onSubmit={onSave} className="space-y-6">
       <div className="p-6 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-5">
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Globe className="w-4 h-4 text-brand" />
-            <span>Platform General Defaults</span>
+            <span>{translateText('Platform General Defaults')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Configure central SaaS platform identity, support contacts, operating currencies, and onboarding trial limits.
+            {translateText('Configure central SaaS platform identity, support contacts, operating currencies, and onboarding trial limits.')}
           </p>
         </div>
 
@@ -53,7 +55,7 @@ export function GeneralSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Sliders className="w-3.5 h-3.5 text-brand" />
-              <span>Platform Brand Name</span>
+              <span>{translateText('Platform Brand Name')}</span>
             </label>
             <input
               type="text"
@@ -68,7 +70,7 @@ export function GeneralSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-brand" />
-              <span>Master Support Email</span>
+              <span>{translateText('Master Support Email')}</span>
             </label>
             <input
               type="email"
@@ -83,7 +85,7 @@ export function GeneralSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <DollarSign className="w-3.5 h-3.5 text-brand" />
-              <span>Default Base Currency</span>
+              <span>{translateText('Default Base Currency')}</span>
             </label>
             <select
               value={defaultCurrency}
@@ -100,7 +102,7 @@ export function GeneralSettingsTab({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-brand" />
-              <span>Default Free Trial Period (Days)</span>
+              <span>{translateText('Default Free Trial Period (Days)')}</span>
             </label>
             <input
               type="number"
@@ -115,7 +117,7 @@ export function GeneralSettingsTab({
           <div className="space-y-1.5 md:col-span-2">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Percent className="w-3.5 h-3.5 text-brand" />
-              <span>Default Sales VAT / Tax Rate (%)</span>
+              <span>{translateText('Default Sales VAT / Tax Rate (%)')}</span>
             </label>
             <input
               type="number"
@@ -136,17 +138,17 @@ export function GeneralSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving General Defaults...</span>
+                <span>{translateText('Saving General Defaults...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Changes Saved!</span>
+                <span>{translateText('Changes Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save General Defaults</span>
+                <span>{translateText('Save General Defaults')}</span>
               </>
             )}
           </button>

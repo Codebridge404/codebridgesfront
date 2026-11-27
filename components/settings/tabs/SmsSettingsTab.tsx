@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Smartphone, Save, CheckCircle2, ShieldCheck, Send } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common';
 
 export function SmsSettingsTab() {
+  const { translateText } = useTranslation();
   const [saved, setSaved] = useState(false);
   const [smsConfig, setSmsConfig] = useState({
     provider: 'plasgate',
@@ -40,10 +42,10 @@ export function SmsSettingsTab() {
         <div>
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <Smartphone className="w-4 h-4 text-brand" />
-            <span>SMS Notification &amp; OTP Gateway</span>
+            <span>{translateText('SMS Notification & OTP Gateway')}</span>
           </h2>
           <p className="text-xs text-slate-500">
-            Configure telecom SMS gateways for cashier login OTPs, digital receipt dispatch, and order completion SMS
+            {translateText('Configure telecom SMS gateways for cashier login OTPs, digital receipt dispatch, and order completion SMS')}
           </p>
         </div>
 
@@ -54,12 +56,12 @@ export function SmsSettingsTab() {
           {saved ? (
             <>
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Saved!</span>
+              <span>{translateText('Saved!')}</span>
             </>
           ) : (
             <>
               <Save className="w-4 h-4" />
-              <span>Save SMS Settings</span>
+              <span>{translateText('Save SMS Settings')}</span>
             </>
           )}
         </button>
@@ -68,20 +70,20 @@ export function SmsSettingsTab() {
       <div className="p-6 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">SMS Gateway Provider</label>
+            <label className="block font-bold text-slate-700 mb-1">{translateText('SMS Gateway Provider')}</label>
             <select
               value={smsConfig.provider}
               onChange={(e) => setSmsConfig({ ...smsConfig, provider: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300/80 bg-transparent text-slate-900 font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
             >
-              <option value="plasgate" className="text-slate-900 bg-white">Plasgate (Cambodia Telecom Direct)</option>
-              <option value="mekongsms" className="text-slate-900 bg-white">Mekong SMS API</option>
-              <option value="twilio" className="text-slate-900 bg-white">Twilio International</option>
+              <option value="plasgate" className="text-slate-900 bg-white">{translateText('Plasgate (Cambodia Telecom Direct)')}</option>
+              <option value="mekongsms" className="text-slate-900 bg-white">{translateText('Mekong SMS API')}</option>
+              <option value="twilio" className="text-slate-900 bg-white">{translateText('Twilio International')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Approved Brand / Sender ID</label>
+            <label className="block font-bold text-slate-700 mb-1">{translateText('Approved Brand / Sender ID')}</label>
             <input
               type="text"
               placeholder="e.g. CODEBRIDGES"
@@ -92,7 +94,7 @@ export function SmsSettingsTab() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="block font-bold text-slate-700 mb-1">Gateway API Secret Key / Token</label>
+            <label className="block font-bold text-slate-700 mb-1">{translateText('Gateway API Secret Key / Token')}</label>
             <input
               type="password"
               placeholder="••••••••••••••••••••••••••••••••••••••••"
@@ -111,7 +113,7 @@ export function SmsSettingsTab() {
               onChange={(e) => setSmsConfig({ ...smsConfig, notifyOnLargeOrders: e.target.checked })}
               className="w-4 h-4 rounded text-brand focus:ring-brand"
             />
-            <span>Send SMS receipt alert to customer on purchases exceeding $100</span>
+            <span>{translateText('Send SMS receipt alert to customer on purchases exceeding $100')}</span>
           </label>
         </div>
       </div>

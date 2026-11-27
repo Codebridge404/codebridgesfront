@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Key, X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CreateApiKeyModalProps {
   showCreateModal: boolean;
@@ -36,6 +37,7 @@ export function CreateApiKeyModal({
   onSubmit,
   creating,
 }: CreateApiKeyModalProps) {
+  const { translateText } = useTranslation();
   if (!showCreateModal) return null;
 
   return (
@@ -50,7 +52,7 @@ export function CreateApiKeyModal({
             <div className="w-10 h-10 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center">
               <Key className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-black text-slate-900">Generate Merchant API Key</h3>
+            <h3 className="text-lg font-black text-slate-900">{translateText('Generate Merchant API Key')}</h3>
           </div>
           <button
             onClick={onClose}
@@ -62,11 +64,11 @@ export function CreateApiKeyModal({
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Key Description / Client Name</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Key Description / Client Name')}</label>
             <input
               type="text"
               required
-              placeholder="e.g. WooCommerce Sync, External Inventory Bot"
+              placeholder={translateText('e.g. WooCommerce Sync, External Inventory Bot')}
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand"
@@ -74,21 +76,21 @@ export function CreateApiKeyModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Expiration Period</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Expiration Period')}</label>
             <select
               value={expiryDays}
               onChange={(e) => setExpiryDays(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer"
             >
-              <option value="30">30 Days</option>
-              <option value="90">90 Days (Recommended)</option>
-              <option value="365">1 Year</option>
-              <option value="never">Never Expire</option>
+              <option value="30">{translateText('30 Days')}</option>
+              <option value="90">{translateText('90 Days (Recommended)')}</option>
+              <option value="365">{translateText('1 Year')}</option>
+              <option value="never">{translateText('Never Expire')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Permission Scopes</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Permission Scopes')}</label>
             <div className="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs">
               <label className="flex items-center gap-2 font-bold text-slate-900 cursor-pointer">
                 <input
@@ -97,7 +99,7 @@ export function CreateApiKeyModal({
                   onChange={(e) => setSelectedPermissions(e.target.checked ? ['*'] : [])}
                   className="rounded text-brand focus:ring-brand cursor-pointer"
                 />
-                <span>Full Access (All Microservices &amp; Endpoints)</span>
+                <span>{translateText('Full Access (All Microservices & Endpoints)')}</span>
               </label>
             </div>
           </div>
@@ -108,14 +110,14 @@ export function CreateApiKeyModal({
               onClick={onClose}
               className="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={creating}
               className="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all cursor-pointer disabled:opacity-50"
             >
-              {creating ? 'Generating...' : 'Generate API Key'}
+              {creating ? translateText('Generating...') : translateText('Generate API Key')}
             </button>
           </div>
         </form>

@@ -5,8 +5,10 @@ import { Save, Check, Loader2, AlertCircle, QrCode } from 'lucide-react';
 import { IntegrationsSettingsTab } from '../IntegrationsSettingsTab';
 import { getTenantProfileApi, updateTenantProfileApi, createBankAccountApi } from '@/lib/api';
 import { buttonStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common';
 
 export function PaymentsSettingsTab() {
+  const { translateText } = useTranslation();
   const [bakongMerchantId, setBakongMerchantId] = useState('');
   const [bakongBankName, setBakongBankName] = useState('');
   const [bakongSecret, setBakongSecret] = useState('');
@@ -125,10 +127,10 @@ export function PaymentsSettingsTab() {
         <div>
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <QrCode className="w-4 h-4 text-brand" />
-            <span>NBC Bakong KHQR Payment Gateway</span>
+            <span>{translateText('NBC Bakong KHQR Payment Gateway')}</span>
           </h2>
           <p className="text-xs text-slate-500">
-            Configure centralized merchant credentials for dynamic USD/KHR QR code payments across all registers
+            {translateText('Configure centralized merchant credentials for dynamic USD/KHR QR code payments across all registers')}
           </p>
         </div>
 
@@ -140,17 +142,17 @@ export function PaymentsSettingsTab() {
           {saving ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Saving Gateway...</span>
+              <span>{translateText('Saving Gateway...')}</span>
             </>
           ) : saved ? (
             <>
               <Check className="w-4 h-4 text-emerald-400" />
-              <span>Payment Keys Saved!</span>
+              <span>{translateText('Payment Keys Saved!')}</span>
             </>
           ) : (
             <>
               <Save className="w-4 h-4" />
-              <span>Save Payment Gateway</span>
+              <span>{translateText('Save Payment Gateway')}</span>
             </>
           )}
         </button>

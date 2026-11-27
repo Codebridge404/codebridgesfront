@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Building2, Plus, MapPin, ArrowRight } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface OrgOutletsPreviewProps {
   outlets: any[];
@@ -10,6 +11,7 @@ interface OrgOutletsPreviewProps {
 }
 
 export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) {
+  const { translateText } = useTranslation();
   const displayOutlets = outlets.slice(0, 4);
 
   return (
@@ -21,18 +23,18 @@ export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) 
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-slate-900 tracking-tight">Store Outlets &amp; Hubs</h3>
-              <p className="text-xs text-slate-500 font-medium">Physical registers and retail branches</p>
+              <h3 className="text-sm font-black text-slate-900 tracking-tight">{translateText('Store Outlets & Hubs')}</h3>
+              <p className="text-xs text-slate-500 font-medium">{translateText('Physical registers and retail branches')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200/80">
-              {outlets.length} Active
+              {outlets.length} {translateText('Active')}
             </span>
             <Link
               href="/organization/outlets"
               className="p-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 shadow-2xs transition-all cursor-pointer"
-              title="Add New Outlet"
+              title={translateText('Add New Outlet')}
             >
               <Plus className="w-3.5 h-3.5" />
             </Link>
@@ -41,20 +43,20 @@ export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) 
 
         {loading ? (
           <div className="py-6 text-center text-xs text-slate-400 font-medium animate-pulse">
-            Loading store locations from live cloud database...
+            {translateText('Loading store locations from live cloud database...')}
           </div>
         ) : displayOutlets.length === 0 ? (
           <div className="py-6 text-center space-y-2">
             <div className="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
-            <p className="text-xs text-slate-500 font-medium">No store outlets registered yet.</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('No store outlets registered yet.')}</p>
             <Link
               href="/organization/outlets"
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:bg-brand-hover transition-all"
             >
               <Plus className="w-3 h-3" />
-              <span>Create First Store</span>
+              <span>{translateText('Create First Store')}</span>
             </Link>
           </div>
         ) : (
@@ -96,7 +98,7 @@ export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) 
           href="/organization/outlets"
           className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-brand transition-colors"
         >
-          <span>Manage All Store Locations</span>
+          <span>{translateText('Manage All Store Locations')}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Building2, Users, Layers, ShieldCheck } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface OrgKpiSummaryProps {
   outletsCount: number;
@@ -18,32 +19,33 @@ export function OrgKpiSummary({
   planName = 'Enterprise Tier',
   loading = false,
 }: OrgKpiSummaryProps) {
+  const { translateText } = useTranslation();
   const cards = [
     {
-      label: 'Store Outlets & Hubs',
+      label: translateText('Store Outlets & Hubs'),
       value: outletsCount,
-      sub: `${outletsCount} registered location${outletsCount === 1 ? '' : 's'}`,
+      sub: `${outletsCount} ${translateText(outletsCount === 1 ? 'registered location' : 'registered locations')}`,
       icon: Building2,
       color: 'text-amber-600 bg-amber-50 border-amber-200/80',
     },
     {
-      label: 'Assigned Workspace Staff',
+      label: translateText('Assigned Workspace Staff'),
       value: staffCount,
-      sub: `${staffCount} active team member${staffCount === 1 ? '' : 's'}`,
+      sub: `${staffCount} ${translateText(staffCount === 1 ? 'active team member' : 'active team members')}`,
       icon: Users,
       color: 'text-brand bg-brand-subtle border-brand-border',
     },
     {
-      label: 'Subscribed Service Suites',
+      label: translateText('Subscribed Service Suites'),
       value: activeModulesCount,
-      sub: `${activeModulesCount} suites operating`,
+      sub: `${activeModulesCount} ${translateText('suites operating')}`,
       icon: Layers,
       color: 'text-emerald-600 bg-emerald-50 border-emerald-200/80',
     },
     {
-      label: 'Tenant Workspace Tier',
-      value: planName,
-      sub: 'Dedicated quota allocated',
+      label: translateText('Tenant Workspace Tier'),
+      value: translateText(planName),
+      sub: translateText('Dedicated quota allocated'),
       icon: ShieldCheck,
       color: 'text-indigo-600 bg-indigo-50 border-indigo-200/80',
       isText: true,

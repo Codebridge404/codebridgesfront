@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface DataRetentionSettingsTabProps {
   settings: PlatformSettings;
@@ -36,6 +37,7 @@ export function DataRetentionSettingsTab({
   saved = false,
   onSave,
 }: DataRetentionSettingsTabProps) {
+  const { translateText } = useTranslation();
   const [purging, setPurging] = useState(false);
   const [purgeSuccess, setPurgeSuccess] = useState<string | null>(null);
 
@@ -60,10 +62,10 @@ export function DataRetentionSettingsTab({
         <div>
           <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <Database className="w-4 h-4 text-brand" />
-            <span>Audit Log Retention &amp; Storage Lifecycle Governance</span>
+            <span>{translateText('Audit Log Retention & Storage Lifecycle Governance')}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Define compliance archiving windows and automated cleanup thresholds to prevent database bloat while satisfying audit standards.
+            {translateText('Define compliance archiving windows and automated cleanup thresholds to prevent database bloat while satisfying audit standards.')}
           </p>
         </div>
 
@@ -71,7 +73,7 @@ export function DataRetentionSettingsTab({
         <div className="space-y-2 pt-1">
           <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>Platform Security Audit Log Retention Duration</span>
+            <span>{translateText('Platform Security Audit Log Retention Duration')}</span>
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {(
@@ -94,8 +96,8 @@ export function DataRetentionSettingsTab({
                     : 'bg-slate-50/50 border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <p className="text-xs font-extrabold">{opt.label}</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">{opt.desc}</p>
+                <p className="text-xs font-extrabold">{translateText(opt.label)}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{translateText(opt.desc)}</p>
               </button>
             ))}
           </div>
@@ -108,9 +110,9 @@ export function DataRetentionSettingsTab({
               <Archive className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900">Enable Automated Daily Prune Sweep</p>
+              <p className="text-xs font-bold text-slate-900">{translateText('Enable Automated Daily Prune Sweep')}</p>
               <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                Automatically execute background cleanup at 02:00 UTC to maintain high database query performance.
+                {translateText('Automatically execute background cleanup at 02:00 UTC to maintain high database query performance.')}
               </p>
             </div>
           </div>
@@ -130,9 +132,9 @@ export function DataRetentionSettingsTab({
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-extrabold text-rose-950">Immediate Manual Audit Purge</p>
+              <p className="text-xs font-extrabold text-rose-950">{translateText('Immediate Manual Audit Purge')}</p>
               <p className="text-[11px] text-rose-700 font-medium mt-0.5">
-                Force immediate deletion of all audit logs older than {settings.auditRetentionDays === 0 ? 'the default 90' : settings.auditRetentionDays} days.
+                {translateText('Force immediate deletion of all audit logs older than')} {settings.auditRetentionDays === 0 ? translateText('the default 90') : settings.auditRetentionDays} {translateText('days.')}
               </p>
             </div>
           </div>
@@ -145,12 +147,12 @@ export function DataRetentionSettingsTab({
             {purging ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Purging Records...</span>
+                <span>{translateText('Purging Records...')}</span>
               </>
             ) : (
               <>
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Execute Manual Purge</span>
+                <span>{translateText('Execute Manual Purge')}</span>
               </>
             )}
           </button>
@@ -172,17 +174,17 @@ export function DataRetentionSettingsTab({
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Retention Rules...</span>
+                <span>{translateText('Saving Retention Rules...')}</span>
               </>
             ) : saved ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Settings Saved!</span>
+                <span>{translateText('Settings Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Retention Policies</span>
+                <span>{translateText('Save Retention Policies')}</span>
               </>
             )}
           </button>

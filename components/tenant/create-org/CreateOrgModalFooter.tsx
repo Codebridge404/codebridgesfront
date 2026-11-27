@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Loader2, ArrowRight } from 'lucide-react';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface CreateOrgModalFooterProps {
   loading: boolean;
@@ -14,6 +15,7 @@ export function CreateOrgModalFooter({
   success,
   onCancel,
 }: CreateOrgModalFooterProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
       <button
@@ -21,7 +23,7 @@ export function CreateOrgModalFooter({
         onClick={onCancel}
         className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
       >
-        Cancel
+        {translateText('Cancel')}
       </button>
       <button
         type="submit"
@@ -31,11 +33,11 @@ export function CreateOrgModalFooter({
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Creating Workspace...</span>
+            <span>{translateText('Creating Workspace...')}</span>
           </>
         ) : (
           <>
-            <span>Create & Activate</span>
+            <span>{translateText('Create & Activate')}</span>
             <ArrowRight className="w-4 h-4" />
           </>
         )}

@@ -31,11 +31,12 @@ import {
 import { RoleItem, RolesListSidebar } from './RolesListSidebar';
 import { RolePermissionsMatrix } from './RolePermissionsMatrix';
 import { RoleModal } from './RoleModal';
-import { useConfirm, useToast } from '@/components/common';
+import { useConfirm, useToast, useTranslation } from '@/components/common';
 
 export const OrganizationRolesView: React.FC = () => {
   const confirm = useConfirm();
   const toast = useToast();
+  const { translateText } = useTranslation();
 
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [permissions, setPermissions] = useState<any[]>([]);
@@ -232,11 +233,11 @@ export const OrganizationRolesView: React.FC = () => {
     }
 
     const confirmed = await confirm({
-      title: 'Delete Custom Role',
-      description: `Are you sure you want to permanently delete custom role "${role.name}"? Staff currently assigned to this role will lose their granted permissions until reassigned.`,
+      title: translateText('Delete Custom Role'),
+      description: translateText('Are you sure you want to permanently delete this custom role? Staff currently assigned to this role will lose their granted permissions until reassigned.'),
       variant: 'danger',
-      confirmText: 'Delete Role',
-      cancelText: 'Cancel',
+      confirmText: translateText('Delete Role'),
+      cancelText: translateText('Cancel'),
     });
     if (!confirmed) return;
 
@@ -306,7 +307,7 @@ export const OrganizationRolesView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-subtle text-brand border border-brand/20 flex items-center gap-1">
               <Shield className="w-3 h-3" />
-              <span>Workspace Identity &amp; RBAC</span>
+              <span>{translateText('Workspace Identity & RBAC')}</span>
             </span>
             <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
               <Building2 className="w-3.5 h-3.5 text-slate-400" />
@@ -321,11 +322,11 @@ export const OrganizationRolesView: React.FC = () => {
               <ShieldCheck className="w-5 h-5" />
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Dynamic Roles &amp; RBAC
+              {translateText('Dynamic Roles & RBAC')}
             </h1>
           </div>
           <p className="text-xs text-slate-500 font-medium max-w-2xl">
-            Define custom enterprise roles, configure granular permissions across business modules, and control staff register capabilities.
+            {translateText('Define custom enterprise roles, configure granular permissions across business modules, and control staff register capabilities.')}
           </p>
         </div>
 
@@ -336,7 +337,7 @@ export const OrganizationRolesView: React.FC = () => {
             className="px-4 py-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
           >
             <Users className="w-4 h-4 text-brand" />
-            <span>Staff Directory</span>
+            <span>{translateText('Staff Directory')}</span>
           </Link>
 
           <button
@@ -344,7 +345,7 @@ export const OrganizationRolesView: React.FC = () => {
             onClick={loadData}
             disabled={loading}
             className="p-2.5 rounded-2xl border border-slate-300/80 bg-transparent hover:bg-slate-200/50 text-slate-700 shadow-2xs backdrop-blur-sm cursor-pointer transition-all"
-            title="Refresh Roles & Permissions"
+            title={translateText('Refresh Roles & Permissions')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
           </button>
@@ -355,7 +356,7 @@ export const OrganizationRolesView: React.FC = () => {
             className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
           >
             <Plus className="w-4 h-4" />
-            <span>Create Custom Role</span>
+            <span>{translateText('Create Custom Role')}</span>
           </button>
         </div>
       </div>

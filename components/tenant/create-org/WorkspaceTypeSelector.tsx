@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Building2, User } from 'lucide-react';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface WorkspaceTypeSelectorProps {
   workspaceType: 'personal' | 'company';
@@ -12,10 +13,11 @@ export function WorkspaceTypeSelector({
   workspaceType,
   onSelectType,
 }: WorkspaceTypeSelectorProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-1.5">
       <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-        Choose Workspace Type
+        {translateText('Choose Workspace Type')}
       </label>
       <div className="grid grid-cols-2 gap-3">
         {/* Personal Workspace Card */}
@@ -43,9 +45,9 @@ export function WorkspaceTypeSelector({
             )}
           </div>
           <div className="mt-2.5">
-            <p className="text-xs font-black text-slate-900">Personal Workspace</p>
+            <p className="text-xs font-black text-slate-900">{translateText('Personal Workspace')}</p>
             <p className="text-[11px] text-slate-500 font-medium mt-0.5 leading-tight">
-              Single shop & solo checkout
+              {translateText('Single shop & solo checkout')}
             </p>
           </div>
         </button>
@@ -75,9 +77,9 @@ export function WorkspaceTypeSelector({
             )}
           </div>
           <div className="mt-2.5">
-            <p className="text-xs font-black text-slate-900">Company / Chain</p>
+            <p className="text-xs font-black text-slate-900">{translateText('Company / Chain')}</p>
             <p className="text-[11px] text-slate-500 font-medium mt-0.5 leading-tight">
-              Multi-outlet, team & inventory
+              {translateText('Multi-outlet, team & inventory')}
             </p>
           </div>
         </button>

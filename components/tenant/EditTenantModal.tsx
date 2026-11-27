@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Edit, X, UserCheck } from 'lucide-react';
 import { Tenant } from './types';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface EditTenantModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export function EditTenantModal({
   onSubmit,
   actionLoading,
 }: EditTenantModalProps) {
+  const { translateText } = useTranslation();
   if (!isOpen || !selectedTenant) return null;
 
   return (
@@ -50,7 +52,7 @@ export function EditTenantModal({
               </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 text-base">
-                  Edit Organization &amp; Owner
+                  {translateText('Edit Organization & Owner')}
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">{selectedTenant.name}</p>
               </div>
@@ -67,11 +69,11 @@ export function EditTenantModal({
           <form onSubmit={onSubmit} className="space-y-4 text-xs">
             {/* Organization Settings */}
             <div className="space-y-3">
-              <h4 className="font-bold uppercase tracking-wider text-[11px] text-slate-400">Organization Settings</h4>
+              <h4 className="font-bold uppercase tracking-wider text-[11px] text-slate-400">{translateText('Organization Settings')}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Company / Store Name *</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Company / Store Name *')}</label>
                   <input
                     type="text"
                     required
@@ -81,35 +83,35 @@ export function EditTenantModal({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Client Tier *</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Client Tier *')}</label>
                   <select
                     value={editForm.client_tier}
                     onChange={(e) => setEditForm({ ...editForm, client_tier: e.target.value as any })}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-900 focus:ring-2 focus:ring-brand focus:outline-none cursor-pointer"
                   >
-                    <option value="free_personal">Personal Solopreneur Free</option>
-                    <option value="business_runner">Business Runner Pro</option>
-                    <option value="enterprise_org">Enterprise Organization</option>
+                    <option value="free_personal">{translateText('Personal Solopreneur Free')}</option>
+                    <option value="business_runner">{translateText('Business Runner Pro')}</option>
+                    <option value="enterprise_org">{translateText('Enterprise Organization')}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Account Status</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Account Status')}</label>
                   <select
                     value={editForm.status}
                     onChange={(e) => setEditForm({ ...editForm, status: e.target.value as any })}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-900 focus:ring-2 focus:ring-brand focus:outline-none cursor-pointer"
                   >
-                    <option value="active">Active</option>
-                    <option value="trial">Trial</option>
-                    <option value="suspended">Suspended</option>
-                    <option value="expired">Expired</option>
+                    <option value="active">{translateText('Active')}</option>
+                    <option value="trial">{translateText('Trial')}</option>
+                    <option value="suspended">{translateText('Suspended')}</option>
+                    <option value="expired">{translateText('Expired')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Contact Phone</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Contact Phone')}</label>
                   <input
                     type="text"
                     value={editForm.phone}
@@ -122,7 +124,7 @@ export function EditTenantModal({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Max Outlets</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Max Outlets')}</label>
                   <input
                     type="number"
                     min="1"
@@ -132,7 +134,7 @@ export function EditTenantModal({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Max Registers</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Max Registers')}</label>
                   <input
                     type="number"
                     min="1"
@@ -142,7 +144,7 @@ export function EditTenantModal({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Max Users</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Max Users')}</label>
                   <input
                     type="number"
                     min="1"
@@ -159,23 +161,23 @@ export function EditTenantModal({
               <div className="flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-brand" />
                 <h4 className="font-bold uppercase tracking-wider text-[11px] text-slate-600">
-                  Workspace Owner &amp; Administrator
+                  {translateText('Workspace Owner & Administrator')}
                 </h4>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Owner Name</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Owner Name')}</label>
                   <input
                     type="text"
                     value={editForm.owner_name}
                     onChange={(e) => setEditForm({ ...editForm, owner_name: e.target.value })}
-                    placeholder="Owner name"
+                    placeholder={translateText('Owner name')}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-900 focus:ring-2 focus:ring-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Owner Email</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Owner Email')}</label>
                   <input
                     type="email"
                     value={editForm.owner_email}
@@ -185,7 +187,7 @@ export function EditTenantModal({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Owner Phone</label>
+                  <label className="block font-bold text-slate-700 mb-1">{translateText('Owner Phone')}</label>
                   <input
                     type="text"
                     value={editForm.owner_phone}
@@ -204,14 +206,14 @@ export function EditTenantModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={actionLoading}
                 className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold shadow-md shadow-brand/25 transition-all cursor-pointer disabled:opacity-50"
               >
-                {actionLoading ? 'Saving...' : 'Update Organization'}
+                {actionLoading ? translateText('Saving...') : translateText('Update Organization')}
               </button>
             </div>
           </form>

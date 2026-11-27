@@ -48,7 +48,7 @@ import { RevealApiKeyModal, NewKeyData } from './RevealApiKeyModal';
 import { ApiQuickstartSnippet } from './ApiQuickstartSnippet';
 import { CreateApiClientModal } from './CreateApiClientModal';
 import { RevealClientKeyModal } from './RevealClientKeyModal';
-import { useToast, useConfirm } from '@/components/common';
+import { useToast, useConfirm, useTranslation } from '@/components/common';
 
 export interface ApiKeyItem {
   id: string;
@@ -63,6 +63,7 @@ export interface ApiKeyItem {
 export function SuperAdminApiKeysView() {
   const toast = useToast();
   const confirm = useConfirm();
+  const { translateText } = useTranslation();
 
   // Active Main Tab: Client Apps (X-App-Key) vs Personal Secret Keys vs Telemetry
   const [activeTab, setActiveTab] = useState<'clients' | 'personal' | 'telemetry'>('clients');
@@ -155,11 +156,11 @@ export function SuperAdminApiKeysView() {
 
   const handleRegenerateClientKey = async (client: ApiClientItem) => {
     const confirmed = await confirm({
-      title: 'Regenerate App Key',
-      description: `Are you sure you want to regenerate the client key for "${client.name}"? Active terminals using the old key will be required to update their X-App-Key header immediately.`,
+      title: translateText('Regenerate App Key'),
+      description: `${translateText('Are you sure you want to regenerate the client key for')} "${client.name}"? ${translateText('Active terminals using the old key will be required to update their X-App-Key header immediately.')}`,
       variant: 'warning',
-      confirmText: 'Regenerate Key',
-      cancelText: 'Cancel',
+      confirmText: translateText('Regenerate Key'),
+      cancelText: translateText('Cancel'),
     });
 
     if (!confirmed) return;
@@ -178,11 +179,11 @@ export function SuperAdminApiKeysView() {
 
   const handleDeleteClient = async (client: ApiClientItem) => {
     const confirmed = await confirm({
-      title: 'Delete Client Application',
-      description: `Are you sure you want to permanently delete "${client.name}"? All associated device tokens and X-App-Key credentials will be revoked immediately.`,
+      title: translateText('Delete Client Application'),
+      description: `${translateText('Are you sure you want to permanently delete')} "${client.name}"? ${translateText('All associated device tokens and X-App-Key credentials will be revoked immediately.')}`,
       variant: 'danger',
-      confirmText: 'Delete Client',
-      cancelText: 'Cancel',
+      confirmText: translateText('Delete Client'),
+      cancelText: translateText('Cancel'),
     });
 
     if (!confirmed) return;
@@ -238,11 +239,11 @@ export function SuperAdminApiKeysView() {
 
   const handleDeleteKey = async (id: string, name: string) => {
     const confirmed = await confirm({
-      title: 'Revoke Secret Key',
-      description: `Are you sure you want to permanently revoke and delete the API Key "${name}"? External integrations using this key will immediately lose access.`,
+      title: translateText('Revoke Secret Key'),
+      description: `${translateText('Are you sure you want to permanently revoke and delete the API Key')} "${name}"? ${translateText('External integrations using this key will immediately lose access.')}`,
       variant: 'danger',
-      confirmText: 'Revoke Key',
-      cancelText: 'Cancel',
+      confirmText: translateText('Revoke Key'),
+      cancelText: translateText('Cancel'),
     });
     if (!confirmed) return;
 
@@ -319,7 +320,7 @@ export function SuperAdminApiKeysView() {
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-subtle text-brand border border-brand/20 flex items-center gap-1">
               <ShieldCheck className="w-3 h-3" />
-              <span>Platform Cryptography</span>
+              <span>{translateText('Platform Cryptography')}</span>
             </span>
           </div>
 
@@ -328,11 +329,11 @@ export function SuperAdminApiKeysView() {
               <Key className="w-5 h-5" />
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Developer API Keys
+              {translateText('Developer API Keys')}
             </h1>
           </div>
           <p className="text-xs text-slate-500 font-medium max-w-2xl">
-            Register authorized client applications, issue public <code>X-App-Key</code> gateway credentials, and manage personal merchant secret tokens.
+            {translateText('Register authorized client applications, issue public')} <code>X-App-Key</code> {translateText('gateway credentials, and manage personal merchant secret tokens.')}
           </p>
         </div>
 
@@ -346,7 +347,7 @@ export function SuperAdminApiKeysView() {
             }}
             disabled={loadingClients || loadingKeys}
             className="p-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 transition-all cursor-pointer shadow-2xs"
-            title="Refresh API Credentials"
+            title={translateText('Refresh API Credentials')}
           >
             <RefreshCw className={`w-4 h-4 ${loadingClients || loadingKeys ? 'animate-spin text-brand' : ''}`} />
           </button>
@@ -358,7 +359,7 @@ export function SuperAdminApiKeysView() {
               className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              <span>Register Client App</span>
+              <span>{translateText('Register Client App')}</span>
             </button>
           ) : activeTab === 'personal' ? (
             <button
@@ -367,7 +368,7 @@ export function SuperAdminApiKeysView() {
               className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              <span>Generate Secret Key</span>
+              <span>{translateText('Generate Secret Key')}</span>
             </button>
           ) : null}
         </div>
@@ -378,21 +379,21 @@ export function SuperAdminApiKeysView() {
         {/* Metric 1: Registered Client Apps */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Registered Client Apps</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Registered Client Apps')}</span>
             <Layers className="w-4 h-4 text-brand" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-slate-900">
               {loadingClients ? '...' : clients.length}
             </span>
-            <span className="text-[11px] font-bold text-slate-400">Applications</span>
+            <span className="text-[11px] font-bold text-slate-400">{translateText('Applications')}</span>
           </div>
         </div>
 
         {/* Metric 2: Active Apps */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Active Authorized Apps</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Active Authorized Apps')}</span>
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
@@ -402,33 +403,33 @@ export function SuperAdminApiKeysView() {
             <span className="text-2xl sm:text-3xl font-black text-slate-900">
               {loadingClients ? '...' : activeClientsCount}
             </span>
-            <span className="text-[11px] font-bold text-emerald-600">Online</span>
+            <span className="text-[11px] font-bold text-emerald-600">{translateText('Online')}</span>
           </div>
         </div>
 
         {/* Metric 3: Connected Sessions */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Active Device Sessions</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Active Device Sessions')}</span>
             <Users className="w-4 h-4 text-blue-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-slate-900">
               {loadingClients ? '...' : totalConnectedSessions}
             </span>
-            <span className="text-[11px] font-bold text-slate-400">Live Devices</span>
+            <span className="text-[11px] font-bold text-slate-400">{translateText('Live Devices')}</span>
           </div>
         </div>
 
         {/* Metric 4: Gateway Security Scheme */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Gateway Validation</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Gateway Validation')}</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-base sm:text-lg font-black text-slate-900">SHA-256</span>
-            <span className="text-[11px] font-bold text-emerald-600">Enforced</span>
+            <span className="text-[11px] font-bold text-emerald-600">{translateText('Enforced')}</span>
           </div>
         </div>
       </div>
@@ -445,7 +446,7 @@ export function SuperAdminApiKeysView() {
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Platform Client Apps (`X-App-Key`)</span>
+          <span>{translateText('Platform Client Apps')} (`X-App-Key`)</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand text-white">
             {clients.length}
           </span>
@@ -461,7 +462,7 @@ export function SuperAdminApiKeysView() {
           }`}
         >
           <Key className="w-4 h-4" />
-          <span>Developer Personal Secret Keys</span>
+          <span>{translateText('Developer Personal Secret Keys')}</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 text-slate-700">
             {keys.length}
           </span>
@@ -477,9 +478,9 @@ export function SuperAdminApiKeysView() {
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span>API Traffic & Telemetry</span>
+          <span>{translateText('API Traffic & Telemetry')}</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-100 text-sky-700">
-            Live
+            {translateText('Live')}
           </span>
         </button>
       </div>
@@ -490,16 +491,16 @@ export function SuperAdminApiKeysView() {
           <div className="p-6 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                Registered Application Clients
+                {translateText('Registered Application Clients')}
               </h2>
               <p className="text-[11px] text-slate-400 font-medium">
-                Each client application receives a unique 64-character SHA-256 client key verified at the Nginx Gateway layer.
+                {translateText('Each client application receives a unique 64-character SHA-256 client key verified at the Nginx Gateway layer.')}
               </p>
             </div>
             <button
               onClick={fetchClients}
               className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-              title="Refresh Client Apps"
+              title={translateText('Refresh Client Apps')}
             >
               <RefreshCw className={`w-4 h-4 ${loadingClients ? 'animate-spin text-brand' : ''}`} />
             </button>
@@ -509,12 +510,12 @@ export function SuperAdminApiKeysView() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-extrabold uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-6">Application Name</th>
-                  <th className="py-3.5 px-4">Architecture Type</th>
-                  <th className="py-3.5 px-4">Public App Key (`X-App-Key`)</th>
-                  <th className="py-3.5 px-4">Active Sessions</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-6 text-right">Actions</th>
+                  <th className="py-3.5 px-6">{translateText('Application Name')}</th>
+                  <th className="py-3.5 px-4">{translateText('Architecture Type')}</th>
+                  <th className="py-3.5 px-4">{translateText('Public App Key')} (`X-App-Key`)</th>
+                  <th className="py-3.5 px-4">{translateText('Active Sessions')}</th>
+                  <th className="py-3.5 px-4">{translateText('Status')}</th>
+                  <th className="py-3.5 px-6 text-right">{translateText('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -522,7 +523,7 @@ export function SuperAdminApiKeysView() {
                   <tr>
                     <td colSpan={6} className="py-16 text-center text-slate-400 font-bold">
                       <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand mb-2" />
-                      Loading authorized client applications...
+                      {translateText('Loading authorized client applications...')}
                     </td>
                   </tr>
                 ) : clients.length === 0 ? (
@@ -531,9 +532,9 @@ export function SuperAdminApiKeysView() {
                       <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
                         <Layers className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-bold text-slate-700">No Client Applications Registered Yet</p>
+                      <p className="text-xs font-bold text-slate-700">{translateText('No Client Applications Registered Yet')}</p>
                       <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                        Click &ldquo;+ Register Client App&rdquo; to issue public credentials for Flutter POS registers, mobile apps, or headless webhooks.
+                        {translateText('Click "+ Register Client App" to issue public credentials for Flutter POS registers, mobile apps, or headless webhooks.')}
                       </p>
                     </td>
                   </tr>
@@ -653,28 +654,28 @@ export function SuperAdminApiKeysView() {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">Active Secret API Keys</h2>
-                <p className="text-[11px] text-slate-400 font-medium">Keep your keys private and never expose them in client-side public code.</p>
+                <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">{translateText('Active Secret API Keys')}</h2>
+                <p className="text-[11px] text-slate-400 font-medium">{translateText('Keep your keys private and never expose them in client-side public code.')}</p>
               </div>
               <button
                 onClick={fetchKeys}
                 className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-                title="Refresh"
+                title={translateText('Refresh')}
               >
                 <RefreshCw className={`w-4 h-4 ${loadingKeys ? 'animate-spin text-brand' : ''}`} />
               </button>
             </div>
 
             {loadingKeys ? (
-              <div className="p-12 text-center text-xs text-slate-400 font-bold">Loading Merchant API Keys...</div>
+              <div className="p-12 text-center text-xs text-slate-400 font-bold">{translateText('Loading Merchant API Keys...')}</div>
             ) : keys.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
                   <Key className="w-6 h-6" />
                 </div>
-                <p className="text-xs font-bold text-slate-700">No Merchant API Keys Generated Yet</p>
+                <p className="text-xs font-bold text-slate-700">{translateText('No Merchant API Keys Generated Yet')}</p>
                 <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                  Create an API key to securely connect external webhooks, headless e-commerce storefronts, or backend inventory scripts.
+                  {translateText('Create an API key to securely connect external webhooks, headless e-commerce storefronts, or backend inventory scripts.')}
                 </p>
               </div>
             ) : (
@@ -682,13 +683,13 @@ export function SuperAdminApiKeysView() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-black uppercase text-[10px] tracking-wider">
                     <tr>
-                      <th className="p-4 pl-6">Key Name</th>
-                      <th className="p-4">Key Token Prefix</th>
-                      <th className="p-4">Permission Scopes</th>
-                      <th className="p-4">Last Used</th>
-                      <th className="p-4">Expires</th>
-                      <th className="p-4">Status</th>
-                      <th className="p-4 pr-6 text-right">Actions</th>
+                      <th className="p-4 pl-6">{translateText('Key Name')}</th>
+                      <th className="p-4">{translateText('Key Token Prefix')}</th>
+                      <th className="p-4">{translateText('Permission Scopes')}</th>
+                      <th className="p-4">{translateText('Last Used')}</th>
+                      <th className="p-4">{translateText('Expires')}</th>
+                      <th className="p-4">{translateText('Status')}</th>
+                      <th className="p-4 pr-6 text-right">{translateText('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

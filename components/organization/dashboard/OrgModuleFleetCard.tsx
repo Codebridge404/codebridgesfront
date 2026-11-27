@@ -17,7 +17,7 @@ import { getPlatformModulesApi } from '@/lib/api/modules';
 import { ICON_MAP } from '@/components/platform/modules/PlatformModuleModal';
 import { canonicalModuleId } from '@/lib/modules';
 import { badgeStyles } from '@/lib/theme';
-import { useConfirm } from '@/components/common';
+import { useConfirm, useTranslation } from '@/components/common';
 import { ModuleCard } from '@/components/ui';
 import { CatalogModule } from '@/components/launchpad/types';
 
@@ -32,6 +32,7 @@ export function OrgModuleFleetCard({
   enabledModules,
   onModulesUpdated,
 }: OrgModuleFleetCardProps) {
+  const { translateText } = useTranslation();
   const confirm = useConfirm();
   const [modules, setModules] = useState<CatalogModule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,21 +109,21 @@ export function OrgModuleFleetCard({
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base font-black text-slate-900 tracking-tight">
-              Subscribed Modules Hub
+              {translateText('Subscribed Modules Hub')}
             </h3>
             <span className={badgeStyles.brand}>
-              {enabledModules.length} Subscribed
+              {enabledModules.length} {translateText('Subscribed')}
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Subscribe or unsubscribe to individual services dynamically for {orgName}
+            {translateText('Subscribe or unsubscribe to individual services dynamically for')} {orgName}
           </p>
         </div>
         <Link
           href="/organization/modules"
           className="text-xs font-extrabold text-brand hover:text-brand-hover transition-colors inline-flex items-center gap-1"
         >
-          <span>Marketplace Hub</span>
+          <span>{translateText('Marketplace Hub')}</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -130,12 +131,12 @@ export function OrgModuleFleetCard({
       {loading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-400 bg-white/40 backdrop-blur-md rounded-2xl border border-slate-200/60">
           <RefreshCw className="w-6 h-6 animate-spin text-brand" />
-          <span className="text-xs font-bold text-slate-600">Loading ecosystem modules from cloud database...</span>
+          <span className="text-xs font-bold text-slate-600">{translateText('Loading ecosystem modules from cloud database...')}</span>
         </div>
       ) : modules.length === 0 ? (
         <div className="bg-white/40 backdrop-blur-md rounded-2xl border border-slate-200/80 p-8 text-center shadow-2xs space-y-2">
           <p className="text-xs text-slate-500 font-medium">
-            No integrated platform services currently available in your catalog.
+            {translateText('No integrated platform services currently available in your catalog.')}
           </p>
         </div>
       ) : (
@@ -161,16 +162,16 @@ export function OrgModuleFleetCard({
                     {module.isCore ? (
                       <span className="text-[10px] font-black text-brand bg-brand-subtle px-2.5 py-1 rounded-full border border-brand/20 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-brand" />
-                        <span>Built-in Core</span>
+                        <span>{translateText('Built-in Core')}</span>
                       </span>
                     ) : isEnabled ? (
                       <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Active</span>
+                        <span>{translateText('Active')}</span>
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                        Not Activated
+                        {translateText('Not Activated')}
                       </span>
                     )}
 
@@ -180,7 +181,7 @@ export function OrgModuleFleetCard({
                           href={module.href}
                           className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
                         >
-                          <span>Launch</span>
+                          <span>{translateText('Launch')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
                       ) : isEnabled ? (
@@ -189,7 +190,7 @@ export function OrgModuleFleetCard({
                             type="button"
                             onClick={() => handleToggleModule(module)}
                             disabled={isBusy}
-                            title="Deactivate Module"
+                            title={translateText('Deactivate Module')}
                             className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             {isBusy ? (
@@ -203,7 +204,7 @@ export function OrgModuleFleetCard({
                             href={module.href}
                             className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
                           >
-                            <span>Launch</span>
+                            <span>{translateText('Launch')}</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         </>
@@ -219,7 +220,7 @@ export function OrgModuleFleetCard({
                           ) : (
                             <Plus className="w-3.5 h-3.5" />
                           )}
-                          <span>Enable Service</span>
+                          <span>{translateText('Enable Service')}</span>
                         </button>
                       )}
                     </div>
