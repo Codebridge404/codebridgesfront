@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { LucideIcon } from 'lucide-react';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export interface NavItem {
   label: string;
@@ -37,6 +38,7 @@ function SidebarNavList({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get('tab');
+  const { translateText } = useTranslation();
 
   const checkIsActive = (href: string) => {
     const [itemPath, itemQuery] = href.split('?');
@@ -64,7 +66,7 @@ function SidebarNavList({
           {section.title && (
             sidebarOpen ? (
               <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 truncate">
-                {section.title}
+                {translateText(section.title)}
               </div>
             ) : (
               <div className="h-px bg-slate-200/60 my-2 mx-1" />
@@ -74,12 +76,13 @@ function SidebarNavList({
           {section.items.map((item, iIdx) => {
             const IconComp = item.icon;
             const isActive = checkIsActive(item.href);
+            const translatedLabel = translateText(item.label);
 
             return (
               <Link
                 key={iIdx}
                 href={item.href}
-                title={!sidebarOpen ? item.label : undefined}
+                title={!sidebarOpen ? translatedLabel : undefined}
                 className={`flex items-center ${
                   sidebarOpen ? 'justify-between px-3' : 'justify-center px-0 w-11 h-10 mx-auto'
                 } py-2 rounded-xl text-xs transition-all duration-200 ease-out group select-none ${
@@ -96,7 +99,7 @@ function SidebarNavList({
                         : 'text-slate-400 group-hover:text-brand group-hover:scale-110'
                     }`}
                   />
-                  {sidebarOpen && <span className="truncate">{item.label}</span>}
+                  {sidebarOpen && <span className="truncate">{translatedLabel}</span>}
                 </div>
 
                 {sidebarOpen && item.badge !== undefined && (
@@ -107,7 +110,7 @@ function SidebarNavList({
                         : item.badgeColor || 'bg-slate-100 text-slate-600'
                     }`}
                   >
-                    {item.badge}
+                    {typeof item.badge === 'string' ? translateText(item.badge) : item.badge}
                   </span>
                 )}
               </Link>
@@ -124,13 +127,16 @@ export function UniversalModuleSidebar({
   sections,
   sidebarOpen = true,
 }: UniversalModuleSidebarProps) {
+  const { translateText } = useTranslation();
+  const displayModuleName = translateText(moduleName || 'Suite');
+
   return (
     <aside
       className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
         sidebarOpen ? 'w-64' : 'w-[72px]'
       }`}
     >
-      <Suspense fallback={<div className="p-4 text-xs text-slate-400">Loading navigation...</div>}>
+      <Suspense fallback={<div className="p-4 text-xs text-slate-400">{translateText('Loading navigation...')}</div>}>
         <SidebarNavList sections={sections} sidebarOpen={sidebarOpen} />
       </Suspense>
 
@@ -139,7 +145,7 @@ export function UniversalModuleSidebar({
         {sidebarOpen ? (
           <div className="flex items-center justify-between text-[11px] text-slate-400">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-semibold truncate text-slate-500">{moduleName || 'Suite'}</span>
+              <span className="font-semibold truncate text-slate-500">{displayModuleName}</span>
               <span className="text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded bg-slate-200/60 shrink-0">
                 {SYSTEM_VERSION_DISPLAY}
               </span>
@@ -147,13 +153,13 @@ export function UniversalModuleSidebar({
             <Link
               href="/launchpad"
               className="text-[11px] font-bold text-slate-500 hover:text-brand flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
-              title="Return to Launchpad"
+              title={translateText('Launchpad')}
             >
-              <span>Launchpad</span>
+              <span>{translateText('Launchpad')}</span>
             </Link>
           </div>
         ) : (
-          <div className="flex justify-center" title={`${moduleName || 'Module'} - Active`}>
+          <div className="flex justify-center" title={`${displayModuleName} - ${translateText('Active')}`}>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           </div>
         )}

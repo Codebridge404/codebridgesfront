@@ -93,6 +93,13 @@ html[data-font-size="large"] {
   font-size: 18px;
 }
 
+/* Khmer typography support: Google's Noto Sans Khmer + comfortable line-height */
+html[lang="km"] body,
+html[data-lang="km"] body {
+  font-family: var(--font-noto-sans-khmer), "Noto Sans Khmer", Arial, sans-serif;
+  line-height: 1.65;
+}
+
 html[data-canvas-style="flat"] {
   --color-canvas-gradient: none;
 }

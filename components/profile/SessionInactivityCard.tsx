@@ -13,8 +13,10 @@ import {
   updateSessionSettingsApi,
   pingSessionApi,
 } from '@/lib/api/sessions';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export function SessionInactivityCard() {
+  const { language, translateText } = useTranslation();
   const [days, setDays] = useState<number>(180);
   const [options, setOptions] = useState<number[]>([7, 30, 90, 180, 365]);
   const [loading, setLoading] = useState(true);
@@ -80,9 +82,9 @@ export function SessionInactivityCard() {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">Session Inactivity Timeout &amp; Heartbeat</h2>
+            <h2 className="text-sm font-extrabold text-slate-900">{translateText('Session Inactivity Timeout & Heartbeat')}</h2>
             <p className="text-xs text-slate-500 font-medium">
-              Automatically expire inactive device sessions after the selected retention window.
+              {translateText('Automatically expire inactive device sessions after the selected retention window.')}
             </p>
           </div>
         </div>
@@ -94,7 +96,7 @@ export function SessionInactivityCard() {
           className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           <Activity className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{pinging ? 'Pinging...' : 'Send Heartbeat'}</span>
+          <span>{pinging ? translateText('Pinging...') : translateText('Send Heartbeat')}</span>
         </button>
       </div>
 
@@ -125,14 +127,14 @@ export function SessionInactivityCard() {
                 : 'bg-white/60 text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
-            {opt} Days
+            {opt} {translateText('Days')}
           </button>
         ))}
       </div>
 
       {lastPing && (
         <p className="text-[11px] text-slate-400">
-          Last heartbeat acknowledged: {new Date(lastPing).toLocaleString()}
+          {language === 'km' ? 'ការតភ្ជាប់ចុងក្រោយ៖' : 'Last heartbeat acknowledged:'} {new Date(lastPing).toLocaleString()}
         </p>
       )}
     </div>

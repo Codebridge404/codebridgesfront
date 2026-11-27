@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   LayoutDashboard,
   Users,
@@ -40,6 +41,7 @@ interface HrmSidebarProps {
 
 function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
   const pathname = usePathname();
+  const { translateText } = useTranslation();
   const [employeeCount, setEmployeeCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -97,7 +99,7 @@ function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
             {section.title && (
               sidebarOpen ? (
                 <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 truncate">
-                  {section.title}
+                  {translateText(section.title)}
                 </div>
               ) : (
                 <div className="h-px bg-slate-200/60 my-2 mx-1" />
@@ -106,12 +108,13 @@ function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
             {section.items.map((item) => {
               const isActive = pathname === item.href || (item.href === '/hrm/dashboard' && pathname === '/hrm');
               const Icon = item.icon;
+              const translatedLabel = translateText(item.label);
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={!sidebarOpen ? item.label : undefined}
+                  title={!sidebarOpen ? translatedLabel : undefined}
                   className={`flex items-center ${
                     sidebarOpen ? 'justify-between px-3' : 'justify-center px-0 w-11 h-10 mx-auto'
                   } py-2 rounded-xl text-xs font-bold transition-colors ${
@@ -122,7 +125,7 @@ function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
                 >
                   <div className={`flex items-center ${sidebarOpen ? 'gap-2.5 min-w-0' : 'justify-center'}`}>
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    {sidebarOpen && <span className="truncate">{item.label}</span>}
+                    {sidebarOpen && <span className="truncate">{translatedLabel}</span>}
                   </div>
                   {sidebarOpen && item.badge !== undefined && (
                     <span
@@ -132,7 +135,7 @@ function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
                           : item.badgeColor || 'bg-slate-100 text-slate-600'
                       }`}
                     >
-                      {item.badge}
+                      {typeof item.badge === 'string' ? translateText(item.badge) : item.badge}
                     </span>
                   )}
                 </Link>

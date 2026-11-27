@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, UserCheck, Link2, Check, Copy, RefreshCw, Sparkles, UserPlus, Store, Shield, KeyRound, User } from 'lucide-react';
 import { lookupUsersApi, attachUserApi, inviteStaffApi } from '@/lib/api';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 interface WorkspaceStaffInviteSearchProps {
   outlets: any[];
@@ -18,6 +18,7 @@ export function WorkspaceStaffInviteSearch({
   onSuccess,
   onOpenCreateNew,
 }: WorkspaceStaffInviteSearchProps) {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -123,8 +124,8 @@ export function WorkspaceStaffInviteSearch({
             <Search className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Find or Invite Registered Users</h3>
-            <p className="text-xs text-slate-500 font-medium">Search existing platform user accounts by email or full name</p>
+            <h3 className="text-sm font-extrabold text-slate-900">{translateText('Find or Invite Registered Users')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Search existing platform user accounts by email or full name')}</p>
           </div>
         </div>
 
@@ -134,7 +135,7 @@ export function WorkspaceStaffInviteSearch({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type account email (e.g. member@company.com) or name..."
+            placeholder={translateText('Type account email (e.g. member@company.com) or name...')}
             className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white border border-slate-300/80 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
           />
           {searching && <RefreshCw className="w-4 h-4 text-brand absolute right-4 top-3.5 animate-spin" />}
@@ -145,7 +146,7 @@ export function WorkspaceStaffInviteSearch({
       {query.trim().length >= 2 && !selectedUser && (
         <div className="space-y-3">
           <h4 className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-1">
-            Matching User Accounts
+            {translateText('Matching User Accounts')}
           </h4>
 
           {results.length === 0 && !searching ? (
@@ -154,9 +155,9 @@ export function WorkspaceStaffInviteSearch({
                 <User className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-800">No account found for &ldquo;{query}&rdquo;</p>
+                <p className="text-sm font-bold text-slate-800">{translateText('No account found for')} &ldquo;{query}&rdquo;</p>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto mt-0.5">
-                  Send an email invitation link or create a brand new credentials profile for this staff member.
+                  {translateText('Send an email invitation link or create a brand new credentials profile for this staff member.')}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2.5 pt-2">
@@ -168,7 +169,7 @@ export function WorkspaceStaffInviteSearch({
                     className="px-4 py-2 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Link2 className="w-3.5 h-3.5" />
-                    <span>Invite &ldquo;{query}&rdquo;</span>
+                    <span>{translateText('Invite')} &ldquo;{query}&rdquo;</span>
                   </button>
                 )}
                 <button
@@ -177,7 +178,7 @@ export function WorkspaceStaffInviteSearch({
                   className="px-4 py-2 rounded-2xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  <span>Create Account</span>
+                  <span>{translateText('Create Account')}</span>
                 </button>
               </div>
             </div>

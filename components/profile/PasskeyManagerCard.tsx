@@ -36,12 +36,14 @@ import {
   isWebAuthnSupported,
 } from '@/lib/webauthn';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 type ReauthAction =
   | { type: 'enroll' }
   | { type: 'delete'; credential: PasskeyCredentialItem };
 
 export function PasskeyManagerCard() {
+  const { translateText } = useTranslation();
   const [supported, setSupported] = useState(false);
   const [passkeys, setPasskeys] = useState<PasskeyCredentialItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,9 +171,9 @@ export function PasskeyManagerCard() {
             <Fingerprint className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">Passkeys &amp; Biometric Login (FIDO2)</h2>
+            <h2 className="text-sm font-extrabold text-slate-900">{translateText('Passkeys & Biometric Login (FIDO2)')}</h2>
             <p className="text-xs text-slate-500 font-medium">
-              Sign in passwordlessly using Touch ID, Face ID, Windows Hello, or hardware security keys.
+              {translateText('Sign in passwordlessly using Touch ID, Face ID, Windows Hello, or hardware security keys.')}
             </p>
           </div>
         </div>
@@ -190,7 +192,7 @@ export function PasskeyManagerCard() {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Passkey</span>
+          <span>{translateText('Add Passkey')}</span>
         </button>
       </div>
 
@@ -218,10 +220,10 @@ export function PasskeyManagerCard() {
       {/* Enrolled Passkeys List */}
       <div className="space-y-2.5">
         {loading ? (
-          <p className="text-xs text-slate-400 font-medium py-2">Loading enrolled passkeys...</p>
+          <p className="text-xs text-slate-400 font-medium py-2">{translateText('Loading enrolled passkeys...')}</p>
         ) : passkeys.length === 0 ? (
           <div className="p-4 rounded-2xl bg-slate-50/70 border border-dashed border-slate-300 text-center text-xs text-slate-500">
-            No passkeys enrolled yet. Add a passkey for faster, phishing-resistant sign-in.
+            {translateText('No passkeys enrolled yet. Add a passkey for faster, phishing-resistant sign-in.')}
           </div>
         ) : (
           passkeys.map((pk) => (
@@ -312,7 +314,9 @@ export function PasskeyManagerCard() {
           <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-slate-900">
-                {pendingAction.type === 'enroll' ? 'Enroll New Passkey' : 'Confirm Passkey Removal'}
+                {pendingAction.type === 'enroll'
+                  ? translateText('Enroll New Passkey')
+                  : translateText('Confirm Passkey Removal')}
               </h3>
               <button
                 type="button"
@@ -338,7 +342,7 @@ export function PasskeyManagerCard() {
             <form onSubmit={handlePasswordReauthSubmit} className="space-y-3">
               {pendingAction.type === 'enroll' && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Passkey Label</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Passkey Label')}</label>
                   <input
                     type="text"
                     value={newPasskeyName}
@@ -350,13 +354,13 @@ export function PasskeyManagerCard() {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Current Password</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Current Password')}</label>
                 <input
                   type="password"
                   required
                   value={reauthPassword}
                   onChange={(e) => setReauthPassword(e.target.value)}
-                  placeholder="Enter your password to confirm"
+                  placeholder={translateText('Enter your password to confirm')}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900"
                 />
               </div>
@@ -368,10 +372,10 @@ export function PasskeyManagerCard() {
                   className="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   {reauthLoading
-                    ? 'Verifying...'
+                    ? translateText('Verifying...')
                     : pendingAction.type === 'enroll'
-                    ? 'Verify & Register Passkey'
-                    : 'Verify & Revoke Passkey'}
+                    ? translateText('Verify & Register Passkey')
+                    : translateText('Verify & Revoke Passkey')}
                 </button>
 
                 {passkeys.length > 0 && (
@@ -382,7 +386,7 @@ export function PasskeyManagerCard() {
                     className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
                   >
                     <Fingerprint className="w-4 h-4 text-brand" />
-                    <span>Or Verify with Existing Passkey</span>
+                    <span>{translateText('Or Verify with Existing Passkey')}</span>
                   </button>
                 )}
               </div>

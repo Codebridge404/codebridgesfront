@@ -5,9 +5,17 @@
  */
 
 import type { Metadata } from "next";
+import { Noto_Sans_Khmer } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/common";
 import { LaunchpadTechBackground } from "@/components/launchpad/LaunchpadTechBackground";
+
+const notoSansKhmer = Noto_Sans_Khmer({
+  subsets: ["khmer"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-noto-sans-khmer",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "CodeBridge@",
@@ -31,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased font-sans"
+      className={`h-full antialiased font-sans ${notoSansKhmer.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col text-slate-800 dark:text-slate-100 relative selection:bg-brand selection:text-white" suppressHydrationWarning>
@@ -57,8 +65,14 @@ export default function RootLayout({
                   if (p.fontSize) document.documentElement.setAttribute('data-font-size', p.fontSize);
                   document.documentElement.setAttribute('data-canvas-style', p.canvasStyle || 'mesh');
                   if (p.accentColor) document.documentElement.style.setProperty('--color-brand', p.accentColor);
+                  var lang = (p.language === 'km' || p.language === 'en') ? p.language : (localStorage.getItem('cb_pos_lang') === 'km' ? 'km' : 'en');
+                  document.documentElement.lang = lang;
+                  document.documentElement.setAttribute('data-lang', lang);
                 } else {
                   document.documentElement.setAttribute('data-canvas-style', 'mesh');
+                  var fallbackLang = localStorage.getItem('cb_pos_lang') === 'km' ? 'km' : 'en';
+                  document.documentElement.lang = fallbackLang;
+                  document.documentElement.setAttribute('data-lang', fallbackLang);
                 }
               } catch (e) {}
             `,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   User,
   Lock,
@@ -46,6 +47,7 @@ export function ProfileSubSidebar({
   isOpen,
   onToggle,
 }: ProfileSubSidebarProps) {
+  const { translateText } = useTranslation();
   const [internalOpen, setInternalOpen] = useState(true);
   const isExpanded = isOpen !== undefined ? isOpen : internalOpen;
   const toggle = onToggle || (() => setInternalOpen(!internalOpen));
@@ -59,8 +61,8 @@ export function ProfileSubSidebar({
       <div className={`px-2 pt-1 flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-2`}>
         {isExpanded && (
           <div className="min-w-0">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">Setting Menu</h2>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">Account &amp; Security</p>
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">{translateText('Setting Menu')}</h2>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">{translateText('Account & Security')}</p>
           </div>
         )}
         <button
@@ -117,7 +119,7 @@ export function ProfileSubSidebar({
                           isActive ? 'text-brand' : 'text-slate-900'
                         }`}
                       >
-                        {item.label}
+                        {translateText(item.label)}
                       </div>
                       <div className="text-[10px] text-slate-400 truncate font-normal">
                         {item.description}

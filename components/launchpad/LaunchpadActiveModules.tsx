@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Layers, CheckCircle2, ArrowRight, Power, RefreshCw, ShieldCheck } from 'lucide-react';
 import { CatalogModule } from './types';
 import { ModuleCard } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 import { isEmployee, canUserManageModules, UserAuthProfile } from '@/lib/rbac';
 
 interface LaunchpadActiveModulesProps {
@@ -26,6 +27,7 @@ export function LaunchpadActiveModules({
   onToggleModule,
   onOpenSubscriptionModal,
 }: LaunchpadActiveModulesProps) {
+  const { language, translateText } = useTranslation();
   const userIsEmployee = isEmployee(user);
   const canManage = canUserManageModules(user);
 
@@ -36,9 +38,15 @@ export function LaunchpadActiveModules({
           <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
           <h3 className="text-sm font-black text-slate-900 tracking-tight">
             {userIsEmployee
-              ? `My Assigned Workspace Modules (${activeModules.length} Active)`
+              ? language === 'km'
+                ? `ម៉ូឌុលការងារដែលបានផ្តល់ជូនខ្ញុំ (សកម្ម ${activeModules.length})`
+                : `My Assigned Workspace Modules (${activeModules.length} Active)`
               : userRole === 'super_admin'
-              ? `Platform Core Services (${activeModules.length} Active)`
+              ? language === 'km'
+                ? `សេវាកម្មស្នូលប្រព័ន្ធ (សកម្ម ${activeModules.length})`
+                : `Platform Core Services (${activeModules.length} Active)`
+              : language === 'km'
+              ? `ម៉ូឌុលកំពុងដំណើរការ (បានបើក ${activeModules.length})`
               : `Active Running Modules (${activeModules.length} Enabled)`}
           </h3>
         </div>
@@ -51,23 +59,29 @@ export function LaunchpadActiveModules({
           </div>
           {userIsEmployee ? (
             <>
-              <h4 className="text-xs font-black text-slate-800">No Modules Assigned to Your Account</h4>
+              <h4 className="text-xs font-black text-slate-800">{translateText('No Modules Assigned to Your Account')}</h4>
               <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                You have not been assigned access to any operational suites in this workspace yet. Please contact your organization administrator.
+                {language === 'km'
+                  ? 'គណនីរបស់អ្នកមិនទាន់ត្រូវបានផ្តល់សិទ្ធិប្រើប្រាស់ម៉ូឌុលណាមួយនៅឡើយទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រងអង្គភាពរបស់អ្នក។'
+                  : 'You have not been assigned access to any operational suites in this workspace yet. Please contact your organization administrator.'}
               </p>
             </>
           ) : !hasOrganization && user && userRole !== 'super_admin' ? (
             <>
-              <h4 className="text-xs font-black text-slate-800">No Organization Workspace Created Yet</h4>
+              <h4 className="text-xs font-black text-slate-800">{translateText('No Organization Workspace Created Yet')}</h4>
               <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                Create your organization workspace above to activate software suites, manage subscriptions, and assign team members.
+                {language === 'km'
+                  ? 'សូមបង្កើតអង្គភាពការងាររបស់អ្នកនៅខាងលើ ដើម្បីបើកដំណើរការម៉ូឌុល គ្រប់គ្រងការជាវ និងអញ្ជើញបុគ្គលិក។'
+                  : 'Create your organization workspace above to activate software suites, manage subscriptions, and assign team members.'}
               </p>
             </>
           ) : (
             <>
-              <h4 className="text-xs font-black text-slate-800">No Running Modules Active for this Workspace</h4>
+              <h4 className="text-xs font-black text-slate-800">{translateText('No Running Modules Active for this Workspace')}</h4>
               <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                Enable services from the platform catalog below to launch and run them across your store fleet.
+                {language === 'km'
+                  ? 'សូមបើកដំណើរការសេវាកម្មពីបញ្ជីខាងក្រោម ដើម្បីប្រើប្រាស់នៅតាមសាខារបស់អ្នក។'
+                  : 'Enable services from the platform catalog below to launch and run them across your store fleet.'}
               </p>
             </>
           )}
@@ -99,12 +113,12 @@ export function LaunchpadActiveModules({
                     {isCoreModule ? (
                       <span className="text-[10px] font-black text-brand bg-brand-subtle px-2.5 py-1 rounded-full border border-brand/20 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-brand" />
-                        <span>Built-in Core</span>
+                        <span>{translateText('Built-in Core')}</span>
                       </span>
                     ) : (
                       <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Active Running</span>
+                        <span>{translateText('Active Running')}</span>
                       </span>
                     )}
 
@@ -114,7 +128,7 @@ export function LaunchpadActiveModules({
                           type="button"
                           onClick={() => onToggleModule(mod.id, false)}
                           disabled={isProcessing}
-                          title="Deactivate Module"
+                          title={translateText('Deactivate Module')}
                           className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 active:scale-[0.93] transition-all cursor-pointer disabled:opacity-50"
                         >
                           {isProcessing ? (
@@ -131,7 +145,7 @@ export function LaunchpadActiveModules({
                           onClick={onOpenSubscriptionModal}
                           className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                         >
-                          <span>Manage Plan</span>
+                          <span>{translateText('Manage Plan')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       ) : (
@@ -141,7 +155,7 @@ export function LaunchpadActiveModules({
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                         >
-                          <span>Launch</span>
+                          <span>{translateText('Launch')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
                       )}

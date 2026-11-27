@@ -21,6 +21,7 @@ import {
   getPosBusinessType,
   PosBusinessTypeId,
 } from '@/lib/posBusinessProfiles';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export interface OrgNavItem {
   label: string;
@@ -130,6 +131,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get('tab');
+  const { translateText } = useTranslation();
   const [, setSettingVersion] = React.useState(0);
   const [activeBusinessType, setActiveBusinessType] = React.useState<PosBusinessTypeId>(() => getPosBusinessType());
 
@@ -171,7 +173,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
           {section.title && (
             sidebarOpen ? (
               <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 truncate">
-                {section.title}
+                {translateText(section.title)}
               </div>
             ) : (
               <div className="h-px bg-slate-200/60 my-2 mx-1" />
@@ -181,6 +183,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
           {section.items.map((item, iIdx) => {
             const IconComp = item.icon;
             const isActive = checkIsActive(item.href);
+            const translatedLabel = translateText(item.label);
 
             return (
               <Link
@@ -188,7 +191,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
                 href={item.href}
                 target={item.target}
                 rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-                title={!sidebarOpen ? item.label : undefined}
+                title={!sidebarOpen ? translatedLabel : undefined}
                 className={`flex items-center ${
                   sidebarOpen ? 'justify-between px-3' : 'justify-center px-0 w-11 h-10 mx-auto'
                 } py-2 rounded-xl text-xs transition-all duration-200 ease-out group select-none ${
@@ -205,7 +208,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
                         : 'text-slate-400 group-hover:text-brand group-hover:scale-110'
                     }`}
                   />
-                  {sidebarOpen && <span className="truncate">{item.label}</span>}
+                  {sidebarOpen && <span className="truncate">{translatedLabel}</span>}
                 </div>
 
                 {sidebarOpen && (
@@ -218,7 +221,7 @@ export function SidebarNavList({ sections, activeShift, lowStockCount, sidebarOp
                             : item.badgeColor || 'bg-slate-100 text-slate-600'
                         }`}
                       >
-                        {item.badge}
+                        {typeof item.badge === 'string' ? translateText(item.badge) : item.badge}
                       </span>
                     )}
                     {item.target === '_blank' && (

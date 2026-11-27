@@ -6,9 +6,11 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft, LayoutGrid, Home, Compass } from 'lucide-react';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export default function NotFound() {
   const router = useRouter();
+  const { translateText } = useTranslation();
 
   const handleGoBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -35,7 +37,7 @@ export default function NotFound() {
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-subtle/80 border border-brand/20 text-brand text-xs font-semibold tracking-wide uppercase shadow-2xs mb-2 backdrop-blur-md"
         >
           <Compass className="w-3.5 h-3.5 text-brand" />
-          <span>Error 404 • Destination Not Found</span>
+          <span>{translateText('Error 404 • Destination Not Found')}</span>
         </motion.div>
 
         {/* Levitating 404 Illustration with Ground Shadow */}
@@ -79,11 +81,11 @@ export default function NotFound() {
 
         {/* Title & Description */}
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-          Page Not Found
+          {translateText('Page Not Found')}
         </h1>
 
         <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto mt-2 leading-relaxed">
-          The requested page or route does not exist in your workspace or has been moved.
+          {translateText('The requested page or route does not exist in your workspace or has been moved.')}
         </p>
 
         {/* Action Controls */}
@@ -96,7 +98,7 @@ export default function NotFound() {
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white/80 hover:bg-white border border-slate-200/80 shadow-xs backdrop-blur-md transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Go Back</span>
+            <span>{translateText('Go Back')}</span>
           </motion.button>
 
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
@@ -105,7 +107,7 @@ export default function NotFound() {
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand hover:bg-brand-hover shadow-md shadow-brand/25 transition-all cursor-pointer"
             >
               <LayoutGrid className="w-4 h-4" />
-              <span>Return to Launchpad</span>
+              <span>{translateText('Return to Launchpad')}</span>
             </Link>
           </motion.div>
 
@@ -115,7 +117,7 @@ export default function NotFound() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-colors"
             >
               <Home className="w-4 h-4" />
-              <span>Home</span>
+              <span>{translateText('Home')}</span>
             </Link>
           </motion.div>
         </div>

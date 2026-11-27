@@ -13,7 +13,7 @@ import { X, Users, Search, UserPlus, ShieldCheck, Check, AlertCircle, ExternalLi
 import { getUsersApi, updateUserApi, deleteUserApi, getOutletsApi, getRolePermissionsApi } from '@/lib/api';
 import { badgeStyles } from '@/lib/theme';
 import { modalContent, scrimFade, appleSpring } from '@/lib/animations';
-import { useConfirm, useToast } from '@/components/common';
+import { useConfirm, useToast, useTranslation } from '@/components/common';
 import { UserFormModal, PermissionsMatrixModal, UserFormData } from '@/components/security/users';
 import { WorkspaceStaffDirectory } from './staff/WorkspaceStaffDirectory';
 import { WorkspaceStaffInviteSearch } from './staff/WorkspaceStaffInviteSearch';
@@ -35,6 +35,7 @@ export function WorkspaceStaffModal({
   isHrmEnabled,
   onStaffUpdated,
 }: WorkspaceStaffModalProps) {
+  const { translateText } = useTranslation();
   const confirm = useConfirm();
   const toast = useToast();
 
@@ -88,16 +89,16 @@ export function WorkspaceStaffModal({
       await updateUserApi(user.id, { is_active: newStatus });
       setStaff((prev) => prev.map((u) => (u.id === user.id ? { ...u, is_active: newStatus } : u)));
       onStaffUpdated?.();
-      toast.success(`${user.name} is now ${newStatus ? 'active' : 'disabled'}.`);
+      toast.success(`${user.name} ${translateText(newStatus ? 'is now active.' : 'is now disabled.')}`);
     } catch {
-      toast.error('Failed to update user status.');
+      toast.error(translateText('Failed to update user status.'));
     }
   };
 
   const handleDeleteStaff = async (id: number | string, name: string) => {
     const confirmed = await confirm({
-      title: 'Remove Staff Member',
-      description: `Are you sure you want to remove "${name}" from your workspace? They will immediately lose access to all store registers and assigned business modules.`,
+      title: translateText('Remove Staff Member'),
+      description: `${translateText('Are you sure you want to remove')} "${name}" ${translateText('from your workspace? They will immediately lose access to all store registers and assigned business modules.')}`,
       variant: 'danger',
       confirmText: 'Remove Staff',
       cancelText: 'Cancel',
@@ -220,11 +221,11 @@ export function WorkspaceStaffModal({
           <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black text-slate-900 tracking-tight">Workspace Staff &amp; Access</h2>
-                <span className={badgeStyles.brand}>{staff.length} Active</span>
+                <h2 className="text-lg font-black text-slate-900 tracking-tight">{translateText('Workspace Staff & Access')}</h2>
+                <span className={badgeStyles.brand}>{staff.length} {translateText('Active')}</span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                Manage accounts, cashier credentials, and outlet access for {activeOrgName}
+                {translateText('Manage accounts, cashier credentials, and outlet access for')} {activeOrgName}
               </p>
             </div>
             <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-700 active:scale-[0.92] hover:bg-slate-100 transition-all cursor-pointer">
@@ -237,10 +238,10 @@ export function WorkspaceStaffModal({
           <div className="px-6 py-2 bg-brand-subtle/50 border-b border-brand/10 flex items-center justify-between text-xs font-medium text-brand">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-brand" />
-              HR &amp; Workforce Suite is enabled for this workspace.
+              {translateText('HR & Workforce Suite is enabled for this workspace.')}
             </span>
             <Link href="/hrm" onClick={onClose} className="inline-flex items-center gap-1 font-bold underline hover:text-brand-dark">
-              Payroll &amp; Leaves <ExternalLink className="w-3 h-3" />
+              {translateText('Payroll & Leaves')} <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
         )}
@@ -255,7 +256,7 @@ export function WorkspaceStaffModal({
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            Staff Directory ({staff.length})
+            {translateText('Staff Directory')} ({staff.length})
           </button>
           <button
             type="button"
@@ -265,7 +266,7 @@ export function WorkspaceStaffModal({
             }`}
           >
             <Search className="w-3.5 h-3.5" />
-            Find &amp; Invite Existing
+            {translateText('Find & Invite Existing')}
           </button>
           <button
             type="button"
@@ -275,7 +276,7 @@ export function WorkspaceStaffModal({
             }`}
           >
             <UserPlus className="w-3.5 h-3.5" />
-            Create Account
+            {translateText('Create Account')}
           </button>
         </div>
 

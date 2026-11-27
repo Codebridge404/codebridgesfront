@@ -9,7 +9,7 @@ import { UniversalModuleSidebar, NavSection } from './UniversalModuleSidebar';
 import { ImpersonationBanner, PlatformAnnouncementBanner, CreateOrgCalloutBanner } from '@/components/ui';
 import { getAuthUser, getAuthToken, isModuleEnabledForOrg, enableModuleForOrg, getModuleDefaultLogo } from '@/lib/api';
 import { isEmployee, canUserAccessModule, canUserManageModules } from '@/lib/rbac';
-import { useConfirm } from '@/components/common';
+import { useConfirm, useTranslation } from '@/components/common';
 import { PosBusinessProfileModal } from '@/components/pos/onboarding/PosBusinessProfileModal';
 import {
   setPosBusinessType,
@@ -41,6 +41,7 @@ export function UniversalModuleLayout({
   mainClassName,
   children,
 }: UniversalModuleLayoutProps) {
+  const { translateText } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeOrg, setActiveOrg] = useState<string>('');
   const [isEnabled, setIsEnabled] = useState<boolean>(true);
@@ -162,10 +163,12 @@ export function UniversalModuleLayout({
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                    Access Restricted
+                    {translateText('Access Restricted')}
                   </h2>
                   <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
-                    Your staff account does not have permission to access the <strong className="text-slate-800 font-semibold">{moduleTitle}</strong> suite. Please contact your organization administrator to assign this module.
+                    {translateText('Your staff account does not have permission to access the')}{' '}
+                    <strong className="text-slate-800 font-semibold">{moduleTitle}</strong>{' '}
+                    {translateText('suite. Please contact your organization administrator to assign this module.')}
                   </p>
                 </div>
 
@@ -174,7 +177,7 @@ export function UniversalModuleLayout({
                     href="/launchpad"
                     className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs transition-colors text-center cursor-pointer shadow-sm"
                   >
-                    Return to Launchpad
+                    {translateText('Return to Launchpad')}
                   </Link>
                 </div>
               </div>
@@ -187,10 +190,11 @@ export function UniversalModuleLayout({
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                    {moduleTitle} is Disabled
+                    {moduleTitle} {translateText('is Disabled')}
                   </h2>
                   <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
-                    This module is currently deactivated for workspace <strong className="text-slate-800 font-semibold">{activeOrg}</strong>.
+                    {translateText('This module is currently deactivated for workspace')}{' '}
+                    <strong className="text-slate-800 font-semibold">{activeOrg}</strong>.
                   </p>
                 </div>
 
@@ -199,7 +203,7 @@ export function UniversalModuleLayout({
                     href="/launchpad"
                     className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors text-center cursor-pointer"
                   >
-                    Back to Launchpad
+                    {translateText('Back to Launchpad')}
                   </Link>
                   {canUserManageModules(currentUser) && (
                     <button
@@ -221,7 +225,7 @@ export function UniversalModuleLayout({
                       }}
                       className="w-full sm:w-auto px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all text-center cursor-pointer"
                     >
-                      Activate Module
+                      {translateText('Activate Module')}
                     </button>
                   )}
                 </div>
@@ -239,7 +243,7 @@ export function UniversalModuleLayout({
             <React.Suspense
               fallback={
                 <div className="h-full w-full flex items-center justify-center p-8 text-xs font-bold text-slate-400">
-                  Loading module content...
+                  {translateText('Loading module content...')}
                 </div>
               }
             >

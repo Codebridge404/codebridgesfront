@@ -4,6 +4,7 @@
  * Task: BD-0162 - Strict 2FA Login Challenge & Setup Password Confirmation
  */
 import { apiFetch, getAuthToken, setAuthToken, setRefreshToken, setAuthUser, removeAuthToken } from './client';
+import { syncBrowserSessionLocation } from '../sessionLocation';
 
 export async function loginApi(email: string, password: string) {
   const res = await apiFetch('/auth/login', {
@@ -22,6 +23,18 @@ export async function loginApi(email: string, password: string) {
     }
     if (user) {
       setAuthUser(user);
+      syncBrowserSessionLocation(true);
+      if (typeof window !== 'undefined' && (user.preferred_language === 'en' || user.preferred_language === 'km')) {
+        try {
+          const rawPrefs = localStorage.getItem('cb_user_preferences');
+          const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+          const nextPrefs = { ...parsedPrefs, language: user.preferred_language };
+          localStorage.setItem('cb_user_preferences', JSON.stringify(nextPrefs));
+          localStorage.setItem('cb_pos_lang', user.preferred_language);
+          window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: user.preferred_language }));
+          window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: nextPrefs }));
+        } catch {}
+      }
     }
     if (typeof window !== 'undefined') {
       const orgName = user?.tenant_name || user?.company_name;
@@ -57,6 +70,18 @@ export async function quickSwitchApi(pin_code: string, outlet_id?: string) {
     }
     if (user) {
       setAuthUser(user);
+      syncBrowserSessionLocation(true);
+      if (typeof window !== 'undefined' && (user.preferred_language === 'en' || user.preferred_language === 'km')) {
+        try {
+          const rawPrefs = localStorage.getItem('cb_user_preferences');
+          const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+          const nextPrefs = { ...parsedPrefs, language: user.preferred_language };
+          localStorage.setItem('cb_user_preferences', JSON.stringify(nextPrefs));
+          localStorage.setItem('cb_pos_lang', user.preferred_language);
+          window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: user.preferred_language }));
+          window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: nextPrefs }));
+        } catch {}
+      }
     }
     if (typeof window !== 'undefined') {
       const orgName = user?.tenant_name || user?.company_name;
@@ -92,6 +117,18 @@ export async function registerApi(userData: { name: string; email?: string; pass
     }
     if (user) {
       setAuthUser(user);
+      syncBrowserSessionLocation(true);
+      if (typeof window !== 'undefined' && (user.preferred_language === 'en' || user.preferred_language === 'km')) {
+        try {
+          const rawPrefs = localStorage.getItem('cb_user_preferences');
+          const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+          const nextPrefs = { ...parsedPrefs, language: user.preferred_language };
+          localStorage.setItem('cb_user_preferences', JSON.stringify(nextPrefs));
+          localStorage.setItem('cb_pos_lang', user.preferred_language);
+          window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: user.preferred_language }));
+          window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: nextPrefs }));
+        } catch {}
+      }
     }
     if (typeof window !== 'undefined') {
       localStorage.removeItem('active_org');
@@ -111,6 +148,19 @@ export async function logoutApi() {
     // Token may already be revoked or expired on backend
   } finally {
     removeAuthToken();
+  }
+}
+
+export async function updateLanguagePreferenceApi(language: 'en' | 'km') {
+  const token = getAuthToken();
+  if (!token) return null;
+  try {
+    return await apiFetch('/me/language', {
+      method: 'PATCH',
+      body: JSON.stringify({ language }),
+    });
+  } catch {
+    return null;
   }
 }
 
@@ -206,6 +256,18 @@ export async function acceptInviteApi(data: { token: string; name: string; passw
     setAuthToken(authToken);
     if (user) {
       setAuthUser(user);
+      syncBrowserSessionLocation(true);
+      if (typeof window !== 'undefined' && (user.preferred_language === 'en' || user.preferred_language === 'km')) {
+        try {
+          const rawPrefs = localStorage.getItem('cb_user_preferences');
+          const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+          const nextPrefs = { ...parsedPrefs, language: user.preferred_language };
+          localStorage.setItem('cb_user_preferences', JSON.stringify(nextPrefs));
+          localStorage.setItem('cb_pos_lang', user.preferred_language);
+          window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: user.preferred_language }));
+          window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: nextPrefs }));
+        } catch {}
+      }
     }
   }
 
@@ -420,6 +482,18 @@ export async function verify2faChallengeApi(challenge_id: string, code: string) 
     }
     if (user) {
       setAuthUser(user);
+      syncBrowserSessionLocation(true);
+      if (typeof window !== 'undefined' && (user.preferred_language === 'en' || user.preferred_language === 'km')) {
+        try {
+          const rawPrefs = localStorage.getItem('cb_user_preferences');
+          const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+          const nextPrefs = { ...parsedPrefs, language: user.preferred_language };
+          localStorage.setItem('cb_user_preferences', JSON.stringify(nextPrefs));
+          localStorage.setItem('cb_pos_lang', user.preferred_language);
+          window.dispatchEvent(new CustomEvent('cb_language_updated', { detail: user.preferred_language }));
+          window.dispatchEvent(new CustomEvent('cb_theme_updated', { detail: nextPrefs }));
+        } catch {}
+      }
     }
     if (typeof window !== 'undefined') {
       const orgName = user?.tenant_name || user?.company_name;

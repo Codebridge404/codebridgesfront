@@ -8,7 +8,7 @@ import { LaunchpadActiveModules } from './LaunchpadActiveModules';
 import { LaunchpadCatalogGrid } from './LaunchpadCatalogGrid';
 import { SubscriptionHubModal, CreateOrgCalloutBanner } from '@/components/ui';
 import { CreateOrgModal } from '@/components/tenant/CreateOrgModal';
-import { useConfirm, useToast } from '@/components/common';
+import { useConfirm, useToast, useTranslation } from '@/components/common';
 import {
   getAuthToken, getAuthUser, clearAuthToken, logoutApi,
   getUsersApi, getEnabledModulesForOrg, fetchAndSyncModulesForOrg,
@@ -31,6 +31,7 @@ import { CatalogModule } from './types';
 export function CodeBridgesOnboardingLaunchpad() {
   const confirm = useConfirm();
   const toast = useToast();
+  const { language, translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<any | null>(null);
@@ -337,16 +338,22 @@ export function CodeBridgesOnboardingLaunchpad() {
         <div className="pb-2 border-b border-slate-200/60">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
             {isSuperAdmin
-              ? 'Platform Core Launchpad'
+              ? translateText('Platform Core Launchpad')
               : userIsEmployee
-              ? 'Frontline Workspace Portal'
-              : 'Ecosystem Services & App Directory'}
+              ? translateText('Frontline Workspace Portal')
+              : translateText('Ecosystem Services & App Directory')}
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-1">
             {isSuperAdmin
-              ? 'Launch and manage all active enterprise software suites for CodeBridges Platform Core.'
+              ? language === 'km'
+                ? 'បើកដំណើរការ និងគ្រប់គ្រងប្រព័ន្ធសហគ្រាសទាំងអស់សម្រាប់ CodeBridges Platform Core។'
+                : 'Launch and manage all active enterprise software suites for CodeBridges Platform Core.'
               : userIsEmployee
-              ? `Launch and access assigned operational suites for ${displayOrgName}.`
+              ? language === 'km'
+                ? `បើកដំណើរការ និងចូលប្រើប្រាស់ប្រព័ន្ធការងារដែលបានផ្តល់ជូនសម្រាប់ ${displayOrgName}។`
+                : `Launch and access assigned operational suites for ${displayOrgName}.`
+              : language === 'km'
+              ? `រុករក បើកដំណើរការ និងគ្រប់គ្រងប្រព័ន្ធការងារសម្រាប់ ${displayOrgName}។`
               : `Browse, launch, and manage active software suites for ${displayOrgName}.`}
           </p>
         </div>

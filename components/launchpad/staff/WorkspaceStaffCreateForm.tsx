@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { UserPlus, KeyRound, Shield, Store, Mail, User, Lock, Phone, AlertCircle } from 'lucide-react';
 import { createUserApi } from '@/lib/api';
 import { buttonStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export const AVAILABLE_ROLES = [
   { value: 'cashier', label: 'Cashier', description: 'POS register checkout, cash shifts & receipt issuance' },
@@ -30,6 +30,7 @@ export function WorkspaceStaffCreateForm({
   onSuccess,
   onCancel,
 }: WorkspaceStaffCreateFormProps) {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [formData, setFormData] = useState({
     name: '',
@@ -72,7 +73,7 @@ export function WorkspaceStaffCreateForm({
 
       const res = await createUserApi(payload);
       if (res?.status === 'success' || res?.data) {
-        onSuccess(`Staff member ${formData.name} created successfully!`);
+        onSuccess(`${translateText('Staff member')} ${formData.name} ${translateText('created successfully!')}`);
         setFormData({
           name: '',
           email: '',
@@ -83,10 +84,10 @@ export function WorkspaceStaffCreateForm({
           phone: '',
         });
       } else {
-        toast.error(res?.message || 'Failed to create staff account.');
+        toast.error(res?.message || translateText('Failed to create staff account.'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Error creating staff account.');
+      toast.error(err.message || translateText('Error creating staff account.'));
     } finally {
       setSubmitting(false);
     }
@@ -101,15 +102,15 @@ export function WorkspaceStaffCreateForm({
             <User className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Member Identity &amp; Contact</h3>
-            <p className="text-xs text-slate-500 font-medium">Personal profile details and primary contact channels</p>
+            <h3 className="text-sm font-extrabold text-slate-900">{translateText('Member Identity & Contact')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Personal profile details and primary contact channels')}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-1">
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Full Legal Name <span className="text-rose-500">*</span>
+              {translateText('Full Legal Name')} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -126,7 +127,7 @@ export function WorkspaceStaffCreateForm({
 
           <div className="sm:col-span-1">
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Work Email Address <span className="text-rose-500">*</span>
+              {translateText('Work Email Address')} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -142,7 +143,7 @@ export function WorkspaceStaffCreateForm({
           </div>
 
           <div className="sm:col-span-1">
-            <label className="block text-xs font-bold text-slate-700 mb-1">Contact Phone</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Contact Phone')}</label>
             <div className="relative">
               <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
@@ -164,15 +165,15 @@ export function WorkspaceStaffCreateForm({
             <Shield className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Role &amp; Store Placement</h3>
-            <p className="text-xs text-slate-500 font-medium">Select operational role and assign to a physical branch</p>
+            <h3 className="text-sm font-extrabold text-slate-900">{translateText('Role & Store Placement')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Select operational role and assign to a physical branch')}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Assigned Operational Role <span className="text-rose-500">*</span>
+              {translateText('Assigned Operational Role')} <span className="text-rose-500">*</span>
             </label>
             <select
               value={formData.role}
@@ -181,14 +182,14 @@ export function WorkspaceStaffCreateForm({
             >
               {availableRoles.map((r) => (
                 <option key={r.value} value={r.value}>
-                  {r.label}
+                  {translateText(r.label)}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Assigned Store Outlet</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Assigned Store Outlet')}</label>
             <div className="relative">
               <Store className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <select
@@ -196,10 +197,10 @@ export function WorkspaceStaffCreateForm({
                 onChange={(e) => setFormData({ ...formData, outlet_id: e.target.value })}
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-white border border-slate-300/80 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
               >
-                <option value="">Global / All Store Outlets</option>
+                <option value="">{translateText('Global / All Store Outlets')}</option>
                 {outlets.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.name || `Outlet #${o.id}`}
+                    {o.name || `${translateText('Outlet')} #${o.id}`}
                   </option>
                 ))}
               </select>
@@ -215,15 +216,15 @@ export function WorkspaceStaffCreateForm({
             <Lock className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Security Credentials &amp; Access</h3>
-            <p className="text-xs text-slate-500 font-medium">Initial portal login password and optional frontline register PIN</p>
+            <h3 className="text-sm font-extrabold text-slate-900">{translateText('Security Credentials & Access')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Initial portal login password and optional frontline register PIN')}</p>
           </div>
         </div>
 
         <div className={`grid grid-cols-1 ${isCashierOrSupervisor ? 'sm:grid-cols-2' : ''} gap-4`}>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Initial Login Password <span className="text-rose-500">*</span>
+              {translateText('Initial Login Password')} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -233,7 +234,7 @@ export function WorkspaceStaffCreateForm({
                 minLength={6}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                placeholder="Min. 6 alphanumeric characters"
+                placeholder={translateText('Min. 6 alphanumeric characters')}
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-white border border-slate-300/80 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
@@ -242,8 +243,8 @@ export function WorkspaceStaffCreateForm({
           {isCashierOrSupervisor && (
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                <span>4-Digit POS Register PIN</span>
-                <span className="text-[10px] text-amber-600 font-normal ml-1.5">(Required for quick register login)</span>
+                <span>{translateText('4-Digit POS Register PIN')}</span>
+                <span className="text-[10px] text-amber-600 font-normal ml-1.5">({translateText('Required for quick register login')})</span>
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -278,7 +279,7 @@ export function WorkspaceStaffCreateForm({
           onClick={onCancel}
           className="px-5 py-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
         >
-          Cancel
+          {translateText('Cancel')}
         </button>
         <button
           type="submit"
@@ -286,7 +287,7 @@ export function WorkspaceStaffCreateForm({
           className="px-6 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
         >
           <UserPlus className="w-4 h-4" />
-          <span>{submitting ? 'Creating Account...' : 'Save & Grant Staff Access'}</span>
+          <span>{submitting ? translateText('Creating Account...') : translateText('Save & Grant Staff Access')}</span>
         </button>
       </div>
     </form>

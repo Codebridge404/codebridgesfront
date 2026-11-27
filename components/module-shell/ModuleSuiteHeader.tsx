@@ -16,6 +16,7 @@ import { GlobalNotificationsDrawer } from '@/components/header/GlobalNotificatio
 import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
 import { ProfileSettingsDrawer } from '@/components/settings/ProfileSettingsDrawer';
+import { LanguageToggle, useTranslation } from '@/components/common';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
 
 interface ModuleSuiteHeaderProps {
@@ -32,6 +33,7 @@ export function ModuleSuiteHeader({
   onToggleSidebar,
 }: ModuleSuiteHeaderProps) {
   const router = useRouter();
+  const { t, translateText } = useTranslation();
 
   const [user, setUser] = useState<any>(null);
   const [activeOrg, setActiveOrg] = useState<string>('CodeBridges');
@@ -163,7 +165,7 @@ export function ModuleSuiteHeader({
                 {activeOrg || 'CodeBridges'}
               </span>
               <span className="text-[9px] font-extrabold uppercase text-slate-400 tracking-wider block">
-                Workspace Operations
+                {translateText('Workspace Operations')}
               </span>
             </div>
           </Link>
@@ -171,20 +173,21 @@ export function ModuleSuiteHeader({
           {/* Active Module Indicator Badge */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand/10 border border-brand/20 shadow-2xs">
             <ModuleIcon className="w-3.5 h-3.5 text-brand" />
-            <span className="font-extrabold text-xs text-brand tracking-tight">{moduleTitle}</span>
+            <span className="font-extrabold text-xs text-brand tracking-tight">{translateText(moduleTitle)}</span>
           </div>
         </div>
 
         {/* Right: Quick Launchpad Switcher + Notification Bell + User Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          <LanguageToggle compact />
           {/* Quick 1-Click Return to Launchpad */}
           <Link
             href="/launchpad"
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-colors border border-slate-200/60"
-            title="App Directory Launchpad"
+            title={t('nav.launchpad')}
           >
             <AppIcons.Compass className="w-3.5 h-3.5 text-brand" />
-            <span className="hidden sm:inline">Launchpad</span>
+            <span className="hidden sm:inline">{t('nav.launchpad')}</span>
           </Link>
 
           {/* Dynamic Notifications Bell */}

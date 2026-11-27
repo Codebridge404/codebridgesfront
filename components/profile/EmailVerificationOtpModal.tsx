@@ -20,6 +20,7 @@ import {
   verifyEmailCodeApi,
   getCurrentUserApi,
 } from '@/lib/api/auth';
+import { useTranslation } from '@/components/common';
 
 interface EmailVerificationOtpModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export function EmailVerificationOtpModal({
   email,
   onSuccess,
 }: EmailVerificationOtpModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
@@ -104,11 +106,11 @@ export function EmailVerificationOtpModal({
       setResending(true);
       setErrorMsg(null);
       const res: any = await sendEmailVerificationNotificationApi(email);
-      setSuccessMsg(res?.message || 'A new verification code has been dispatched to your email.');
+      setSuccessMsg(res?.message || translateText('A new verification code has been dispatched to your email.'));
       setCooldown(60);
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to resend verification code.');
+      setErrorMsg(err?.message || translateText('Failed to resend verification code.'));
     } finally {
       setResending(false);
     }
@@ -118,7 +120,7 @@ export function EmailVerificationOtpModal({
     e.preventDefault();
     const code = digits.join('');
     if (code.length !== 6) {
-      setErrorMsg('Please enter all 6 digits of the confirmation code.');
+      setErrorMsg(translateText('Please enter all 6 digits of the confirmation code.'));
       return;
     }
 
@@ -128,7 +130,7 @@ export function EmailVerificationOtpModal({
       const res: any = await verifyEmailCodeApi(email, code);
 
       if (res?.status === 'success' || res?.message?.includes('verified')) {
-        setSuccessMsg('Email address verified successfully!');
+        setSuccessMsg(translateText('Email address verified successfully!'));
         await getCurrentUserApi();
         if (onSuccess) {
           onSuccess();
@@ -137,10 +139,10 @@ export function EmailVerificationOtpModal({
           onClose();
         }, 1500);
       } else {
-        setErrorMsg(res?.message || 'Invalid or expired verification code.');
+        setErrorMsg(res?.message || translateText('Invalid or expired verification code.'));
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Verification failed. Please check the code.');
+      setErrorMsg(err?.message || translateText('Verification failed. Please check the code.'));
     } finally {
       setLoading(false);
     }
@@ -161,7 +163,7 @@ export function EmailVerificationOtpModal({
             </div>
             <div>
               <h3 className="font-black text-base text-slate-900 tracking-tight">
-                Verify Email Address
+                {translateText('Verify Email Address')}
               </h3>
               <p className="text-xs text-slate-500 font-medium truncate max-w-[240px]">
                 {email}
@@ -179,8 +181,8 @@ export function EmailVerificationOtpModal({
 
         {/* Message Banner */}
         <p className="text-xs text-slate-600 leading-relaxed">
-          We sent a 6-digit verification code to <strong className="text-slate-900">{email}</strong>.
-          Enter the code below to verify your account identity.
+          {translateText('We sent a 6-digit verification code to')} <strong className="text-slate-900">{email}</strong>.{' '}
+          {translateText('Enter the code below to verify your account identity.')}
         </p>
 
         {/* Error Feedback */}
@@ -221,7 +223,7 @@ export function EmailVerificationOtpModal({
 
           {/* Resend Action */}
           <div className="flex items-center justify-between text-xs pt-1">
-            <span className="text-slate-500 font-medium">Didn&apos;t receive the code?</span>
+            <span className="text-slate-500 font-medium">{translateText("Didn't receive the code?")}</span>
             <button
               type="button"
               onClick={handleResend}
@@ -233,7 +235,7 @@ export function EmailVerificationOtpModal({
               ) : (
                 <RefreshCw className="w-3 h-3" />
               )}
-              <span>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}</span>
+              <span>{cooldown > 0 ? `${translateText('Resend in')} ${cooldown}s` : translateText('Resend Code')}</span>
             </button>
           </div>
 
@@ -244,7 +246,7 @@ export function EmailVerificationOtpModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -252,7 +254,7 @@ export function EmailVerificationOtpModal({
               className="px-6 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Verify Account</span>
+              <span>{translateText('Verify Account')}</span>
             </button>
           </div>
         </form>

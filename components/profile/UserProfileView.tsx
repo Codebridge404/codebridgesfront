@@ -13,6 +13,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   User,
   ShieldCheck,
@@ -70,6 +71,8 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatar_url || null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  const { translateText } = useTranslation();
 
   // Password Form State
   const [currentPassword, setCurrentPassword] = useState('');
@@ -423,12 +426,12 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
             <div className="flex items-center gap-2 pt-1 text-xs">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/70 text-slate-600 font-bold text-[11px] border border-slate-200/80 shadow-2xs">
                 <Building2 className="w-3 h-3 text-slate-400" />
-                {orgName ? orgName : 'Platform Workspace'}
+                {orgName ? orgName : translateText('Platform Workspace')}
               </span>
 
               <span className="inline-flex items-center gap-1.5 text-emerald-600 font-extrabold text-[11px]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Active Account
+                {translateText('Active Account')}
               </span>
             </div>
           </div>
@@ -447,10 +450,10 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                 <div>
                   <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     <User className="w-4 h-4 text-brand" />
-                    <span>Personal Information</span>
+                    <span>{translateText('Personal Information')}</span>
                   </h2>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    Update your full name, contact phone, and avatar photo across all workspaces.
+                    {translateText('Update your full name, contact phone, and avatar photo across all workspaces.')}
                   </p>
                 </div>
 
@@ -602,17 +605,17 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                     {savingProfile ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Saving Profile...</span>
+                        <span>{translateText('Saving Profile...')}</span>
                       </>
                     ) : profileSuccess ? (
                       <>
                         <Check className="w-4 h-4 text-emerald-400" />
-                        <span>Profile Saved!</span>
+                        <span>{translateText('Profile Saved!')}</span>
                       </>
                     ) : (
                       <>
                         <Save className="w-4 h-4" />
-                        <span>Save Profile Changes</span>
+                        <span>{translateText('Save Profile Changes')}</span>
                       </>
                     )}
                   </button>
@@ -788,10 +791,10 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                 <div>
                   <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     <KeyRound className="w-4 h-4 text-brand" />
-                    <span>Change Account Password</span>
+                    <span>{translateText('Change Account Password')}</span>
                   </h2>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    Ensure your account is using a secure password to protect organization access.
+                    {translateText('Ensure your account is using a secure password to protect organization access.')}
                   </p>
                 </div>
 
@@ -823,7 +826,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700">Current Password *</label>
+                    <label className="text-xs font-bold text-slate-700">{translateText('Current Password *')}</label>
                     <div className="relative">
                       <input
                         type={showCurrentPassword ? 'text' : 'password'}
@@ -844,14 +847,14 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700">New Password *</label>
+                    <label className="text-xs font-bold text-slate-700">{translateText('New Password *')}</label>
                     <div className="relative">
                       <input
                         type={showNewPassword ? 'text' : 'password'}
                         required
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="At least 8 characters"
+                        placeholder={translateText('At least 8 characters')}
                         className="w-full pl-4 pr-10 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                       />
                       <button
@@ -865,13 +868,13 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700">Confirm New Password *</label>
+                    <label className="text-xs font-bold text-slate-700">{translateText('Confirm New Password *')}</label>
                     <input
                       type="password"
                       required
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-type new password"
+                      placeholder={translateText('Re-type new password')}
                       className="w-full px-4 py-2.5 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                     />
                   </div>
@@ -886,17 +889,17 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                     {savingPassword ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Updating Password...</span>
+                        <span>{translateText('Updating Password...')}</span>
                       </>
                     ) : passwordSuccess ? (
                       <>
                         <Check className="w-4 h-4 text-emerald-400" />
-                        <span>Password Updated!</span>
+                        <span>{translateText('Password Updated!')}</span>
                       </>
                     ) : (
                       <>
                         <Save className="w-4 h-4" />
-                        <span>Update Password</span>
+                        <span>{translateText('Update Password')}</span>
                       </>
                     )}
                   </button>

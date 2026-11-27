@@ -4,6 +4,7 @@ import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 interface SidebarHeaderProps {
   orgName: string;
@@ -18,6 +19,7 @@ export function SidebarHeader({
   activeShift,
   offlineCount,
 }: SidebarHeaderProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="p-4 border-b border-slate-300/60 bg-transparent">
       <div className="flex items-center gap-2.5">
@@ -34,7 +36,7 @@ export function SidebarHeader({
           <div className="flex items-center gap-1.5 mt-0.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              POS Management System
+              {translateText('POS Management System')}
             </span>
           </div>
         </div>
@@ -45,11 +47,11 @@ export function SidebarHeader({
         <span className="font-bold text-slate-600 truncate">{roleName}</span>
         {activeShift ? (
           <span className={badgeStyles.active}>
-            Shift Active
+            {translateText('Shift Active')}
           </span>
         ) : (
           <span className={badgeStyles.inactive}>
-            Till Closed
+            {translateText('Till Closed')}
           </span>
         )}
       </div>

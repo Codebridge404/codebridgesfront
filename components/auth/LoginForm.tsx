@@ -30,8 +30,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { QuickFillSection } from './QuickFillSection';
+import { useTranslation } from '@/components/common';
 
 export function LoginForm() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
@@ -250,7 +252,7 @@ export function LoginForm() {
                   loginMethod === 'email' ? 'bg-white/80 text-brand shadow-xs font-extrabold backdrop-blur-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Mail className="w-3.5 h-3.5" /> Email
+                <Mail className="w-3.5 h-3.5" /> {t('auth.email')}
               </button>
               <button
                 type="button"
@@ -259,14 +261,14 @@ export function LoginForm() {
                   loginMethod === 'phone' ? 'bg-white/80 text-brand shadow-xs font-extrabold backdrop-blur-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Phone className="w-3.5 h-3.5" /> Phone
+                <Phone className="w-3.5 h-3.5" /> {t('auth.phone')}
               </button>
             </div>
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
                 {loginMethod === 'email' ? <Mail className="w-3.5 h-3.5 text-slate-400" /> : <Phone className="w-3.5 h-3.5 text-slate-400" />}
-                {loginMethod === 'email' ? 'Email Address *' : 'Phone Number *'}
+                {loginMethod === 'email' ? t('auth.emailAddress') : t('auth.phoneNumber')}
               </label>
               <input
                 type={loginMethod === 'email' ? 'email' : 'tel'}
@@ -282,10 +284,10 @@ export function LoginForm() {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  Password
+                  {t('auth.password')}
                 </label>
                 <span className="text-[11px] text-brand font-bold hover:underline cursor-pointer">
-                  Forgot password?
+                  {t('auth.forgotPassword')}
                 </span>
               </div>
               <div className="relative">
@@ -316,7 +318,7 @@ export function LoginForm() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded-md text-brand focus:ring-brand/30 border-slate-300"
                 />
-                <span>Remember session</span>
+                <span>{t('auth.rememberMe')}</span>
               </label>
             </div>
 
@@ -333,10 +335,10 @@ export function LoginForm() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Authenticating SSO...
+                  {t('auth.signingIn')}
                 </>
               ) : (
-                'Sign In to Enterprise Platform'
+                t('auth.signIn')
               )}
             </motion.button>
           </form>
@@ -349,7 +351,7 @@ export function LoginForm() {
               className="w-full py-3 px-4 rounded-xl bg-white/70 hover:bg-white border border-slate-300/80 text-slate-800 font-extrabold text-xs shadow-2xs transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Fingerprint className="w-4 h-4 text-brand" />
-              <span>{passkeyLoading ? 'Waiting for Passkey...' : 'Sign in with Passkey (Touch ID / Face ID)'}</span>
+              <span>{passkeyLoading ? t('auth.passkeyWaiting') : t('auth.passkeyLogin')}</span>
             </button>
           )}
         </>
@@ -361,9 +363,9 @@ export function LoginForm() {
       {/* Registration Links Footer */}
       <div className="pt-3 border-t border-slate-200/50 space-y-1.5 text-center text-xs">
         <p className="text-slate-500 font-medium">
-          Don't have a staff account?{' '}
+          {t('auth.noAccount')}{' '}
           <Link href="/register" className="font-extrabold text-brand hover:underline">
-            Register Account Here
+            {t('auth.registerHere')}
           </Link>
         </p>
       </div>

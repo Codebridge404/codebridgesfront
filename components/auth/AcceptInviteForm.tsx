@@ -14,8 +14,10 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { verifyInviteApi, acceptInviteApi } from '@/lib/api/auth';
+import { useTranslation } from '@/components/common/LanguageContext';
 
 export function AcceptInviteForm() {
+  const { language, translateText } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get('token');
@@ -104,7 +106,7 @@ export function AcceptInviteForm() {
     return (
       <div className="text-center space-y-3 p-8">
         <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-xs font-extrabold text-slate-600">Verifying secure staff invitation...</p>
+        <p className="text-xs font-extrabold text-slate-600">{translateText('Verifying secure staff invitation...')}</p>
       </div>
     );
   }
@@ -120,14 +122,14 @@ export function AcceptInviteForm() {
           <AlertCircle className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-xl font-black text-slate-900">Invitation Link Invalid</h2>
+          <h2 className="text-xl font-black text-slate-900">{translateText('Invitation Link Invalid')}</h2>
           <p className="text-xs text-slate-500 mt-2 font-medium">{error}</p>
         </div>
         <button
           onClick={() => router.push('/login')}
           className="w-full py-3 bg-brand hover:bg-brand-hover-hover text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer"
         >
-          Return to Sign In
+          {translateText('Return to Sign In')}
         </button>
       </motion.div>
     );
@@ -147,13 +149,21 @@ export function AcceptInviteForm() {
           </div>
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-100 bg-white/20 px-2 py-0.5 rounded">
-              Staff Onboarding
+              {translateText('Staff Onboarding')}
             </span>
-            <h1 className="text-2xl font-black tracking-tight">Join Your Team</h1>
+            <h1 className="text-2xl font-black tracking-tight">{translateText('Join Your Team')}</h1>
           </div>
         </div>
         <p className="text-xs text-purple-100 font-medium">
-          You've been invited to join <span className="font-extrabold text-white">{inviteData?.tenant_name || 'Store Workspace'}</span> as an authorized <span className="font-extrabold text-white capitalize">{inviteData?.role?.replace('_', ' ') || 'Staff'}</span>.
+          {language === 'km' ? (
+            <>
+              អ្នកត្រូវបានអញ្ជើញឱ្យចូលរួមជាមួយ <span className="font-extrabold text-white">{inviteData?.tenant_name || 'Store Workspace'}</span> ក្នុងតួនាទី <span className="font-extrabold text-white capitalize">{inviteData?.role?.replace('_', ' ') || 'Staff'}</span>។
+            </>
+          ) : (
+            <>
+              You&apos;ve been invited to join <span className="font-extrabold text-white">{inviteData?.tenant_name || 'Store Workspace'}</span> as an authorized <span className="font-extrabold text-white capitalize">{inviteData?.role?.replace('_', ' ') || 'Staff'}</span>.
+            </>
+          )}
         </p>
       </div>
 
@@ -161,7 +171,7 @@ export function AcceptInviteForm() {
       <form onSubmit={handleSubmit} className="p-8 space-y-5">
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">
-            Invited Email Address
+            {translateText('Invited Email Address')}
           </label>
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -171,7 +181,7 @@ export function AcceptInviteForm() {
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Your Full Name <span className="text-red-500">*</span>
+            {translateText('Your Full Name')} <span className="text-red-500">*</span>
           </label>
           <div className="relative">
             <User className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -188,7 +198,7 @@ export function AcceptInviteForm() {
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Phone Number (Optional)
+            {translateText('Phone Number (Optional)')}
           </label>
           <div className="relative">
             <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -205,7 +215,7 @@ export function AcceptInviteForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Password <span className="text-red-500">*</span>
+              {translateText('Password')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -222,7 +232,7 @@ export function AcceptInviteForm() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Confirm Password <span className="text-red-500">*</span>
+              {translateText('Confirm Password')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -241,9 +251,9 @@ export function AcceptInviteForm() {
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-xs font-bold text-slate-700">
-              4-Digit POS Register PIN Code
+              {translateText('4-Digit POS Register PIN Code')}
             </label>
-            <span className="text-[10px] text-brand font-extrabold">For Touch Register Quick-Switch</span>
+            <span className="text-[10px] text-brand font-extrabold">{translateText('For Touch Register Quick-Switch')}</span>
           </div>
           <div className="relative">
             <KeyRound className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -267,11 +277,11 @@ export function AcceptInviteForm() {
             {submitting ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Setting Up Account...</span>
+                <span>{translateText('Setting Up Account...')}</span>
               </>
             ) : (
               <>
-                <span>Complete Setup & Sign In</span>
+                <span>{translateText('Complete Setup & Sign In')}</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

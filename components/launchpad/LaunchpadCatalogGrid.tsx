@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, CheckCircle2, ArrowRight, Power, Plus, RefreshCw, X, ShieldCheck } from 'lucide-react';
 import { CatalogModule } from './types';
 import { ModuleCard } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 
 interface LaunchpadCatalogGridProps {
   catalogModules: CatalogModule[];
@@ -29,6 +30,7 @@ export function LaunchpadCatalogGrid({
   onToggleModule,
   onOpenSubscriptionModal,
 }: LaunchpadCatalogGridProps) {
+  const { language, translateText } = useTranslation();
   const filteredCatalog = catalogModules.filter(
     (m) =>
       m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -41,10 +43,10 @@ export function LaunchpadCatalogGrid({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-black text-slate-900 tracking-tight">
-            Available Platform Modules &amp; Integrated Services
+            {translateText('Available Platform Modules & Integrated Services')}
           </h3>
           <p className="text-xs text-slate-400 font-medium">
-            Live ecosystem services synced directly with your organization database
+            {translateText('Live ecosystem services synced directly with your organization database')}
           </p>
         </div>
 
@@ -57,7 +59,7 @@ export function LaunchpadCatalogGrid({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search modules & services..."
+                placeholder={translateText('Search modules & services...')}
                 className="w-full bg-transparent border-0 border-none outline-none focus:outline-none ring-0 focus:ring-0 shadow-none p-0 text-xs font-semibold text-slate-900 placeholder:text-slate-400"
               />
               {searchTerm && (
@@ -78,13 +80,17 @@ export function LaunchpadCatalogGrid({
       {loading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-400 bg-white/60 rounded-3xl border border-slate-200/60">
           <RefreshCw className="w-6 h-6 animate-spin text-brand" />
-          <span className="text-xs font-bold text-slate-600">Loading ecosystem modules from cloud database...</span>
+          <span className="text-xs font-bold text-slate-600">{translateText('Loading ecosystem modules from cloud database...')}</span>
         </div>
       ) : filteredCatalog.length === 0 ? (
         <div className="bg-white/85 backdrop-blur-xl rounded-3xl border border-slate-200/80 p-8 text-center shadow-2xs space-y-2">
           <p className="text-xs text-slate-500 font-medium">
             {searchTerm.trim()
-              ? `No services found matching "${searchTerm}".`
+              ? language === 'km'
+                ? `រកមិនឃើញសេវាកម្មដែលត្រូវនឹង "${searchTerm}" ទេ។`
+                : `No services found matching "${searchTerm}".`
+              : language === 'km'
+              ? 'មិនទាន់មានសេវាកម្មប្រព័ន្ធនៅក្នុងបញ្ជីរបស់អ្នកទេ។'
               : 'No integrated platform services currently available in your catalog.'}
           </p>
         </div>
@@ -116,16 +122,16 @@ export function LaunchpadCatalogGrid({
                   {isCoreModule ? (
                     <span className="text-[10px] font-black text-brand bg-brand-subtle px-2.5 py-1 rounded-full border border-brand/20 flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-brand" />
-                      <span>Built-in Core</span>
+                      <span>{translateText('Built-in Core')}</span>
                     </span>
                   ) : isEnabled ? (
                     <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      <span>Active</span>
+                      <span>{translateText('Active')}</span>
                     </span>
                   ) : (
                     <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                      Not Activated
+                      {translateText('Not Activated')}
                     </span>
                   )}
 
@@ -137,7 +143,7 @@ export function LaunchpadCatalogGrid({
                           onClick={onOpenSubscriptionModal}
                           className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                         >
-                          <span>Manage Plan</span>
+                          <span>{translateText('Manage Plan')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       ) : (
@@ -147,7 +153,7 @@ export function LaunchpadCatalogGrid({
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                         >
-                          <span>Launch</span>
+                          <span>{translateText('Launch')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
                       )
@@ -157,7 +163,7 @@ export function LaunchpadCatalogGrid({
                           type="button"
                           onClick={() => onToggleModule(mod.id, false)}
                           disabled={isProcessing}
-                          title="Deactivate Module"
+                          title={translateText('Deactivate Module')}
                           className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 active:scale-[0.93] transition-all cursor-pointer disabled:opacity-50"
                         >
                           {isProcessing ? (
@@ -173,7 +179,7 @@ export function LaunchpadCatalogGrid({
                             onClick={onOpenSubscriptionModal}
                             className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                           >
-                            <span>Manage</span>
+                            <span>{translateText('Manage')}</span>
                             <ArrowRight className="w-3 h-3" />
                           </button>
                         ) : (
@@ -183,7 +189,7 @@ export function LaunchpadCatalogGrid({
                             rel="noopener noreferrer"
                             className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
                           >
-                            <span>Launch</span>
+                            <span>{translateText('Launch')}</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         )}
@@ -200,7 +206,7 @@ export function LaunchpadCatalogGrid({
                         ) : (
                           <Plus className="w-3 h-3" />
                         )}
-                        <span>Enable Service</span>
+                        <span>{translateText('Enable Service')}</span>
                       </button>
                     )}
                   </div>

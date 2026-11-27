@@ -27,6 +27,7 @@ export interface PlatformSettings {
   maintenanceStartAt: string;
   maintenanceEndAt: string;
   allowAdminBypass: boolean;
+  blockMutations?: boolean;
   platformName: string;
   supportEmail: string;
   helpDeskUrl: string;

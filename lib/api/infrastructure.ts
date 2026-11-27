@@ -115,3 +115,58 @@ export async function testStorageConnectionApi(data?: { endpoint?: string }): Pr
     body: JSON.stringify(data || {}),
   });
 }
+
+export interface QueueFailedJobItem {
+  id: string;
+  uuid: string;
+  job_name: string;
+  queue: string;
+  connection: string;
+  error_summary: string;
+  failed_at: string | null;
+}
+
+export interface ServiceQueueMonitorNode {
+  name: 'auth-service' | 'operations-service' | string;
+  reachable: boolean;
+  message?: string;
+  queue: {
+    connection: string;
+    pending_jobs: number | null;
+    failed_jobs: number | null;
+    worker_status: 'healthy' | 'degraded' | 'unknown' | string;
+    recent_failed_jobs: QueueFailedJobItem[];
+  };
+  scheduler: {
+    status: 'healthy' | 'stale' | 'unknown' | string;
+    last_heartbeat_at: string | null;
+  };
+}
+
+export interface QueueMonitorOverviewData {
+  services: ServiceQueueMonitorNode[];
+}
+
+export async function getQueueMonitorOverviewApi(): Promise<{
+  status?: string;
+  success?: boolean;
+  data: QueueMonitorOverviewData;
+  message?: string;
+}> {
+  return await apiFetch('/super-admin/infrastructure/queues');
+}
+
+export async function retryFailedQueueJobApi(
+  service: string,
+  jobId: string
+): Promise<{
+  status?: string;
+  success?: boolean;
+  data?: Record<string, unknown>;
+  message?: string;
+}> {
+  return await apiFetch(
+    `/super-admin/infrastructure/queues/${encodeURIComponent(service)}/retry/${encodeURIComponent(jobId)}`,
+    { method: 'POST' }
+  );
+}

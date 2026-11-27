@@ -14,8 +14,10 @@ import {
   TenantFormData,
   TenantSuccessCard,
 } from '@/components/tenant';
+import { useTranslation } from '@/components/common';
 
 export function RegisterTenantForm() {
+  const { translateText } = useTranslation();
   const [step, setStep] = useState<'register' | 'success'>('register');
   const [formData, setFormData] = useState<TenantFormData>({
     workspaceType: 'company',
@@ -141,7 +143,7 @@ export function RegisterTenantForm() {
       setRegisteredTenant(registeredData);
       setStep('success');
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Please try again.');
+      setError(err.message || translateText('Registration failed. Please try again.'));
     } finally {
       setLoading(false);
     }

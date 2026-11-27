@@ -163,6 +163,20 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     if (activeOrg && activeOrg !== 'No Organization Yet! Please Create') {
       headers['X-Tenant-Workspace'] = activeOrg;
     }
+
+    try {
+      const rawPrefs = localStorage.getItem('cb_user_preferences');
+      const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : null;
+      const activeLang =
+        parsedPrefs?.language === 'km' || parsedPrefs?.language === 'en'
+          ? parsedPrefs.language
+          : localStorage.getItem('cb_pos_lang') === 'km'
+            ? 'km'
+            : 'en';
+      headers['Accept-Language'] = activeLang;
+    } catch {
+      headers['Accept-Language'] = 'en';
+    }
   }
 
   let response: Response;
@@ -178,6 +192,18 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   const data = await parseResponseData(response);
 
   if (!response.ok) {
+    if (
+      response.status === 503 &&
+      data?.code === 'MAINTENANCE_MODE' &&
+      typeof window !== 'undefined'
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('cb_maintenance_503', {
+          detail: data.maintenance || { message: data.message },
+        })
+      );
+    }
+
     // Check if 401 Unauthorized can be silently resolved via Refresh Token
     if (
       response.status === 401 &&

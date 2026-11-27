@@ -9,6 +9,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from './LanguageContext';
 import {
   AlertTriangle,
   AlertCircle,
@@ -98,6 +99,9 @@ export function ConfirmDialog({
   requireTypingMatch,
   requireTypingPlaceholder,
 }: ConfirmDialogProps) {
+  const { translateText } = useTranslation();
+  const resolvedConfirmText = translateText(confirmText);
+  const resolvedCancelText = translateText(cancelText);
   const [typedInput, setTypedInput] = useState('');
   const [internalLoading, setInternalLoading] = useState(false);
 
@@ -214,7 +218,7 @@ export function ConfirmDialog({
                 disabled={isProcessing}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
-                {cancelText}
+                {resolvedCancelText}
               </button>
               <button
                 type="button"
@@ -223,7 +227,7 @@ export function ConfirmDialog({
                 className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${style.confirmBtn}`}
               >
                 {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{isProcessing ? 'Processing...' : confirmText}</span>
+                <span>{isProcessing ? translateText('Processing...') : resolvedConfirmText}</span>
               </button>
             </div>
           </motion.div>

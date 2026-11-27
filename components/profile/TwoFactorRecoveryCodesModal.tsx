@@ -19,6 +19,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { getTwoFactorRecoveryCodesApi, regenerateTwoFactorRecoveryCodesApi } from '@/lib/api/auth';
+import { useTranslation } from '@/components/common';
 
 interface TwoFactorRecoveryCodesModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export function TwoFactorRecoveryCodesModal({
   onClose,
   initialCodes,
 }: TwoFactorRecoveryCodesModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [codes, setCodes] = useState<string[]>(initialCodes || []);
   const [loading, setLoading] = useState(false);
@@ -65,10 +67,10 @@ export function TwoFactorRecoveryCodesModal({
       if (Array.isArray(loadedCodes) && loadedCodes.length > 0) {
         setCodes(loadedCodes);
       } else {
-        setErrorMsg(res?.message || 'Failed to retrieve recovery codes.');
+        setErrorMsg(res?.message || translateText('Failed to retrieve recovery codes.'));
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Error loading 2FA recovery codes.');
+      setErrorMsg(err?.message || translateText('Error loading 2FA recovery codes.'));
     } finally {
       setLoading(false);
     }
@@ -84,10 +86,10 @@ export function TwoFactorRecoveryCodesModal({
         setCodes(newCodes);
         setConfirmRegenerate(false);
       } else {
-        setErrorMsg(res?.message || 'Failed to regenerate recovery codes.');
+        setErrorMsg(res?.message || translateText('Failed to regenerate recovery codes.'));
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Error regenerating recovery codes.');
+      setErrorMsg(err?.message || translateText('Error regenerating recovery codes.'));
     } finally {
       setRegenerating(false);
     }
@@ -148,10 +150,10 @@ export function TwoFactorRecoveryCodesModal({
             </div>
             <div>
               <h3 className="font-black text-base text-slate-900 tracking-tight">
-                2FA Emergency Recovery Codes
+                {translateText('2FA Emergency Recovery Codes')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                One-time backup codes for account recovery if you lose your authenticator app
+                {translateText('One-time backup codes for account recovery if you lose your authenticator app')}
               </p>
             </div>
           </div>
@@ -168,10 +170,9 @@ export function TwoFactorRecoveryCodesModal({
         <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs flex items-start gap-2.5">
           <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold block">Keep your recovery codes secure</span>
+            <span className="font-bold block">{translateText('Keep your recovery codes secure')}</span>
             <p className="text-[11px] text-amber-800 leading-relaxed">
-              Each code can only be used once. Store them in a password manager or physical safe vault.
-              Never share them with anyone.
+              {translateText('Each code can only be used once. Store them in a password manager or physical safe vault. Never share them with anyone.')}
             </p>
           </div>
         </div>
@@ -188,7 +189,7 @@ export function TwoFactorRecoveryCodesModal({
         {loading && (
           <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
             <Loader2 className="w-6 h-6 animate-spin text-brand" />
-            <span className="text-xs font-bold">Decrypting emergency recovery codes...</span>
+            <span className="text-xs font-bold">{translateText('Decrypting emergency recovery codes...')}</span>
           </div>
         )}
 
@@ -217,12 +218,12 @@ export function TwoFactorRecoveryCodesModal({
                 {copied ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">Copied to Clipboard</span>
+                    <span className="text-emerald-700">{translateText('Copied to Clipboard')}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Copy All Codes</span>
+                    <span>{translateText('Copy All Codes')}</span>
                   </>
                 )}
               </button>
@@ -233,7 +234,7 @@ export function TwoFactorRecoveryCodesModal({
                 className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
               >
                 <Download className="w-3.5 h-3.5 text-slate-500" />
-                <span>Download .txt</span>
+                <span>{translateText('Download .txt')}</span>
               </button>
             </div>
           </div>
@@ -244,10 +245,10 @@ export function TwoFactorRecoveryCodesModal({
           <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
             <div className="flex items-center gap-2 text-rose-800 font-bold text-xs">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>Regenerating codes invalidates all current codes!</span>
+              <span>{translateText('Regenerating codes invalidates all current codes!')}</span>
             </div>
             <p className="text-[11px] text-rose-700">
-              Are you sure you want to discard your existing codes and generate 8 brand new ones?
+              {translateText('Are you sure you want to discard your existing codes and generate 8 brand new ones?')}
             </p>
             <div className="flex items-center gap-2 pt-1 justify-end">
               <button
@@ -255,7 +256,7 @@ export function TwoFactorRecoveryCodesModal({
                 onClick={() => setConfirmRegenerate(false)}
                 className="px-3 py-1 rounded-lg border border-rose-200 text-rose-700 bg-white hover:bg-rose-100 text-xs font-semibold cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="button"
@@ -264,7 +265,7 @@ export function TwoFactorRecoveryCodesModal({
                 className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {regenerating && <Loader2 className="w-3 h-3 animate-spin" />}
-                <span>Yes, Regenerate Now</span>
+                <span>{translateText('Yes, Regenerate Now')}</span>
               </button>
             </div>
           </div>
@@ -276,7 +277,7 @@ export function TwoFactorRecoveryCodesModal({
               className="text-slate-500 hover:text-rose-600 font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Regenerate New Codes</span>
+              <span>{translateText('Regenerate New Codes')}</span>
             </button>
 
             <button
@@ -284,7 +285,7 @@ export function TwoFactorRecoveryCodesModal({
               onClick={onClose}
               className="px-5 py-2 rounded-2xl bg-brand hover:bg-brand-hover-hover text-white text-xs font-bold transition-all cursor-pointer shadow-md"
             >
-              Done &amp; Saved
+              {translateText('Done & Saved')}
             </button>
           </div>
         )}

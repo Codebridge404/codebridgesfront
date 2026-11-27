@@ -29,6 +29,7 @@ import { GlobalNotificationsDrawer } from './GlobalNotificationsDrawer';
 import { isSuperAdmin as checkSuperAdmin, isOrgAdmin, isEmployee } from '@/lib/rbac';
 import { CreateOrgModal } from '@/components/tenant/CreateOrgModal';
 import { ProfileSettingsDrawer } from '@/components/settings/ProfileSettingsDrawer';
+import { LanguageToggle, useTranslation } from '@/components/common';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
 
 export interface AppHeaderProps {
@@ -46,6 +47,7 @@ export function AppHeader({
 }: AppHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useTranslation();
 
   const [user, setUser] = useState<any>(initialUser !== undefined ? initialUser : null);
   const [orgName, setOrgName] = useState<string>('CodeBridges');
@@ -280,6 +282,7 @@ export function AppHeader({
 
         {/* Right: Switcher + Notifications Bell + User Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          <LanguageToggle compact />
           {!user ? (
             /* ================= GUEST / SIGNED OUT STATE ================= */
             <>
@@ -290,7 +293,7 @@ export function AppHeader({
                   title="App Directory Launchpad"
                 >
                   <AppIcons.Compass className="w-3.5 h-3.5 text-brand" />
-                  <span>Launchpad</span>
+                  <span>{t('nav.launchpad')}</span>
                 </Link>
               )}
 
@@ -298,7 +301,7 @@ export function AppHeader({
                 href="/register"
                 className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-colors border border-slate-200/60"
               >
-                <span>Register</span>
+                <span>{t('nav.register')}</span>
               </Link>
 
               <Link
@@ -306,7 +309,7 @@ export function AppHeader({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-all shadow-xs"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
+                <span>{t('nav.signIn')}</span>
               </Link>
             </>
           ) : (
@@ -320,7 +323,7 @@ export function AppHeader({
                   title="App Directory Launchpad"
                 >
                   <AppIcons.Compass className="w-3.5 h-3.5 text-brand" />
-                  <span className="hidden sm:inline">Launchpad</span>
+                  <span className="hidden sm:inline">{t('nav.launchpad')}</span>
                 </Link>
               ) : isSuperAdmin ? (
                 <Link
@@ -329,7 +332,7 @@ export function AppHeader({
                   title="Platform Super Admin Console"
                 >
                   <Shield className="w-3.5 h-3.5 text-brand" />
-                  <span className="hidden sm:inline">Admin Panel</span>
+                  <span className="hidden sm:inline">{t('nav.adminPanel')}</span>
                 </Link>
               ) : hasOrganization ? (
                 <Link
@@ -338,7 +341,7 @@ export function AppHeader({
                   title="Return to Workspace Dashboard"
                 >
                   <Building2 className="w-3.5 h-3.5 text-brand" />
-                  <span className="hidden sm:inline">Dashboard</span>
+                  <span className="hidden sm:inline">{t('nav.dashboard')}</span>
                 </Link>
               ) : null}
 

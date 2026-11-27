@@ -17,9 +17,15 @@ export interface UserSessionItem {
   api_client_id?: number | null;
   client_name?: string | null;
   client_type?: string | null;
+  user_device_id?: number | null;
   device_uuid?: string | null;
   device_name?: string | null;
+  login_ip?: string | null;
   ip_address: string;
+  location?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  location_source?: string | null;
   user_agent: string;
   permissions?: string[];
   status: 'active' | 'revoked' | 'expired';
