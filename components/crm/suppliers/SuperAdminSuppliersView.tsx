@@ -19,8 +19,10 @@ import {
 import { SupplierModal } from './SupplierModal';
 import { SupplierMetricsCards } from './SupplierMetricsCards';
 import { SupplierCardGrid } from './SupplierCardGrid';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminSuppliersView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -100,7 +102,7 @@ export const SuperAdminSuppliersView: React.FC = () => {
           phone: formData.phone,
           address: formData.address,
         });
-        setNotification({ type: 'success', message: 'Supplier updated successfully' });
+        setNotification({ type: 'success', message: translateText('Supplier updated successfully') });
       } else {
         await createSupplierApi({
           name: formData.name,
@@ -109,7 +111,7 @@ export const SuperAdminSuppliersView: React.FC = () => {
           phone: formData.phone,
           address: formData.address,
         });
-        setNotification({ type: 'success', message: 'New supplier added to directory' });
+        setNotification({ type: 'success', message: translateText('New supplier added to directory') });
       }
 
       setIsModalOpen(false);
@@ -117,7 +119,7 @@ export const SuperAdminSuppliersView: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Operation failed. Check server connection.',
+        message: err.message || translateText('Operation failed. Check server connection.'),
       });
     } finally {
       setSaving(false);
@@ -125,17 +127,17 @@ export const SuperAdminSuppliersView: React.FC = () => {
   };
 
   const handleDeleteSupplier = async (sup: any) => {
-    if (!confirm(`Are you sure you want to remove supplier "${sup.name}"?`)) return;
+    if (!confirm(`${translateText('Are you sure you want to remove supplier')} "${sup.name}"?`)) return;
 
     try {
       setLoading(true);
       await deleteSupplierApi(sup.id);
-      setNotification({ type: 'success', message: 'Supplier removed' });
+      setNotification({ type: 'success', message: translateText('Supplier removed') });
       loadSuppliers();
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to remove supplier.',
+        message: err.message || translateText('Failed to remove supplier.'),
       });
       setLoading(false);
     }
@@ -154,10 +156,10 @@ export const SuperAdminSuppliersView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <UserCheck className="w-6 h-6 text-brand" />
-            Wholesale Vendor &amp; Supplier Directory
+            {translateText('Wholesale Vendor & Supplier Directory')}
           </h1>
           <p className="text-xs text-slate-500">
-            Maintain B2B vendor contacts, procurement supply chain addresses, and purchase history
+            {translateText('Maintain B2B vendor contacts, procurement supply chain addresses, and purchase history')}
           </p>
         </div>
 
@@ -168,7 +170,7 @@ export const SuperAdminSuppliersView: React.FC = () => {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto"
         >
           <UserPlus className="w-4 h-4" />
-          Add Supplier
+          {translateText('Add Supplier')}
         </motion.button>
       </motion.div>
 
@@ -204,7 +206,7 @@ export const SuperAdminSuppliersView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search vendor name, contact, or email..."
+            placeholder={translateText('Search vendor name, contact, or email...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"

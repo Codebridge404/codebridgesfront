@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { UserCheck, Phone, Mail, Trash2, Edit3 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface SupplierCardGridProps {
   suppliers: any[];
@@ -26,10 +27,11 @@ export const SupplierCardGrid: React.FC<SupplierCardGridProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { translateText } = useTranslation();
   if (loading) {
     return (
       <div className="p-12 text-center text-xs text-slate-400 font-medium">
-        Loading suppliers...
+        {translateText('Loading suppliers...')}
       </div>
     );
   }
@@ -38,7 +40,7 @@ export const SupplierCardGrid: React.FC<SupplierCardGridProps> = ({
     return (
       <div className="p-12 text-center space-y-3 bg-white rounded-2xl border border-slate-200">
         <UserCheck className="w-10 h-10 text-slate-300 mx-auto" />
-        <p className="text-xs text-slate-500 font-semibold">No wholesale suppliers found</p>
+        <p className="text-xs text-slate-500 font-semibold">{translateText('No wholesale suppliers found')}</p>
       </div>
     );
   }
@@ -63,13 +65,13 @@ export const SupplierCardGrid: React.FC<SupplierCardGridProps> = ({
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm">{sup.name}</h3>
                   <p className="text-[11px] text-slate-400 font-medium">
-                    Contact: {sup.contact_name || 'Primary Representative'}
+                    {translateText('Contact:')} {sup.contact_name || translateText('Primary Representative')}
                   </p>
                 </div>
               </div>
 
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                Vendor #{sup.id}
+                {translateText('Vendor')} #{sup.id}
               </span>
             </div>
 
@@ -96,7 +98,7 @@ export const SupplierCardGrid: React.FC<SupplierCardGridProps> = ({
             <button
               onClick={() => onDelete(sup)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              title="Delete Supplier"
+              title={translateText('Delete Supplier')}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -105,7 +107,7 @@ export const SupplierCardGrid: React.FC<SupplierCardGridProps> = ({
               className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5 transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              Edit
+              {translateText('Edit')}
             </button>
           </div>
         </motion.div>

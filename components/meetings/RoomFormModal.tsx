@@ -13,7 +13,7 @@ import {
   updateMeetingRoomApi,
   MeetingRoomItem,
 } from '@/lib/api';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 interface RoomFormModalProps {
@@ -30,6 +30,7 @@ export function RoomFormModal({
   initialRoom,
 }: RoomFormModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -67,15 +68,15 @@ export function RoomFormModal({
     try {
       if (initialRoom) {
         await updateMeetingRoomApi(initialRoom.id, formData);
-        toast.success(`Room "${formData.name}" updated!`);
+        toast.success(`${translateText('Room')} "${formData.name}" ${translateText('updated!')}`);
       } else {
         await createMeetingRoomApi(formData);
-        toast.success(`Room "${formData.name}" created!`);
+        toast.success(`${translateText('Room')} "${formData.name}" ${translateText('created!')}`);
       }
       onSuccess();
       onClose();
     } catch {
-      toast.error('Failed to save room details.');
+      toast.error(translateText('Failed to save room details.'));
     } finally {
       setSubmitting(false);
     }
@@ -87,7 +88,7 @@ export function RoomFormModal({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
             <DoorOpen className="w-4 h-4 text-indigo-600" />
-            <span>{initialRoom ? 'Edit Conference Facility' : 'Add Conference Facility'}</span>
+            <span>{initialRoom ? translateText('Edit Conference Facility') : translateText('Add Conference Facility')}</span>
           </h3>
           <button
             onClick={onClose}
@@ -99,30 +100,30 @@ export function RoomFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs font-semibold">
           <div>
-            <label className="block text-slate-700 mb-1">Room Name *</label>
+            <label className="block text-slate-700 mb-1">{translateText('Room Name *')}</label>
             <input
               type="text"
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Executive Boardroom Alpha"
+              placeholder={translateText('e.g. Executive Boardroom Alpha')}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-slate-700 mb-1">Floor Level</label>
+              <label className="block text-slate-700 mb-1">{translateText('Floor Level')}</label>
               <input
                 type="text"
                 value={formData.floor}
                 onChange={(e) => setFormData({ ...formData, floor: e.target.value })}
-                placeholder="e.g. Floor 2"
+                placeholder={translateText('e.g. Floor 2')}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
               />
             </div>
             <div>
-              <label className="block text-slate-700 mb-1">Capacity (Pax) *</label>
+              <label className="block text-slate-700 mb-1">{translateText('Capacity (Pax) *')}</label>
               <input
                 type="number"
                 min={1}
@@ -135,12 +136,12 @@ export function RoomFormModal({
           </div>
 
           <div>
-            <label className="block text-slate-700 mb-1">Amenities &amp; AV Equipment</label>
+            <label className="block text-slate-700 mb-1">{translateText('Amenities & AV Equipment')}</label>
             <input
               type="text"
               value={formData.amenities}
               onChange={(e) => setFormData({ ...formData, amenities: e.target.value })}
-              placeholder="e.g. 4K Display, Dual Microphones, Whiteboard"
+              placeholder={translateText('e.g. 4K Display, Dual Microphones, Whiteboard')}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
             />
           </div>
@@ -151,14 +152,14 @@ export function RoomFormModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
             >
-              {submitting ? 'Saving...' : initialRoom ? 'Update Room' : 'Add Room'}
+              {submitting ? translateText('Saving...') : initialRoom ? translateText('Update Room') : translateText('Add Room')}
             </button>
           </div>
         </form>

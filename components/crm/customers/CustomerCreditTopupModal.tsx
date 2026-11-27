@@ -23,7 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { topupCustomerCreditInvoiceApi, TopUpStoreCreditPayload } from '@/lib/api/tenants';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 interface CustomerCreditTopupModalProps {
   isOpen: boolean;
@@ -41,6 +41,7 @@ export function CustomerCreditTopupModal({
   onSuccess,
 }: CustomerCreditTopupModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [amount, setAmount] = useState<string>('100');
   const [bonusCredit, setBonusCredit] = useState<string>('0');
@@ -85,7 +86,7 @@ export function CustomerCreditTopupModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (parsedAmount <= 0) {
-      toast.error('Please enter a valid deposit amount.');
+      toast.error(translateText('Please enter a valid deposit amount.'));
       return;
     }
 
@@ -115,11 +116,11 @@ export function CustomerCreditTopupModal({
           payment_method: paymentMethod,
           issued_at: new Date().toISOString(),
         });
-        toast.success(`Store credit +$${totalCredited.toFixed(2)} added & Tax Invoice generated!`);
+        toast.success(`${translateText('Store credit')} +$${totalCredited.toFixed(2)} ${translateText('added & Tax Invoice generated!')}`);
         if (onSuccess) onSuccess();
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to issue store credit tax invoice.');
+      toast.error(err?.message || translateText('Failed to issue store credit tax invoice.'));
     } finally {
       setSubmitting(false);
     }
@@ -142,10 +143,10 @@ export function CustomerCreditTopupModal({
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900 leading-tight">
-                Store Credit Prepayment &amp; Tax Invoice
+                {translateText('Store Credit Prepayment & Tax Invoice')}
               </h3>
               <p className="text-[11px] text-slate-500 font-medium">
-                {customer?.name} &bull; Current Balance: <span className="font-bold text-purple-700 font-mono">${currentBalance.toFixed(2)}</span>
+                {customer?.name} &bull; {translateText('Current Balance:')} <span className="font-bold text-purple-700 font-mono">${currentBalance.toFixed(2)}</span>
               </p>
             </div>
           </div>
@@ -165,61 +166,61 @@ export function CustomerCreditTopupModal({
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-900 flex items-center gap-2.5 text-xs font-bold">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>Deposit completed! Official Tax Invoice generated for corporate records.</span>
+                <span>{translateText('Deposit completed! Official Tax Invoice generated for corporate records.')}</span>
               </div>
 
               {/* Thermal Invoice Card */}
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 font-mono text-xs">
                 <div className="text-center pb-3 border-b border-dashed border-slate-300">
-                  <h4 className="font-black text-sm uppercase text-slate-900">CodeBridges ERP &amp; Retail</h4>
-                  <p className="text-[10px] text-slate-500">Official Prepayment Tax Invoice (VAT 10%)</p>
+                  <h4 className="font-black text-sm uppercase text-slate-900">{translateText('CodeBridges ERP & Retail')}</h4>
+                  <p className="text-[10px] text-slate-500">{translateText('Official Prepayment Tax Invoice (VAT 10%)')}</p>
                   <p className="text-[11px] font-bold text-slate-800 mt-1">{invoiceResult.invoice_number}</p>
                 </div>
 
                 <div className="space-y-1 text-[11px] text-slate-600">
                   <div className="flex justify-between">
-                    <span>Customer:</span>
+                    <span>{translateText('Customer:')}</span>
                     <strong className="text-slate-900">{invoiceResult.customer_name}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span>Company:</span>
+                    <span>{translateText('Company:')}</span>
                     <strong className="text-slate-900">{invoiceResult.company_name}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span>VAT / TIN:</span>
+                    <span>{translateText('VAT / TIN:')}</span>
                     <strong className="text-slate-900">{invoiceResult.customer_tin}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span>Payment Method:</span>
+                    <span>{translateText('Payment Method:')}</span>
                     <strong className="uppercase text-indigo-700">{invoiceResult.payment_method}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span>Issued Date:</span>
+                    <span>{translateText('Issued Date:')}</span>
                     <span>{new Date(invoiceResult.issued_at).toLocaleString()}</span>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-dashed border-slate-300 space-y-1 text-[11px]">
                   <div className="flex justify-between">
-                    <span>Prepayment Subtotal:</span>
+                    <span>{translateText('Prepayment Subtotal:')}</span>
                     <span>${invoiceResult.subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-500">
-                    <span>VAT 10% (Included):</span>
+                    <span>{translateText('VAT 10% (Included):')}</span>
                     <span>${invoiceResult.tax_amount.toFixed(2)}</span>
                   </div>
                   {invoiceResult.bonus_credit > 0 && (
                     <div className="flex justify-between text-emerald-600 font-bold">
-                      <span>Promotional Bonus:</span>
+                      <span>{translateText('Promotional Bonus:')}</span>
                       <span>+${invoiceResult.bonus_credit.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-sm font-black text-slate-900 pt-1 border-t border-slate-200">
-                    <span>Total Amount Paid:</span>
+                    <span>{translateText('Total Amount Paid:')}</span>
                     <span>${invoiceResult.amount_paid.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-xs font-black text-purple-700">
-                    <span>New Wallet Balance:</span>
+                    <span>{translateText('New Wallet Balance:')}</span>
                     <span>${(currentBalance + invoiceResult.total_credited).toFixed(2)}</span>
                   </div>
                 </div>
@@ -232,14 +233,14 @@ export function CustomerCreditTopupModal({
                   className="flex-1 py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                 >
                   <Printer className="w-4 h-4" />
-                  <span>Print Tax Invoice</span>
+                  <span>{translateText('Print Tax Invoice')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Done
+                  {translateText('Done')}
                 </button>
               </div>
             </div>
@@ -249,7 +250,7 @@ export function CustomerCreditTopupModal({
               {/* Amount Input & Preset Chips */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-700">
-                  Prepayment Deposit Amount ($ USD)
+                  {translateText('Prepayment Deposit Amount ($ USD)')}
                 </label>
                 <div className="relative">
                   <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -288,7 +289,7 @@ export function CustomerCreditTopupModal({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Bonus Store Credit ($)
+                    {translateText('Bonus Store Credit ($)')}
                   </label>
                   <input
                     type="number"
@@ -302,7 +303,7 @@ export function CustomerCreditTopupModal({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Total Credited to Wallet
+                    {translateText('Total Credited to Wallet')}
                   </label>
                   <div className="px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 font-black text-xs font-mono">
                     ${totalCredited.toFixed(2)}
@@ -313,7 +314,7 @@ export function CustomerCreditTopupModal({
               {/* Payment Method Selector */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  Payment Method
+                  {translateText('Payment Method')}
                 </label>
                 <div className="grid grid-cols-4 gap-2 text-xs">
                   <button
@@ -326,7 +327,7 @@ export function CustomerCreditTopupModal({
                     }`}
                   >
                     <DollarSign className="w-4 h-4 text-emerald-600" />
-                    <span>Cash</span>
+                    <span>{translateText('Cash')}</span>
                   </button>
                   <button
                     type="button"
@@ -338,7 +339,7 @@ export function CustomerCreditTopupModal({
                     }`}
                   >
                     <QrCode className="w-4 h-4 text-rose-600" />
-                    <span>KHQR</span>
+                    <span>{translateText('KHQR')}</span>
                   </button>
                   <button
                     type="button"
@@ -350,7 +351,7 @@ export function CustomerCreditTopupModal({
                     }`}
                   >
                     <CreditCard className="w-4 h-4 text-blue-600" />
-                    <span>Card</span>
+                    <span>{translateText('Card')}</span>
                   </button>
                   <button
                     type="button"
@@ -362,7 +363,7 @@ export function CustomerCreditTopupModal({
                     }`}
                   >
                     <Building2 className="w-4 h-4 text-indigo-600" />
-                    <span>Bank</span>
+                    <span>{translateText('Bank')}</span>
                   </button>
                 </div>
               </div>
@@ -371,25 +372,25 @@ export function CustomerCreditTopupModal({
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Customer TIN / Tax No.
+                    {translateText('Customer TIN / Tax No.')}
                   </label>
                   <input
                     type="text"
                     value={customerTin}
                     onChange={(e) => setCustomerTin(e.target.value)}
-                    placeholder="e.g. K008-9021-3441"
+                    placeholder={translateText('e.g. K008-9021-3441')}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Company Registered Name
+                    {translateText('Company Registered Name')}
                   </label>
                   <input
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Company name for invoice..."
+                    placeholder={translateText('Company name for invoice...')}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
                   />
                 </div>
@@ -398,15 +399,15 @@ export function CustomerCreditTopupModal({
               {/* Live VAT 10% Breakdown Card */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1 font-mono">
                 <div className="flex justify-between text-slate-600">
-                  <span>Prepayment Subtotal (Net of VAT):</span>
+                  <span>{translateText('Prepayment Subtotal (Net of VAT):')}</span>
                   <span>${subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>VAT 10% Tax Itemization:</span>
+                  <span>{translateText('VAT 10% Tax Itemization:')}</span>
                   <span>${taxAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-black text-slate-900 pt-1.5 border-t border-slate-200">
-                  <span>Total Due &amp; Invoiced:</span>
+                  <span>{translateText('Total Due & Invoiced:')}</span>
                   <span className="text-purple-700">${parsedAmount.toFixed(2)}</span>
                 </div>
               </div>
@@ -418,7 +419,7 @@ export function CustomerCreditTopupModal({
                   onClick={onClose}
                   className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -430,7 +431,7 @@ export function CustomerCreditTopupModal({
                   ) : (
                     <Receipt className="w-4 h-4" />
                   )}
-                  <span>Generate Official Tax Invoice</span>
+                  <span>{translateText('Generate Official Tax Invoice')}</span>
                 </button>
               </div>
             </form>

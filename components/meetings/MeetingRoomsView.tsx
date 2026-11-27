@@ -29,9 +29,10 @@ import { MeetingBookingModal } from './MeetingBookingModal';
 import { RoomFormModal } from './RoomFormModal';
 import { MeetingFloorPlanView } from './MeetingFloorPlanView';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function MeetingRoomsView() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [rooms, setRooms] = useState<MeetingRoomItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +49,7 @@ export function MeetingRoomsView() {
       const list = Array.isArray(res) ? res : res?.data || [];
       setRooms(list);
     } catch {
-      toast.error('Failed to load meeting rooms.');
+      toast.error(translateText('Failed to load meeting rooms.'));
     } finally {
       setLoading(false);
     }
@@ -69,13 +70,13 @@ export function MeetingRoomsView() {
   };
 
   const handleDeleteRoom = async (id: number, name: string) => {
-    if (!confirm(`Delete conference room "${name}"?`)) return;
+    if (!confirm(`${translateText('Delete conference room')} "${name}"?`)) return;
     try {
       await deleteMeetingRoomApi(id);
-      toast.success(`Room "${name}" deleted.`);
+      toast.success(`${translateText('Room')} "${name}" ${translateText('deleted.')}`);
       loadRooms();
     } catch {
-      toast.error('Failed to delete room.');
+      toast.error(translateText('Failed to delete room.'));
     }
   };
 
@@ -91,10 +92,10 @@ export function MeetingRoomsView() {
         <div className="space-y-1">
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <DoorOpen className="w-6 h-6 text-indigo-600" />
-            Conference Room Fleet
+            {translateText('Conference Room Fleet')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Inspect real-time room availability, spatial architectural blueprints, and tablet door signage.
+            {translateText('Inspect real-time room availability, spatial architectural blueprints, and tablet door signage.')}
           </p>
         </div>
 
@@ -111,7 +112,7 @@ export function MeetingRoomsView() {
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Fleet Grid</span>
+              <span>{translateText('Fleet Grid')}</span>
             </button>
             <button
               type="button"
@@ -123,7 +124,7 @@ export function MeetingRoomsView() {
               }`}
             >
               <Map className="w-3.5 h-3.5" />
-              <span>Floor Plan Locator</span>
+              <span>{translateText('Floor Plan Locator')}</span>
             </button>
           </div>
 
@@ -133,7 +134,7 @@ export function MeetingRoomsView() {
             className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Add Conference Room</span>
+            <span>{translateText('Add Conference Room')}</span>
           </button>
         </div>
       </div>
@@ -146,21 +147,21 @@ export function MeetingRoomsView() {
           onOpenEdit={handleOpenEdit}
         />
       ) : loading ? (
-        <div className="py-16 text-center text-slate-400 text-xs font-semibold">Loading conference rooms...</div>
+        <div className="py-16 text-center text-slate-400 text-xs font-semibold">{translateText('Loading conference rooms...')}</div>
       ) : rooms.length === 0 ? (
         <div className={`${cardStyles.base} p-12 text-center space-y-3`}>
           <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto text-indigo-600">
             <DoorOpen className="w-6 h-6" />
           </div>
-          <p className="text-base font-bold text-slate-800">No Conference Rooms Configured</p>
+          <p className="text-base font-bold text-slate-800">{translateText('No Conference Rooms Configured')}</p>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Create your first conference room to start booking zero-conflict team meetings.
+            {translateText('Create your first conference room to start booking zero-conflict team meetings.')}
           </p>
           <button
             onClick={handleOpenAdd}
             className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <PlusCircle className="w-4 h-4" /> Create Room
+            <PlusCircle className="w-4 h-4" /> {translateText('Create Room')}
           </button>
         </div>
       ) : (
@@ -175,7 +176,7 @@ export function MeetingRoomsView() {
                   <div>
                     <h3 className="font-extrabold text-slate-900 text-base">{room.name}</h3>
                     <p className="text-[11px] text-slate-400 font-semibold">
-                      {room.code || `ROOM-${room.id}`} • {room.floor || 'Floor 1'}
+                      {room.code || `ROOM-${room.id}`} • {room.floor || translateText('Floor 1')}
                     </p>
                   </div>
 
@@ -186,18 +187,18 @@ export function MeetingRoomsView() {
                         : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
                     }`}
                   >
-                    {room.is_occupied ? 'Occupied' : 'Free & Ready'}
+                    {room.is_occupied ? translateText('Occupied') : translateText('Free & Ready')}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-600 font-medium">
                   <span className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
                     <Users className="w-3.5 h-3.5 text-slate-500" />
-                    Capacity: <strong>{room.capacity} pax</strong>
+                    {translateText('Capacity')}: <strong>{room.capacity} {translateText('pax')}</strong>
                   </span>
                   <span className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
                     <Layers className="w-3.5 h-3.5 text-slate-500" />
-                    {room.floor || 'Main Level'}
+                    {room.floor || translateText('Main Level')}
                   </span>
                 </div>
 
@@ -210,8 +211,8 @@ export function MeetingRoomsView() {
 
                 {room.is_occupied && room.active_meeting && (
                   <div className="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 text-xs text-rose-800 space-y-0.5">
-                    <p className="font-bold truncate">Current: {room.active_meeting.title}</p>
-                    <p className="text-[10px] text-rose-600">Until {new Date(room.active_meeting.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                    <p className="font-bold truncate">{translateText('Current')}: {room.active_meeting.title}</p>
+                    <p className="text-[10px] text-rose-600">{translateText('Until')} {new Date(room.active_meeting.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                   </div>
                 )}
               </div>
@@ -223,12 +224,12 @@ export function MeetingRoomsView() {
                   onClick={() => handleBookRoom(room.id)}
                   className="flex-1 py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <Clock className="w-3.5 h-3.5" /> Book
+                  <Clock className="w-3.5 h-3.5" /> {translateText('Book')}
                 </button>
                 <Link
                   href={`/meetings/room-display/${room.id}`}
                   className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                  title="Door Signage Tablet Kiosk"
+                  title={translateText('Door Signage Tablet Kiosk')}
                 >
                   <Tablet className="w-3.5 h-3.5 text-indigo-600" />
                 </Link>
@@ -236,7 +237,7 @@ export function MeetingRoomsView() {
                   type="button"
                   onClick={() => handleOpenEdit(room)}
                   className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-                  title="Edit Room"
+                  title={translateText('Edit Room')}
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -244,7 +245,7 @@ export function MeetingRoomsView() {
                   type="button"
                   onClick={() => handleDeleteRoom(room.id, room.name)}
                   className="p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                  title="Delete Room"
+                  title={translateText('Delete Room')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

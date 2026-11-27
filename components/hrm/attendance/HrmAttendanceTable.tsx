@@ -14,8 +14,10 @@ import {
 } from 'lucide-react';
 import { getAttendancesApi, clockOutApi, AttendanceRecord, getAuthUser } from '@/lib/api';
 import { ClockInOutModal } from './ClockInOutModal';
+import { useTranslation } from '@/components/common';
 
 export function HrmAttendanceTable() {
+  const { translateText } = useTranslation();
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -58,7 +60,7 @@ export function HrmAttendanceTable() {
       await clockOutApi({ attendance_id: record.id });
       loadAttendances();
     } catch (err: any) {
-      alert(err.message || 'Failed to clock out');
+      alert(err.message || translateText('Failed to clock out'));
     } finally {
       setActionLoadingId(null);
     }
@@ -90,8 +92,8 @@ export function HrmAttendanceTable() {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-black text-slate-900">Staff Attendance &amp; Shift Timesheets</h2>
-            <p className="text-xs text-slate-500 font-medium">Clock-in logs, punctuality tracking, and shift duration records</p>
+            <h2 className="text-base font-black text-slate-900">{translateText('Staff Attendance & Shift Timesheets')}</h2>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Clock-in logs, punctuality tracking, and shift duration records')}</p>
           </div>
         </div>
 
@@ -100,7 +102,7 @@ export function HrmAttendanceTable() {
             type="button"
             onClick={loadAttendances}
             className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
-            title="Refresh attendances"
+            title={translateText('Refresh attendances')}
           >
             <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
           </button>
@@ -113,7 +115,7 @@ export function HrmAttendanceTable() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
-            <span>Clock In / Out</span>
+            <span>{translateText('Clock In / Out')}</span>
           </button>
         </div>
       </div>
@@ -121,19 +123,19 @@ export function HrmAttendanceTable() {
       {/* 2. KPI Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-0.5">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400">Total Check-Ins</span>
+          <span className="text-[10px] font-extrabold uppercase text-slate-400">{translateText('Total Check-Ins')}</span>
           <div className="text-2xl font-black text-slate-900">{records.length}</div>
-          <span className="text-[11px] text-slate-500 font-medium">Shift entries for selected date</span>
+          <span className="text-[11px] text-slate-500 font-medium">{translateText('Shift entries for selected date')}</span>
         </div>
         <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/80 shadow-2xs space-y-0.5">
-          <span className="text-[10px] font-extrabold uppercase text-emerald-700">Currently On Shift</span>
+          <span className="text-[10px] font-extrabold uppercase text-emerald-700">{translateText('Currently On Shift')}</span>
           <div className="text-2xl font-black text-emerald-800">{activeCount}</div>
-          <span className="text-[11px] text-emerald-600 font-medium">Active clock-ins without sign-off</span>
+          <span className="text-[11px] text-emerald-600 font-medium">{translateText('Active clock-ins without sign-off')}</span>
         </div>
         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-0.5">
-          <span className="text-[10px] font-extrabold uppercase text-slate-500">Completed Shifts</span>
+          <span className="text-[10px] font-extrabold uppercase text-slate-500">{translateText('Completed Shifts')}</span>
           <div className="text-2xl font-black text-slate-900">{completedCount}</div>
-          <span className="text-[11px] text-slate-500 font-medium">Closed and logged shifts</span>
+          <span className="text-[11px] text-slate-500 font-medium">{translateText('Closed and logged shifts')}</span>
         </div>
       </div>
 
@@ -143,7 +145,7 @@ export function HrmAttendanceTable() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search staff name..."
+            placeholder={translateText('Search staff name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -167,13 +169,13 @@ export function HrmAttendanceTable() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
             <tr>
-              <th className="py-3 px-5">Staff Member</th>
-              <th className="py-3 px-4">Station / Outlet</th>
-              <th className="py-3 px-4">Clock In</th>
-              <th className="py-3 px-4">Clock Out</th>
-              <th className="py-3 px-4 text-center">Duration</th>
-              <th className="py-3 px-4 text-center">Status</th>
-              <th className="py-3 px-5 text-right">Action</th>
+              <th className="py-3 px-5">{translateText('Staff Member')}</th>
+              <th className="py-3 px-4">{translateText('Station / Outlet')}</th>
+              <th className="py-3 px-4">{translateText('Clock In')}</th>
+              <th className="py-3 px-4">{translateText('Clock Out')}</th>
+              <th className="py-3 px-4 text-center">{translateText('Duration')}</th>
+              <th className="py-3 px-4 text-center">{translateText('Status')}</th>
+              <th className="py-3 px-5 text-right">{translateText('Action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-semibold">
@@ -181,14 +183,14 @@ export function HrmAttendanceTable() {
               <tr>
                 <td colSpan={7} className="py-12 text-center text-slate-400">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-brand" />
-                  <span>Loading attendance records...</span>
+                  <span>{translateText('Loading attendance records...')}</span>
                 </td>
               </tr>
             ) : records.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center text-slate-400 space-y-1">
-                  <p className="font-bold text-slate-700">No attendance records found</p>
-                  <p className="text-[11px]">Click "Clock In / Out" above to record a shift.</p>
+                  <p className="font-bold text-slate-700">{translateText('No attendance records found')}</p>
+                  <p className="text-[11px]">{translateText('Click "Clock In / Out" above to record a shift.')}</p>
                 </td>
               </tr>
             ) : (
@@ -197,10 +199,10 @@ export function HrmAttendanceTable() {
                 return (
                   <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-5">
-                      <div className="font-extrabold text-slate-900">{r.staff_name || 'Staff Member'}</div>
+                      <div className="font-extrabold text-slate-900">{r.staff_name || translateText('Staff Member')}</div>
                       <div className="text-[10px] text-slate-400 font-medium">{r.staff_email || '—'}</div>
                     </td>
-                    <td className="py-3 px-4 font-bold text-slate-700">{r.outlet_name || 'Main Outlet'}</td>
+                    <td className="py-3 px-4 font-bold text-slate-700">{r.outlet_name || translateText('Main Outlet')}</td>
                     <td className="py-3 px-4 font-mono font-bold text-slate-900">{formatTime(r.clock_in)}</td>
                     <td className="py-3 px-4 font-mono text-slate-600">{formatTime(r.clock_out)}</td>
                     <td className="py-3 px-4 font-mono text-center text-slate-700">
@@ -212,7 +214,7 @@ export function HrmAttendanceTable() {
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                           : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}>
-                        {isActive ? 'On Shift' : 'Completed'}
+                        {isActive ? translateText('On Shift') : translateText('Completed')}
                       </span>
                     </td>
                     <td className="py-3 px-5 text-right">
@@ -223,10 +225,10 @@ export function HrmAttendanceTable() {
                           onClick={() => handleDirectClockOut(r)}
                           className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-[11px] cursor-pointer transition-colors"
                         >
-                          {actionLoadingId === r.id ? 'Saving...' : 'Clock Out'}
+                          {actionLoadingId === r.id ? translateText('Saving...') : translateText('Clock Out')}
                         </button>
                       ) : (
-                        <span className="text-[10px] text-slate-400 font-mono italic">Closed</span>
+                        <span className="text-[10px] text-slate-400 font-mono italic">{translateText('Closed')}</span>
                       )}
                     </td>
                   </tr>

@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Users, X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CustomerFormData {
   name: string;
@@ -38,6 +39,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   onSave,
   saving,
 }) => {
+  const { translateText } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -50,7 +52,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
             <Users className="w-5 h-5 text-brand" />
-            {editingCustomer ? 'Edit Customer Profile' : 'Register New Customer'}
+            {editingCustomer ? translateText('Edit Customer Profile') : translateText('Register New Customer')}
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
@@ -59,11 +61,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
         <form onSubmit={onSave} className="space-y-3.5 text-xs font-medium">
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Customer Full Name *</label>
+            <label className="block text-slate-700 font-bold mb-1">{translateText('Customer Full Name *')}</label>
             <input
               type="text"
               required
-              placeholder="e.g. Sokha Chan"
+              placeholder={translateText('e.g. Sokha Chan')}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -72,17 +74,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Phone Number</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Phone Number')}</label>
               <input
                 type="text"
-                placeholder="e.g. 012 345 678"
+                placeholder={translateText('e.g. 012 345 678')}
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               />
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Email Address</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Email Address')}</label>
               <input
                 type="email"
                 placeholder="sokha@example.com"
@@ -94,10 +96,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Billing / Delivery Address</label>
+            <label className="block text-slate-700 font-bold mb-1">{translateText('Billing / Delivery Address')}</label>
             <textarea
               rows={2}
-              placeholder="House, Street, Khan, City..."
+              placeholder={translateText('House, Street, Khan, City...')}
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -105,7 +107,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Loyalty Points Balance</label>
+            <label className="block text-slate-700 font-bold mb-1">{translateText('Loyalty Points Balance')}</label>
             <input
               type="number"
               min="0"
@@ -121,14 +123,14 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold shadow-md shadow-brand/20"
             >
-              {saving ? 'Saving...' : editingCustomer ? 'Update Customer' : 'Register Customer'}
+              {saving ? translateText('Saving...') : editingCustomer ? translateText('Update Customer') : translateText('Register Customer')}
             </button>
           </div>
         </form>

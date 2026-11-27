@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Calendar, Check, X, CheckCircle2, User } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface LeaveRequest {
   id: string;
@@ -13,12 +14,13 @@ interface LeaveRequest {
 }
 
 export function LeaveRequestsCard() {
+  const { translateText } = useTranslation();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const handleAction = (id: string, action: 'approved' | 'rejected') => {
     setRequests((prev) => prev.filter((r) => r.id !== id));
-    setToastMessage(`Leave request ${action} successfully.`);
+    setToastMessage(action === 'approved' ? translateText('Leave request approved successfully.') : translateText('Leave request rejected successfully.'));
     setTimeout(() => setToastMessage(null), 3500);
   };
 
@@ -33,18 +35,18 @@ export function LeaveRequestsCard() {
 
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 className="font-extrabold text-sm">Leave Management</h3>
-          <p className="text-xs text-text-secondary font-medium">Employee vacation requests, sick notes, and manager approvals</p>
+          <h3 className="font-extrabold text-sm">{translateText('Leave Management')}</h3>
+          <p className="text-xs text-text-secondary font-medium">{translateText('Employee vacation requests, sick notes, and manager approvals')}</p>
         </div>
         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700">
-          {requests.length} Pending
+          {requests.length} {translateText('Pending')}
         </span>
       </div>
 
       {requests.length === 0 ? (
         <div className="py-8 text-center text-xs font-semibold text-slate-400 space-y-1">
-          <p>No pending leave requests requiring review.</p>
-          <p className="text-[11px] text-slate-300">All employee vacation &amp; sick leaves are settled.</p>
+          <p>{translateText('No pending leave requests requiring review.')}</p>
+          <p className="text-[11px] text-slate-300">{translateText('All employee vacation & sick leaves are settled.')}</p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -68,14 +70,14 @@ export function LeaveRequestsCard() {
                 <button
                   onClick={() => handleAction(r.id, 'approved')}
                   className="p-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
-                  title="Approve Leave"
+                  title={translateText('Approve Leave')}
                 >
                   <Check className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleAction(r.id, 'rejected')}
                   className="p-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
-                  title="Decline Leave"
+                  title={translateText('Decline Leave')}
                 >
                   <X className="w-4 h-4" />
                 </button>

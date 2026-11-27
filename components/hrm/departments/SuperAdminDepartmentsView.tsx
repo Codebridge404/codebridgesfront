@@ -22,8 +22,10 @@ import {
 } from '@/lib/api';
 import { DepartmentModal } from './DepartmentModal';
 import { DepartmentMetricsCards } from './DepartmentMetricsCards';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminDepartmentsView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -94,20 +96,20 @@ export const SuperAdminDepartmentsView: React.FC = () => {
           name: formData.name,
           description: formData.description || null,
         });
-        setNotification({ type: 'success', message: 'Department updated successfully.' });
+        setNotification({ type: 'success', message: translateText('Department updated successfully.') });
       } else {
         await createDepartmentApi({
           name: formData.name,
           code: formData.code,
           description: formData.description || null,
         });
-        setNotification({ type: 'success', message: 'Department created successfully.' });
+        setNotification({ type: 'success', message: translateText('Department created successfully.') });
       }
 
       setIsModalOpen(false);
       loadDepartments();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to save department.' });
+      setNotification({ type: 'error', message: err.message || translateText('Failed to save department.') });
     } finally {
       setSaving(false);
     }
@@ -116,17 +118,17 @@ export const SuperAdminDepartmentsView: React.FC = () => {
   const handleDeleteDepartment = async (dept: any) => {
     if (
       !confirm(
-        `Are you sure you want to delete department "${dept.name}"? Employees in this department will need to be reassigned.`
+        `${translateText('Are you sure you want to delete department')} "${dept.name}"? ${translateText('Employees in this department will need to be reassigned.')}`
       )
     ) {
       return;
     }
     try {
       await deleteDepartmentApi(dept.id);
-      setNotification({ type: 'success', message: `Department "${dept.name}" deleted.` });
+      setNotification({ type: 'success', message: `${translateText('Department')} "${dept.name}" ${translateText('deleted.')}` });
       loadDepartments();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to delete department.' });
+      setNotification({ type: 'error', message: err.message || translateText('Failed to delete department.') });
     }
   };
 
@@ -157,10 +159,10 @@ export const SuperAdminDepartmentsView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Building2 className="w-6 h-6 text-brand" />
-            Organizational Departments
+            {translateText('Organizational Departments')}
           </h1>
           <p className="text-xs text-slate-500">
-            Structure your operational workforce into functional business divisions
+            {translateText('Structure your operational workforce into functional business divisions')}
           </p>
         </div>
 
@@ -171,7 +173,7 @@ export const SuperAdminDepartmentsView: React.FC = () => {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          Create Department
+          {translateText('Create Department')}
         </motion.button>
       </motion.div>
 
@@ -211,7 +213,7 @@ export const SuperAdminDepartmentsView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search department name or code..."
+            placeholder={translateText('Search department name or code...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
@@ -222,12 +224,12 @@ export const SuperAdminDepartmentsView: React.FC = () => {
       {/* Departments Grid */}
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-400 font-medium">
-          Loading departments...
+          {translateText('Loading departments...')}
         </div>
       ) : departments.length === 0 ? (
         <div className="p-12 text-center space-y-3 bg-white rounded-2xl border border-slate-200">
           <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
-          <p className="text-xs text-slate-500 font-semibold">No departments configured yet</p>
+          <p className="text-xs text-slate-500 font-semibold">{translateText('No departments configured yet')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -247,12 +249,12 @@ export const SuperAdminDepartmentsView: React.FC = () => {
                     <p className="font-mono text-[10px] text-slate-400 mt-0.5">{dept.code}</p>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                    {dept.employees_count || 0} Staff
+                    {dept.employees_count || 0} {translateText('Staff')}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-500 font-medium line-clamp-2">
-                  {dept.description || 'No description provided for this department.'}
+                  {dept.description || translateText('No description provided for this department.')}
                 </p>
               </div>
 
@@ -260,7 +262,7 @@ export const SuperAdminDepartmentsView: React.FC = () => {
                 <button
                   onClick={() => handleDeleteDepartment(dept)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                  title="Delete Department"
+                  title={translateText('Delete Department')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -269,7 +271,7 @@ export const SuperAdminDepartmentsView: React.FC = () => {
                   className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
-                  Edit
+                  {translateText('Edit')}
                 </button>
               </div>
             </motion.div>

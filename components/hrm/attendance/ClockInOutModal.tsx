@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { X, Clock, LogIn, LogOut, Loader2, CheckCircle2 } from 'lucide-react';
 import { clockInApi, clockOutApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ClockInOutModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ interface ClockInOutModalProps {
 }
 
 export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord }: ClockInOutModalProps) {
+  const { translateText } = useTranslation();
   const isClockedIn = Boolean(activeRecord);
   const [action, setAction] = useState<'clock_in' | 'clock_out'>(isClockedIn ? 'clock_out' : 'clock_in');
   const [notes, setNotes] = useState('');
@@ -47,7 +49,7 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || `Failed to ${action === 'clock_in' ? 'clock in' : 'clock out'}`);
+      alert(err.message || (action === 'clock_in' ? translateText('Failed to clock in') : translateText('Failed to clock out')));
     } finally {
       setSaving(false);
     }
@@ -66,10 +68,10 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
             </div>
             <div>
               <h3 className="font-black text-sm text-slate-900">
-                {action === 'clock_in' ? 'Frontline Shift Clock-In' : 'Shift Clock-Out & Wrap-Up'}
+                {action === 'clock_in' ? translateText('Frontline Shift Clock-In') : translateText('Shift Clock-Out & Wrap-Up')}
               </h3>
               <p className="text-[11px] text-slate-500 font-medium">
-                {user?.name ? `Staff: ${user.name}` : 'Staff Attendance Tracking'}
+                {user?.name ? `${translateText('Staff:')} ${user.name}` : translateText('Staff Attendance Tracking')}
               </p>
             </div>
           </div>
@@ -92,7 +94,7 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
               }`}
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Clock In</span>
+              <span>{translateText('Clock In')}</span>
             </button>
             <button
               type="button"
@@ -104,12 +106,12 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
               }`}
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Clock Out</span>
+              <span>{translateText('Clock Out')}</span>
             </button>
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400">Current Timestamp</span>
+            <span className="text-[10px] font-extrabold uppercase text-slate-400">{translateText('Current Timestamp')}</span>
             <div className="text-xl font-black text-slate-900 font-mono">
               {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
@@ -119,10 +121,10 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Shift Memo / Station Notes</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Shift Memo / Station Notes')}</label>
             <input
               type="text"
-              placeholder="e.g. Station Terminal #01, Morning Shift"
+              placeholder={translateText('e.g. Station Terminal #01, Morning Shift')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -135,7 +137,7 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -147,7 +149,7 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
               }`}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              <span>{action === 'clock_in' ? 'Confirm Clock-In' : 'Confirm Clock-Out'}</span>
+              <span>{action === 'clock_in' ? translateText('Confirm Clock-In') : translateText('Confirm Clock-Out')}</span>
             </button>
           </div>
         </form>

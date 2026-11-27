@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   CalendarClock,
   Calendar,
@@ -37,6 +38,7 @@ interface MeetingsSidebarProps {
 }
 
 export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSidebarProps) {
+  const { translateText } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<any>(null);
@@ -140,13 +142,13 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
               className="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs hover:shadow-indigo-200 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Book Meeting Room</span>
+              <span>{translateText('Book Meeting Room')}</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={onOpenBookingModal}
-              title="Book Meeting Room"
+              title={translateText('Book Meeting Room')}
               className="w-11 h-10 mx-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
@@ -158,7 +160,7 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
         <div className={`space-y-1 w-full overflow-y-auto`}>
           {sidebarOpen ? (
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 py-1">
-              Conference Workspace
+              {translateText('Conference Workspace')}
             </p>
           ) : (
             <div className="h-px bg-slate-200/60 my-2 mx-1" />
@@ -166,11 +168,12 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
+            const translatedTitle = translateText(link.title);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                title={!sidebarOpen ? link.title : undefined}
+                title={!sidebarOpen ? translatedTitle : undefined}
                 className={`flex items-center ${
                   sidebarOpen ? 'justify-between px-3' : 'justify-center px-0 w-11 h-10 mx-auto'
                 } py-2 rounded-xl text-xs font-bold transition-all ${
@@ -181,7 +184,7 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
               >
                 <div className={`flex items-center ${sidebarOpen ? 'gap-2.5 min-w-0' : 'justify-center'}`}>
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                  {sidebarOpen && <span className="truncate">{link.title}</span>}
+                  {sidebarOpen && <span className="truncate">{translatedTitle}</span>}
                 </div>
                 {sidebarOpen && link.badge !== undefined && (
                   <span

@@ -28,8 +28,10 @@ import { CustomerCardGrid } from './CustomerCardGrid';
 import { CustomerCreditTopupModal } from './CustomerCreditTopupModal';
 import { CustomerCreditStatementModal } from './CustomerCreditStatementModal';
 import { VoucherRedeemModal } from './VoucherRedeemModal';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminCustomersView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -138,20 +140,20 @@ export const SuperAdminCustomersView: React.FC = () => {
   };
 
   const handleDeleteCustomer = async (customer: any) => {
-    if (!window.confirm(`Are you sure you want to remove customer "${customer.name}"?`)) {
+    if (!window.confirm(`${translateText('Are you sure you want to remove customer')} "${customer.name}"?`)) {
       return;
     }
     try {
       await deleteCustomerApi(customer.id);
       setNotification({
         type: 'success',
-        message: `Customer "${customer.name}" removed.`,
+        message: `${translateText('Customer')} "${customer.name}" ${translateText('removed.')}`,
       });
       loadCustomers();
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to delete customer.',
+        message: err.message || translateText('Failed to delete customer.'),
       });
     }
   };
@@ -175,10 +177,10 @@ export const SuperAdminCustomersView: React.FC = () => {
         <div className="space-y-1">
           <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <Users className="w-5 h-5 text-brand" />
-            Customer Relationship Management
+            {translateText('Customer Relationship Management')}
           </h1>
           <p className="text-xs text-slate-500">
-            Manage customer directories, store credit pre-payment invoices, gift vouchers, and loyalty points
+            {translateText('Manage customer directories, store credit pre-payment invoices, gift vouchers, and loyalty points')}
           </p>
         </div>
 
@@ -190,10 +192,10 @@ export const SuperAdminCustomersView: React.FC = () => {
               setIsVoucherModalOpen(true);
             }}
             className="px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
-            title="Redeem digital gift voucher"
+            title={translateText('Redeem digital gift voucher')}
           >
             <Gift className="w-4 h-4 text-amber-600" />
-            <span>Redeem Voucher</span>
+            <span>{translateText('Redeem Voucher')}</span>
           </button>
 
           <motion.button
@@ -203,7 +205,7 @@ export const SuperAdminCustomersView: React.FC = () => {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            Register Customer
+            {translateText('Register Customer')}
           </motion.button>
         </div>
       </motion.div>
@@ -244,7 +246,7 @@ export const SuperAdminCustomersView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search customer name, phone, or email..."
+            placeholder={translateText('Search customer name, phone, or email...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"

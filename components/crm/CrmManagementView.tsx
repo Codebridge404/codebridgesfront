@@ -4,10 +4,12 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CrmTabPanels } from './dashboard';
+import { useTranslation } from '@/components/common';
 import { UserPlus, Sparkles, Plus } from 'lucide-react';
 import { getCustomersApi, getUsersApi, getCrmKpisApi } from '@/lib/api';
 
 function CrmManagementViewContent() {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get('tab') || 'overview';
   const [contacts, setContacts] = useState<any[]>([]);
@@ -81,13 +83,13 @@ function CrmManagementViewContent() {
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-purple-100">
             <Sparkles className="w-3.5 h-3.5 text-purple-200" />
-            <span>Customer Relationships &amp; B2B Pipelines</span>
+            <span>{translateText('Customer Relationships & B2B Pipelines')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            CRM &amp; Sales Pipeline
+            {translateText('CRM & Sales Pipeline')}
           </h1>
           <p className="text-xs sm:text-sm text-purple-100 font-medium leading-relaxed max-w-2xl">
-            Lead capture inbox, Kanban deal stages, multi-tiered accounts, contact logs, and revenue projections.
+            {translateText('Lead capture inbox, Kanban deal stages, multi-tiered accounts, contact logs, and revenue projections.')}
           </p>
         </div>
 
@@ -97,14 +99,14 @@ function CrmManagementViewContent() {
             className="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-brand-subtle transition-colors flex items-center gap-2"
           >
             <UserPlus className="w-4 h-4 text-brand" />
-            <span>New Customer</span>
+            <span>{translateText('New Customer')}</span>
           </Link>
           <Link
             href="/super-admin/crm/gift-cards"
             className="px-4 py-2.5 rounded-xl bg-purple-600/60 hover:bg-purple-600 border border-purple-400 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Gift Cards</span>
+            <span>{translateText('Gift Cards')}</span>
           </Link>
         </div>
       </div>
@@ -124,15 +126,18 @@ function CrmManagementViewContent() {
   );
 }
 
+function CrmLoadingFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="p-8 text-center text-xs text-slate-400 font-bold">
+      {translateText('Loading CRM & Customer Loyalty...')}
+    </div>
+  );
+}
+
 export function CrmManagementView() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-xs text-slate-400 font-bold">
-          Loading CRM &amp; Customer Loyalty...
-        </div>
-      }
-    >
+    <Suspense fallback={<CrmLoadingFallback />}>
       <CrmManagementViewContent />
     </Suspense>
   );

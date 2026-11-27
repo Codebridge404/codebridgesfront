@@ -11,6 +11,7 @@ import { UserCheck, Search, Filter, Phone, Mail, Building2, Loader2, Store, Eye 
 import { getEmployeesApi, getAuthToken } from '@/lib/api';
 import { UserDetailModal } from '@/components/security/users/UserDetailModal';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
+import { useTranslation } from '@/components/common';
 
 interface Employee {
   id: string | number;
@@ -26,6 +27,7 @@ interface Employee {
 }
 
 export function StaffRosterTable() {
+  const { translateText } = useTranslation();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,8 +86,8 @@ export function StaffRosterTable() {
     <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h3 className="font-extrabold text-sm text-slate-900">Employees Directory</h3>
-          <p className="text-xs text-slate-500 font-medium">Live headcount directory across store outlets and warehouse (auth_db)</p>
+          <h3 className="font-extrabold text-sm text-slate-900">{translateText('Employees Directory')}</h3>
+          <p className="text-xs text-slate-500 font-medium">{translateText('Live headcount directory across store outlets and warehouse (auth_db)')}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -93,7 +95,7 @@ export function StaffRosterTable() {
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search staff, code, or department..."
+              placeholder={translateText('Search staff, code, or department...')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand text-slate-800 placeholder-slate-400"
@@ -105,24 +107,24 @@ export function StaffRosterTable() {
       {loading ? (
         <div className="py-16 text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-1.5">
           <Loader2 className="w-4 h-4 animate-spin text-brand" />
-          <span>Loading staff directory...</span>
+          <span>{translateText('Loading staff directory...')}</span>
         </div>
       ) : filteredEmployees.length === 0 ? (
         <div className="py-12 text-center text-xs text-slate-400 font-medium space-y-1">
-          <p>No employee profiles found in this organization.</p>
-          <p className="text-[11px] text-slate-300">Click &quot;New Employee&quot; above to add your first staff member.</p>
+          <p>{translateText('No employee profiles found in this organization.')}</p>
+          <p className="text-[11px] text-slate-300">{translateText('Click "New Employee" above to add your first staff member.')}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-500 uppercase font-black text-[10px] tracking-wider border-b border-slate-100">
               <tr>
-                <th className="py-3 px-4">Staff Member</th>
-                <th className="py-3 px-4">Department</th>
-                <th className="py-3 px-4">Store Outlet</th>
-                <th className="py-3 px-4">Designation</th>
-                <th className="py-3 px-4">Base Salary</th>
-                <th className="py-3 px-4 text-right">Status</th>
+                <th className="py-3 px-4">{translateText('Staff Member')}</th>
+                <th className="py-3 px-4">{translateText('Department')}</th>
+                <th className="py-3 px-4">{translateText('Store Outlet')}</th>
+                <th className="py-3 px-4">{translateText('Designation')}</th>
+                <th className="py-3 px-4">{translateText('Base Salary')}</th>
+                <th className="py-3 px-4 text-right">{translateText('Status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -131,7 +133,7 @@ export function StaffRosterTable() {
                   key={emp.id}
                   onClick={() => setViewingProfile(emp.raw || emp)}
                   className="hover:bg-slate-50/80 transition-colors cursor-pointer group/roster"
-                  title="Click to view staff profile"
+                  title={translateText('Click to view staff profile')}
                 >
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2.5">
@@ -170,7 +172,7 @@ export function StaffRosterTable() {
                             : 'bg-amber-100 text-amber-800'
                         }`}
                       >
-                        {emp.status}
+                        {translateText(emp.status)}
                       </span>
                       <button
                         type="button"
@@ -179,7 +181,7 @@ export function StaffRosterTable() {
                           setViewingProfile(emp.raw || emp);
                         }}
                         className="p-1 rounded-lg text-slate-400 hover:text-brand hover:bg-brand-subtle transition-colors"
-                        title="Display Profile"
+                        title={translateText('Display Profile')}
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>

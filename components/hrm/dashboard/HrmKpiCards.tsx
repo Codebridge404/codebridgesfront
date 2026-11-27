@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { Users, Clock, Calendar, DollarSign, ArrowUpRight, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 import { getEmployeesApi, getOutletsApi, getShiftReportApi } from '@/lib/api';
 
 export function HrmKpiCards() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     totalHeadcount: 0,
@@ -76,37 +78,37 @@ export function HrmKpiCards() {
 
   const cards = [
     {
-      title: 'Total Active Headcount',
-      value: loading ? '...' : `${metrics.totalHeadcount} Staff`,
-      subtitle: `Across ${metrics.outletsCount || 1} Store Outlet${metrics.outletsCount === 1 ? '' : 's'}`,
-      change: 'Verified registered personnel',
+      title: translateText('Total Active Headcount'),
+      value: loading ? '...' : `${metrics.totalHeadcount} ${translateText('Staff')}`,
+      subtitle: `${translateText('Across')} ${metrics.outletsCount || 1} ${translateText(metrics.outletsCount === 1 ? 'Store Outlet' : 'Store Outlets')}`,
+      change: translateText('Verified registered personnel'),
       icon: Users,
       color: 'text-brand',
       bg: 'bg-icon-bg-blue',
     },
     {
-      title: "Today's Attendance Rate",
+      title: translateText("Today's Attendance Rate"),
       value: loading ? '...' : `${metrics.totalHeadcount > 0 ? metrics.attendanceRate : 0}%`,
-      subtitle: `${metrics.clockedInCount} Active Shift Register${metrics.clockedInCount === 1 ? '' : 's'}`,
-      change: 'Biometric & POS PIN verified',
+      subtitle: `${metrics.clockedInCount} ${translateText(metrics.clockedInCount === 1 ? 'Active Shift Register' : 'Active Shift Registers')}`,
+      change: translateText('Biometric & POS PIN verified'),
       icon: Clock,
       color: 'text-semantic-emerald',
       bg: 'bg-icon-bg-teal',
     },
     {
-      title: 'Pending Leave Approvals',
-      value: loading ? '...' : `${metrics.pendingLeaves} Requests`,
-      subtitle: 'Annual & Sick Leave',
-      change: 'All schedules reviewed',
+      title: translateText('Pending Leave Approvals'),
+      value: loading ? '...' : `${metrics.pendingLeaves} ${translateText('Requests')}`,
+      subtitle: translateText('Annual & Sick Leave'),
+      change: translateText('All schedules reviewed'),
       icon: Calendar,
       color: 'text-amber-600',
       bg: 'bg-amber-50',
     },
     {
-      title: 'Estimated Monthly Payroll',
+      title: translateText('Estimated Monthly Payroll'),
       value: loading ? '...' : `$${metrics.monthlyPayroll.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: 'Active Staff Base Salaries',
-      change: 'Calculated from staff profiles',
+      subtitle: translateText('Active Staff Base Salaries'),
+      change: translateText('Calculated from staff profiles'),
       icon: DollarSign,
       color: 'text-brand',
       bg: 'bg-brand-subtle',

@@ -29,8 +29,10 @@ import { EmployeeModal } from './EmployeeModal';
 import { EmployeeMetricsCards } from './EmployeeMetricsCards';
 import { EmployeeCardGrid } from './EmployeeCardGrid';
 import { UserDetailModal } from '@/components/security/users/UserDetailModal';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminEmployeesView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [employees, setEmployees] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -146,10 +148,10 @@ export const SuperAdminEmployeesView: React.FC = () => {
 
       if (editingEmployee) {
         await updateEmployeeApi(editingEmployee.id, payload);
-        setNotification({ type: 'success', message: 'Employee profile updated' });
+        setNotification({ type: 'success', message: translateText('Employee profile updated') });
       } else {
         await createEmployeeApi(payload);
-        setNotification({ type: 'success', message: 'New employee onboarded' });
+        setNotification({ type: 'success', message: translateText('New employee onboarded') });
       }
 
       setIsModalOpen(false);
@@ -157,7 +159,7 @@ export const SuperAdminEmployeesView: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Operation failed. Check server connection.',
+        message: err.message || translateText('Operation failed. Check server connection.'),
       });
     } finally {
       setSaving(false);
@@ -165,17 +167,17 @@ export const SuperAdminEmployeesView: React.FC = () => {
   };
 
   const handleDeleteEmployee = async (emp: any) => {
-    if (!confirm(`Are you sure you want to terminate/remove "${emp.first_name} ${emp.last_name}"?`)) return;
+    if (!confirm(`${translateText('Are you sure you want to terminate/remove')} "${emp.first_name} ${emp.last_name}"?`)) return;
 
     try {
       setLoading(true);
       await deleteEmployeeApi(emp.id);
-      setNotification({ type: 'success', message: 'Employee removed from records' });
+      setNotification({ type: 'success', message: translateText('Employee removed from records') });
       loadEmployees();
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to remove employee.',
+        message: err.message || translateText('Failed to remove employee.'),
       });
       setLoading(false);
     }
@@ -196,10 +198,10 @@ export const SuperAdminEmployeesView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Briefcase className="w-6 h-6 text-brand" />
-            Human Resources &amp; Employee Directory
+            {translateText('Human Resources & Employee Directory')}
           </h1>
           <p className="text-xs text-slate-500">
-            Track staff profiles, payroll allocations, departmental structures, and store placement
+            {translateText('Track staff profiles, payroll allocations, departmental structures, and store placement')}
           </p>
         </div>
 
@@ -210,7 +212,7 @@ export const SuperAdminEmployeesView: React.FC = () => {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto"
         >
           <UserPlus className="w-4 h-4" />
-          Onboard New Employee
+          {translateText('Onboard New Employee')}
         </motion.button>
       </motion.div>
 
@@ -250,7 +252,7 @@ export const SuperAdminEmployeesView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search employee name, code, or email..."
+            placeholder={translateText('Search employee name, code, or email...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
@@ -260,14 +262,14 @@ export const SuperAdminEmployeesView: React.FC = () => {
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Filter className="w-4 h-4 text-slate-400" />
-            Department:
+            {translateText('Department')}:
           </div>
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
             className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none"
           >
-            <option value="">All Departments</option>
+            <option value="">{translateText('All Departments')}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}

@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface EmployeeFormData {
   first_name: string;
@@ -46,6 +47,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   departments,
   outlets,
 }) => {
+  const { translateText } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -58,7 +60,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
             <Briefcase className="w-5 h-5 text-brand" />
-            {editingEmployee ? 'Edit Employee Record' : 'Onboard New Staff Member'}
+            {editingEmployee ? translateText('Edit Employee Record') : translateText('Onboard New Staff Member')}
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
@@ -68,7 +70,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
         <form onSubmit={onSave} className="space-y-3.5 text-xs font-medium">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">First Name *</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('First Name *')}</label>
               <input
                 type="text"
                 required
@@ -78,7 +80,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Last Name *</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Last Name *')}</label>
               <input
                 type="text"
                 required
@@ -91,7 +93,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Work Email</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Work Email')}</label>
               <input
                 type="email"
                 value={formData.email}
@@ -100,7 +102,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Phone Number</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Phone Number')}</label>
               <input
                 type="text"
                 value={formData.phone}
@@ -112,13 +114,13 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Department</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Department')}</label>
               <select
                 value={formData.department_id}
                 onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               >
-                <option value="">Select Department...</option>
+                <option value="">{translateText('Select Department...')}</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -127,13 +129,13 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Assigned Store / Outlet</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Assigned Store / Outlet')}</label>
               <select
                 value={formData.outlet_id}
                 onChange={(e) => setFormData({ ...formData, outlet_id: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               >
-                <option value="">Select Store...</option>
+                <option value="">{translateText('Select Store...')}</option>
                 {outlets.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.name}
@@ -145,7 +147,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Designation</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Designation')}</label>
               <input
                 type="text"
                 value={formData.designation}
@@ -154,19 +156,19 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Employment Type</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Employment Type')}</label>
               <select
                 value={formData.employment_type}
                 onChange={(e) => setFormData({ ...formData, employment_type: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               >
-                <option value="Full-time">Full-time</option>
-                <option value="Part-time">Part-time</option>
-                <option value="Contract">Contract</option>
+                <option value="Full-time">{translateText('Full-time')}</option>
+                <option value="Part-time">{translateText('Part-time')}</option>
+                <option value="Contract">{translateText('Contract')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Monthly Salary ($)</label>
+              <label className="block text-slate-700 font-bold mb-1">{translateText('Monthly Salary ($)')}</label>
               <input
                 type="number"
                 value={formData.salary}
@@ -182,14 +184,14 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold shadow-md shadow-brand/20"
             >
-              {saving ? 'Saving...' : editingEmployee ? 'Update Staff' : 'Onboard Staff'}
+              {saving ? translateText('Saving...') : editingEmployee ? translateText('Update Staff') : translateText('Onboard Staff')}
             </button>
           </div>
         </form>

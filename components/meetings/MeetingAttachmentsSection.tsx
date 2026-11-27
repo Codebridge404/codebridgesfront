@@ -15,6 +15,7 @@ import {
   deleteMeetingAttachmentApi,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
+import { useTranslation } from '@/components/common';
 
 interface MeetingAttachmentsSectionProps {
   meetingId: number | string;
@@ -28,6 +29,7 @@ function formatBytes(bytes?: number | null): string {
 }
 
 export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSectionProps) {
+  const { translateText } = useTranslation();
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -42,7 +44,7 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
       const res = await getMeetingAttachmentsApi(meetingId);
       setAttachments(Array.isArray(res?.data) ? res.data : []);
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to load attachments.');
+      setErrorMsg(err?.message || translateText('Failed to load attachments.'));
     } finally {
       setLoading(false);
     }
@@ -68,16 +70,16 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
 
     try {
       await uploadMeetingAttachmentApi(meetingId, file);
-      setSuccessMsg(`"${file.name}" attached successfully.`);
+      setSuccessMsg(`"${file.name}" ${translateText('attached successfully.')}`);
       await loadAttachments();
     } catch (err: any) {
       if (err?.status === 409 || err?.code === 'DUPLICATE_FILE_UPLOAD') {
         const existingName = err?.payload?.data?.file_name || file.name;
         setDuplicateWarning(
-          `Duplicate file prevented: "${existingName}" is already attached to this meeting.`
+          `${translateText('Duplicate file prevented:')} "${existingName}" ${translateText('is already attached to this meeting.')}`
         );
       } else {
-        setErrorMsg(err?.message || 'Failed to upload attachment.');
+        setErrorMsg(err?.message || translateText('Failed to upload attachment.'));
       }
     } finally {
       setUploading(false);
@@ -93,7 +95,7 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
       await deleteMeetingAttachmentApi(meetingId, attachment.id);
       setAttachments((prev) => prev.filter((item) => item.id !== attachment.id));
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to delete attachment.');
+      setErrorMsg(err?.message || translateText('Failed to delete attachment.'));
     }
   };
 
@@ -103,7 +105,7 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
         <div className="flex items-center gap-2">
           <Paperclip className="w-4 h-4 text-brand" />
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
-            Meeting Documents &amp; Attachments ({attachments.length})
+            {translateText('Meeting Documents & Attachments')} ({attachments.length})
           </h3>
         </div>
 
@@ -124,7 +126,7 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>{uploading ? 'Uploading...' : 'Attach File'}</span>
+            <span>{uploading ? translateText('Uploading...') : translateText('Attach File')}</span>
           </label>
         </div>
       </div>
@@ -151,9 +153,9 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
       )}
 
       {loading ? (
-        <p className="text-xs text-slate-400">Loading attachments...</p>
+        <p className="text-xs text-slate-400">{translateText('Loading attachments...')}</p>
       ) : attachments.length === 0 ? (
-        <p className="text-xs text-slate-400 italic">No documents attached to this meeting yet.</p>
+        <p className="text-xs text-slate-400 italic">{translateText('No documents attached to this meeting yet.')}</p>
       ) : (
         <div className="space-y-2">
           {attachments.map((att) => (
@@ -166,14 +168,14 @@ export function MeetingAttachmentsSection({ meetingId }: MeetingAttachmentsSecti
                 <div className="min-w-0">
                   <p className="font-bold text-slate-800 truncate">{att.file_name}</p>
                   <p className="text-[10px] text-slate-400">
-                    {att.file_type || 'Document'} • {formatBytes(att.file_size)}
+                    {att.file_type || translateText('Document')} • {formatBytes(att.file_size)}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleDelete(att)}
-                title="Remove attachment"
+                title={translateText('Remove attachment')}
                 className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />

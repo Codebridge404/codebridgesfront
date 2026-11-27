@@ -27,11 +27,12 @@ import {
   MeetingItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 export function BoardroomApprovalsView() {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<number | null>(null);
@@ -47,7 +48,7 @@ export function BoardroomApprovalsView() {
       const list = Array.isArray(res) ? res : res?.data || [];
       setMeetings(list);
     } catch {
-      toast.error('Failed to load pending approval requests.');
+      toast.error(translateText('Failed to load pending approval requests.'));
     } finally {
       setLoading(false);
     }
@@ -65,13 +66,13 @@ export function BoardroomApprovalsView() {
     try {
       const res = await approveMeetingApi(id);
       if (res?.status === 'success') {
-        toast.success('Meeting approved and room officially reserved.');
+        toast.success(translateText('Meeting approved and room officially reserved.'));
         loadApprovals();
       } else {
-        throw new Error(res?.message || 'Approval failed.');
+        throw new Error(res?.message || translateText('Approval failed.'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to approve meeting.');
+      toast.error(err.message || translateText('Failed to approve meeting.'));
     } finally {
       setActionInProgress(null);
     }
@@ -83,14 +84,14 @@ export function BoardroomApprovalsView() {
     try {
       const res = await rejectMeetingApi(rejectingMeeting.id, rejectionReason);
       if (res?.status === 'success') {
-        toast.success('Meeting rejected. Equipment restocked.');
+        toast.success(translateText('Meeting rejected. Equipment restocked.'));
         setRejectingMeeting(null);
         loadApprovals();
       } else {
-        throw new Error(res?.message || 'Rejection failed.');
+        throw new Error(res?.message || translateText('Rejection failed.'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to reject meeting.');
+      toast.error(err.message || translateText('Failed to reject meeting.'));
     } finally {
       setActionInProgress(null);
     }
@@ -103,15 +104,15 @@ export function BoardroomApprovalsView() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-              Executive Governance
+              {translateText('Executive Governance')}
             </span>
-            <span className="text-xs text-slate-400 font-semibold">• Capacity Threshold Gate</span>
+            <span className="text-xs text-slate-400 font-semibold">• {translateText('Capacity Threshold Gate')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Boardroom Approvals Queue
+            {translateText('Boardroom Approvals Queue')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Review and adjudicate reservations for high-capacity conference spaces and executive boardrooms.
+            {translateText('Review and adjudicate reservations for high-capacity conference spaces and executive boardrooms.')}
           </p>
         </div>
 
@@ -121,7 +122,7 @@ export function BoardroomApprovalsView() {
           className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-xs flex items-center gap-2 shadow-2xs transition-colors cursor-pointer shrink-0"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          <span>Refresh Queue</span>
+          <span>{translateText('Refresh Queue')}</span>
         </button>
       </div>
 
@@ -130,23 +131,23 @@ export function BoardroomApprovalsView() {
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-600" />
-            Pending Action ({pendingApprovals.length})
+            {translateText('Pending Action')} ({pendingApprovals.length})
           </h2>
-          <span className="text-xs text-slate-400 font-semibold">Immediate Review Required</span>
+          <span className="text-xs text-slate-400 font-semibold">{translateText('Immediate Review Required')}</span>
         </div>
 
         {loading ? (
           <div className="py-12 text-center text-slate-400 text-xs font-semibold">
-            Loading approval queue...
+            {translateText('Loading approval queue...')}
           </div>
         ) : pendingApprovals.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mx-auto text-emerald-600">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <p className="text-sm font-bold text-slate-800">No Pending Requests</p>
+            <p className="text-sm font-bold text-slate-800">{translateText('No Pending Requests')}</p>
             <p className="text-xs text-slate-500">
-              All high-capacity boardroom bookings have been processed and confirmed.
+              {translateText('All high-capacity boardroom bookings have been processed and confirmed.')}
             </p>
           </div>
         ) : (
@@ -160,10 +161,10 @@ export function BoardroomApprovalsView() {
                   <div className="flex items-center gap-2">
                     <p className="text-xs font-black text-slate-900 truncate">{m.title}</p>
                     <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-amber-200 text-amber-900">
-                      Threshold Gate
+                      {translateText('Threshold Gate')}
                     </span>
                     <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-slate-200 text-slate-700">
-                      {m.meeting_type}
+                      {translateText(m.meeting_type)}
                     </span>
                   </div>
 
@@ -179,11 +180,11 @@ export function BoardroomApprovalsView() {
                     </span>
                     <span className="flex items-center gap-1">
                       <DoorOpen className="w-3.5 h-3.5 text-slate-400" />
-                      {m.room_name} ({m.room_capacity} seats)
+                      {m.room_name} ({m.room_capacity} {translateText('seats')})
                     </span>
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-slate-400" />
-                      Organizer: {m.organizer_name || 'Staff User'}
+                      {translateText('Organizer:')} {m.organizer_name || translateText('Staff User')}
                     </span>
                   </div>
 
@@ -202,7 +203,7 @@ export function BoardroomApprovalsView() {
                     className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                    <span>Reject</span>
+                    <span>{translateText('Reject')}</span>
                   </button>
 
                   <button
@@ -212,7 +213,7 @@ export function BoardroomApprovalsView() {
                     className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Approve</span>
+                    <span>{translateText('Approve')}</span>
                   </button>
                 </div>
               </div>
@@ -226,13 +227,13 @@ export function BoardroomApprovalsView() {
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-indigo-600" />
-            Decision Audit History
+            {translateText('Decision Audit History')}
           </h2>
-          <span className="text-xs text-slate-400 font-semibold">Logged Governance Records</span>
+          <span className="text-xs text-slate-400 font-semibold">{translateText('Logged Governance Records')}</span>
         </div>
 
         {pastDecisions.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6 text-center">No past approval decisions recorded yet.</p>
+          <p className="text-xs text-slate-400 py-6 text-center">{translateText('No past approval decisions recorded yet.')}</p>
         ) : (
           <div className="space-y-2">
             {pastDecisions.slice(0, 10).map((m) => (
@@ -243,17 +244,17 @@ export function BoardroomApprovalsView() {
                 <div>
                   <span className="font-bold text-slate-800">{m.title}</span>
                   <span className="text-slate-400 text-[11px] ml-2">
-                    in {m.room_name} • {new Date(m.start_time).toLocaleDateString()}
+                    {translateText('in')} {m.room_name} • {new Date(m.start_time).toLocaleDateString()}
                   </span>
                 </div>
                 <div>
                   {m.status === 'rejected' ? (
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800">
-                      Rejected
+                      {translateText('Rejected')}
                     </span>
                   ) : (
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      Approved
+                      {translateText('Approved')}
                     </span>
                   )}
                 </div>
@@ -269,7 +270,7 @@ export function BoardroomApprovalsView() {
           <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-black text-slate-900">Reject Boardroom Booking</h3>
+                <h3 className="text-base font-black text-slate-900">{translateText('Reject Boardroom Booking')}</h3>
                 <p className="text-xs text-slate-500">{rejectingMeeting.title}</p>
               </div>
               <button
@@ -282,7 +283,7 @@ export function BoardroomApprovalsView() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Rejection Explanation for Organizer</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Rejection Explanation for Organizer')}</label>
               <textarea
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
@@ -297,7 +298,7 @@ export function BoardroomApprovalsView() {
                 onClick={() => setRejectingMeeting(null)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="button"
@@ -305,7 +306,7 @@ export function BoardroomApprovalsView() {
                 disabled={actionInProgress === rejectingMeeting.id}
                 className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer"
               >
-                Confirm Rejection &amp; Restock
+                {translateText('Confirm Rejection & Restock')}
               </button>
             </div>
           </div>

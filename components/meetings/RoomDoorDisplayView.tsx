@@ -19,12 +19,14 @@ import {
   MeetingItem,
 } from '@/lib/api/meetings';
 import { RoomIssueReportModal } from './RoomIssueReportModal';
+import { useTranslation } from '@/components/common';
 
 interface RoomDoorDisplayViewProps {
   roomId: number;
 }
 
 export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
+  const { translateText } = useTranslation();
   const [room, setRoom] = useState<MeetingRoomItem | null>(null);
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,17 +121,17 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
           <Link
             href="/meetings/rooms"
             className="p-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs transition-colors"
-            title="Exit Kiosk Mode"
+            title={translateText('Exit Kiosk Mode')}
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 flex items-center gap-3">
               <DoorOpen className="w-8 h-8 text-indigo-600" />
-              <span>{room?.name || `Conference Room #${roomId}`}</span>
+              <span>{room?.name || `${translateText('Conference Room')} #${roomId}`}</span>
             </h1>
             <p className="text-sm font-semibold text-slate-500 mt-1">
-              {room?.floor || 'Main Facility'} • Capacity: {room?.capacity || 8} People
+              {room?.floor || translateText('Main Facility')} • {translateText('Capacity:')} {room?.capacity || 8} {translateText('People')}
             </p>
           </div>
         </div>
@@ -161,7 +163,7 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
               }`}
             >
-              {isOccupied ? 'Room In Session • Do Not Disturb' : 'Room Free • Ready For Booking'}
+              {isOccupied ? translateText('Room In Session • Do Not Disturb') : translateText('Room Free • Ready For Booking')}
             </span>
           </div>
 
@@ -170,27 +172,27 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
               isOccupied ? 'text-rose-600' : 'text-emerald-600'
             }`}
           >
-            {isOccupied ? 'Occupied' : 'Available'}
+            {isOccupied ? translateText('Occupied') : translateText('Available')}
           </h2>
 
           {isOccupied && activeMeeting ? (
             <div className="p-6 rounded-3xl bg-white/95 backdrop-blur-xl border border-rose-200 shadow-sm space-y-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Current Session</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{translateText('Current Session')}</p>
                 <h3 className="text-2xl font-black text-slate-900 mt-1">{activeMeeting.title}</h3>
                 <p className="text-sm font-semibold text-slate-600 mt-1">
-                  Organizer: {activeMeeting.organizer_name || 'Staff Member'}
+                  {translateText('Organizer:')} {activeMeeting.organizer_name || translateText('Staff Member')}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-rose-500" />
-                  Remaining: <strong className="text-rose-600">{remainingText}</strong>
+                  {translateText('Remaining:')} <strong className="text-rose-600">{remainingText}</strong>
                 </span>
                 <span>•</span>
                 <span>
-                  Ends at {new Date(activeMeeting.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {translateText('Ends at')} {new Date(activeMeeting.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
 
@@ -203,7 +205,7 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                   <span>
-                    {checkInSuccess ? 'Checked In!' : checkingIn ? 'Confirming...' : 'Confirm Arrival / Check-In'}
+                    {checkInSuccess ? translateText('Checked In!') : checkingIn ? translateText('Confirming...') : translateText('Confirm Arrival / Check-In')}
                   </span>
                 </button>
               </div>
@@ -212,12 +214,12 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
             <div className="p-6 rounded-3xl bg-white/95 backdrop-blur-xl border border-emerald-200 shadow-sm space-y-3">
               <p className="text-sm text-slate-700 font-medium">
                 {nextMeeting
-                  ? `Next session starts at ${new Date(nextMeeting.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}: "${nextMeeting.title}"`
-                  : 'No upcoming meetings scheduled for the rest of today.'}
+                  ? `${translateText('Next session starts at')} ${new Date(nextMeeting.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}: "${nextMeeting.title}"`
+                  : translateText('No upcoming meetings scheduled for the rest of today.')}
               </p>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
                 <Sparkles className="w-4 h-4" />
-                <span>Instant reservation available via Mobile or Web Launchpad</span>
+                <span>{translateText('Instant reservation available via Mobile or Web Launchpad')}</span>
               </div>
             </div>
           )}
@@ -228,15 +230,15 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-indigo-600" />
-              <span>Today's Room Schedule</span>
+              <span>{translateText("Today's Room Schedule")}</span>
             </h3>
-            <span className="text-[11px] font-bold text-slate-400">{meetings.length} Sessions</span>
+            <span className="text-[11px] font-bold text-slate-400">{meetings.length} {translateText('Sessions')}</span>
           </div>
 
           <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
             {meetings.length === 0 ? (
               <p className="text-xs text-slate-400 py-8 text-center font-medium">
-                No meetings booked for today.
+                {translateText('No meetings booked for today.')}
               </p>
             ) : (
               meetings.map((m) => {
@@ -270,7 +272,7 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
       {/* Footer Notice & In-Room Support Actions */}
       <div className="border-t border-slate-200 pt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 font-bold">
         <div className="flex items-center gap-3">
-          <p>CodeBridges Enterprise Digital Door Signage Tablet Engine</p>
+          <p>{translateText('CodeBridges Enterprise Digital Door Signage Tablet Engine')}</p>
           <span className="hidden sm:inline">•</span>
           <button
             type="button"
@@ -278,10 +280,10 @@ export function RoomDoorDisplayView({ roomId }: RoomDoorDisplayViewProps) {
             className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Wrench className="w-3.5 h-3.5 text-amber-600" />
-            <span>Report Room Defect</span>
+            <span>{translateText('Report Room Defect')}</span>
           </button>
         </div>
-        <p className="font-mono">Auto-refreshes every 15s • Syncs with Zero-Conflict Engine</p>
+        <p className="font-mono">{translateText('Auto-refreshes every 15s • Syncs with Zero-Conflict Engine')}</p>
       </div>
 
       <RoomIssueReportModal

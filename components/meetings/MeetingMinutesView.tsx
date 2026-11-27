@@ -32,12 +32,13 @@ import {
   MeetingItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { MeetingAttachmentsSection } from './MeetingAttachmentsSection';
 import { Portal } from '@/components/ui/Portal';
 
 export function MeetingMinutesView() {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
   const [selectedMeeting, setSelectedMeeting] = useState<any | null>(null);
@@ -66,7 +67,7 @@ export function MeetingMinutesView() {
         setSelectedMeetingId(list[0].id);
       }
     } catch {
-      toast.error('Failed to load meetings list.');
+      toast.error(translateText('Failed to load meetings list.'));
     }
   };
 
@@ -146,15 +147,15 @@ export function MeetingMinutesView() {
       });
       if (res?.status === 'success') {
         if (status === 'published') {
-          toast.success('Official Minutes published and broadcast to all attendees!');
+          toast.success(translateText('Official Minutes published and broadcast to all attendees!'));
         } else {
-          toast.success('Meeting minutes saved as draft.');
+          toast.success(translateText('Meeting minutes saved as draft.'));
         }
       } else {
-        toast.error('Failed to save minutes.');
+        toast.error(translateText('Failed to save minutes.'));
       }
     } catch {
-      toast.error('Error saving minutes.');
+      toast.error(translateText('Error saving minutes.'));
     } finally {
       setSaving(false);
     }
@@ -191,7 +192,7 @@ export function MeetingMinutesView() {
     }
 
     navigator.clipboard.writeText(md);
-    toast.success('Formatted MOM copied as Markdown!');
+    toast.success(translateText('Formatted MOM copied as Markdown!'));
   };
 
   const handlePrint = () => {
@@ -205,16 +206,16 @@ export function MeetingMinutesView() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Governance &amp; Records
+              {translateText('Governance & Records')}
             </span>
-            <span className="text-xs text-slate-400 font-semibold">• Official Minutes of Meeting (MOM)</span>
+            <span className="text-xs text-slate-400 font-semibold">• {translateText('Official Minutes of Meeting (MOM)')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <FileText className="w-6 h-6 text-indigo-600" />
-            Meeting Minutes &amp; Executive Records
+            {translateText('Meeting Minutes & Executive Records')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Document discussions, log corporate resolutions, assign deliverables, and broadcast official notes.
+            {translateText('Document discussions, log corporate resolutions, assign deliverables, and broadcast official notes.')}
           </p>
         </div>
 
@@ -226,7 +227,7 @@ export function MeetingMinutesView() {
             className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-xs flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4 text-indigo-600" />
-            <span>Export / Print MOM</span>
+            <span>{translateText('Export / Print MOM')}</span>
           </button>
 
           <button
@@ -236,7 +237,7 @@ export function MeetingMinutesView() {
             className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            <span>{saving ? 'Saving...' : 'Save Minutes'}</span>
+            <span>{saving ? translateText('Saving...') : translateText('Save Minutes')}</span>
           </button>
         </div>
       </div>
@@ -245,7 +246,7 @@ export function MeetingMinutesView() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: Meeting Picker */}
         <div className={`${cardStyles.base} p-4 space-y-3 h-fit`}>
-          <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">Select Meeting Session</h2>
+          <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">{translateText('Select Meeting Session')}</h2>
           <div className="space-y-1.5 max-h-[70vh] overflow-y-auto pr-1">
             {meetings.map((m) => (
               <button
@@ -266,12 +267,12 @@ export function MeetingMinutesView() {
                         selectedMeetingId === m.id ? 'bg-indigo-500 text-white' : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      MOM Ready
+                      MOM {translateText('Ready')}
                     </span>
                   )}
                 </div>
                 <p className={`text-[10px] mt-1 ${selectedMeetingId === m.id ? 'text-indigo-100' : 'text-slate-400'}`}>
-                  {new Date(m.start_time).toLocaleDateString()} • {m.room_name || 'Room'}
+                  {new Date(m.start_time).toLocaleDateString()} • {m.room_name || translateText('Room')}
                 </p>
               </button>
             ))}
@@ -286,13 +287,13 @@ export function MeetingMinutesView() {
               <div className="space-y-0.5">
                 <p className="font-extrabold text-slate-900">{selectedMeeting.title}</p>
                 <p className="text-slate-500 text-[11px]">
-                  Room: <span className="font-bold text-slate-700">{selectedMeeting.room_name || 'Designated'}</span> • Chair:{' '}
-                  <span className="font-bold text-slate-700">{selectedMeeting.organizer_name || 'Organizer'}</span>
+                  {translateText('Room:')} <span className="font-bold text-slate-700">{selectedMeeting.room_name || translateText('Designated')}</span> • {translateText('Chair:')}{' '}
+                  <span className="font-bold text-slate-700">{selectedMeeting.organizer_name || translateText('Organizer')}</span>
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-slate-400 font-bold text-[11px]">Publication Status:</span>
+                <span className="text-slate-400 font-bold text-[11px]">{translateText('Publication Status:')}</span>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
@@ -302,8 +303,8 @@ export function MeetingMinutesView() {
                       : 'bg-white text-slate-700 border-slate-200'
                   }`}
                 >
-                  <option value="draft">Draft (Internal Only)</option>
-                  <option value="published">Official Published (Notify All Attendees)</option>
+                  <option value="draft">{translateText('Draft (Internal Only)')}</option>
+                  <option value="published">{translateText('Official Published (Notify All Attendees)')}</option>
                 </select>
               </div>
             </div>
@@ -312,13 +313,13 @@ export function MeetingMinutesView() {
           {/* Agenda & Objectives */}
           <div className={`${cardStyles.base} p-5 space-y-2`}>
             <label className="text-xs font-black uppercase tracking-wider text-slate-600">
-              1. Meeting Agenda &amp; Objectives
+              {translateText('1. Meeting Agenda & Objectives')}
             </label>
             <textarea
               rows={3}
               value={agenda}
               onChange={(e) => setAgenda(e.target.value)}
-              placeholder="Outline meeting topics, target discussion points, and objectives..."
+              placeholder={translateText('Outline meeting topics, target discussion points, and objectives...')}
               className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-sans"
             />
           </div>
@@ -326,13 +327,13 @@ export function MeetingMinutesView() {
           {/* Official Discussion & Notes */}
           <div className={`${cardStyles.base} p-5 space-y-2`}>
             <label className="text-xs font-black uppercase tracking-wider text-slate-600">
-              2. Official Discussion &amp; Executive Summary
+              {translateText('2. Official Discussion & Executive Summary')}
             </label>
             <textarea
               rows={6}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Record executive deliberations, presented arguments, and contextual notes..."
+              placeholder={translateText('Record executive deliberations, presented arguments, and contextual notes...')}
               className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-sans leading-relaxed"
             />
           </div>
@@ -340,13 +341,13 @@ export function MeetingMinutesView() {
           {/* Key Decisions & Resolutions */}
           <div className={`${cardStyles.base} p-5 space-y-2`}>
             <label className="text-xs font-black uppercase tracking-wider text-slate-600">
-              3. Key Decisions &amp; Approved Resolutions
+              {translateText('3. Key Decisions & Approved Resolutions')}
             </label>
             <textarea
               rows={3}
               value={keyDecisions}
               onChange={(e) => setKeyDecisions(e.target.value)}
-              placeholder="Record ratified decisions, consensus reached, and policy motions passed..."
+              placeholder={translateText('Record ratified decisions, consensus reached, and policy motions passed...')}
               className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-sans"
             />
           </div>
@@ -356,22 +357,22 @@ export function MeetingMinutesView() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div>
                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-600">
-                  4. Action Items &amp; Deliverables
+                  {translateText('4. Action Items & Deliverables')}
                 </h2>
-                <p className="text-[10px] text-slate-400">Accountability matrix for attendees</p>
+                <p className="text-[10px] text-slate-400">{translateText('Accountability matrix for attendees')}</p>
               </div>
               <button
                 type="button"
                 onClick={handleAddActionItem}
                 className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Task
+                <Plus className="w-3.5 h-3.5" /> {translateText('Add Task')}
               </button>
             </div>
 
             {actionItems.length === 0 ? (
               <p className="text-center py-6 text-slate-400 text-xs">
-                No deliverables added. Click &quot;Add Task&quot; above to assign actionable items.
+                {translateText('No deliverables added. Click "Add Task" above to assign actionable items.')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -382,14 +383,14 @@ export function MeetingMinutesView() {
                   >
                     <input
                       type="text"
-                      placeholder="Task deliverable description..."
+                      placeholder={translateText('Task deliverable description...')}
                       value={item.title || item.description || ''}
                       onChange={(e) => handleActionItemChange(idx, 'title', e.target.value)}
                       className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800"
                     />
                     <input
                       type="text"
-                      placeholder="Assignee name..."
+                      placeholder={translateText('Assignee name...')}
                       value={item.assignee_name || ''}
                       onChange={(e) => handleActionItemChange(idx, 'assignee_name', e.target.value)}
                       className="w-36 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800"
@@ -425,7 +426,7 @@ export function MeetingMinutesView() {
             <div className="flex items-center justify-between border-b border-slate-200 pb-4 print:hidden">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-base font-black text-slate-900">Official Minutes Document Preview</h3>
+                <h3 className="text-base font-black text-slate-900">{translateText('Official Minutes Document Preview')}</h3>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -433,14 +434,14 @@ export function MeetingMinutesView() {
                   onClick={handleCopyMarkdown}
                   className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Copy className="w-3.5 h-3.5 text-indigo-600" /> Copy Markdown
+                  <Copy className="w-3.5 h-3.5 text-indigo-600" /> {translateText('Copy Markdown')}
                 </button>
                 <button
                   type="button"
                   onClick={handlePrint}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+                  <Printer className="w-3.5 h-3.5" /> {translateText('Print / Save PDF')}
                 </button>
                 <button
                   type="button"
@@ -458,14 +459,14 @@ export function MeetingMinutesView() {
               <div className="border-b-2 border-indigo-600 pb-4 flex justify-between items-start">
                 <div>
                   <h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">CodeBridges Enterprise</h1>
-                  <p className="text-xs font-semibold text-slate-500">Corporate Conference &amp; Governance Center</p>
+                  <p className="text-xs font-semibold text-slate-500">{translateText('Corporate Conference & Governance Center')}</p>
                 </div>
                 <div className="text-right">
                   <span className="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-[10px] uppercase">
-                    Official Minutes (MOM)
+                    {translateText('Official Minutes (MOM)')}
                   </span>
                   <p className="text-[10px] text-slate-400 mt-1">
-                    Date: {new Date(selectedMeeting.start_time).toLocaleDateString()}
+                    {translateText('Date:')} {new Date(selectedMeeting.start_time).toLocaleDateString()}
                   </p>
                 </div>
               </div>
@@ -473,20 +474,20 @@ export function MeetingMinutesView() {
               {/* Session Overview Table */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Session Title</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{translateText('Session Title')}</p>
                   <p className="font-black text-slate-900 mt-0.5">{selectedMeeting.title}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Location / Facility</p>
-                  <p className="font-black text-slate-900 mt-0.5">{selectedMeeting.room_name || 'Designated Suite'}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{translateText('Location / Facility')}</p>
+                  <p className="font-black text-slate-900 mt-0.5">{selectedMeeting.room_name || translateText('Designated Suite')}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Executive Chair</p>
-                  <p className="font-black text-slate-900 mt-0.5">{selectedMeeting.organizer_name || 'Organizer'}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{translateText('Executive Chair')}</p>
+                  <p className="font-black text-slate-900 mt-0.5">{selectedMeeting.organizer_name || translateText('Organizer')}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Status</p>
-                  <p className="font-black text-indigo-600 uppercase mt-0.5">{status}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{translateText('Status')}</p>
+                  <p className="font-black text-indigo-600 uppercase mt-0.5">{translateText(status)}</p>
                 </div>
               </div>
 
@@ -494,7 +495,7 @@ export function MeetingMinutesView() {
               {agenda && (
                 <div className="space-y-1.5">
                   <h4 className="text-xs font-black uppercase text-indigo-900 border-b border-slate-200 pb-1">
-                    1. Agenda &amp; Meeting Objectives
+                    {translateText('1. Agenda & Meeting Objectives')}
                   </h4>
                   <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">{agenda}</p>
                 </div>
@@ -504,7 +505,7 @@ export function MeetingMinutesView() {
               {content && (
                 <div className="space-y-1.5">
                   <h4 className="text-xs font-black uppercase text-indigo-900 border-b border-slate-200 pb-1">
-                    2. Official Discussion &amp; Executive Summary
+                    {translateText('2. Official Discussion & Executive Summary')}
                   </h4>
                   <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">{content}</p>
                 </div>
@@ -514,7 +515,7 @@ export function MeetingMinutesView() {
               {keyDecisions && (
                 <div className="space-y-1.5">
                   <h4 className="text-xs font-black uppercase text-indigo-900 border-b border-slate-200 pb-1">
-                    3. Key Decisions &amp; Approved Resolutions
+                    {translateText('3. Key Decisions & Approved Resolutions')}
                   </h4>
                   <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-semibold">
                     {keyDecisions}
@@ -526,15 +527,15 @@ export function MeetingMinutesView() {
               {actionItems.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-black uppercase text-indigo-900 border-b border-slate-200 pb-1">
-                    4. Deliverables &amp; Action Items Matrix
+                    {translateText('4. Deliverables & Action Items Matrix')}
                   </h4>
                   <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                     <thead className="bg-slate-100 text-slate-700">
                       <tr>
-                        <th className="p-2.5 font-bold">Deliverable</th>
-                        <th className="p-2.5 font-bold">Assignee</th>
-                        <th className="p-2.5 font-bold">Due Date</th>
-                        <th className="p-2.5 font-bold">Status</th>
+                        <th className="p-2.5 font-bold">{translateText('Deliverable')}</th>
+                        <th className="p-2.5 font-bold">{translateText('Assignee')}</th>
+                        <th className="p-2.5 font-bold">{translateText('Due Date')}</th>
+                        <th className="p-2.5 font-bold">{translateText('Status')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
@@ -543,7 +544,7 @@ export function MeetingMinutesView() {
                           <td className="p-2.5 font-semibold text-slate-900">{item.title || '-'}</td>
                           <td className="p-2.5 text-slate-600">{item.assignee_name || '-'}</td>
                           <td className="p-2.5 text-slate-600">{item.due_date || '-'}</td>
-                          <td className="p-2.5 capitalize font-bold text-indigo-600">{item.status || 'pending'}</td>
+                          <td className="p-2.5 capitalize font-bold text-indigo-600">{translateText(item.status || 'pending')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -554,18 +555,18 @@ export function MeetingMinutesView() {
               {/* Formal Sign-off Block */}
               <div className="pt-8 border-t border-slate-200 grid grid-cols-2 gap-8 text-xs">
                 <div className="space-y-8">
-                  <p className="font-bold text-slate-400 uppercase text-[10px]">Prepared By:</p>
+                  <p className="font-bold text-slate-400 uppercase text-[10px]">{translateText('Prepared By:')}</p>
                   <div className="border-t border-slate-300 pt-1">
-                    <p className="font-black text-slate-900">{selectedMeeting.organizer_name || 'Meeting Recorder'}</p>
-                    <p className="text-[10px] text-slate-400">Meeting Secretary / Facilitator</p>
+                    <p className="font-black text-slate-900">{selectedMeeting.organizer_name || translateText('Meeting Recorder')}</p>
+                    <p className="text-[10px] text-slate-400">{translateText('Meeting Secretary / Facilitator')}</p>
                   </div>
                 </div>
 
                 <div className="space-y-8">
-                  <p className="font-bold text-slate-400 uppercase text-[10px]">Ratified / Approved By:</p>
+                  <p className="font-bold text-slate-400 uppercase text-[10px]">{translateText('Ratified / Approved By:')}</p>
                   <div className="border-t border-slate-300 pt-1">
-                    <p className="font-black text-slate-900">Executive Administration</p>
-                    <p className="text-[10px] text-slate-400">Corporate Governance Committee</p>
+                    <p className="font-black text-slate-900">{translateText('Executive Administration')}</p>
+                    <p className="text-[10px] text-slate-400">{translateText('Corporate Governance Committee')}</p>
                   </div>
                 </div>
               </div>

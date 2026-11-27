@@ -41,9 +41,10 @@ import { MeetingTourModal } from './MeetingTourModal';
 import { MeetingCancelModal } from './MeetingCancelModal';
 import { CalendarSyncDropdown } from './CalendarSyncDropdown';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function MeetingDashboardView() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [stats, setStats] = useState({
@@ -140,13 +141,13 @@ export function MeetingDashboardView() {
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
               MMS Corporate Suite {SYSTEM_VERSION_DISPLAY}
             </span>
-            <span className="text-xs text-slate-400 font-semibold">• Zero-Conflict Engine</span>
+            <span className="text-xs text-slate-400 font-semibold">• {translateText('Zero-Conflict Engine')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Meeting &amp; Space Intelligence
+            {translateText('Meeting & Space Intelligence')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Manage reservations, boardroom approvals, equipment logistics, and live room occupancy.
+            {translateText('Manage reservations, boardroom approvals, equipment logistics, and live room occupancy.')}
           </p>
         </div>
 
@@ -157,7 +158,7 @@ export function MeetingDashboardView() {
             className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
             <BookOpen className="w-4 h-4 text-indigo-600" />
-            <span className="hidden sm:inline">Guidelines &amp; SOPs</span>
+            <span className="hidden sm:inline">{translateText('Guidelines & SOPs')}</span>
           </button>
           <button
             type="button"
@@ -165,7 +166,7 @@ export function MeetingDashboardView() {
             className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs hover:shadow-indigo-200 transition-all cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>New Meeting</span>
+            <span>{translateText('New Meeting')}</span>
           </button>
         </div>
       </div>
@@ -173,19 +174,19 @@ export function MeetingDashboardView() {
       {/* 2. Key Metrics Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Today&apos;s Meetings</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{translateText("Today's Meetings")}</p>
           <p className="text-2xl font-black text-slate-900">{stats.today_count}</p>
         </div>
         <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Upcoming Schedule</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{translateText('Upcoming Schedule')}</p>
           <p className="text-2xl font-black text-indigo-600">{stats.upcoming_count}</p>
         </div>
         <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Conference Rooms</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{translateText('Conference Rooms')}</p>
           <p className="text-2xl font-black text-emerald-600">{stats.total_rooms}</p>
         </div>
         <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Completed Sessions</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{translateText('Completed Sessions')}</p>
           <p className="text-2xl font-black text-slate-700">{stats.completed_count}</p>
         </div>
       </div>
@@ -201,7 +202,7 @@ export function MeetingDashboardView() {
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          All Sessions ({meetings.length})
+          {translateText('All Sessions')} ({meetings.length})
         </button>
         <button
           type="button"
@@ -212,7 +213,7 @@ export function MeetingDashboardView() {
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          In Progress ({meetings.filter((m) => m.status === 'in_progress').length})
+          {translateText('In Progress')} ({meetings.filter((m) => m.status === 'in_progress').length})
         </button>
         <button
           type="button"
@@ -223,7 +224,7 @@ export function MeetingDashboardView() {
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Pending Boardroom Approval ({meetings.filter((m) => m.status === 'pending_approval').length})
+          {translateText('Pending Boardroom Approval')} ({meetings.filter((m) => m.status === 'pending_approval').length})
         </button>
         <button
           type="button"
@@ -234,7 +235,7 @@ export function MeetingDashboardView() {
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Scheduled ({meetings.filter((m) => m.status === 'scheduled').length})
+          {translateText('Scheduled')} ({meetings.filter((m) => m.status === 'scheduled').length})
         </button>
       </div>
 
@@ -243,7 +244,7 @@ export function MeetingDashboardView() {
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <CalendarClock className="w-4 h-4 text-indigo-600" />
-            Today&apos;s Meeting Schedule
+            {translateText("Today's Meeting Schedule")}
           </h2>
           <span className="text-xs text-slate-500 font-semibold">
             {new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -251,19 +252,19 @@ export function MeetingDashboardView() {
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-slate-400 text-xs font-semibold">Loading agenda...</div>
+          <div className="py-12 text-center text-slate-400 text-xs font-semibold">{translateText('Loading agenda...')}</div>
         ) : filteredMeetings.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto text-indigo-600">
               <Calendar className="w-6 h-6" />
             </div>
-            <p className="text-sm font-bold text-slate-800">No Meetings Match Selection</p>
-            <p className="text-xs text-slate-500">All conference rooms are open or no sessions found in this filter.</p>
+            <p className="text-sm font-bold text-slate-800">{translateText('No Meetings Match Selection')}</p>
+            <p className="text-xs text-slate-500">{translateText('All conference rooms are open or no sessions found in this filter.')}</p>
             <button
               onClick={() => setBookingModalOpen(true)}
               className="mt-3 px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <PlusCircle className="w-3.5 h-3.5" /> Book Session
+              <PlusCircle className="w-3.5 h-3.5" /> {translateText('Book Session')}
             </button>
           </div>
         ) : (
@@ -288,12 +289,12 @@ export function MeetingDashboardView() {
                     {m.status === 'pending_approval' && (
                       <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 flex items-center gap-1">
                         <ShieldAlert className="w-3 h-3 text-amber-600" />
-                        Boardroom Approval Gate
+                        {translateText('Boardroom Approval Gate')}
                       </span>
                     )}
                     {m.recurrence_type && m.recurrence_type !== 'none' && (
                       <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-slate-200/80 text-slate-700">
-                        Recurring: {m.recurrence_type}
+                        {translateText('Recurring')}: {m.recurrence_type}
                       </span>
                     )}
                   </div>
@@ -305,12 +306,12 @@ export function MeetingDashboardView() {
                     </span>
                     <span className="flex items-center gap-1">
                       <DoorOpen className="w-3.5 h-3.5 text-slate-400" />
-                      {m.room_name || 'Room #1'} (Floor: {m.room_floor || 'Main'})
+                      {m.room_name || translateText('Room #1')} ({translateText('Floor')}: {m.room_floor || translateText('Main')})
                     </span>
                     {m.attendees_count !== undefined && (
                       <span className="flex items-center gap-1">
                         <Users className="w-3.5 h-3.5 text-slate-400" />
-                        {m.attendees_count} Attendees
+                        {m.attendees_count} {translateText('Attendees')}
                       </span>
                     )}
                   </div>
@@ -326,7 +327,7 @@ export function MeetingDashboardView() {
                       rel="noopener noreferrer"
                       className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs flex items-center gap-1.5 shadow-2xs"
                     >
-                      <Video className="w-3.5 h-3.5 text-indigo-500" /> Join
+                      <Video className="w-3.5 h-3.5 text-indigo-500" /> {translateText('Join')}
                     </a>
                   )}
 
@@ -344,10 +345,10 @@ export function MeetingDashboardView() {
                             ? 'bg-emerald-600 text-white shadow-2xs font-extrabold'
                             : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
                         }`}
-                        title="Accept Invitation"
+                        title={translateText('Accept Invitation')}
                       >
                         <Check className="w-3 h-3" />
-                        <span>Accept</span>
+                        <span>{translateText('Accept')}</span>
                       </button>
                       <button
                         type="button"
@@ -357,7 +358,7 @@ export function MeetingDashboardView() {
                             ? 'bg-amber-500 text-white shadow-2xs font-extrabold'
                             : 'text-slate-600 hover:text-amber-700 hover:bg-amber-50'
                         }`}
-                        title="Tentative"
+                        title={translateText('Tentative')}
                       >
                         <HelpCircle className="w-3 h-3" />
                       </button>
@@ -369,7 +370,7 @@ export function MeetingDashboardView() {
                             ? 'bg-rose-600 text-white shadow-2xs font-extrabold'
                             : 'text-slate-600 hover:text-rose-700 hover:bg-rose-50'
                         }`}
-                        title="Decline Invitation"
+                        title={translateText('Decline Invitation')}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -382,13 +383,13 @@ export function MeetingDashboardView() {
                       type="button"
                       onClick={async () => {
                         await checkInMeetingApi(m.id);
-                        toast.success('Room marked in progress!');
+                        toast.success(translateText('Room marked in progress!'));
                         loadData();
                       }}
                       className="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[10px] font-extrabold transition-colors cursor-pointer"
-                      title="Check in to room"
+                      title={translateText('Check in to room')}
                     >
-                      Check In
+                      {translateText('Check In')}
                     </button>
                   )}
 
@@ -398,10 +399,10 @@ export function MeetingDashboardView() {
                       type="button"
                       onClick={() => handleEndEarly(m.id)}
                       className="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-[10px] font-extrabold flex items-center gap-1 transition-colors cursor-pointer"
-                      title="Release Room & Auto-Restock"
+                      title={translateText('Release Room & Auto-Restock')}
                     >
                       <StopCircle className="w-3 h-3 text-rose-600" />
-                      <span>End Early</span>
+                      <span>{translateText('End Early')}</span>
                     </button>
                   )}
 
@@ -417,7 +418,7 @@ export function MeetingDashboardView() {
                         : 'bg-slate-200 text-slate-700'
                     }`}
                   >
-                    {m.status.replace('_', ' ')}
+                    {translateText(m.status.replace('_', ' '))}
                   </span>
 
                   {/* Cancel Button */}
@@ -426,7 +427,7 @@ export function MeetingDashboardView() {
                       type="button"
                       onClick={() => setCancelMeeting(m)}
                       className="p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                      title="Cancel Meeting"
+                      title={translateText('Cancel Meeting')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

@@ -2,12 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import {
-  CrmKpiCards,
-  DealsKanbanPipeline,
-  LeadsInboxCard,
-  CrmActivityTimeline,
-} from './index';
+import { CrmActivityTimeline, CrmKpiCards, DealsKanbanPipeline, LeadsInboxCard } from './index';
 import {
   Building2,
   Loader2,
@@ -17,6 +12,7 @@ import {
   Save,
   CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface CrmTabPanelsProps {
   currentTab: string;
@@ -39,6 +35,7 @@ export function CrmTabPanels({
   settingsSaved,
   setSettingsSaved,
 }: CrmTabPanelsProps) {
+  const { translateText } = useTranslation();
   if (currentTab === 'overview') {
     return (
       <div className="space-y-6">
@@ -84,15 +81,15 @@ export function CrmTabPanels({
       <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900">Contacts</h3>
-            <p className="text-xs text-slate-500 font-medium">All verified customer and prospect profiles</p>
+            <h3 className="font-extrabold text-base text-slate-900">{translateText('Contacts')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('All verified customer and prospect profiles')}</p>
           </div>
           <Link
             href="/super-admin/crm/customers"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Create Contact</span>
+            <span>{translateText('Create Contact')}</span>
           </Link>
         </div>
 
@@ -100,11 +97,11 @@ export function CrmTabPanels({
           <table className="w-full text-xs">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Contact Name</th>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Company &amp; Role</th>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Contact Details</th>
-                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">Actions</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Contact Name')}</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Company & Role')}</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Contact Details')}</th>
+                <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Status')}</th>
+                <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">{translateText('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -112,29 +109,29 @@ export function CrmTabPanels({
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400 font-medium">
                     <Loader2 className="w-5 h-5 animate-spin mx-auto text-brand mb-1" />
-                    Loading contacts directory...
+                    {translateText('Loading contacts directory...')}
                   </td>
                 </tr>
               ) : contacts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400 font-medium">
-                    No customer contacts found in this organization.
+                    {translateText('No customer contacts found in this organization.')}
                   </td>
                 </tr>
               ) : (
                 contacts.map((c: any) => (
                   <tr key={c.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-extrabold text-slate-900">{c.name}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.company || 'Direct Consumer'}</td>
-                    <td className="px-4 py-3 text-slate-500 font-mono">{c.phone || c.email || 'N/A'}</td>
+                    <td className="px-4 py-3 text-slate-600">{c.company || translateText('Direct Consumer')}</td>
+                    <td className="px-4 py-3 text-slate-500 font-mono">{c.phone || c.email || translateText('N/A')}</td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
-                        Active Client
+                        {translateText('Active Client')}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link href="/super-admin/crm/customers" className="text-brand font-extrabold hover:underline">
-                        View Profile
+                        {translateText('View Profile')}
                       </Link>
                     </td>
                   </tr>
@@ -154,31 +151,31 @@ export function CrmTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-brand" />
-              <span>Companies &amp; B2B</span>
+              <span>{translateText('Companies & B2B')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Corporate wholesale accounts, billing terms, and credit lines</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Corporate wholesale accounts, billing terms, and credit lines')}</p>
           </div>
           <Link
             href="/super-admin/crm/customers"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add B2B Company</span>
+            <span>{translateText('Add B2B Company')}</span>
           </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <span className="text-xs font-bold text-slate-500">Active B2B Client Accounts</span>
-            <p className="text-2xl font-black text-slate-900 font-mono">{b2bCount} Accounts</p>
-            <p className="text-xs text-slate-400">Registered commercial customer profiles</p>
+            <span className="text-xs font-bold text-slate-500">{translateText('Active B2B Client Accounts')}</span>
+            <p className="text-2xl font-black text-slate-900 font-mono">{b2bCount} {translateText('Accounts')}</p>
+            <p className="text-xs text-slate-400">{translateText('Registered commercial customer profiles')}</p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <span className="text-xs font-bold text-slate-500">Active Pipeline Value</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Active Pipeline Value')}</span>
             <p className="text-2xl font-black text-brand font-mono">
               ${pipelineRevenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-slate-400">Total active commercial deal potential</p>
+            <p className="text-xs text-slate-400">{translateText('Total active commercial deal potential')}</p>
           </div>
         </div>
       </div>
@@ -192,9 +189,9 @@ export function CrmTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-brand" />
-              <span>CRM Reports</span>
+              <span>{translateText('CRM Reports')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Pipeline velocity, win/loss conversion rates, and revenue forecasting</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Pipeline velocity, win/loss conversion rates, and revenue forecasting')}</p>
           </div>
         </div>
         <CrmKpiCards />
@@ -207,34 +204,34 @@ export function CrmTabPanels({
       <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
         <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900">CRM Access &amp; RBAC</h3>
-            <p className="text-xs text-slate-500 font-medium">Domain-scoped RBAC permissions (module_name = 'crm')</p>
+            <h3 className="font-extrabold text-base text-slate-900">{translateText('CRM Access & RBAC')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText("Domain-scoped RBAC permissions (module_name = 'crm')")}</p>
           </div>
           <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20">
-            Module Scoped
+            {translateText('Module Scoped')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <h4 className="font-extrabold text-sm text-slate-900">CRM Director / Admin</h4>
-            <p className="text-xs text-slate-500">Full access to pipeline stages, commission rates, and deal deletion.</p>
+            <h4 className="font-extrabold text-sm text-slate-900">{translateText('CRM Director / Admin')}</h4>
+            <p className="text-xs text-slate-500">{translateText('Full access to pipeline stages, commission rates, and deal deletion.')}</p>
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand text-[10px] font-bold border border-brand/20">
-              {rolesCount.directors} Assigned
+              {rolesCount.directors} {translateText('Assigned')}
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <h4 className="font-extrabold text-sm text-slate-900">Sales Representative</h4>
-            <p className="text-xs text-slate-500">Manage assigned contacts, move opportunities, and log calls.</p>
+            <h4 className="font-extrabold text-sm text-slate-900">{translateText('Sales Representative')}</h4>
+            <p className="text-xs text-slate-500">{translateText('Manage assigned contacts, move opportunities, and log calls.')}</p>
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-              {rolesCount.salesReps} Assigned
+              {rolesCount.salesReps} {translateText('Assigned')}
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <h4 className="font-extrabold text-sm text-slate-900">Lead Qualifier</h4>
-            <p className="text-xs text-slate-500">Review inbound inquiries, score leads, and assign to reps.</p>
+            <h4 className="font-extrabold text-sm text-slate-900">{translateText('Lead Qualifier')}</h4>
+            <p className="text-xs text-slate-500">{translateText('Review inbound inquiries, score leads, and assign to reps.')}</p>
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
-              {rolesCount.qualifiers} Assigned
+              {rolesCount.qualifiers} {translateText('Assigned')}
             </span>
           </div>
         </div>
@@ -249,14 +246,14 @@ export function CrmTabPanels({
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
               <Settings className="w-4 h-4 text-brand" />
-              <span>CRM Settings</span>
+              <span>{translateText('CRM Settings')}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium">Pipeline stages, automatic lead routing, and customer lifecycle triggers</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Pipeline stages, automatic lead routing, and customer lifecycle triggers')}</p>
           </div>
           {settingsSaved && (
             <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Saved!</span>
+              <span>{translateText('Saved!')}</span>
             </span>
           )}
         </div>
@@ -271,7 +268,7 @@ export function CrmTabPanels({
             className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            <span>Save Configuration</span>
+            <span>{translateText('Save Configuration')}</span>
           </button>
         </div>
       </div>

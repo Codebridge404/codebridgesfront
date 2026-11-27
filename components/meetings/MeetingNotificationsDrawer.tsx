@@ -26,6 +26,7 @@ import {
   MeetingNotificationItem,
 } from '@/lib/api/meetings';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface MeetingNotificationsDrawerProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export function MeetingNotificationsDrawer({
   isOpen,
   onClose,
 }: MeetingNotificationsDrawerProps) {
+  const { translateText } = useTranslation();
   const [notifications, setNotifications] = useState<MeetingNotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -105,9 +107,9 @@ export function MeetingNotificationsDrawer({
               <Bell className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-slate-900">Meeting Alerts</h3>
+              <h3 className="text-sm font-black text-slate-900">{translateText('Meeting Alerts')}</h3>
               <p className="text-[11px] font-semibold text-slate-400">
-                {unreadCount > 0 ? `${unreadCount} unread notices` : 'All caught up'}
+                {unreadCount > 0 ? `${unreadCount} ${translateText('unread notices')}` : translateText('All caught up')}
               </p>
             </div>
           </div>
@@ -118,10 +120,10 @@ export function MeetingNotificationsDrawer({
                 type="button"
                 onClick={handleMarkAllRead}
                 className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-indigo-600 hover:bg-indigo-50 transition-colors flex items-center gap-1 cursor-pointer"
-                title="Mark all as read"
+                title={translateText('Mark all as read')}
               >
                 <CheckCheck className="w-3.5 h-3.5" />
-                <span>Mark All Read</span>
+                <span>{translateText('Mark All Read')}</span>
               </button>
             )}
             <button
@@ -138,15 +140,15 @@ export function MeetingNotificationsDrawer({
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {loading ? (
             <div className="py-12 text-center text-xs text-slate-400 font-semibold">
-              Loading notifications...
+              {translateText('Loading notifications...')}
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-16 text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto text-slate-400">
                 <Bell className="w-5 h-5" />
               </div>
-              <p className="text-xs font-bold text-slate-700">No meeting notifications</p>
-              <p className="text-[11px] text-slate-400">You will receive alerts here for booking changes and approvals.</p>
+              <p className="text-xs font-bold text-slate-700">{translateText('No meeting notifications')}</p>
+              <p className="text-[11px] text-slate-400">{translateText('You will receive alerts here for booking changes and approvals.')}</p>
             </div>
           ) : (
             notifications.map((n) => (
@@ -183,7 +185,7 @@ export function MeetingNotificationsDrawer({
         {/* Footer */}
         <div className="p-3 border-t border-slate-100 bg-slate-50/50 text-center">
           <p className="text-[10px] font-bold text-slate-400">
-            Real-time In-App Notification Hub
+            {translateText('Real-time In-App Notification Hub')}
           </p>
         </div>
       </div>

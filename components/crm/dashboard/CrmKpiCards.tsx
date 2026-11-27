@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { DollarSign, Briefcase, TrendingUp, Users, ArrowUpRight, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 import { getCrmKpisApi, CrmKpiData } from '@/lib/api';
 
 export function CrmKpiCards() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [kpis, setKpis] = useState<CrmKpiData>({
     pipeline_value: 0,
@@ -35,40 +37,40 @@ export function CrmKpiCards() {
 
   const cards = [
     {
-      title: 'Total Pipeline Value',
+      title: translateText('Total Pipeline Value'),
       value: loading ? '...' : `$${Number(kpis.pipeline_value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${kpis.active_deals_count} Active Opportunit${kpis.active_deals_count === 1 ? 'y' : 'ies'}`,
-      change: 'Active sales opportunities',
+      subtitle: `${kpis.active_deals_count} ${translateText(kpis.active_deals_count === 1 ? 'Active Opportunity' : 'Active Opportunities')}`,
+      change: translateText('Active sales opportunities'),
       isPositive: true,
       icon: DollarSign,
       color: 'text-brand',
       bg: 'bg-brand-subtle border border-brand/20',
     },
     {
-      title: 'Deals Won (MTD)',
+      title: translateText('Deals Won (MTD)'),
       value: loading ? '...' : `$${Number(kpis.deals_won_mtd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${kpis.won_deals_count} Closed-Won Deal${kpis.won_deals_count === 1 ? '' : 's'}`,
-      change: 'Current month closed deals',
+      subtitle: `${kpis.won_deals_count} ${translateText(kpis.won_deals_count === 1 ? 'Closed-Won Deal' : 'Closed-Won Deals')}`,
+      change: translateText('Current month closed deals'),
       isPositive: true,
       icon: Briefcase,
       color: 'text-emerald-600',
       bg: 'bg-emerald-100',
     },
     {
-      title: 'Conversion Win Rate',
+      title: translateText('Conversion Win Rate'),
       value: loading ? '...' : `${Number(kpis.win_rate || 0).toFixed(1)}%`,
-      subtitle: 'Won vs Completed Deals',
-      change: 'Pipeline conversion benchmark',
+      subtitle: translateText('Won vs Completed Deals'),
+      change: translateText('Pipeline conversion benchmark'),
       isPositive: true,
       icon: TrendingUp,
       color: 'text-brand',
       bg: 'bg-brand-subtle border border-brand/20',
     },
     {
-      title: 'Inbound Leads Velocity',
-      value: loading ? '...' : `${kpis.leads_count} Leads`,
-      subtitle: 'Prospective Customers',
-      change: 'Total inbound prospects captured',
+      title: translateText('Inbound Leads Velocity'),
+      value: loading ? '...' : `${kpis.leads_count} ${translateText('Leads')}`,
+      subtitle: translateText('Prospective Customers'),
+      change: translateText('Total inbound prospects captured'),
       isPositive: true,
       icon: Users,
       color: 'text-blue-600',

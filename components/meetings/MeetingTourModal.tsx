@@ -19,6 +19,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface MeetingTourModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ interface MeetingTourModalProps {
 }
 
 export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
+  const { translateText } = useTranslation();
   const [activeTab, setActiveTab] = useState<'overview' | 'booking' | 'signage' | 'telegram'>('overview');
 
   if (!isOpen) return null;
@@ -40,9 +42,9 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-slate-900">MMS Knowledge Center & Guidelines</h2>
+              <h2 className="text-base font-black text-slate-900">{translateText('MMS Knowledge Center & Guidelines')}</h2>
               <p className="text-[11px] text-slate-500 font-medium">
-                Standard operating procedures and zero-conflict policies
+                {translateText('Standard operating procedures and zero-conflict policies')}
               </p>
             </div>
           </div>
@@ -75,7 +77,7 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <span>{translateText(tab.label)}</span>
               </button>
             );
           })}
@@ -85,24 +87,24 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
         <div className="p-6 overflow-y-auto space-y-4 text-xs text-slate-600 leading-relaxed">
           {activeTab === 'overview' && (
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900">Three Parent Roles in MMS</h3>
+              <h3 className="text-sm font-black text-slate-900">{translateText('Three Parent Roles in MMS')}</h3>
               <div className="space-y-2">
                 <div className="p-3 rounded-2xl bg-indigo-50/60 border border-indigo-100">
-                  <p className="font-extrabold text-indigo-900">1. Super Admin</p>
+                  <p className="font-extrabold text-indigo-900">{translateText('1. Super Admin')}</p>
                   <p className="text-[11px] text-indigo-700 mt-0.5">
-                    Platform root governance. Manages tenant room quotas, global system settings, and inspects cross-tenant meeting audit logs.
+                    {translateText('Platform root governance. Manages tenant room quotas, global system settings, and inspects cross-tenant meeting audit logs.')}
                   </p>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <p className="font-extrabold text-slate-900">2. Organization (Tenant Owner / Admin)</p>
+                  <p className="font-extrabold text-slate-900">{translateText('2. Organization (Tenant Owner / Admin)')}</p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    Configures corporate conference rooms, registers amenities (4K displays, whiteboards), connects company Telegram alert bot, and manages staff permissions.
+                    {translateText('Configures corporate conference rooms, registers amenities (4K displays, whiteboards), connects company Telegram alert bot, and manages staff permissions.')}
                   </p>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <p className="font-extrabold text-slate-900">3. Employees & Dynamic Staff Roles</p>
+                  <p className="font-extrabold text-slate-900">{translateText('3. Employees & Dynamic Staff Roles')}</p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    Reserves meeting rooms, accepts RSVPs, writes shared minutes with action items, and checks in via door tablets.
+                    {translateText('Reserves meeting rooms, accepts RSVPs, writes shared minutes with action items, and checks in via door tablets.')}
                   </p>
                 </div>
               </div>
@@ -111,25 +113,25 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
 
           {activeTab === 'booking' && (
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900">Zero-Conflict Scheduling Engine</h3>
+              <h3 className="text-sm font-black text-slate-900">{translateText('Zero-Conflict Scheduling Engine')}</h3>
               <p>
-                CodeBridges enforces mathematical interval exclusivity:{' '}
+                {translateText('CodeBridges enforces mathematical interval exclusivity:')}{' '}
                 <code className="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-600 font-mono font-bold">
                   (start &lt; existing_end) AND (end &gt; existing_start)
                 </code>
-                . Double bookings are rejected at the database transaction layer.
+                . {translateText('Double bookings are rejected at the database transaction layer.')}
               </p>
               <div className="space-y-2 pt-1">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>
-                    <strong>RFC 5545 iCalendar Export:</strong> Click the calendar icon on any confirmed meeting to download a universal <code>.ics</code> file compatible with Google, Outlook, and Apple Calendar.
+                    <strong>{translateText('RFC 5545 iCalendar Export:')}</strong> {translateText('Click the calendar icon on any confirmed meeting to download a universal .ics file compatible with Google, Outlook, and Apple Calendar.')}
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Ghost Room Reclamation:</strong> If a scheduled meeting is not checked in within 15 minutes of its start time, the room is automatically released for colleagues.
+                    <strong>{translateText('Ghost Room Reclamation:')}</strong> {translateText('If a scheduled meeting is not checked in within 15 minutes of its start time, the room is automatically released for colleagues.')}
                   </span>
                 </div>
               </div>
@@ -138,9 +140,9 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
 
           {activeTab === 'signage' && (
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900">Digital Door Signage Tablets</h3>
+              <h3 className="text-sm font-black text-slate-900">{translateText('Digital Door Signage Tablets')}</h3>
               <p>
-                Mount any tablet outside the conference entrance and navigate to{' '}
+                {translateText('Mount any tablet outside the conference entrance and navigate to')}{' '}
                 <code className="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-600 font-mono font-bold">
                   /meetings/room-display/[id]
                 </code>
@@ -148,15 +150,15 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                  <p className="font-extrabold text-emerald-700">Emerald Green Beacon</p>
+                  <p className="font-extrabold text-emerald-700">{translateText('Emerald Green Beacon')}</p>
                   <p className="text-[11px] mt-1">
-                    Indicates room is free and ready. Shows next upcoming session start time.
+                    {translateText('Indicates room is free and ready. Shows next upcoming session start time.')}
                   </p>
                 </div>
                 <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950">
-                  <p className="font-extrabold text-rose-700">Crimson Pulse Beacon</p>
+                  <p className="font-extrabold text-rose-700">{translateText('Crimson Pulse Beacon')}</p>
                   <p className="text-[11px] mt-1">
-                    Indicates session in progress. Shows live remaining countdown timer and 1-click Check-In button.
+                    {translateText('Indicates session in progress. Shows live remaining countdown timer and 1-click Check-In button.')}
                   </p>
                 </div>
               </div>
@@ -165,15 +167,15 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
 
           {activeTab === 'telegram' && (
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900">Telegram Instant Alerts Integration</h3>
+              <h3 className="text-sm font-black text-slate-900">{translateText('Telegram Instant Alerts Integration')}</h3>
               <p>
-                Keep attendees informed with instant push notifications dispatched directly from your company Telegram bot:
+                {translateText('Keep attendees informed with instant push notifications dispatched directly from your company Telegram bot:')}
               </p>
               <ol className="list-decimal pl-4 space-y-1.5 pt-1">
-                <li>Create a bot via <strong className="text-indigo-600">@BotFather</strong> on Telegram and copy the API Token.</li>
-                <li>Add the bot to your company group chat or channel, or message it privately to get your Chat ID.</li>
-                <li>Enter the Bot Token and Chat ID in <strong>Telegram & Alerts</strong> settings.</li>
-                <li>Click <strong>Send Test Notification</strong> to verify instant connectivity!</li>
+                <li>{translateText('Create a bot via @BotFather on Telegram and copy the API Token.')}</li>
+                <li>{translateText('Add the bot to your company group chat or channel, or message it privately to get your Chat ID.')}</li>
+                <li>{translateText('Enter the Bot Token and Chat ID in Telegram & Alerts settings.')}</li>
+                <li>{translateText('Click Send Test Notification to verify instant connectivity!')}</li>
               </ol>
             </div>
           )}
@@ -185,7 +187,7 @@ export function MeetingTourModal({ isOpen, onClose }: MeetingTourModalProps) {
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors cursor-pointer"
           >
-            Got It, Close
+            {translateText('Got It, Close')}
           </button>
         </div>
       </div>

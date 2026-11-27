@@ -39,7 +39,7 @@ import {
   StaffItem,
   RecurringPreviewItem,
 } from '@/lib/api/meetings';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 interface MeetingBookingModalProps {
@@ -69,6 +69,7 @@ export function MeetingBookingModal({
   initialStartTime,
 }: MeetingBookingModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [currentStep, setCurrentStep] = useState(1);
 
   // Dynamic system settings
@@ -164,7 +165,7 @@ export function MeetingBookingModal({
         setSettings((prev) => ({ ...prev, ...settingsRes.value.data }));
       }
     } catch {
-      toast.error('Failed to load conference resources.');
+      toast.error(translateText('Failed to load conference resources.'));
     } finally {
       setLoadingResources(false);
     }
@@ -187,16 +188,16 @@ export function MeetingBookingModal({
     setConflictError(null);
     if (currentStep === 1) {
       if (!formData.title.trim()) {
-        toast.error('Please enter a meeting title.');
+        toast.error(translateText('Please enter a meeting title.'));
         return;
       }
     } else if (currentStep === 2) {
       if (formData.start_hour >= formData.end_hour) {
-        toast.error('End time must be after start time.');
+        toast.error(translateText('End time must be after start time.'));
         return;
       }
       if (!settings['booking.allow_weekend_booking'] && isWeekendSelected()) {
-        toast.error('Weekend bookings are restricted by workspace policy.');
+        toast.error(translateText('Weekend bookings are restricted by workspace policy.'));
         return;
       }
       // If recurring, run preview
@@ -205,7 +206,7 @@ export function MeetingBookingModal({
       }
     } else if (currentStep === 3) {
       if (!formData.room_id) {
-        toast.error('Please choose a conference room.');
+        toast.error(translateText('Please choose a conference room.'));
         return;
       }
     }
@@ -287,17 +288,17 @@ export function MeetingBookingModal({
       const res = await createMeetingApi(payload);
       if (res?.status === 'success' || res?.data) {
         const msg = requiresApproval
-          ? `Meeting submitted for Boardroom Approval (${selectedRoom?.capacity} seats threshold)`
-          : `Meeting "${formData.title}" booked successfully!`;
+          ? `${translateText('Meeting submitted for Boardroom Approval')} (${selectedRoom?.capacity} ${translateText('seats threshold')})`
+          : `${translateText('Meeting')} "${formData.title}" ${translateText('booked successfully!')}`;
         toast.success(msg);
         onSuccess?.();
         onClose();
       } else {
-        throw new Error(res?.message || 'Conflict detected or booking failed.');
+        throw new Error(res?.message || translateText('Conflict detected or booking failed.'));
       }
     } catch (err: any) {
-      setConflictError(err.message || 'Scheduling conflict or validation error.');
-      toast.error(err.message || 'Booking conflict detected.');
+      setConflictError(err.message || translateText('Scheduling conflict or validation error.'));
+      toast.error(err.message || translateText('Booking conflict detected.'));
     } finally {
       setSubmitting(false);
     }
@@ -315,10 +316,10 @@ export function MeetingBookingModal({
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900">
-                  Conference Booking Wizard
+                  {translateText('Conference Booking Wizard')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500">
-                  Zero-Conflict Reservation &amp; Logistics Dispatch
+                  {translateText('Zero-Conflict Reservation & Logistics Dispatch')}
                 </p>
               </div>
             </div>
@@ -358,7 +359,7 @@ export function MeetingBookingModal({
                   >
                     {isPast ? '✓' : s.num}
                   </span>
-                  <span className="hidden sm:inline truncate">{s.label}</span>
+                  <span className="hidden sm:inline truncate">{translateText(s.label)}</span>
                 </div>
               );
             })}
@@ -371,7 +372,7 @@ export function MeetingBookingModal({
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-800">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Collision Alert</p>
+                <p className="font-bold">{translateText('Collision Alert')}</p>
                 <p className="text-[11px]">{conflictError}</p>
               </div>
             </div>
@@ -381,12 +382,12 @@ export function MeetingBookingModal({
           {currentStep === 1 && (
             <div className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-800">Meeting Title *</label>
+                <label className="text-xs font-bold text-slate-800">{translateText('Meeting Title *')}</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. Q4 Executive Strategy & Financial Alignment"
+                  placeholder={translateText('e.g. Q4 Executive Strategy & Financial Alignment')}
                   className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden font-medium"
                   required
                 />
@@ -394,37 +395,37 @@ export function MeetingBookingModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">Meeting Classification</label>
+                  <label className="text-xs font-bold text-slate-800">{translateText('Meeting Classification')}</label>
                   <select
                     value={formData.meeting_type}
                     onChange={(e) => setFormData({ ...formData, meeting_type: e.target.value as any })}
                     className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden"
                   >
-                    <option value="internal">Internal Team Sync</option>
-                    <option value="client">Client &amp; Stakeholder Pitch</option>
-                    <option value="review">Board / Strategy Review</option>
-                    <option value="training">Workshop &amp; Training</option>
+                    <option value="internal">{translateText('Internal Team Sync')}</option>
+                    <option value="client">{translateText('Client & Stakeholder Pitch')}</option>
+                    <option value="review">{translateText('Board / Strategy Review')}</option>
+                    <option value="training">{translateText('Workshop & Training')}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">Virtual Bridge Link (Optional)</label>
+                  <label className="text-xs font-bold text-slate-800">{translateText('Virtual Bridge Link (Optional)')}</label>
                   <input
                     type="url"
                     value={formData.meeting_link}
                     onChange={(e) => setFormData({ ...formData, meeting_link: e.target.value })}
-                    placeholder="https://zoom.us/j/... or Google Meet"
+                    placeholder={translateText('https://zoom.us/j/... or Google Meet')}
                     className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-800">Agenda &amp; Scope Objectives</label>
+                <label className="text-xs font-bold text-slate-800">{translateText('Agenda & Scope Objectives')}</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Key discussion milestones, required materials, and outcomes..."
+                  placeholder={translateText('Key discussion milestones, required materials, and outcomes...')}
                   rows={3}
                   className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden resize-none"
                 />
@@ -438,17 +439,17 @@ export function MeetingBookingModal({
               <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-start gap-2.5 text-xs text-indigo-900">
                 <Clock className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Workspace Operating Hours Policy</p>
+                  <p className="font-bold">{translateText('Workspace Operating Hours Policy')}</p>
                   <p className="text-[11px] text-indigo-700">
-                    Official conference hours: {settings['booking.operating_hours_start']} - {settings['booking.operating_hours_end']}.
-                    {!settings['booking.allow_weekend_booking'] && ' Weekend reservations are restricted.'}
+                    {translateText('Official conference hours:')} {settings['booking.operating_hours_start']} - {settings['booking.operating_hours_end']}.
+                    {!settings['booking.allow_weekend_booking'] && ` ${translateText('Weekend reservations are restricted.')}`}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">Date *</label>
+                  <label className="text-xs font-bold text-slate-800">{translateText('Date *')}</label>
                   <input
                     type="date"
                     value={formData.date}
@@ -456,12 +457,12 @@ export function MeetingBookingModal({
                     className="w-full p-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden"
                   />
                   {isWeekendSelected() && !settings['booking.allow_weekend_booking'] && (
-                    <p className="text-[10px] text-rose-600 font-bold">Selected day is a weekend (Blocked).</p>
+                    <p className="text-[10px] text-rose-600 font-bold">{translateText('Selected day is a weekend (Blocked).')}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">Start Time *</label>
+                  <label className="text-xs font-bold text-slate-800">{translateText('Start Time *')}</label>
                   <input
                     type="time"
                     value={formData.start_hour}
@@ -471,7 +472,7 @@ export function MeetingBookingModal({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">End Time *</label>
+                  <label className="text-xs font-bold text-slate-800">{translateText('End Time *')}</label>
                   <input
                     type="time"
                     value={formData.end_hour}
@@ -486,7 +487,7 @@ export function MeetingBookingModal({
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                    Recurring Cadence
+                    {translateText('Recurring Cadence')}
                   </label>
                   {formData.recurrence_type !== 'none' && (
                     <button
@@ -495,7 +496,7 @@ export function MeetingBookingModal({
                       disabled={previewingRecurring || !formData.room_id}
                       className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 underline cursor-pointer"
                     >
-                      {previewingRecurring ? 'Testing Conflicts...' : 'Test Recurrence Conflicts'}
+                      {previewingRecurring ? translateText('Testing Conflicts...') : translateText('Test Recurrence Conflicts')}
                     </button>
                   )}
                 </div>
@@ -512,14 +513,14 @@ export function MeetingBookingModal({
                           : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                       }`}
                     >
-                      {type.replace('_', ' ')}
+                      {translateText(type.replace('_', ' '))}
                     </button>
                   ))}
                 </div>
 
                 {formData.recurrence_type !== 'none' && (
                   <div className="flex items-center gap-3 pt-2">
-                    <span className="text-xs font-semibold text-slate-600">Total Occurrences:</span>
+                    <span className="text-xs font-semibold text-slate-600">{translateText('Total Occurrences:')}</span>
                     <input
                       type="number"
                       min={1}
@@ -528,7 +529,7 @@ export function MeetingBookingModal({
                       onChange={(e) => setFormData({ ...formData, occurrences_count: Number(e.target.value) })}
                       className="w-20 p-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center"
                     />
-                    <span className="text-[11px] text-slate-400">sessions in series</span>
+                    <span className="text-[11px] text-slate-400">{translateText('sessions in series')}</span>
                   </div>
                 )}
 
@@ -536,11 +537,11 @@ export function MeetingBookingModal({
                 {recurringPreviews.length > 0 && (
                   <div className="pt-2 border-t border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-700">Pre-Flight Conflict Preview:</span>
+                      <span className="text-[11px] font-bold text-slate-700">{translateText('Pre-Flight Conflict Preview:')}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                         recurringConflictsCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'
                       }`}>
-                        {recurringConflictsCount > 0 ? `${recurringConflictsCount} Collision Detected` : 'All Occurrences Free'}
+                        {recurringConflictsCount > 0 ? `${recurringConflictsCount} ${translateText('Collision Detected')}` : translateText('All Occurrences Free')}
                       </span>
                     </div>
                     <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
@@ -551,9 +552,9 @@ export function MeetingBookingModal({
                             p.has_conflict ? 'bg-rose-50 text-rose-900 border border-rose-200' : 'bg-white text-slate-700 border border-slate-100'
                           }`}
                         >
-                          <span>Session #{p.index}: {p.date}</span>
+                          <span>{translateText('Session')} #{p.index}: {p.date}</span>
                           <span className="font-semibold">
-                            {p.has_conflict ? `Collision: "${p.conflict?.title}"` : 'Clear ✓'}
+                            {p.has_conflict ? `${translateText('Collision:')} "${p.conflict?.title}"` : `${translateText('Clear')} ✓`}
                           </span>
                         </div>
                       ))}
@@ -568,8 +569,8 @@ export function MeetingBookingModal({
           {currentStep === 3 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">Select Conference Room</span>
-                <span className="text-[11px] text-slate-400">Filtered by availability</span>
+                <span className="text-xs font-bold text-slate-800">{translateText('Select Conference Room')}</span>
+                <span className="text-[11px] text-slate-400">{translateText('Filtered by availability')}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
@@ -590,18 +591,18 @@ export function MeetingBookingModal({
                         <div className="min-w-0">
                           <p className="text-xs font-black text-slate-900 truncate">{room.name}</p>
                           <p className="text-[11px] text-slate-500">
-                            {room.floor || 'Main Facility'} • Up to {room.capacity} Seats
+                            {room.floor || translateText('Main Facility')} • {translateText('Up to')} {room.capacity} {translateText('Seats')}
                           </p>
                         </div>
                         {isBoardroom && (
                           <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 shrink-0">
-                            Boardroom Gate
+                            {translateText('Boardroom Gate')}
                           </span>
                         )}
                       </div>
                       {room.amenities && (
                         <p className="text-[10px] text-slate-400 mt-2 truncate">
-                          Equipped: {room.amenities}
+                          {translateText('Equipped:')} {room.amenities}
                         </p>
                       )}
                     </div>
@@ -617,14 +618,14 @@ export function MeetingBookingModal({
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package className="w-4 h-4 text-indigo-600" />
-                  <span className="text-xs font-bold text-slate-800">Logistics Inventory</span>
+                  <span className="text-xs font-bold text-slate-800">{translateText('Logistics Inventory')}</span>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-600">Atomic Auto-Restock Guarantee</span>
+                <span className="text-[10px] font-bold text-emerald-600">{translateText('Atomic Auto-Restock Guarantee')}</span>
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {materials.length === 0 ? (
-                  <p className="text-slate-400 text-center py-6">No logistics equipment found in inventory.</p>
+                  <p className="text-slate-400 text-center py-6">{translateText('No logistics equipment found in inventory.')}</p>
                 ) : (
                   materials.map((mat) => {
                     const currentQty = selectedMaterials[mat.id] || 0;
@@ -636,7 +637,7 @@ export function MeetingBookingModal({
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-900 truncate">{mat.name}</p>
                           <p className="text-[10px] text-slate-400">
-                            SKU: {mat.sku} • Stock: {mat.available_quantity} {mat.unit}s available
+                            SKU: {mat.sku} • {translateText('Stock:')} {mat.available_quantity} {mat.unit} {translateText('available')}
                           </p>
                         </div>
 
@@ -682,14 +683,14 @@ export function MeetingBookingModal({
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-4 h-4 text-indigo-600" />
-                  <span className="text-xs font-bold text-slate-800">Certified Support Specialists</span>
+                  <span className="text-xs font-bold text-slate-800">{translateText('Certified Support Specialists')}</span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-medium">On-Duty Technicians</span>
+                <span className="text-[10px] text-slate-500 font-medium">{translateText('On-Duty Technicians')}</span>
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {staffList.length === 0 ? (
-                  <p className="text-slate-400 text-center py-6">No support specialists registered.</p>
+                  <p className="text-slate-400 text-center py-6">{translateText('No support specialists registered.')}</p>
                 ) : (
                   staffList.map((st) => {
                     const isSelected = selectedStaff.includes(st.id);
@@ -712,7 +713,7 @@ export function MeetingBookingModal({
                         <div>
                           <p className="text-xs font-bold text-slate-900">{st.name}</p>
                           <p className="text-[10px] text-slate-500">
-                            Role: {st.role} • {st.phone || st.email}
+                            {translateText('Role:')} {st.role} • {st.phone || st.email}
                           </p>
                         </div>
                         <input
@@ -741,16 +742,16 @@ export function MeetingBookingModal({
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
-                  <p><strong>Room:</strong> {selectedRoom?.name || 'Selected Room'}</p>
-                  <p><strong>Date:</strong> {formData.date}</p>
-                  <p><strong>Time:</strong> {formData.start_hour} - {formData.end_hour}</p>
-                  <p><strong>Recurrence:</strong> {formData.recurrence_type}</p>
+                  <p><strong>{translateText('Room:')}</strong> {selectedRoom?.name || translateText('Selected Room')}</p>
+                  <p><strong>{translateText('Date:')}</strong> {formData.date}</p>
+                  <p><strong>{translateText('Time:')}</strong> {formData.start_hour} - {formData.end_hour}</p>
+                  <p><strong>{translateText('Recurrence:')}</strong> {translateText(formData.recurrence_type.replace('_', ' '))}</p>
                 </div>
                 {requiresApproval && (
                   <div className="p-2.5 rounded-xl bg-amber-100/70 border border-amber-300 text-amber-900 flex items-center gap-2 text-[11px]">
                     <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
                     <span>
-                      Room capacity ({selectedRoom?.capacity}) meets or exceeds the threshold ({approvalThreshold}). This session will require Boardroom approval.
+                      {translateText('Room capacity')} ({selectedRoom?.capacity}) {translateText('meets or exceeds the threshold')} ({approvalThreshold}). {translateText('This session will require Boardroom approval.')}
                     </span>
                   </div>
                 )}
@@ -758,20 +759,20 @@ export function MeetingBookingModal({
 
               {/* Add Attendees List */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-800">Add Attendees &amp; Guests</span>
+                <span className="text-xs font-bold text-slate-800">{translateText('Add Attendees & Guests')}</span>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={newAttendee.name}
                     onChange={(e) => setNewAttendee({ ...newAttendee, name: e.target.value })}
-                    placeholder="Full name"
+                    placeholder={translateText('Full name')}
                     className="flex-1 p-2 rounded-xl border border-slate-200 text-xs"
                   />
                   <input
                     type="email"
                     value={newAttendee.email}
                     onChange={(e) => setNewAttendee({ ...newAttendee, email: e.target.value })}
-                    placeholder="Email address"
+                    placeholder={translateText('Email address')}
                     className="flex-1 p-2 rounded-xl border border-slate-200 text-xs"
                   />
                   <button
@@ -789,7 +790,7 @@ export function MeetingBookingModal({
                       key={i}
                       className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                     >
-                      <span>{att.name} ({att.email || 'No email'})</span>
+                      <span>{att.name} ({att.email || translateText('No email')})</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveAttendee(i)}
@@ -815,7 +816,7 @@ export function MeetingBookingModal({
               className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{translateText('Back')}</span>
             </button>
           ) : (
             <div></div>
@@ -828,7 +829,7 @@ export function MeetingBookingModal({
               disabled={submitting}
               className="px-4 py-2 rounded-xl text-slate-500 hover:text-slate-700 font-bold text-xs cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
 
             {currentStep < 6 ? (
@@ -837,7 +838,7 @@ export function MeetingBookingModal({
                 onClick={handleNext}
                 className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <span>Continue</span>
+                <span>{translateText('Continue')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             ) : (
@@ -852,16 +853,16 @@ export function MeetingBookingModal({
                 }`}
               >
                 {submitting ? (
-                  <span>Processing Reservation...</span>
+                  <span>{translateText('Processing Reservation...')}</span>
                 ) : requiresApproval ? (
                   <>
                     <ShieldAlert className="w-4 h-4" />
-                    <span>Submit for Boardroom Approval</span>
+                    <span>{translateText('Submit for Boardroom Approval')}</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Confirm &amp; Reserve Room</span>
+                    <span>{translateText('Confirm & Reserve Room')}</span>
                   </>
                 )}
               </button>

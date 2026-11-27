@@ -30,10 +30,11 @@ import {
   TelegramTemplateItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function MeetingTelegramSettings() {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [activeSubTab, setActiveSubTab] = useState<'gateway' | 'templates'>('gateway');
 
   // Gateway config
@@ -85,7 +86,7 @@ export function MeetingTelegramSettings() {
         }
       }
     } catch {
-      toast.error('Failed to load Telegram configuration and templates.');
+      toast.error(translateText('Failed to load Telegram configuration and templates.'));
     } finally {
       setLoading(false);
     }
@@ -139,16 +140,16 @@ export function MeetingTelegramSettings() {
           message: res.message,
         });
         setConfig((prev) => ({ ...prev, bot_username: res.bot_username }));
-        toast.success(res.message || 'Telegram Bot verified!');
+        toast.success(res.message || translateText('Telegram Bot verified!'));
       } else {
         setValidationResult({
           valid: false,
-          message: res?.message || 'Token rejected by Telegram.',
+          message: res?.message || translateText('Token rejected by Telegram.'),
         });
-        toast.error(res?.message || 'Invalid Bot Token.');
+        toast.error(res?.message || translateText('Invalid Bot Token.'));
       }
     } catch (e: any) {
-      toast.error(e.message || 'Validation request failed.');
+      toast.error(e.message || translateText('Validation request failed.'));
     } finally {
       setValidatingToken(false);
     }
@@ -170,13 +171,13 @@ export function MeetingTelegramSettings() {
 
       const res = await updateMeetingTelegramConfigApi(payload);
       if (res?.status === 'success') {
-        toast.success('Telegram Bot settings saved successfully!');
+        toast.success(translateText('Telegram Bot settings saved successfully!'));
         if (res.data) setConfig(res.data);
       } else {
-        toast.error('Failed to save configuration.');
+        toast.error(translateText('Failed to save configuration.'));
       }
     } catch {
-      toast.error('Error saving settings.');
+      toast.error(translateText('Error saving settings.'));
     } finally {
       setSavingConfig(false);
     }
@@ -184,7 +185,7 @@ export function MeetingTelegramSettings() {
 
   const handleTestAlert = async () => {
     if (!config.default_chat_id) {
-      toast.error('Please configure a Default Target Chat ID first.');
+      toast.error(translateText('Please configure a Default Target Chat ID first.'));
       return;
     }
     setTesting(true);
@@ -193,12 +194,12 @@ export function MeetingTelegramSettings() {
         chat_id: config.default_chat_id,
       });
       if (res?.status === 'success') {
-        toast.success(res.message || 'Test alert dispatched to Telegram!');
+        toast.success(res.message || translateText('Test alert dispatched to Telegram!'));
       } else {
-        toast.error(res?.message || 'Telegram test failed.');
+        toast.error(res?.message || translateText('Telegram test failed.'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to dispatch test notification.');
+      toast.error(err.message || translateText('Failed to dispatch test notification.'));
     } finally {
       setTesting(false);
     }
@@ -209,27 +210,27 @@ export function MeetingTelegramSettings() {
     try {
       const res = await updateMeetingTelegramTemplateApi(selectedType, templateContent);
       if (res?.status === 'success') {
-        toast.success(`Template "${selectedType}" updated successfully!`);
+        toast.success(`${translateText('Template')} "${selectedType}" ${translateText('updated successfully!')}`);
         // update local list
         setTemplates((prev) =>
           prev.map((t) => (t.type === selectedType ? { ...t, content: templateContent, is_customized: true } : t))
         );
       } else {
-        toast.error('Failed to save template.');
+        toast.error(translateText('Failed to save template.'));
       }
     } catch {
-      toast.error('Error saving template.');
+      toast.error(translateText('Error saving template.'));
     } finally {
       setSavingTemplate(false);
     }
   };
 
   const handleResetTemplate = async () => {
-    if (!confirm(`Reset "${selectedType}" template to system default?`)) return;
+    if (!confirm(`${translateText('Reset')} "${selectedType}" ${translateText('template to system default?')}`)) return;
     try {
       const res = await resetMeetingTelegramTemplateApi(selectedType);
       if (res?.status === 'success') {
-        toast.success('Template restored to factory default.');
+        toast.success(translateText('Template restored to factory default.'));
         if (res.data?.content) {
           setTemplateContent(res.data.content);
         }
@@ -238,7 +239,7 @@ export function MeetingTelegramSettings() {
         );
       }
     } catch {
-      toast.error('Failed to reset template.');
+      toast.error(translateText('Failed to reset template.'));
     }
   };
 
@@ -271,7 +272,7 @@ export function MeetingTelegramSettings() {
           }`}
         >
           <Send className="w-4 h-4" />
-          <span>Bot Gateway &amp; Credentials</span>
+          <span>{translateText('Bot Gateway & Credentials')}</span>
         </button>
 
         <button
@@ -284,7 +285,7 @@ export function MeetingTelegramSettings() {
           }`}
         >
           <FileCode className="w-4 h-4" />
-          <span>Notification Templates Engine</span>
+          <span>{translateText('Notification Templates Engine')}</span>
         </button>
       </div>
 
@@ -293,9 +294,9 @@ export function MeetingTelegramSettings() {
           {/* Active Switch */}
           <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
             <div className="space-y-0.5">
-              <p className="font-extrabold text-slate-900 text-sm">Activate Telegram Push Gateway</p>
+              <p className="font-extrabold text-slate-900 text-sm">{translateText('Activate Telegram Push Gateway')}</p>
               <p className="text-slate-500 text-xs">
-                Broadcast instant reservation confirmations, auto-release cancellations, and countdown alerts.
+                {translateText('Broadcast instant reservation confirmations, auto-release cancellations, and countdown alerts.')}
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -313,7 +314,7 @@ export function MeetingTelegramSettings() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-slate-700 flex items-center gap-1.5 font-bold">
-                <Key className="w-3.5 h-3.5 text-indigo-500" /> Telegram Bot API Token
+                <Key className="w-3.5 h-3.5 text-indigo-500" /> {translateText('Telegram Bot API Token')}
               </label>
               {config.bot_username && (
                 <a
@@ -342,7 +343,7 @@ export function MeetingTelegramSettings() {
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className={`w-3.5 h-3.5 ${validatingToken ? 'animate-spin' : 'text-emerald-600'}`} />
-                <span>{validatingToken ? 'Checking...' : 'Verify Token'}</span>
+                <span>{validatingToken ? translateText('Checking...') : translateText('Verify Token')}</span>
               </button>
             </div>
 
@@ -366,7 +367,7 @@ export function MeetingTelegramSettings() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-slate-700 mb-1 flex items-center gap-1.5 font-bold">
-                <MessageSquare className="w-3.5 h-3.5 text-indigo-500" /> Default Target Channel / Chat ID
+                <MessageSquare className="w-3.5 h-3.5 text-indigo-500" /> {translateText('Default Target Channel / Chat ID')}
               </label>
               <input
                 type="text"
@@ -375,12 +376,12 @@ export function MeetingTelegramSettings() {
                 placeholder="e.g. -1001234567890 or @company_meetings"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono text-xs"
               />
-              <p className="text-[10px] text-slate-400 mt-1">Broadcast destination for alerts and notifications.</p>
+              <p className="text-[10px] text-slate-400 mt-1">{translateText('Broadcast destination for alerts and notifications.')}</p>
             </div>
 
             <div>
               <label className="block text-slate-700 mb-1 flex items-center gap-1.5 font-bold">
-                <Bell className="w-3.5 h-3.5 text-indigo-500" /> Pre-Meeting Countdown Lead Time
+                <Bell className="w-3.5 h-3.5 text-indigo-500" /> {translateText('Pre-Meeting Countdown Lead Time')}
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -391,7 +392,7 @@ export function MeetingTelegramSettings() {
                   onChange={(e) => setConfig({ ...config, default_reminder_minutes: parseInt(e.target.value, 10) || 15 })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold"
                 />
-                <span className="text-slate-400 text-xs shrink-0">minutes prior</span>
+                <span className="text-slate-400 text-xs shrink-0">{translateText('minutes prior')}</span>
               </div>
             </div>
           </div>
@@ -405,7 +406,7 @@ export function MeetingTelegramSettings() {
               className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-bold transition-all flex items-center gap-2 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{testing ? 'Dispatching Ping...' : 'Send Test Alert'}</span>
+              <span>{testing ? translateText('Dispatching Ping...') : translateText('Send Test Alert')}</span>
             </button>
 
             <button
@@ -414,7 +415,7 @@ export function MeetingTelegramSettings() {
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>{savingConfig ? 'Saving...' : 'Save Configuration'}</span>
+              <span>{savingConfig ? translateText('Saving...') : translateText('Save Configuration')}</span>
             </button>
           </div>
         </form>
@@ -427,16 +428,16 @@ export function MeetingTelegramSettings() {
           <div className={`lg:col-span-7 ${cardStyles.base} p-5 space-y-4`}>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">Custom Notification Templates</h3>
-                <p className="text-[11px] text-slate-500">Edit Markdown templates for automated lifecycle events.</p>
+                <h3 className="text-sm font-extrabold text-slate-900">{translateText('Custom Notification Templates')}</h3>
+                <p className="text-[11px] text-slate-500">{translateText('Edit Markdown templates for automated lifecycle events.')}</p>
               </div>
               <button
                 type="button"
                 onClick={handleResetTemplate}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center gap-1 cursor-pointer"
-                title="Reset to Factory Corporate Default"
+                title={translateText('Reset to Factory Corporate Default')}
               >
-                <RotateCcw className="w-3 h-3" /> Reset
+                <RotateCcw className="w-3 h-3" /> {translateText('Reset')}
               </button>
             </div>
 
@@ -453,7 +454,7 @@ export function MeetingTelegramSettings() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  {t}
+                  {translateText(t)}
                 </button>
               ))}
             </div>
@@ -461,7 +462,7 @@ export function MeetingTelegramSettings() {
             {/* Available Placeholder Chips */}
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Click Token to Insert:
+                {translateText('Click Token to Insert:')}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {standardPlaceholders.map((p) => (
@@ -483,7 +484,7 @@ export function MeetingTelegramSettings() {
               value={templateContent}
               onChange={(e) => setTemplateContent(e.target.value)}
               className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              placeholder="Enter Telegram Markdown template..."
+              placeholder={translateText('Enter Telegram Markdown template...')}
             />
 
             <div className="flex justify-end">
@@ -494,7 +495,7 @@ export function MeetingTelegramSettings() {
                 className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{savingTemplate ? 'Saving...' : 'Save Template'}</span>
+                <span>{savingTemplate ? translateText('Saving...') : translateText('Save Template')}</span>
               </button>
             </div>
           </div>
@@ -504,7 +505,7 @@ export function MeetingTelegramSettings() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500">
                 <Eye className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Live Telegram Client Preview</span>
+                <span>{translateText('Live Telegram Client Preview')}</span>
               </div>
               {loadingPreview && <RefreshCw className="w-3 h-3 animate-spin text-slate-400" />}
             </div>
@@ -522,7 +523,7 @@ export function MeetingTelegramSettings() {
               </div>
 
               <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap font-sans shadow-2xs leading-relaxed">
-                {previewContent || 'Previewing message...'}
+                {previewContent || translateText('Previewing message...')}
               </div>
 
               <p className="text-[10px] text-right text-slate-400">

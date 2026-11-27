@@ -22,7 +22,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { getCustomerStatementApi } from '@/lib/api/tenants';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 interface CustomerCreditStatementModalProps {
@@ -36,9 +36,11 @@ export function CustomerCreditStatementModal({
   isOpen,
   onClose,
   customerId,
-  customerName = 'Valued Customer',
+  customerName,
 }: CustomerCreditStatementModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
+  const displayCustomerName = customerName || translateText('Valued Customer');
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statement, setStatement] = useState<any>(null);
@@ -59,7 +61,7 @@ export function CustomerCreditStatementModal({
         setStatement(res.data);
       }
     } catch {
-      toast.error('Failed to load customer credit statement.');
+      toast.error(translateText('Failed to load customer credit statement.'));
     } finally {
       setLoading(false);
     }
@@ -91,14 +93,14 @@ export function CustomerCreditStatementModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                  Store Credit Ledger Statement
+                  {translateText('Store Credit Ledger Statement')}
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
-                  Customer #{customerId}
+                  {translateText('Customer')} #{customerId}
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                {customerName} &bull; Detailed chronological debit &amp; credit ledger history.
+                {displayCustomerName} &bull; {translateText('Detailed chronological debit & credit ledger history.')}
               </p>
             </div>
           </div>
@@ -108,7 +110,7 @@ export function CustomerCreditStatementModal({
               type="button"
               onClick={() => window.print()}
               className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              title="Print Statement"
+              title={translateText('Print Statement')}
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -126,7 +128,7 @@ export function CustomerCreditStatementModal({
         <div className="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-slate-400" />
-            <span className="text-xs font-bold text-slate-700">Audit Period:</span>
+            <span className="text-xs font-bold text-slate-700">{translateText('Audit Period:')}</span>
             <input
               type="date"
               value={startDate}
@@ -149,20 +151,20 @@ export function CustomerCreditStatementModal({
             className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-600' : ''}`} />
-            <span>Refresh Ledger</span>
+            <span>{translateText('Refresh Ledger')}</span>
           </button>
         </div>
 
         {/* KPI Balance Summary Cards */}
         <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50/50 border-b border-slate-100 shrink-0">
           <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Beginning Balance</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{translateText('Beginning Balance')}</span>
             <span className="text-lg font-black text-slate-800 font-mono">${beginningBal.toFixed(2)}</span>
           </div>
 
           <div className="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200/80 shadow-2xs space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Total Credited</span>
+              <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">{translateText('Total Credited')}</span>
               <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
             </div>
             <span className="text-lg font-black text-emerald-700 font-mono">+${totalIn.toFixed(2)}</span>
@@ -170,14 +172,14 @@ export function CustomerCreditStatementModal({
 
           <div className="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200/80 shadow-2xs space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">Total Debited</span>
+              <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">{translateText('Total Debited')}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-rose-600" />
             </div>
             <span className="text-lg font-black text-rose-700 font-mono">-${totalOut.toFixed(2)}</span>
           </div>
 
           <div className="bg-purple-50/70 p-3.5 rounded-2xl border border-purple-200/80 shadow-2xs space-y-1">
-            <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">Current Balance</span>
+            <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">{translateText('Current Balance')}</span>
             <span className="text-lg font-black text-purple-900 font-mono">${endingBal.toFixed(2)}</span>
           </div>
         </div>
@@ -187,22 +189,22 @@ export function CustomerCreditStatementModal({
           {loading ? (
             <div className="py-20 text-center space-y-2">
               <RefreshCw className="w-6 h-6 animate-spin text-purple-600 mx-auto" />
-              <p className="text-xs text-slate-500 font-medium">Compiling customer debit/credit statement...</p>
+              <p className="text-xs text-slate-500 font-medium">{translateText('Compiling customer debit/credit statement...')}</p>
             </div>
           ) : transactions.length === 0 ? (
             <div className="py-20 text-center space-y-2">
               <FileText className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-xs text-slate-500 font-medium">No store credit transactions found for this period.</p>
+              <p className="text-xs text-slate-500 font-medium">{translateText('No store credit transactions found for this period.')}</p>
             </div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-6">Timestamp</th>
-                  <th className="py-3 px-4">Transaction Type</th>
-                  <th className="py-3 px-4">Reference / Receipt</th>
-                  <th className="py-3 px-4 text-right">Amount Change</th>
-                  <th className="py-3 px-6 text-right">Running Balance</th>
+                  <th className="py-3 px-6">{translateText('Timestamp')}</th>
+                  <th className="py-3 px-4">{translateText('Transaction Type')}</th>
+                  <th className="py-3 px-4">{translateText('Reference / Receipt')}</th>
+                  <th className="py-3 px-4 text-right">{translateText('Amount Change')}</th>
+                  <th className="py-3 px-6 text-right">{translateText('Running Balance')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -223,7 +225,7 @@ export function CustomerCreditStatementModal({
                               : 'bg-rose-100 text-rose-800'
                           }`}
                         >
-                          {tx.type || (isCredit ? 'Credit Deposit' : 'POS Checkout')}
+                          {tx.type || (isCredit ? translateText('Credit Deposit') : translateText('POS Checkout'))}
                         </span>
                       </td>
                       <td className="py-3 px-4 font-mono text-slate-800">
@@ -247,14 +249,14 @@ export function CustomerCreditStatementModal({
         {/* Footer */}
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
           <span className="text-xs text-slate-500 font-medium">
-            Official Store Credit Wallet Ledger &bull; CodeBridges Multi-Tenant CRM
+            {translateText('Official Store Credit Wallet Ledger • CodeBridges Multi-Tenant CRM')}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-brand text-white font-bold text-xs hover:bg-brand-hover-hover transition-colors cursor-pointer"
           >
-            Close
+            {translateText('Close')}
           </button>
         </div>
       </div>

@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import { X, AlertTriangle, ShieldCheck, Ban } from 'lucide-react';
 import { cancelMeetingApi, MeetingItem } from '@/lib/api/meetings';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 interface MeetingCancelModalProps {
@@ -34,6 +34,7 @@ export function MeetingCancelModal({
   onSuccess,
 }: MeetingCancelModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [selectedReason, setSelectedReason] = useState(PRESET_REASONS[0]);
   const [customNote, setCustomNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,14 +50,14 @@ export function MeetingCancelModal({
 
       const res = await cancelMeetingApi(meeting.id, fullReason);
       if (res?.status === 'success') {
-        toast.success('Meeting cancelled and equipment restocked.');
+        toast.success(translateText('Meeting cancelled and equipment restocked.'));
         onSuccess();
         onClose();
       } else {
-        throw new Error(res?.message || 'Cancellation failed.');
+        throw new Error(res?.message || translateText('Cancellation failed.'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to cancel meeting.');
+      toast.error(err.message || translateText('Failed to cancel meeting.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -72,7 +73,7 @@ export function MeetingCancelModal({
               <Ban className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900">Cancel Meeting</h3>
+              <h3 className="text-base font-black text-slate-900">{translateText('Cancel Meeting')}</h3>
               <p className="text-xs text-slate-500 truncate max-w-[240px]">
                 {meeting.title}
               </p>
@@ -91,16 +92,16 @@ export function MeetingCancelModal({
         <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/70 flex items-start gap-2.5 text-xs text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold">Logistics &amp; Inventory Guarantee</p>
+            <p className="font-bold">{translateText('Logistics & Inventory Guarantee')}</p>
             <p className="text-[11px] text-amber-800 mt-0.5">
-              Cancelling this session immediately releases the room and returns all reserved AV &amp; catering equipment back to available inventory. Attendees will be notified.
+              {translateText('Cancelling this session immediately releases the room and returns all reserved AV & catering equipment back to available inventory. Attendees will be notified.')}
             </p>
           </div>
         </div>
 
         {/* Reason Selector */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-700">Reason for Cancellation</label>
+          <label className="text-xs font-bold text-slate-700">{translateText('Reason for Cancellation')}</label>
           <div className="space-y-1.5">
             {PRESET_REASONS.map((reason) => (
               <label
@@ -118,7 +119,7 @@ export function MeetingCancelModal({
                   onChange={() => setSelectedReason(reason)}
                   className="accent-indigo-600 w-3.5 h-3.5"
                 />
-                <span>{reason}</span>
+                <span>{translateText(reason)}</span>
               </label>
             ))}
           </div>
@@ -126,11 +127,11 @@ export function MeetingCancelModal({
 
         {/* Optional Custom Note */}
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">Additional Remarks (Optional)</label>
+          <label className="text-xs font-bold text-slate-700">{translateText('Additional Remarks (Optional)')}</label>
           <textarea
             value={customNote}
             onChange={(e) => setCustomNote(e.target.value)}
-            placeholder="Add context for invitees and administrators..."
+            placeholder={translateText('Add context for invitees and administrators...')}
             rows={2}
             className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition-all resize-none"
           />
@@ -144,7 +145,7 @@ export function MeetingCancelModal({
             disabled={isSubmitting}
             className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            Keep Meeting
+            {translateText('Keep Meeting')}
           </button>
           <button
             type="button"
@@ -152,7 +153,7 @@ export function MeetingCancelModal({
             disabled={isSubmitting}
             className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            {isSubmitting ? 'Cancelling...' : 'Confirm Cancellation'}
+            {isSubmitting ? translateText('Cancelling...') : translateText('Confirm Cancellation')}
           </button>
         </div>
       </div>

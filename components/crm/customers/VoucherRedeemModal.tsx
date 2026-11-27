@@ -21,7 +21,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { redeemDigitalVoucherApi } from '@/lib/api/tenants';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 interface VoucherRedeemModalProps {
   isOpen: boolean;
@@ -41,6 +41,7 @@ export function VoucherRedeemModal({
   onRedeemSuccess,
 }: VoucherRedeemModalProps) {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [voucherCode, setVoucherCode] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | string>(customerId || '');
@@ -66,12 +67,12 @@ export function VoucherRedeemModal({
     e.preventDefault();
     const cleanCode = voucherCode.trim().toUpperCase();
     if (!cleanCode) {
-      toast.error('Please enter a voucher code.');
+      toast.error(translateText('Please enter a voucher code.'));
       return;
     }
 
     if (!selectedCustomerId) {
-      toast.error('Please select a customer account to credit.');
+      toast.error(translateText('Please select a customer account to credit.'));
       return;
     }
 
@@ -84,11 +85,11 @@ export function VoucherRedeemModal({
 
       if (res?.data || res?.status === 'success') {
         setRedeemResult(res.data);
-        toast.success(res.message || `Voucher ${cleanCode} redeemed and credited to wallet!`);
+        toast.success(res.message || `${translateText('Voucher')} ${cleanCode} ${translateText('redeemed and credited to wallet!')}`);
         if (onRedeemSuccess) onRedeemSuccess(res.data);
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to redeem digital voucher.');
+      toast.error(err?.message || translateText('Failed to redeem digital voucher.'));
     } finally {
       setRedeeming(false);
     }
@@ -105,10 +106,10 @@ export function VoucherRedeemModal({
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900 leading-tight">
-                Redeem Gift Voucher
+                {translateText('Redeem Gift Voucher')}
               </h3>
               <p className="text-[11px] text-slate-500 font-medium">
-                Validate promotional code &amp; credit to store wallet
+                {translateText('Validate promotional code & credit to store wallet')}
               </p>
             </div>
           </div>
@@ -130,12 +131,12 @@ export function VoucherRedeemModal({
                 <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="text-base font-black text-emerald-950">Voucher Successfully Redeemed!</h4>
+                <h4 className="text-base font-black text-emerald-950">{translateText('Voucher Successfully Redeemed!')}</h4>
                 <p className="text-xs text-emerald-800">
-                  Voucher code <strong className="font-mono">{redeemResult.voucher_code || voucherCode}</strong> credited to wallet balance.
+                  {translateText('Voucher code')} <strong className="font-mono">{redeemResult.voucher_code || voucherCode}</strong> {translateText('credited to wallet balance.')}
                 </p>
                 <div className="py-2 px-3 bg-white/80 rounded-xl border border-emerald-200 inline-block text-emerald-900 font-mono font-black text-sm">
-                  +${parseFloat(redeemResult.value || redeemResult.amount || '0').toFixed(2)} Credited
+                  +${parseFloat(redeemResult.value || redeemResult.amount || '0').toFixed(2)} {translateText('Credited')}
                 </div>
               </div>
 
@@ -145,7 +146,7 @@ export function VoucherRedeemModal({
                   onClick={onClose}
                   className="w-full py-2.5 rounded-xl bg-brand text-white font-bold text-xs hover:bg-brand-hover-hover transition-colors cursor-pointer shadow-sm"
                 >
-                  Done
+                  {translateText('Done')}
                 </button>
               </div>
             </div>
@@ -156,7 +157,7 @@ export function VoucherRedeemModal({
               {!customerId && customers.length > 0 && (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Select Customer Account
+                    {translateText('Select Customer Account')}
                   </label>
                   <select
                     value={selectedCustomerId}
@@ -174,15 +175,15 @@ export function VoucherRedeemModal({
 
               {customerId && (
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-medium">Beneficiary Account:</span>
-                  <strong className="text-slate-900">{customerName || `Customer #${customerId}`}</strong>
+                  <span className="text-slate-500 font-medium">{translateText('Beneficiary Account:')}</span>
+                  <strong className="text-slate-900">{customerName || `${translateText('Customer')} #${customerId}`}</strong>
                 </div>
               )}
 
               {/* Voucher Code Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  Promotional Voucher / Gift Code
+                  {translateText('Promotional Voucher / Gift Code')}
                 </label>
                 <div className="relative">
                   <Ticket className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -190,13 +191,13 @@ export function VoucherRedeemModal({
                     type="text"
                     value={voucherCode}
                     onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. GIFT-2026-XP90 or VIP50"
+                    placeholder={translateText('e.g. GIFT-2026-XP90 or VIP50')}
                     className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-black text-slate-900 font-mono tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 uppercase"
                     required
                   />
                 </div>
                 <p className="text-[10px] text-slate-400 font-medium">
-                  Enter the 8-16 alphanumeric characters printed on customer card or SMS code.
+                  {translateText('Enter the 8-16 alphanumeric characters printed on customer card or SMS code.')}
                 </p>
               </div>
 
@@ -207,7 +208,7 @@ export function VoucherRedeemModal({
                   onClick={onClose}
                   className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -219,7 +220,7 @@ export function VoucherRedeemModal({
                   ) : (
                     <Gift className="w-4 h-4" />
                   )}
-                  <span>Redeem Voucher</span>
+                  <span>{translateText('Redeem Voucher')}</span>
                 </button>
               </div>
             </form>

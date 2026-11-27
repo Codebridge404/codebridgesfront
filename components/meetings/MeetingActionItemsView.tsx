@@ -23,10 +23,11 @@ import {
   MeetingItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function MeetingActionItemsView() {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +50,7 @@ export function MeetingActionItemsView() {
         setMeetings(Array.isArray(d) ? d : []);
       }
     } catch {
-      toast.error('Failed to load action items and RSVP inbox.');
+      toast.error(translateText('Failed to load action items and RSVP inbox.'));
     } finally {
       setLoading(false);
     }
@@ -68,10 +69,10 @@ export function MeetingActionItemsView() {
         setActionItems((prev) =>
           prev.map((i) => (i.id === item.id ? { ...i, status: newStatus } : i))
         );
-        toast.success(`Task marked as ${newStatus}.`);
+        toast.success(`${translateText('Task marked as')} ${translateText(newStatus)}.`);
       }
     } catch {
-      toast.error('Failed to update task status.');
+      toast.error(translateText('Failed to update task status.'));
     } finally {
       setUpdatingId(null);
     }
@@ -80,10 +81,10 @@ export function MeetingActionItemsView() {
   const handleRsvp = async (meetingId: number, status: 'accepted' | 'declined') => {
     try {
       await rsvpMeetingApi(meetingId, status);
-      toast.success(`RSVP updated: ${status}.`);
+      toast.success(`${translateText('RSVP updated:')} ${translateText(status)}.`);
       loadData();
     } catch {
-      toast.error('Failed to update RSVP.');
+      toast.error(translateText('Failed to update RSVP.'));
     }
   };
 
@@ -103,15 +104,15 @@ export function MeetingActionItemsView() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Accountability Matrix
+              {translateText('Accountability Matrix')}
             </span>
-            <span className="text-xs text-slate-400 font-semibold">• Task &amp; RSVP Deliverables</span>
+            <span className="text-xs text-slate-400 font-semibold">• {translateText('Task & RSVP Deliverables')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Action Items &amp; RSVP Inbox
+            {translateText('Action Items & RSVP Inbox')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Track meeting follow-up tasks, toggle completion states, and respond to session invitations.
+            {translateText('Track meeting follow-up tasks, toggle completion states, and respond to session invitations.')}
           </p>
         </div>
 
@@ -119,7 +120,7 @@ export function MeetingActionItemsView() {
           type="button"
           onClick={loadData}
           className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition-colors shadow-2xs cursor-pointer"
-          title="Refresh"
+          title={translateText('Refresh')}
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -132,9 +133,9 @@ export function MeetingActionItemsView() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <ListTodo className="w-4 h-4 text-indigo-600" />
-              <h2 className="text-base font-extrabold text-slate-900">Assigned Action Items</h2>
+              <h2 className="text-base font-extrabold text-slate-900">{translateText('Assigned Action Items')}</h2>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-                {pendingCount} Pending
+                {pendingCount} {translateText('Pending')}
               </span>
             </div>
 
@@ -148,7 +149,7 @@ export function MeetingActionItemsView() {
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                All ({actionItems.length})
+                {translateText('All')} ({actionItems.length})
               </button>
               <button
                 type="button"
@@ -159,7 +160,7 @@ export function MeetingActionItemsView() {
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                Pending ({pendingCount})
+                {translateText('Pending')} ({pendingCount})
               </button>
               <button
                 type="button"
@@ -170,21 +171,21 @@ export function MeetingActionItemsView() {
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                Completed ({completedCount})
+                {translateText('Completed')} ({completedCount})
               </button>
             </div>
           </div>
 
           {loading ? (
             <div className="py-16 text-center text-xs text-slate-400 font-semibold">
-              Loading action items...
+              {translateText('Loading action items...')}
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="py-16 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-              <p className="text-xs font-bold text-slate-700">All tasks completed!</p>
+              <p className="text-xs font-bold text-slate-700">{translateText('All tasks completed!')}</p>
               <p className="text-[11px] text-slate-400">
-                No outstanding action items assigned to you.
+                {translateText('No outstanding action items assigned to you.')}
               </p>
             </div>
           ) : (
@@ -231,7 +232,7 @@ export function MeetingActionItemsView() {
                         {item.meeting_title && (
                           <span className="flex items-center gap-1 font-semibold text-slate-600">
                             <Calendar className="w-3 h-3 text-indigo-500" />
-                            From: {item.meeting_title}
+                            {translateText('From:')} {item.meeting_title}
                           </span>
                         )}
                         {item.due_date && (
@@ -241,8 +242,8 @@ export function MeetingActionItemsView() {
                             }`}
                           >
                             <Clock className="w-3 h-3" />
-                            Due: {new Date(item.due_date).toLocaleDateString()}
-                            {isOverdue && ' (Overdue)'}
+                            {translateText('Due:')} {new Date(item.due_date).toLocaleDateString()}
+                            {isOverdue && ` (${translateText('Overdue')})`}
                           </span>
                         )}
                       </div>
@@ -257,7 +258,7 @@ export function MeetingActionItemsView() {
                           : 'bg-slate-100 text-slate-700'
                       }`}
                     >
-                      {item.status}
+                      {translateText(item.status)}
                     </span>
                   </div>
                 );
@@ -271,9 +272,9 @@ export function MeetingActionItemsView() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-indigo-600" />
-              RSVP Invitations
+              {translateText('RSVP Invitations')}
             </h2>
-            <span className="text-[11px] text-slate-400 font-semibold">1-Click Responses</span>
+            <span className="text-[11px] text-slate-400 font-semibold">{translateText('1-Click Responses')}</span>
           </div>
 
           <div className="space-y-3 max-h-[500px] overflow-y-auto pr-1">
@@ -299,14 +300,14 @@ export function MeetingActionItemsView() {
                     onClick={() => handleRsvp(m.id, 'declined')}
                     className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-bold text-[10px] transition-colors cursor-pointer"
                   >
-                    Decline
+                    {translateText('Decline')}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleRsvp(m.id, 'accepted')}
                     className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-2xs transition-colors cursor-pointer"
                   >
-                    Accept
+                    {translateText('Accept')}
                   </button>
                 </div>
               </div>

@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Clock, CheckCircle2, AlertTriangle, UserX, MapPin, Loader2 } from 'lucide-react';
 import { getEmployeesApi, getShiftReportApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export function AttendanceRateCard() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [attendance, setAttendance] = useState({
     onTime: 0,
@@ -59,10 +61,10 @@ export function AttendanceRateCard() {
   }, []);
 
   const stats = [
-    { label: 'Clocked-In Staff', count: attendance.onTime, color: 'bg-emerald-500', text: 'text-emerald-700' },
-    { label: 'Late Arrival', count: attendance.late, color: 'bg-amber-500', text: 'text-amber-700' },
-    { label: 'Approved Leave', count: attendance.leave, color: 'bg-blue-500', text: 'text-blue-700' },
-    { label: 'Offline / Rest Day', count: attendance.absent, color: 'bg-slate-400', text: 'text-slate-700' },
+    { label: translateText('Clocked-In Staff'), count: attendance.onTime, color: 'bg-emerald-500', text: 'text-emerald-700' },
+    { label: translateText('Late Arrival'), count: attendance.late, color: 'bg-amber-500', text: 'text-amber-700' },
+    { label: translateText('Approved Leave'), count: attendance.leave, color: 'bg-blue-500', text: 'text-blue-700' },
+    { label: translateText('Offline / Rest Day'), count: attendance.absent, color: 'bg-slate-400', text: 'text-slate-700' },
   ];
 
   const total = Math.max(1, attendance.total);
@@ -73,18 +75,18 @@ export function AttendanceRateCard() {
     <div className="bg-white p-5 rounded-2xl space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 className="font-extrabold text-sm">Attendance &amp; Clock-In</h3>
-          <p className="text-xs text-text-secondary font-medium">Real-time biometric &amp; POS PIN timesheets</p>
+          <h3 className="font-extrabold text-sm">{translateText('Attendance & Clock-In')}</h3>
+          <p className="text-xs text-text-secondary font-medium">{translateText('Real-time biometric & POS PIN timesheets')}</p>
         </div>
         <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
-          {attendance.onTime > 0 ? 'Active Shift Underway' : 'Standby / Ready'}
+          {attendance.onTime > 0 ? translateText('Active Shift Underway') : translateText('Standby / Ready')}
         </span>
       </div>
 
       {loading ? (
         <div className="py-8 text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-1.5">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
-          <span>Synchronizing clock-in records...</span>
+          <span>{translateText('Synchronizing clock-in records...')}</span>
         </div>
       ) : (
         <>
@@ -94,12 +96,12 @@ export function AttendanceRateCard() {
               <div
                 style={{ width: `${onTimePct}%` }}
                 className="bg-emerald-500 h-full transition-all"
-                title={`Clocked In: ${attendance.onTime}`}
+                title={`${translateText('Clocked In:')} ${attendance.onTime}`}
               />
               <div
                 style={{ width: `${absentPct}%` }}
                 className="bg-slate-300 h-full transition-all"
-                title={`Offline / Rest: ${attendance.absent}`}
+                title={`${translateText('Offline / Rest:')} ${attendance.absent}`}
               />
             </div>
           </div>
