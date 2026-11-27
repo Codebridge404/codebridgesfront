@@ -7,11 +7,12 @@ import { WarehouseModal } from './WarehouseModal';
 import { ReceiveStockShipmentModal, ReceiveFormState } from '../modals/ReceiveStockShipmentModal';
 import { RecordStockAdjustmentModal, AdjustFormState } from '../modals/RecordStockAdjustmentModal';
 import { getProductsApi, receiveStockApi, adjustStockApi, deleteOutletApi } from '@/lib/api';
-import { useToast, useConfirm } from '@/components/common';
+import { useToast, useConfirm, useTranslation } from '@/components/common';
 
 export function StockWarehousesView() {
   const toast = useToast();
   const confirm = useConfirm();
+  const { translateText } = useTranslation();
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Warehouse Hub Modals
@@ -147,9 +148,9 @@ export function StockWarehousesView() {
             <Warehouse className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">Stock &amp; Multi-Warehouse Hubs</h1>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Stock & Multi-Warehouse Hubs')}</h1>
             <p className="text-xs text-slate-500 font-medium">
-              Real-time multi-location stock allocations, cold storage balances, and replenishment reorder alerts
+              {translateText('Real-time multi-location stock allocations, cold storage balances, and replenishment reorder alerts')}
             </p>
           </div>
         </div>
@@ -162,7 +163,7 @@ export function StockWarehousesView() {
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Sliders className="w-3.5 h-3.5 text-slate-500" />
-            <span>Adjust Stock</span>
+            <span>{translateText('Adjust Stock')}</span>
           </button>
 
           <button
@@ -171,7 +172,7 @@ export function StockWarehousesView() {
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
-            <span>Receive Stock</span>
+            <span>{translateText('Receive Stock')}</span>
           </button>
 
           <button
@@ -180,14 +181,14 @@ export function StockWarehousesView() {
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Warehouse Hub</span>
+            <span>{translateText('Add Warehouse Hub')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleRefresh}
             className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Refresh Warehouse Balances"
+            title={translateText('Refresh Warehouse Balances')}
           >
             <RefreshCw className="w-4 h-4" />
           </button>

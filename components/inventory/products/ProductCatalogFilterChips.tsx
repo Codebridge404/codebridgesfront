@@ -3,6 +3,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { StockStatusFilter } from './types';
+import { useTranslation } from '@/components/common';
 
 interface ProductCatalogFilterChipsProps {
   search: string;
@@ -25,17 +26,22 @@ export function ProductCatalogFilterChips({
   totalFiltered,
   totalProducts,
 }: ProductCatalogFilterChipsProps) {
+  const { translateText } = useTranslation();
   const hasFilters = search.trim() !== '' || selectedCategory !== 'all' || stockStatus !== 'all';
 
   if (!hasFilters) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
-      <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Active Filters:</span>
+      <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+        {translateText('Active Filters:')}
+      </span>
 
       {search.trim() && (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-subtle text-brand border border-brand/20 text-[11px] font-bold">
-          <span>Search: &quot;{search}&quot;</span>
+          <span>
+            {translateText('Search:')} &quot;{search}&quot;
+          </span>
           <button
             type="button"
             onClick={onClearSearch}
@@ -48,7 +54,9 @@ export function ProductCatalogFilterChips({
 
       {selectedCategory !== 'all' && (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-subtle text-brand border border-brand/20 text-[11px] font-bold">
-          <span>Category: {selectedCategory}</span>
+          <span>
+            {translateText('Category:')} {selectedCategory}
+          </span>
           <button
             type="button"
             onClick={onClearCategory}
@@ -62,12 +70,12 @@ export function ProductCatalogFilterChips({
       {stockStatus !== 'all' && (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-subtle text-brand border border-brand/20 text-[11px] font-bold">
           <span>
-            Status:{' '}
+            {translateText('Status:')}{' '}
             {stockStatus === 'in_stock'
-              ? 'In Stock'
+              ? translateText('In Stock')
               : stockStatus === 'low_stock'
-              ? 'Low Stock'
-              : 'Out of Stock'}
+              ? translateText('Low Stock')
+              : translateText('Out of Stock')}
           </span>
           <button
             type="button"
@@ -80,7 +88,8 @@ export function ProductCatalogFilterChips({
       )}
 
       <span className="text-[11px] font-bold text-slate-500 ml-auto">
-        Showing <strong className="text-slate-900">{totalFiltered}</strong> of {totalProducts} items
+        {translateText('Showing')} <strong className="text-slate-900">{totalFiltered}</strong>{' '}
+        {translateText('of')} {totalProducts} {translateText('items')}
       </span>
     </div>
   );

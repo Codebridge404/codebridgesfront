@@ -3,6 +3,7 @@
 import React from 'react';
 import { Search, X, Tag, Filter, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { CategoryOption, ProductStats, StockStatusFilter } from './types';
+import { useTranslation } from '@/components/common';
 
 interface ProductCatalogToolbarProps {
   search: string;
@@ -41,6 +42,7 @@ export function ProductCatalogToolbar({
   hasActiveFilters,
   onResetFilters,
 }: ProductCatalogToolbarProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-transparent p-2 sm:p-2.5 rounded-xl border border-slate-300/80">
       {/* Left: Search Input & Category / Status Filters */}
@@ -52,7 +54,7 @@ export function ProductCatalogToolbar({
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by name, SKU, barcode, or category..."
+            placeholder={translateText('Search by name, SKU, barcode, or category...')}
             className="w-full pl-9 pr-8 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand shadow-2xs backdrop-blur-sm"
           />
           {search && (
@@ -75,7 +77,9 @@ export function ProductCatalogToolbar({
               onChange={(e) => onSelectCategory(e.target.value)}
               className="pl-8 pr-7 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand cursor-pointer shadow-2xs appearance-none backdrop-blur-sm"
             >
-              <option value="all" className="bg-white text-slate-800">All Categories ({totalProductsCount})</option>
+              <option value="all" className="bg-white text-slate-800">
+                {translateText('All Categories')} ({totalProductsCount})
+              </option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.name} className="bg-white text-slate-800">
                   {cat.name} ({cat.count})
@@ -94,10 +98,18 @@ export function ProductCatalogToolbar({
               onChange={(e) => onSelectStockStatus(e.target.value as StockStatusFilter)}
               className="pl-8 pr-7 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand cursor-pointer shadow-2xs appearance-none backdrop-blur-sm"
             >
-              <option value="all" className="bg-white text-slate-800">All Stock Statuses</option>
-              <option value="in_stock" className="bg-white text-slate-800">In Stock ({stats.inStock})</option>
-              <option value="low_stock" className="bg-white text-slate-800">Low Stock Warning ({stats.lowStock})</option>
-              <option value="out_of_stock" className="bg-white text-slate-800">Out of Stock ({stats.outOfStock})</option>
+              <option value="all" className="bg-white text-slate-800">
+                {translateText('All Stock Statuses')}
+              </option>
+              <option value="in_stock" className="bg-white text-slate-800">
+                {translateText('In Stock')} ({stats.inStock})
+              </option>
+              <option value="low_stock" className="bg-white text-slate-800">
+                {translateText('Low Stock Warning')} ({stats.lowStock})
+              </option>
+              <option value="out_of_stock" className="bg-white text-slate-800">
+                {translateText('Out of Stock')} ({stats.outOfStock})
+              </option>
             </select>
           </div>
         </div>
@@ -107,25 +119,53 @@ export function ProductCatalogToolbar({
       <div className="flex items-center gap-2 shrink-0">
         <div className="flex items-center gap-1.5">
           <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-xs font-bold text-slate-600 hidden sm:inline">Sort:</span>
+          <span className="text-xs font-bold text-slate-600 hidden sm:inline">
+            {translateText('Sort:')}
+          </span>
           <select
             value={currentSortPreset}
             onChange={(e) => onSortPresetChange(e.target.value)}
             className="py-2 px-3 rounded-xl bg-transparent border border-slate-300/80 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand cursor-pointer shadow-2xs backdrop-blur-sm"
           >
-            <option value="name_asc" className="bg-white text-slate-800">Name: A → Z</option>
-            <option value="name_desc" className="bg-white text-slate-800">Name: Z → A</option>
-            <option value="sku_asc" className="bg-white text-slate-800">SKU: A → Z</option>
-            <option value="stock_asc" className="bg-white text-slate-800">Stock: Lowest First (Needs Reorder)</option>
-            <option value="stock_desc" className="bg-white text-slate-800">Stock: Highest First</option>
-            <option value="selling_price_desc" className="bg-white text-slate-800">Selling Price: High to Low</option>
-            <option value="selling_price_asc" className="bg-white text-slate-800">Selling Price: Low to High</option>
-            <option value="cost_price_desc" className="bg-white text-slate-800">Cost Price: High to Low</option>
-            <option value="cost_price_asc" className="bg-white text-slate-800">Cost Price: Low to High</option>
-            <option value="margin_desc" className="bg-white text-slate-800">Margin: Highest First</option>
-            <option value="margin_asc" className="bg-white text-slate-800">Margin: Lowest First</option>
-            <option value="stock_value_desc" className="bg-white text-slate-800">Valuation: Highest First</option>
-            <option value="stock_value_asc" className="bg-white text-slate-800">Valuation: Lowest First</option>
+            <option value="name_asc" className="bg-white text-slate-800">
+              {translateText('Name: A → Z')}
+            </option>
+            <option value="name_desc" className="bg-white text-slate-800">
+              {translateText('Name: Z → A')}
+            </option>
+            <option value="sku_asc" className="bg-white text-slate-800">
+              {translateText('SKU: A → Z')}
+            </option>
+            <option value="stock_asc" className="bg-white text-slate-800">
+              {translateText('Stock: Lowest First (Needs Reorder)')}
+            </option>
+            <option value="stock_desc" className="bg-white text-slate-800">
+              {translateText('Stock: Highest First')}
+            </option>
+            <option value="selling_price_desc" className="bg-white text-slate-800">
+              {translateText('Selling Price: High to Low')}
+            </option>
+            <option value="selling_price_asc" className="bg-white text-slate-800">
+              {translateText('Selling Price: Low to High')}
+            </option>
+            <option value="cost_price_desc" className="bg-white text-slate-800">
+              {translateText('Cost Price: High to Low')}
+            </option>
+            <option value="cost_price_asc" className="bg-white text-slate-800">
+              {translateText('Cost Price: Low to High')}
+            </option>
+            <option value="margin_desc" className="bg-white text-slate-800">
+              {translateText('Margin: Highest First')}
+            </option>
+            <option value="margin_asc" className="bg-white text-slate-800">
+              {translateText('Margin: Lowest First')}
+            </option>
+            <option value="stock_value_desc" className="bg-white text-slate-800">
+              {translateText('Valuation: Highest First')}
+            </option>
+            <option value="stock_value_asc" className="bg-white text-slate-800">
+              {translateText('Valuation: Lowest First')}
+            </option>
           </select>
         </div>
 
@@ -134,10 +174,10 @@ export function ProductCatalogToolbar({
             type="button"
             onClick={onResetFilters}
             className="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer border border-rose-200/80 shadow-2xs"
-            title="Reset all filters"
+            title={translateText('Reset all filters')}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reset</span>
+            <span className="hidden sm:inline">{translateText('Reset')}</span>
           </button>
         )}
       </div>

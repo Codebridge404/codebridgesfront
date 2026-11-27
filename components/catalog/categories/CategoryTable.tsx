@@ -3,6 +3,7 @@
 import React from 'react';
 import { Tag, Layers, Edit3, Trash2, Loader2 } from 'lucide-react';
 import { CategoryItem } from './types';
+import { useTranslation } from '@/components/common';
 
 interface CategoryTableProps {
   categories: CategoryItem[];
@@ -17,11 +18,14 @@ export function CategoryTable({
   onEdit,
   onDelete,
 }: CategoryTableProps) {
+  const { translateText } = useTranslation();
   if (loading) {
     return (
       <div className="py-14 text-center text-slate-400 font-medium">
         <Loader2 className="w-7 h-7 animate-spin mx-auto text-brand mb-2.5" />
-        <span className="font-semibold text-slate-600">Loading catalog categories...</span>
+        <span className="font-semibold text-slate-600">
+          {translateText('Loading catalog categories...')}
+        </span>
       </div>
     );
   }
@@ -30,9 +34,11 @@ export function CategoryTable({
     return (
       <div className="py-14 text-center space-y-2">
         <Tag className="w-9 h-9 mx-auto text-slate-300 mb-1" />
-        <p className="font-extrabold text-slate-700 text-sm">No Categories Found</p>
+        <p className="font-extrabold text-slate-700 text-sm">
+          {translateText('No Categories Found')}
+        </p>
         <p className="text-xs text-slate-400 max-w-sm mx-auto">
-          No categories found matching your criteria. Click "Add Main Category" to create one.
+          {translateText('No categories found matching your criteria. Click "Add Main Category" to create one.')}
         </p>
       </div>
     );
@@ -42,11 +48,21 @@ export function CategoryTable({
     <table className="w-full border-separate border-spacing-0 text-xs">
       <thead className="sticky top-0 z-20 bg-canvas border-b border-slate-300/80 select-none text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
         <tr>
-          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">Category Name</th>
-          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">URL Slug</th>
-          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">Type / Hierarchy</th>
-          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-right border-b border-slate-300/80">Products Assigned</th>
-          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-center border-b border-slate-300/80 w-[120px]">Actions</th>
+          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">
+            {translateText('Category Name')}
+          </th>
+          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">
+            {translateText('URL Slug')}
+          </th>
+          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-left border-b border-slate-300/80">
+            {translateText('Type / Hierarchy')}
+          </th>
+          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-right border-b border-slate-300/80">
+            {translateText('Products Assigned')}
+          </th>
+          <th className="sticky top-0 z-20 bg-canvas py-3 px-4 text-center border-b border-slate-300/80 w-[120px]">
+            {translateText('Actions')}
+          </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-slate-200/80 bg-transparent">
@@ -80,11 +96,11 @@ export function CategoryTable({
               <td className="py-3 px-4 border-b border-slate-200/60">
                 {isSub ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    Sub-Category of {cat.parent_name || 'Parent'}
+                    {translateText('Sub-Category of')} {cat.parent_name || translateText('Parent')}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-subtle text-brand border border-brand/20">
-                    Main Category
+                    {translateText('Main Category')}
                   </span>
                 )}
               </td>
@@ -100,14 +116,14 @@ export function CategoryTable({
                   <button
                     onClick={() => onEdit(cat)}
                     className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-                    title="Edit Category"
+                    title={translateText('Edit Category')}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => onDelete(cat.id, cat.name)}
                     className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Delete Category"
+                    title={translateText('Delete Category')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

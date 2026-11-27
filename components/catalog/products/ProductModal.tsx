@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ProductModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export function ProductModal({
   onSave,
   saving,
 }: ProductModalProps) {
+  const { translateText } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -43,7 +45,7 @@ export function ProductModal({
       >
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
           <h3 className="font-bold text-sm text-slate-900">
-            {editingProduct ? 'Edit Product' : 'Create New Product'}
+            {editingProduct ? translateText('Edit Product') : translateText('Create New Product')}
           </h3>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="w-4 h-4" />
@@ -52,11 +54,13 @@ export function ProductModal({
 
         <form onSubmit={onSave} className="p-6 space-y-4 text-xs font-medium">
           <div>
-            <label className="block text-slate-600 mb-1 font-semibold">Product Name *</label>
+            <label className="block text-slate-600 mb-1 font-semibold">
+              {translateText('Product Name *')}
+            </label>
             <input
               type="text"
               required
-              placeholder="e.g. Iced Americano"
+              placeholder={translateText('e.g. Iced Americano')}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -65,7 +69,9 @@ export function ProductModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-600 mb-1 font-semibold">SKU Code *</label>
+              <label className="block text-slate-600 mb-1 font-semibold">
+                {translateText('SKU Code *')}
+              </label>
               <input
                 type="text"
                 required
@@ -76,13 +82,15 @@ export function ProductModal({
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-semibold">Category</label>
+              <label className="block text-slate-600 mb-1 font-semibold">
+                {translateText('Category')}
+              </label>
               <select
                 value={formData.category_id}
                 onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand cursor-pointer"
               >
-                <option value="">Select Category</option>
+                <option value="">{translateText('Select Category')}</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
@@ -94,7 +102,9 @@ export function ProductModal({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-slate-600 mb-1 font-semibold">Selling Price ($) *</label>
+              <label className="block text-slate-600 mb-1 font-semibold">
+                {translateText('Selling Price ($) *')}
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -106,7 +116,9 @@ export function ProductModal({
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-semibold">Cost Price ($)</label>
+              <label className="block text-slate-600 mb-1 font-semibold">
+                {translateText('Cost Price ($)')}
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -117,7 +129,9 @@ export function ProductModal({
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-semibold">Initial Stock</label>
+              <label className="block text-slate-600 mb-1 font-semibold">
+                {translateText('Initial Stock')}
+              </label>
               <input
                 type="number"
                 disabled={Boolean(editingProduct)}
@@ -130,10 +144,12 @@ export function ProductModal({
           </div>
 
           <div>
-            <label className="block text-slate-600 mb-1 font-semibold">Description</label>
+            <label className="block text-slate-600 mb-1 font-semibold">
+              {translateText('Description')}
+            </label>
             <textarea
               rows={3}
-              placeholder="Optional product description..."
+              placeholder={translateText('Optional product description...')}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -146,14 +162,18 @@ export function ProductModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold shadow-md shadow-brand/20 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              {saving ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
+              {saving
+                ? translateText('Saving...')
+                : editingProduct
+                ? translateText('Update Product')
+                : translateText('Create Product')}
             </button>
           </div>
         </form>

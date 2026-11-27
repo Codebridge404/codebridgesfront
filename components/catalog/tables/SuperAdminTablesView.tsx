@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { LayoutGrid, RefreshCw } from 'lucide-react';
 import { getTablesApi, updateTableStatusApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { RestaurantTableItem } from './types';
 
 export function SuperAdminTablesView() {
+  const { translateText } = useTranslation();
   const [tables, setTables] = useState<RestaurantTableItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,10 +43,10 @@ export function SuperAdminTablesView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <LayoutGrid className="w-7 h-7 text-emerald-600" />
-            Restaurant Floor Plan &amp; Table Layout
+            {translateText('Restaurant Floor Plan & Table Layout')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time table availability, occupancy statuses, and dining room seating manager
+            {translateText('Real-time table availability, occupancy statuses, and dining room seating manager')}
           </p>
         </div>
 
@@ -53,7 +55,7 @@ export function SuperAdminTablesView() {
           disabled={loading}
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh Floor Map
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> {translateText('Refresh Floor Map')}
         </button>
       </div>
 
@@ -61,7 +63,7 @@ export function SuperAdminTablesView() {
       {loading ? (
         <div className="py-24 text-center text-slate-400 text-xs font-semibold bg-white rounded-2xl border border-slate-200">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-emerald-500" />
-          Loading restaurant floor map...
+          {translateText('Loading restaurant floor map...')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -96,8 +98,8 @@ export function SuperAdminTablesView() {
               </div>
 
               <div className="text-xs text-slate-500 space-y-1 font-medium">
-                <p>Zone: <strong className="text-slate-800">{t.zone}</strong></p>
-                <p>Capacity: <strong className="text-slate-800">{t.capacity} Seats</strong></p>
+                <p>{translateText('Zone')}: <strong className="text-slate-800">{t.zone}</strong></p>
+                <p>{translateText('Capacity')}: <strong className="text-slate-800">{t.capacity} {translateText('Seats')}</strong></p>
               </div>
 
               {/* Status Switcher Actions */}
@@ -106,19 +108,19 @@ export function SuperAdminTablesView() {
                   onClick={() => handleStatusChange(t.id, 'vacant')}
                   className="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 cursor-pointer"
                 >
-                  Vacant
+                  {translateText('Vacant')}
                 </button>
                 <button
                   onClick={() => handleStatusChange(t.id, 'occupied')}
                   className="flex-1 py-1.5 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 cursor-pointer"
                 >
-                  Occupied
+                  {translateText('Occupied')}
                 </button>
                 <button
                   onClick={() => handleStatusChange(t.id, 'bill_requested')}
                   className="flex-1 py-1.5 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-600 cursor-pointer"
                 >
-                  Bill
+                  {translateText('Bill')}
                 </button>
               </div>
             </div>

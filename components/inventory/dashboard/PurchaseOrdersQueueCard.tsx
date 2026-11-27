@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ShoppingCart, CheckCircle2, Clock, AlertCircle, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { getPurchaseOrdersApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface PurchaseOrder {
   id: string | number;
@@ -16,6 +17,7 @@ interface PurchaseOrder {
 }
 
 export function PurchaseOrdersQueueCard() {
+  const { translateText } = useTranslation();
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -60,24 +62,32 @@ export function PurchaseOrdersQueueCard() {
             <ShoppingCart className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900">Purchase Orders (POs)</h3>
-            <p className="text-xs text-slate-500 font-medium">3-way matching (PO vs GRN Goods Received vs Invoice)</p>
+            <h3 className="font-extrabold text-sm text-slate-900">
+              {translateText('Purchase Orders (POs)')}
+            </h3>
+            <p className="text-xs text-slate-500 font-medium">
+              {translateText('3-way matching (PO vs GRN Goods Received vs Invoice)')}
+            </p>
           </div>
         </div>
         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle text-brand border border-brand/20">
-          {orders.length} Active POs
+          {orders.length} {translateText('Active POs')}
         </span>
       </div>
 
       {loading ? (
         <div className="py-8 text-center text-slate-400 font-medium text-xs flex flex-col items-center justify-center gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-brand" />
-          <span>Fetching live purchase orders...</span>
+          <span>{translateText('Fetching live purchase orders...')}</span>
         </div>
       ) : orders.length === 0 ? (
         <div className="py-8 px-4 text-center text-slate-400 font-medium text-xs space-y-1">
-          <p className="font-extrabold text-slate-700">No Pending Purchase Orders</p>
-          <p className="text-[11px] text-slate-400">All supplier shipments and stock replenishment batches are fulfilled.</p>
+          <p className="font-extrabold text-slate-700">
+            {translateText('No Pending Purchase Orders')}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            {translateText('All supplier shipments and stock replenishment batches are fulfilled.')}
+          </p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -95,11 +105,12 @@ export function PurchaseOrdersQueueCard() {
                         : 'bg-rose-100 text-rose-700'
                     }`}
                   >
-                    {po.matchingStatus}
+                    {translateText(po.matchingStatus)}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 font-mono">
-                  {po.poNumber} • {po.itemsCount} units • Due {po.expectedDate}
+                  {po.poNumber} • {po.itemsCount} {translateText('units')} • {translateText('Due')}{' '}
+                  {po.expectedDate}
                 </p>
               </div>
 
@@ -108,9 +119,9 @@ export function PurchaseOrdersQueueCard() {
                 <Link
                   href="/super-admin/inventory/purchase-orders"
                   className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-subtle hover:text-brand font-bold text-xs transition-colors"
-                  title="Inspect 3-Way Match & Receive Goods"
+                  title={translateText('Inspect 3-Way Match & Receive Goods')}
                 >
-                  Receive
+                  {translateText('Receive')}
                 </Link>
               </div>
             </div>

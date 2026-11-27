@@ -10,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2, ShoppingCart, Loader2 } from 'lucide-react';
 import { createPurchaseOrderApi, getSuppliersApi, getProductsApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CreatePurchaseOrderModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ interface LineItem {
 }
 
 export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreatePurchaseOrderModalProps) {
+  const { translateText } = useTranslation();
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [supplier, setSupplier] = useState('');
@@ -86,11 +88,11 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!finalSupplier.trim()) {
-      alert('Please enter or select a supplier.');
+      alert(translateText('Please enter or select a supplier.'));
       return;
     }
     if (items.length === 0) {
-      alert('Please add at least one line item to this purchase order.');
+      alert(translateText('Please add at least one line item to this purchase order.'));
       return;
     }
 
@@ -106,7 +108,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to create purchase order');
+      alert(err.message || translateText('Failed to create purchase order'));
     } finally {
       setSaving(false);
     }
@@ -122,8 +124,12 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
               <ShoppingCart className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Issue Purchase Order (PO)</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Create procurement order to vendor</p>
+              <h3 className="font-black text-sm text-slate-900">
+                {translateText('Issue Purchase Order (PO)')}
+              </h3>
+              <p className="text-[11px] text-slate-500 font-medium">
+                {translateText('Create procurement order to vendor')}
+              </p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
@@ -135,16 +141,20 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Supplier Picker */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Target Supplier *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {translateText('Target Supplier *')}
+            </label>
             <select
               value={supplier}
               onChange={(e) => setSupplier(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-brand"
             >
               {suppliers.map((s) => (
-                <option key={s.id} value={s.name}>{s.name} ({s.contact_name || 'Vendor'})</option>
+                <option key={s.id} value={s.name}>
+                  {s.name} ({s.contact_name || translateText('Vendor')})
+                </option>
               ))}
-              <option value="__custom__">+ Enter Custom Supplier Name</option>
+              <option value="__custom__">{translateText('+ Enter Custom Supplier Name')}</option>
             </select>
           </div>
 
@@ -153,7 +163,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
               <input
                 type="text"
                 required
-                placeholder="Enter custom supplier name..."
+                placeholder={translateText('Enter custom supplier name...')}
                 value={customSupplier}
                 onChange={(e) => setCustomSupplier(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -163,7 +173,9 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
 
           {/* Line Items Builder */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
-            <label className="block text-xs font-bold text-slate-700">Add Product Line Items</label>
+            <label className="block text-xs font-bold text-slate-700">
+              {translateText('Add Product Line Items')}
+            </label>
             <div className="grid grid-cols-12 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
               <div className="col-span-6">
                 <select
@@ -175,7 +187,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
                   }}
                   className="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-brand"
                 >
-                  <option value="">Select SKU...</option>
+                  <option value="">{translateText('Select SKU...')}</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>
                   ))}
@@ -186,7 +198,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
                 <input
                   type="number"
                   min="1"
-                  placeholder="Qty"
+                  placeholder={translateText('Qty')}
                   value={itemQty}
                   onChange={(e) => setItemQty(parseInt(e.target.value) || 1)}
                   className="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-center bg-white focus:outline-none"
@@ -198,7 +210,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
                   type="number"
                   step="0.01"
                   min="0"
-                  placeholder="Cost"
+                  placeholder={translateText('Cost')}
                   value={itemCost}
                   onChange={(e) => setItemCost(parseFloat(e.target.value) || 0)}
                   className="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-center bg-white focus:outline-none"
@@ -213,7 +225,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
                   className="w-full py-1.5 rounded-xl bg-brand text-white font-extrabold text-xs shadow-xs hover:bg-brand-hover disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add</span>
+                  <span>{translateText('Add')}</span>
                 </button>
               </div>
             </div>
@@ -224,11 +236,11 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-200">
                     <tr>
-                      <th className="py-2 px-3">Item</th>
-                      <th className="py-2 px-3 text-center">Qty</th>
-                      <th className="py-2 px-3 text-right">Cost ($)</th>
-                      <th className="py-2 px-3 text-right">Total ($)</th>
-                      <th className="py-2 px-3 text-center">Action</th>
+                      <th className="py-2 px-3">{translateText('Item')}</th>
+                      <th className="py-2 px-3 text-center">{translateText('Qty')}</th>
+                      <th className="py-2 px-3 text-right">{translateText('Cost ($)')}</th>
+                      <th className="py-2 px-3 text-right">{translateText('Total ($)')}</th>
+                      <th className="py-2 px-3 text-center">{translateText('Action')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-semibold">
@@ -259,7 +271,9 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
 
           {/* Estimated Total Display */}
           <div className="p-4 rounded-2xl bg-brand-subtle border border-brand/20 flex items-center justify-between">
-            <span className="text-xs font-bold text-brand">Estimated Purchase Total:</span>
+            <span className="text-xs font-bold text-brand">
+              {translateText('Estimated Purchase Total:')}
+            </span>
             <span className="text-lg font-black text-brand font-mono">${estTotal.toFixed(2)}</span>
           </div>
 
@@ -270,7 +284,7 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -278,7 +292,9 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onSuccess }: CreateP
               className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
-              <span>Issue PO (${estTotal.toFixed(2)})</span>
+              <span>
+                {translateText('Issue PO')} (${estTotal.toFixed(2)})
+              </span>
             </button>
           </div>
         </form>

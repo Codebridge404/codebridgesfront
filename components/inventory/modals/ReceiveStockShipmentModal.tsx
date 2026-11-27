@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Plus, X, ArrowUpRight } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 export interface ReceiveFormState {
   po_number: string;
@@ -38,6 +39,7 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
   products,
   saving,
 }) => {
+  const { translateText } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -49,7 +51,7 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
-            <Plus className="w-5 h-5 text-brand" /> Receive Stock Shipment
+            <Plus className="w-5 h-5 text-brand" /> {translateText('Receive Stock Shipment')}
           </h3>
           <button
             onClick={onClose}
@@ -62,7 +64,9 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
         <form onSubmit={onSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">PO Reference Number *</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                {translateText('PO Reference Number *')}
+              </label>
               <input
                 type="text"
                 required
@@ -72,10 +76,12 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Supplier Name</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                {translateText('Supplier Name')}
+              </label>
               <input
                 type="text"
-                placeholder="e.g. Fresh Supplier Ltd"
+                placeholder={translateText('e.g. Fresh Supplier Ltd')}
                 value={form.supplier_name}
                 onChange={(e) => setForm({ ...form, supplier_name: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -84,7 +90,9 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Select Product *</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              {translateText('Select Product *')}
+            </label>
             <select
               required
               value={form.product_id}
@@ -109,7 +117,9 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Received Quantity *</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                {translateText('Received Quantity *')}
+              </label>
               <input
                 type="number"
                 required
@@ -120,7 +130,9 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Unit Cost ($)</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                {translateText('Unit Cost ($)')}
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -138,7 +150,7 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -146,7 +158,7 @@ export const ReceiveStockShipmentModal: React.FC<ReceiveStockShipmentModalProps>
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <ArrowUpRight className="w-4 h-4" />
-              {saving ? 'Processing...' : 'Confirm Stock Receiving'}
+              {saving ? translateText('Processing...') : translateText('Confirm Stock Receiving')}
             </button>
           </div>
         </form>

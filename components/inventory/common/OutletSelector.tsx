@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { getOutletsApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export interface Outlet {
   id: string | number;
@@ -33,6 +34,7 @@ export function OutletSelector({
   className = '',
   onOutletsLoaded,
 }: OutletSelectorProps) {
+  const { translateText } = useTranslation();
   const [outlets, setOutlets] = useState<Outlet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +70,11 @@ export function OutletSelector({
     return (
       <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold ${className}`}>
         <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-        <span className="truncate">Outlets unavailable</span>
+        <span className="truncate">{translateText('Outlets unavailable')}</span>
         <button
           type="button"
           onClick={fetchOutlets}
-          title="Retry loading outlets"
+          title={translateText('Retry loading outlets')}
           className="ml-1 p-0.5 hover:bg-rose-100 rounded text-rose-600 cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
@@ -86,7 +88,7 @@ export function OutletSelector({
       {showLabel && (
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 shrink-0">
           <Building2 className="w-3.5 h-3.5 text-slate-400" />
-          <span>Outlet:</span>
+          <span>{translateText('Outlet:')}</span>
         </div>
       )}
 
@@ -97,12 +99,12 @@ export function OutletSelector({
           onChange={(e) => onChange(e.target.value)}
           className="px-3 py-2 pr-8 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-60 cursor-pointer"
         >
-          {includeAll && <option value="">{allLabel}</option>}
+          {includeAll && <option value="">{translateText(allLabel)}</option>}
           {loading && outlets.length === 0 && (
-            <option value="">Loading outlets...</option>
+            <option value="">{translateText('Loading outlets...')}</option>
           )}
           {!loading && outlets.length === 0 && (
-            <option value="">No Outlets Registered</option>
+            <option value="">{translateText('No Outlets Registered')}</option>
           )}
           {outlets.map((outlet) => (
             <option key={outlet.id} value={String(outlet.id)}>

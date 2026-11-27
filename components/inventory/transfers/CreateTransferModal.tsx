@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { Truck, Plus, Trash2, X, AlertCircle, Loader2 } from 'lucide-react';
 import { createTransferApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CreateTransferModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export function CreateTransferModal({
   products,
   onTransferCreated,
 }: CreateTransferModalProps) {
+  const { translateText } = useTranslation();
   const [fromOutletId, setFromOutletId] = useState(outlets[0]?.id ? String(outlets[0].id) : '');
   const [toOutletId, setToOutletId] = useState(outlets[1]?.id ? String(outlets[1].id) : (outlets[0]?.id ? String(outlets[0].id) : ''));
   const [notes, setNotes] = useState('');
@@ -60,15 +62,15 @@ export function CreateTransferModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fromOutletId || !toOutletId) {
-      setError('Please select both source and destination locations.');
+      setError(translateText('Please select both source and destination locations.'));
       return;
     }
     if (fromOutletId === toOutletId) {
-      setError('Source and destination cannot be the same warehouse hub.');
+      setError(translateText('Source and destination cannot be the same warehouse hub.'));
       return;
     }
     if (items.some((it) => !it.product_id || parseInt(it.quantity, 10) <= 0)) {
-      setError('Please specify valid product items and quantities greater than 0.');
+      setError(translateText('Please specify valid product items and quantities greater than 0.'));
       return;
     }
 
@@ -91,7 +93,10 @@ export function CreateTransferModal({
       onClose();
     } catch (err: any) {
       console.error('Failed to create transfer:', err);
-      setError(err?.message || 'Failed to dispatch transfer shipment. Please verify stock availability.');
+      setError(
+        err?.message ||
+          translateText('Failed to dispatch transfer shipment. Please verify stock availability.')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -106,8 +111,12 @@ export function CreateTransferModal({
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-base">New Inter-Warehouse Transfer</h3>
-              <p className="text-xs text-slate-500 font-medium">Dispatch stock between storage zones and outlets</p>
+              <h3 className="font-extrabold text-slate-900 text-base">
+                {translateText('New Inter-Warehouse Transfer')}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                {translateText('Dispatch stock between storage zones and outlets')}
+              </p>
             </div>
           </div>
           <button
@@ -129,7 +138,9 @@ export function CreateTransferModal({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Source Hub (From) *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Source Hub (From) *')}
+              </label>
               <select
                 value={fromOutletId}
                 onChange={(e) => setFromOutletId(e.target.value)}
@@ -144,7 +155,9 @@ export function CreateTransferModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Destination Hub (To) *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Destination Hub (To) *')}
+              </label>
               <select
                 value={toOutletId}
                 onChange={(e) => setToOutletId(e.target.value)}
@@ -161,14 +174,16 @@ export function CreateTransferModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-slate-700 font-bold">Transfer Items &amp; Quantities *</label>
+              <label className="text-slate-700 font-bold">
+                {translateText('Transfer Items & Quantities *')}
+              </label>
               <button
                 type="button"
                 onClick={handleAddItem}
                 className="text-[11px] font-bold text-brand hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
-                <span>Add Item</span>
+                <span>{translateText('Add Item')}</span>
               </button>
             </div>
 
@@ -193,7 +208,7 @@ export function CreateTransferModal({
                     value={it.quantity}
                     onChange={(e) => handleItemChange(idx, 'quantity', e.target.value)}
                     className="w-20 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand/30 text-center"
-                    placeholder="Qty"
+                    placeholder={translateText('Qty')}
                   />
 
                   {items.length > 1 && (
@@ -211,10 +226,12 @@ export function CreateTransferModal({
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Dispatch Notes / Route Manifest</label>
+            <label className="block text-slate-700 font-bold mb-1">
+              {translateText('Dispatch Notes / Route Manifest')}
+            </label>
             <input
               type="text"
-              placeholder="e.g. Driver Sokchea, delivery van #02, urgent restock"
+              placeholder={translateText('e.g. Driver Sokchea, delivery van #02, urgent restock')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -227,7 +244,7 @@ export function CreateTransferModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -235,7 +252,9 @@ export function CreateTransferModal({
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Truck className="w-4 h-4" />}
-              <span>{submitting ? 'Dispatching...' : 'Confirm Dispatch'}</span>
+              <span>
+                {submitting ? translateText('Dispatching...') : translateText('Confirm Dispatch')}
+              </span>
             </button>
           </div>
         </form>

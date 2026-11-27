@@ -10,6 +10,7 @@ import { ProductCatalogTableRow } from './ProductCatalogTableRow';
 import { ProductCatalogPagination } from './ProductCatalogPagination';
 import { useProductCatalog } from './useProductCatalog';
 import { exportProductsToCsv } from './productCsvUtils';
+import { useTranslation } from '@/components/common';
 
 interface ProductCatalogTableProps {
   products: any[];
@@ -38,6 +39,7 @@ export function ProductCatalogTable({
   onAdjustStock,
   onViewMovements,
 }: ProductCatalogTableProps) {
+  const { translateText } = useTranslation();
   const {
     search,
     setSearch,
@@ -88,13 +90,13 @@ export function ProductCatalogTable({
           </div>
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-              <span>Products &amp; SKUs Catalog</span>
+              <span>{translateText('Products & SKUs Catalog')}</span>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-subtle text-brand border border-brand/20">
-                {products.length} SKUs
+                {products.length} {translateText('SKUs')}
               </span>
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              Real-time stock valuation, unit costs, selling prices, and reorder buffer thresholds
+              {translateText('Real-time stock valuation, unit costs, selling prices, and reorder buffer thresholds')}
             </p>
           </div>
         </div>
@@ -105,14 +107,14 @@ export function ProductCatalogTable({
             onClick={handleExportCsv}
             disabled={products.length === 0 || exporting}
             className="px-3.5 py-2 bg-transparent hover:bg-slate-200/50 text-slate-700 hover:text-slate-900 border border-slate-300/80 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs backdrop-blur-sm disabled:opacity-40"
-            title="Export catalog to CSV via API"
+            title={translateText('Export catalog to CSV via API')}
           >
             {exporting ? (
               <Loader2 className="w-4 h-4 animate-spin text-brand" />
             ) : (
               <Download className="w-4 h-4 text-brand" />
             )}
-            <span>{exporting ? 'Exporting...' : 'Export (CSV)'}</span>
+            <span>{exporting ? translateText('Exporting...') : translateText('Export (CSV)')}</span>
           </button>
 
           {onOpenImportModal && (
@@ -120,10 +122,10 @@ export function ProductCatalogTable({
               type="button"
               onClick={onOpenImportModal}
               className="px-3.5 py-2 bg-transparent hover:bg-slate-200/50 text-slate-700 hover:text-slate-900 border border-slate-300/80 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs backdrop-blur-sm"
-              title="Bulk import products from CSV, Excel, or Google Sheets"
+              title={translateText('Bulk import products from CSV, Excel, or Google Sheets')}
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              <span>Import (CSV)</span>
+              <span>{translateText('Import (CSV)')}</span>
             </button>
           )}
 
@@ -133,7 +135,7 @@ export function ProductCatalogTable({
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Product</span>
+            <span>{translateText('Add Product')}</span>
           </button>
         </div>
       </div>
@@ -212,10 +214,13 @@ export function ProductCatalogTable({
         <div className="shrink-0 flex items-center justify-between text-[11px] text-slate-400 font-semibold px-1">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-brand/60 inline-block"></span>
-            Pinned columns: <strong className="text-slate-600">Product &amp; SKU</strong> and <strong className="text-slate-600">Category</strong>
+            {translateText('Pinned columns:')}{' '}
+            <strong className="text-slate-600">{translateText('Product & SKU')}</strong>{' '}
+            {translateText('and')}{' '}
+            <strong className="text-slate-600">{translateText('Category')}</strong>
           </span>
           <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
-            <span>↔ Scroll horizontally to view all product metrics</span>
+            <span>{translateText('↔ Scroll horizontally to view all product metrics')}</span>
           </span>
         </div>
 
@@ -228,18 +233,22 @@ export function ProductCatalogTable({
               <tr>
                 <td colSpan={12} className="py-14 text-center text-slate-400 font-medium">
                   <Loader2 className="w-7 h-7 animate-spin mx-auto text-brand mb-2.5" />
-                  <span className="font-semibold text-slate-600">Loading live catalog products &amp; SKUs...</span>
+                  <span className="font-semibold text-slate-600">
+                    {translateText('Loading live catalog products & SKUs...')}
+                  </span>
                 </td>
               </tr>
             ) : paginatedProducts.length === 0 ? (
               <tr>
                 <td colSpan={12} className="py-14 text-center text-slate-400 font-medium space-y-2">
                   <Package className="w-9 h-9 mx-auto text-slate-300 mb-1" />
-                  <p className="font-extrabold text-slate-700 text-sm">No Matching Products Found</p>
+                  <p className="font-extrabold text-slate-700 text-sm">
+                    {translateText('No Matching Products Found')}
+                  </p>
                   <p className="text-xs text-slate-400 max-w-sm mx-auto">
                     {hasActiveFilters
-                      ? 'No products matched your search query or filter criteria. Try adjusting or clearing your filters.'
-                      : 'No catalog products available yet. Click "Add Product" above to create your first item.'}
+                      ? translateText('No products matched your search query or filter criteria. Try adjusting or clearing your filters.')
+                      : translateText('No catalog products available yet. Click "Add Product" above to create your first item.')}
                   </p>
                   {hasActiveFilters && (
                     <button
@@ -248,7 +257,7 @@ export function ProductCatalogTable({
                       className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-subtle text-brand hover:bg-brand/20 font-bold text-xs transition-colors cursor-pointer border border-brand/20"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Clear All Filters</span>
+                      <span>{translateText('Clear All Filters')}</span>
                     </button>
                   )}
                 </td>

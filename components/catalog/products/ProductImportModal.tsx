@@ -19,6 +19,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ProductImportModalProps {
   isOpen: boolean;
@@ -51,6 +52,7 @@ export function ProductImportModal({
   onFetchGoogleSheet,
   onExecuteImport,
 }: ProductImportModalProps) {
+  const { translateText } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -64,7 +66,9 @@ export function ProductImportModal({
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2.5">
             <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-            <h3 className="font-bold text-sm text-slate-900">Import Products (Excel &amp; Google Sheets)</h3>
+            <h3 className="font-bold text-sm text-slate-900">
+              {translateText('Import Products (Excel & Google Sheets)')}
+            </h3>
           </div>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="w-4 h-4" />
@@ -84,7 +88,7 @@ export function ProductImportModal({
                 }`}
               >
                 <UploadCloud className="w-3.5 h-3.5 text-brand" />
-                Excel / CSV File
+                {translateText('Excel / CSV File')}
               </button>
 
               <button
@@ -95,7 +99,7 @@ export function ProductImportModal({
                 }`}
               >
                 <Link className="w-3.5 h-3.5 text-emerald-600" />
-                Google Sheets Link
+                {translateText('Google Sheets Link')}
               </button>
             </div>
 
@@ -105,7 +109,7 @@ export function ProductImportModal({
               className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition-colors flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-brand" />
-              Download Template (.csv)
+              {translateText('Download Template (.csv)')}
             </button>
           </div>
 
@@ -114,8 +118,12 @@ export function ProductImportModal({
             <div className="space-y-3">
               <div className="border-2 border-dashed border-slate-200 hover:border-brand/40 rounded-2xl p-6 text-center transition-colors bg-slate-50/50 relative">
                 <UploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                <p className="font-bold text-slate-800 text-xs mb-1">Click to upload or drag &amp; drop file</p>
-                <p className="text-[11px] text-slate-400">Supports .csv, .xlsx, .xls</p>
+                <p className="font-bold text-slate-800 text-xs mb-1">
+                  {translateText('Click to upload or drag & drop file')}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {translateText('Supports .csv, .xlsx, .xls')}
+                </p>
                 <input
                   type="file"
                   accept=".csv, .xlsx, .xls, .txt"
@@ -132,11 +140,11 @@ export function ProductImportModal({
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5">
                 <HelpCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-bold">Google Sheets Instructions:</p>
+                  <p className="font-bold">{translateText('Google Sheets Instructions:')}</p>
                   <p className="text-[11px] leading-relaxed">
-                    1. Ensure headers include: name, sku, selling_price, initial_stock.<br />
-                    2. Share sheet publicly as &quot;Anyone with the link can view&quot;.<br />
-                    3. Paste sheet link below.
+                    {translateText('1. Ensure headers include: name, sku, selling_price, initial_stock.')}<br />
+                    {translateText('2. Share sheet publicly as "Anyone with the link can view".')}<br />
+                    {translateText('3. Paste sheet link below.')}
                   </p>
                 </div>
               </div>
@@ -160,7 +168,7 @@ export function ProductImportModal({
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${fetchingSheet ? 'animate-spin' : ''}`} />
-                  <span>Fetch Data</span>
+                  <span>{translateText('Fetch Data')}</span>
                 </button>
               </div>
             </div>
@@ -170,7 +178,9 @@ export function ProductImportModal({
           {parsedRows.length > 0 && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between font-bold text-slate-800">
-                <span>Parsed Preview ({parsedRows.length} items found)</span>
+                <span>
+                  {translateText('Parsed Preview')} ({parsedRows.length} {translateText('items found')})
+                </span>
               </div>
 
               <div className="rounded-xl border border-slate-200 overflow-hidden max-h-56 overflow-y-auto">
@@ -178,11 +188,11 @@ export function ProductImportModal({
                   <thead className="bg-slate-100 border-b border-slate-200 font-bold text-slate-500 uppercase text-[9px] sticky top-0">
                     <tr>
                       <th className="p-2">#</th>
-                      <th className="p-2">Name</th>
-                      <th className="p-2">SKU</th>
-                      <th className="p-2">Price ($)</th>
-                      <th className="p-2">Category</th>
-                      <th className="p-2">Initial Stock</th>
+                      <th className="p-2">{translateText('Name')}</th>
+                      <th className="p-2">{translateText('SKU')}</th>
+                      <th className="p-2">{translateText('Price ($)')}</th>
+                      <th className="p-2">{translateText('Category')}</th>
+                      <th className="p-2">{translateText('Initial Stock')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -206,7 +216,9 @@ export function ProductImportModal({
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
           <span className="text-[11px] text-slate-500 font-medium">
-            {parsedRows.length > 0 ? `${parsedRows.length} items ready to import` : 'No data loaded yet'}
+            {parsedRows.length > 0
+              ? `${parsedRows.length} ${translateText('items ready to import')}`
+              : translateText('No data loaded yet')}
           </span>
 
           <div className="flex items-center gap-2">
@@ -215,7 +227,7 @@ export function ProductImportModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="button"
@@ -224,7 +236,7 @@ export function ProductImportModal({
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold shadow-md shadow-brand/20 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${importing ? 'animate-spin' : ''}`} />
-              <span>Confirm &amp; Import</span>
+              <span>{translateText('Confirm & Import')}</span>
             </button>
           </div>
         </div>

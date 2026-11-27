@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ProductCatalogPaginationProps {
   pageSize: number;
@@ -20,6 +21,7 @@ export function ProductCatalogPagination({
   totalItems,
   onPageChange,
 }: ProductCatalogPaginationProps) {
+  const { translateText } = useTranslation();
   const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
@@ -27,7 +29,7 @@ export function ProductCatalogPagination({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
       {/* Page Size & Count Summary */}
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-        <span>Rows per page:</span>
+        <span>{translateText('Rows per page:')}</span>
         <select
           value={pageSize}
           onChange={(e) => onPageSizeChange(Number(e.target.value))}
@@ -40,9 +42,9 @@ export function ProductCatalogPagination({
         </select>
         <span className="text-slate-400">|</span>
         <span>
-          Showing <strong className="text-slate-800">{startItem}</strong> -{' '}
-          <strong className="text-slate-800">{endItem}</strong> of{' '}
-          <strong className="text-slate-800">{totalItems}</strong> products
+          {translateText('Showing')} <strong className="text-slate-800">{startItem}</strong> -{' '}
+          <strong className="text-slate-800">{endItem}</strong> {translateText('of')}{' '}
+          <strong className="text-slate-800">{totalItems}</strong> {translateText('products')}
         </span>
       </div>
 
@@ -54,13 +56,13 @@ export function ProductCatalogPagination({
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1)}
             className="p-1.5 rounded-lg border border-slate-300/80 bg-transparent text-slate-600 hover:bg-slate-200/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            title="Previous Page"
+            title={translateText('Previous Page')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <span className="px-3 py-1 text-xs font-bold text-slate-700 bg-transparent rounded-lg border border-slate-300/80">
-            Page {currentPage} of {totalPages}
+            {translateText('Page')} {currentPage} {translateText('of')} {totalPages}
           </span>
 
           <button
@@ -68,7 +70,7 @@ export function ProductCatalogPagination({
             disabled={currentPage >= totalPages}
             onClick={() => onPageChange(currentPage + 1)}
             className="p-1.5 rounded-lg border border-slate-300/80 bg-transparent text-slate-600 hover:bg-slate-200/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            title="Next Page"
+            title={translateText('Next Page')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>

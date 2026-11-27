@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import { QrCode, Printer } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export function SuperAdminQrCodesView() {
+  const { translateText } = useTranslation();
   const [storeName, setStoreName] = useState('Dreams Coffee & Bakery');
   const [merchantId, setMerchantId] = useState('bakong_merchant_001@acleda');
   const [tableNumber, setTableNumber] = useState('Table #05');
@@ -19,10 +21,10 @@ export function SuperAdminQrCodesView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <QrCode className="w-7 h-7 text-red-600" />
-            NBC Bakong KHQR Poster &amp; Label Studio
+            {translateText('NBC Bakong KHQR Poster & Label Studio')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Generate printable NBC Bakong KHQR merchant table standees &amp; QR posters
+            {translateText('Generate printable NBC Bakong KHQR merchant table standees & QR posters')}
           </p>
         </div>
 
@@ -30,17 +32,21 @@ export function SuperAdminQrCodesView() {
           onClick={handlePrint}
           className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
         >
-          <Printer className="w-4 h-4" /> Print KHQR Poster
+          <Printer className="w-4 h-4" /> {translateText('Print KHQR Poster')}
         </button>
       </div>
 
       {/* Control Panel */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4 print:hidden">
-        <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">Poster Customization Settings</h3>
+        <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
+          {translateText('Poster Customization Settings')}
+        </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-semibold">
           <div>
-            <label className="block text-slate-700 mb-1">Store / Merchant Name</label>
+            <label className="block text-slate-700 mb-1">
+              {translateText('Store / Merchant Name')}
+            </label>
             <input
               type="text"
               value={storeName}
@@ -50,7 +56,9 @@ export function SuperAdminQrCodesView() {
           </div>
 
           <div>
-            <label className="block text-slate-700 mb-1">Bakong Account ID</label>
+            <label className="block text-slate-700 mb-1">
+              {translateText('Bakong Account ID')}
+            </label>
             <input
               type="text"
               value={merchantId}
@@ -60,7 +68,9 @@ export function SuperAdminQrCodesView() {
           </div>
 
           <div>
-            <label className="block text-slate-700 mb-1">Table / Counter Label</label>
+            <label className="block text-slate-700 mb-1">
+              {translateText('Table / Counter Label')}
+            </label>
             <input
               type="text"
               value={tableNumber}
@@ -89,16 +99,18 @@ export function SuperAdminQrCodesView() {
             <div className="w-48 h-48 bg-slate-900 rounded-xl flex items-center justify-center text-white text-xs font-mono p-2">
               <QrCode className="w-36 h-36 text-white" />
             </div>
-            <span className="text-[10px] font-mono text-slate-400">SCAN TO PAY WITH KHQR</span>
+            <span className="text-[10px] font-mono text-slate-400">
+              {translateText('SCAN TO PAY WITH KHQR')}
+            </span>
           </div>
 
           <div className="space-y-1 text-xs font-mono">
-            <p className="text-slate-400">Merchant Account ID:</p>
+            <p className="text-slate-400">{translateText('Merchant Account ID:')}</p>
             <p className="font-bold text-slate-900">{merchantId}</p>
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>ACCEPT BAKONG</span>
+            <span>{translateText('ACCEPT BAKONG')}</span>
             <span>USD / KHR (៛)</span>
           </div>
         </div>

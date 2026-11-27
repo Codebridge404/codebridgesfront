@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { BrandItem, BrandFormData } from './types';
 import { BrandModal } from './BrandModal';
+import { useTranslation } from '@/components/common';
 
 const cardVariants: Variants = {
   hidden: { opacity: 0, y: 15 },
@@ -27,6 +28,7 @@ const cardVariants: Variants = {
 };
 
 export function SuperAdminBrandsView() {
+  const { translateText } = useTranslation();
   const [brands, setBrands] = useState<BrandItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -90,32 +92,32 @@ export function SuperAdminBrandsView() {
           name: formData.name,
           description: formData.description,
         });
-        setNotification({ type: 'success', message: 'Brand updated successfully.' });
+        setNotification({ type: 'success', message: translateText('Brand updated successfully.') });
       } else {
         await createBrandApi({
           name: formData.name,
           description: formData.description,
         });
-        setNotification({ type: 'success', message: 'Brand created successfully.' });
+        setNotification({ type: 'success', message: translateText('Brand created successfully.') });
       }
 
       setIsModalOpen(false);
       loadBrands();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to save brand.' });
+      setNotification({ type: 'error', message: err.message || translateText('Failed to save brand.') });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteBrand = async (id: number, name: string) => {
-    if (!confirm(`Are you sure you want to delete brand "${name}"?`)) return;
+    if (!confirm(`${translateText('Are you sure you want to delete brand')} "${name}"?`)) return;
     try {
       await deleteBrandApi(id);
-      setNotification({ type: 'success', message: `Brand "${name}" deleted.` });
+      setNotification({ type: 'success', message: `${translateText('Brand')} "${name}" ${translateText('deleted.')}` });
       loadBrands();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to delete brand.' });
+      setNotification({ type: 'error', message: err.message || translateText('Failed to delete brand.') });
     }
   };
 
@@ -133,9 +135,9 @@ export function SuperAdminBrandsView() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Award className="w-6 h-6 text-brand" />
-            Brands Management
+            {translateText('Brands Management')}
           </h1>
-          <p className="text-xs text-slate-500">Manage manufacturer and supplier product brands</p>
+          <p className="text-xs text-slate-500">{translateText('Manage manufacturer and supplier product brands')}</p>
         </div>
 
         <motion.button
@@ -145,7 +147,7 @@ export function SuperAdminBrandsView() {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          Add New Brand
+          {translateText('Add New Brand')}
         </motion.button>
       </motion.div>
 
@@ -154,7 +156,7 @@ export function SuperAdminBrandsView() {
         <motion.div whileHover={{ scale: 1.02 }} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
             <h4 className="text-xl font-extrabold text-slate-900">{totalBrandsCount}</h4>
-            <p className="text-xs text-slate-500 font-medium">Total Registered Brands</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Total Registered Brands')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-brand-subtle text-brand flex items-center justify-center font-bold">
             <Award className="w-5 h-5" />
@@ -164,7 +166,7 @@ export function SuperAdminBrandsView() {
         <motion.div whileHover={{ scale: 1.02 }} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
             <h4 className="text-xl font-extrabold text-slate-900">{totalProductsAssigned}</h4>
-            <p className="text-xs text-slate-500 font-medium">Branded Products</p>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Branded Products')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
             <Package className="w-5 h-5" />
@@ -195,7 +197,7 @@ export function SuperAdminBrandsView() {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search brand name..."
+            placeholder={translateText('Search brand name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -207,23 +209,23 @@ export function SuperAdminBrandsView() {
       <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-400 font-medium">
-            Loading brands...
+            {translateText('Loading brands...')}
           </div>
         ) : brands.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Award className="w-10 h-10 text-slate-300 mx-auto" />
-            <p className="text-xs text-slate-500 font-semibold">No product brands found</p>
+            <p className="text-xs text-slate-500 font-semibold">{translateText('No product brands found')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="py-3.5 px-4">Brand Name</th>
-                  <th className="py-3.5 px-4">URL Slug</th>
-                  <th className="py-3.5 px-4">Description</th>
-                  <th className="py-3.5 px-4 text-right">Products Assigned</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-4">{translateText('Brand Name')}</th>
+                  <th className="py-3.5 px-4">{translateText('URL Slug')}</th>
+                  <th className="py-3.5 px-4">{translateText('Description')}</th>
+                  <th className="py-3.5 px-4 text-right">{translateText('Products Assigned')}</th>
+                  <th className="py-3.5 px-4 text-right">{translateText('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -260,14 +262,14 @@ export function SuperAdminBrandsView() {
                         <button
                           onClick={() => handleOpenEditModal(brand)}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-                          title="Edit Brand"
+                          title={translateText('Edit Brand')}
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteBrand(brand.id, brand.name)}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
-                          title="Delete Brand"
+                          title={translateText('Delete Brand')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

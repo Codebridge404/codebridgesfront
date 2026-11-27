@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Package, Boxes, Edit3, Trash2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ProductTableProps {
   products: any[];
@@ -16,32 +17,33 @@ export function ProductTable({
   onEdit,
   onDelete,
 }: ProductTableProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="rounded-2xl bg-transparent border border-slate-300/80 overflow-hidden font-sans">
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-400 font-bold">
           <div className="flex items-center justify-center gap-2">
             <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-            <span>Loading catalog items...</span>
+            <span>{translateText('Loading catalog items...')}</span>
           </div>
         </div>
       ) : products.length === 0 ? (
         <div className="p-12 text-center space-y-3">
           <Boxes className="w-10 h-10 text-slate-300 mx-auto" />
-          <p className="text-xs text-slate-500 font-bold">No products found matching your search</p>
+          <p className="text-xs text-slate-500 font-bold">{translateText('No products found matching your search')}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs bg-transparent">
             <thead className="bg-transparent border-b border-slate-300/80 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
-                <th className="py-3.5 px-4">Product Name</th>
-                <th className="py-3.5 px-4">SKU / Barcode</th>
-                <th className="py-3.5 px-4">Category</th>
-                <th className="py-3.5 px-4">Selling Price</th>
-                <th className="py-3.5 px-4">Cost Price</th>
-                <th className="py-3.5 px-4 text-center">Stock</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">{translateText('Product Name')}</th>
+                <th className="py-3.5 px-4">{translateText('SKU / Barcode')}</th>
+                <th className="py-3.5 px-4">{translateText('Category')}</th>
+                <th className="py-3.5 px-4">{translateText('Selling Price')}</th>
+                <th className="py-3.5 px-4">{translateText('Cost Price')}</th>
+                <th className="py-3.5 px-4 text-center">{translateText('Stock')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300/60 font-medium text-slate-700 bg-transparent">

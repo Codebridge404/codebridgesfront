@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Warehouse, Building2, Snowflake, Store, ArrowRight, Loader2, Edit3, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { getOutletsApi, getInventoryBalancesApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface WarehouseHub {
   id: string | number;
@@ -28,6 +29,7 @@ export function WarehouseLevelsMatrix({
   onDeleteWarehouse,
   onAddWarehouse,
 }: WarehouseLevelsMatrixProps = {}) {
+  const { translateText } = useTranslation();
   const [warehouses, setWarehouses] = useState<WarehouseHub[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -115,11 +117,15 @@ export function WarehouseLevelsMatrix({
     <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 className="font-extrabold text-sm text-slate-900">Warehouse Stock Levels</h3>
-          <p className="text-xs text-slate-500 font-medium">Real-time capacity, active SKU counts, and live location valuations</p>
+          <h3 className="font-extrabold text-sm text-slate-900">
+            {translateText('Warehouse Stock Levels')}
+          </h3>
+          <p className="text-xs text-slate-500 font-medium">
+            {translateText('Real-time capacity, active SKU counts, and live location valuations')}
+          </p>
         </div>
         <Link href="/inventory/transfers" className="text-xs font-bold text-brand hover:underline flex items-center gap-1">
-          <span>Transfer Stock</span>
+          <span>{translateText('Transfer Stock')}</span>
           <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
@@ -127,7 +133,9 @@ export function WarehouseLevelsMatrix({
       {loading ? (
         <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
           <Loader2 className="w-6 h-6 animate-spin text-brand" />
-          <span className="text-xs font-bold">Querying live warehouse stock levels...</span>
+          <span className="text-xs font-bold">
+            {translateText('Querying live warehouse stock levels...')}
+          </span>
         </div>
       ) : warehouses.length === 0 ? (
         <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 space-y-3">
@@ -135,9 +143,11 @@ export function WarehouseLevelsMatrix({
             <Warehouse className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1">
-            <h4 className="font-black text-sm text-slate-900">No Warehouse Locations Registered</h4>
+            <h4 className="font-black text-sm text-slate-900">
+              {translateText('No Warehouse Locations Registered')}
+            </h4>
             <p className="text-xs text-slate-500 font-medium">
-              This organization does not have any physical warehouses or retail outlets configured yet.
+              {translateText('This organization does not have any physical warehouses or retail outlets configured yet.')}
             </p>
           </div>
           {onAddWarehouse ? (
@@ -146,7 +156,7 @@ export function WarehouseLevelsMatrix({
               onClick={onAddWarehouse}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer"
             >
-              <span>Register First Warehouse Outlet</span>
+              <span>{translateText('Register First Warehouse Outlet')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
@@ -154,7 +164,7 @@ export function WarehouseLevelsMatrix({
               href="/inventory/stock-warehouses"
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold text-xs shadow-sm transition-all"
             >
-              <span>Register First Warehouse Outlet</span>
+              <span>{translateText('Register First Warehouse Outlet')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
@@ -175,14 +185,14 @@ export function WarehouseLevelsMatrix({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-200 text-slate-700">
-                        {wh.type}
+                        {translateText(wh.type)}
                       </span>
                       {onEditWarehouse && (
                         <button
                           type="button"
                           onClick={() => onEditWarehouse(wh)}
                           className="p-1 rounded-lg text-slate-400 hover:text-brand hover:bg-white transition-colors cursor-pointer"
-                          title="Edit Warehouse Hub"
+                          title={translateText('Edit Warehouse Hub')}
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -192,7 +202,7 @@ export function WarehouseLevelsMatrix({
                           type="button"
                           onClick={() => onDeleteWarehouse(wh)}
                           className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white transition-colors cursor-pointer"
-                          title="Decommission Warehouse Hub"
+                          title={translateText('Decommission Warehouse Hub')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -209,7 +219,7 @@ export function WarehouseLevelsMatrix({
                 {/* Capacity Bar */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-slate-500">Storage Capacity:</span>
+                    <span className="text-slate-500">{translateText('Storage Capacity:')}</span>
                     <span className="text-slate-900">{wh.capacityPct}%</span>
                   </div>
                   <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -225,12 +235,18 @@ export function WarehouseLevelsMatrix({
                 {/* Valuation & SKUs */}
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-400 font-semibold block">Total Valuation</span>
+                    <span className="text-[10px] text-slate-400 font-semibold block">
+                      {translateText('Total Valuation')}
+                    </span>
                     <span className="font-black text-slate-900 font-mono">{wh.valuation}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-400 font-semibold block">Tracked SKUs</span>
-                    <span className="font-black text-slate-700 font-mono">{wh.skusCount} items</span>
+                    <span className="text-[10px] text-slate-400 font-semibold block">
+                      {translateText('Tracked SKUs')}
+                    </span>
+                    <span className="font-black text-slate-700 font-mono">
+                      {wh.skusCount} {translateText('items')}
+                    </span>
                   </div>
                 </div>
               </div>

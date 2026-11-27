@@ -3,6 +3,7 @@
 import React from 'react';
 import { Search, Filter } from 'lucide-react';
 import { OutletSelector } from '@/components/inventory-suite';
+import { useTranslation } from '@/components/common';
 
 interface InventoryFilterBarProps {
   search: string;
@@ -23,13 +24,14 @@ export const InventoryFilterBar: React.FC<InventoryFilterBarProps> = ({
   setStatusFilter,
   onSearchSubmit,
 }) => {
+  const { translateText } = useTranslation();
   return (
     <div className="p-4 rounded-2xl bg-transparent border border-slate-300/80 flex flex-col sm:flex-row items-center justify-between gap-4">
       <form onSubmit={onSearchSubmit} className="relative w-full sm:w-80">
         <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
         <input
           type="text"
-          placeholder="Search product name, SKU or barcode..."
+          placeholder={translateText('Search product name, SKU or barcode...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-transparent border border-slate-300/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
@@ -41,17 +43,17 @@ export const InventoryFilterBar: React.FC<InventoryFilterBarProps> = ({
 
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 ml-2">
           <Filter className="w-4 h-4 text-slate-400" />
-          Status:
+          {translateText('Status')}:
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand cursor-pointer"
         >
-          <option value="">All Stock Levels</option>
-          <option value="in_stock">In Stock</option>
-          <option value="low_stock">Low Stock Alerts</option>
-          <option value="out_of_stock">Out of Stock</option>
+          <option value="">{translateText('All Stock Levels')}</option>
+          <option value="in_stock">{translateText('In Stock')}</option>
+          <option value="low_stock">{translateText('Low Stock Alerts')}</option>
+          <option value="out_of_stock">{translateText('Out of Stock')}</option>
         </select>
       </div>
     </div>

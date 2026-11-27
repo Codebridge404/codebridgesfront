@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Tag, Plus } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 import { CouponItem } from './types';
 import { CreateCouponModal } from './CreateCouponModal';
 
@@ -27,6 +28,7 @@ const INITIAL_COUPONS: CouponItem[] = [
 ];
 
 export function SuperAdminCouponsView() {
+  const { translateText } = useTranslation();
   const [coupons, setCoupons] = useState<CouponItem[]>(INITIAL_COUPONS);
   const [showModal, setShowModal] = useState(false);
   const [newCode, setNewCode] = useState('');
@@ -60,10 +62,10 @@ export function SuperAdminCouponsView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <Tag className="w-7 h-7 text-indigo-600" />
-            Promotional Coupons &amp; Special Offers
+            {translateText('Promotional Coupons & Special Offers')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Create discount promo codes, percentage vouchers, and minimum spend rules
+            {translateText('Create discount promo codes, percentage vouchers, and minimum spend rules')}
           </p>
         </div>
 
@@ -71,7 +73,7 @@ export function SuperAdminCouponsView() {
           onClick={() => setShowModal(true)}
           className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Create Promo Coupon
+          <Plus className="w-4 h-4" /> {translateText('Create Promo Coupon')}
         </button>
       </div>
 
@@ -80,12 +82,12 @@ export function SuperAdminCouponsView() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">Coupon Code</th>
-              <th className="py-3 px-4">Discount Type</th>
-              <th className="py-3 px-4">Discount Value</th>
-              <th className="py-3 px-4">Min. Spend ($)</th>
-              <th className="py-3 px-4">Expires Date</th>
-              <th className="py-3 px-4 text-right">Status</th>
+              <th className="py-3 px-4">{translateText('Coupon Code')}</th>
+              <th className="py-3 px-4">{translateText('Discount Type')}</th>
+              <th className="py-3 px-4">{translateText('Discount Value')}</th>
+              <th className="py-3 px-4">{translateText('Min. Spend ($)')}</th>
+              <th className="py-3 px-4">{translateText('Expires Date')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -100,7 +102,7 @@ export function SuperAdminCouponsView() {
                 <td className="py-3.5 px-4 font-mono text-slate-500">{c.expires_at}</td>
                 <td className="py-3.5 px-4 text-right">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700">
-                    Active
+                    {translateText('Active')}
                   </span>
                 </td>
               </tr>

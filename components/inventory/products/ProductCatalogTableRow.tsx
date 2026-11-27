@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Edit3, Trash2, SlidersHorizontal, History, Eye } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ProductCatalogTableRowProps {
   product: any;
@@ -20,6 +21,7 @@ export function ProductCatalogTableRow({
   onAdjustStock,
   onViewMovements,
 }: ProductCatalogTableRowProps) {
+  const { translateText } = useTranslation();
   const stock = parseFloat(p.stock_on_hand ?? p.quantity ?? '0');
   const cost = parseFloat(p.cost_price ?? '0');
   const selling = parseFloat(p.selling_price ?? p.price ?? '0');
@@ -40,7 +42,7 @@ export function ProductCatalogTableRow({
         <div
           onClick={() => onViewDetail?.(p)}
           className="flex items-center gap-2.5 cursor-pointer group/title"
-          title="Click to view product details"
+          title={translateText('Click to view product details')}
         >
           {p.image_url ? (
             <img
@@ -68,10 +70,13 @@ export function ProductCatalogTableRow({
       <td className="sticky left-[190px] z-10 bg-canvas group-hover:bg-[#d6e9fa] transition-colors px-3 py-3 w-[120px] min-w-[120px] max-w-[120px]">
         <div className="space-y-0.5">
           <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-slate-200/60 text-slate-800 border border-slate-300/60 truncate inline-block max-w-[100px]">
-            {p.category_name || p.category?.name || p.category || 'General'}
+            {p.category_name || p.category?.name || p.category || translateText('General')}
           </span>
           {(p.brand_name || p.brand?.name) && (
-            <span className="block text-[9px] font-bold text-slate-500 truncate max-w-[100px]" title={`Brand: ${p.brand_name || p.brand?.name}`}>
+            <span
+              className="block text-[9px] font-bold text-slate-500 truncate max-w-[100px]"
+              title={`${translateText('Brand:')} ${p.brand_name || p.brand?.name}`}
+            >
               🏷️ {p.brand_name || p.brand?.name}
             </span>
           )}
@@ -86,7 +91,7 @@ export function ProductCatalogTableRow({
               type="button"
               onClick={() => onViewDetail(p)}
               className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
-              title="View Product Specifications & Detail"
+              title={translateText('View Product Specifications & Detail')}
             >
               <Eye className="w-3 h-3" />
             </button>
@@ -96,7 +101,7 @@ export function ProductCatalogTableRow({
               type="button"
               onClick={() => onAdjustStock(p)}
               className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-amber-100 text-slate-700 hover:text-amber-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
-              title="Quick Adjust Stock Count"
+              title={translateText('Quick Adjust Stock Count')}
             >
               <SlidersHorizontal className="w-3 h-3" />
             </button>
@@ -106,7 +111,7 @@ export function ProductCatalogTableRow({
               type="button"
               onClick={() => onViewMovements(p)}
               className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-blue-100 text-slate-700 hover:text-blue-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
-              title="View Stock Movement Audit Ledger"
+              title={translateText('View Stock Movement Audit Ledger')}
             >
               <History className="w-3 h-3" />
             </button>
@@ -115,7 +120,7 @@ export function ProductCatalogTableRow({
             type="button"
             onClick={() => onEdit?.(p)}
             className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-brand-subtle text-slate-800 hover:text-brand font-bold text-[11px] transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
-            title="Edit SKU Details"
+            title={translateText('Edit SKU Details')}
           >
             <Edit3 className="w-3 h-3" />
           </button>
@@ -123,7 +128,7 @@ export function ProductCatalogTableRow({
             type="button"
             onClick={() => onDelete?.(p)}
             className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
-            title="Delete Product SKU"
+            title={translateText('Delete Product SKU')}
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -146,7 +151,7 @@ export function ProductCatalogTableRow({
               isOutOfStock ? 'bg-rose-500' : isLowStock ? 'bg-amber-500' : 'bg-emerald-500'
             }`}
           />
-          {Number.isInteger(stock) ? stock : parseFloat(stock.toFixed(2))} units
+          {Number.isInteger(stock) ? stock : parseFloat(stock.toFixed(2))} {translateText('units')}
         </span>
       </td>
 
@@ -175,7 +180,7 @@ export function ProductCatalogTableRow({
 
       {/* Scrollable Column 8: Min Buffer Threshold */}
       <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-semibold text-slate-700">
-        {minBuffer > 0 ? `${minBuffer} units` : '0 units'}
+        {minBuffer > 0 ? `${minBuffer} ${translateText('units')}` : `0 ${translateText('units')}`}
       </td>
 
       {/* Scrollable Column 9: Total Inventory Valuation */}
@@ -215,7 +220,7 @@ export function ProductCatalogTableRow({
                 : 'bg-slate-100 text-slate-500 border border-slate-200'
             }`}
           >
-            {isActive ? 'Active' : 'Inactive'}
+            {isActive ? translateText('Active') : translateText('Inactive')}
           </span>
           {p.expiry_date && (
             <span
@@ -224,9 +229,9 @@ export function ProductCatalogTableRow({
                   ? 'bg-rose-50 text-rose-700 border-rose-200'
                   : 'bg-slate-100 text-slate-600 border-slate-200'
               }`}
-              title={`Expiry: ${String(p.expiry_date).split('T')[0]}`}
+              title={`${translateText('Expiry:')} ${String(p.expiry_date).split('T')[0]}`}
             >
-              Exp: {String(p.expiry_date).split('T')[0]}
+              {translateText('Exp:')} {String(p.expiry_date).split('T')[0]}
             </span>
           )}
         </div>

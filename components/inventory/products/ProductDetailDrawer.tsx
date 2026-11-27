@@ -29,7 +29,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { uploadProductImageApi } from '@/lib/api';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 export interface ProductDetailDrawerProps {
@@ -53,6 +53,7 @@ export function ProductDetailDrawer({
   onViewMovements,
   onProductUpdated,
 }: ProductDetailDrawerProps) {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -86,7 +87,7 @@ export function ProductDetailDrawer({
     navigator.clipboard.writeText(product.sku);
     setCopiedSku(true);
     setTimeout(() => setCopiedSku(false), 2000);
-    toast.success('SKU copied to clipboard');
+    toast.success(translateText('SKU copied to clipboard'));
   };
 
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,7 +95,7 @@ export function ProductDetailDrawer({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Please select a valid image file (PNG, JPG, WebP).');
+      toast.error(translateText('Please select a valid image file (PNG, JPG, WebP).'));
       return;
     }
 
@@ -106,11 +107,11 @@ export function ProductDetailDrawer({
         setCurrentImageUrl(newUrl);
         product.image_url = newUrl;
       }
-      toast.success('Product image uploaded successfully to MinIO S3!');
+      toast.success(translateText('Product image uploaded successfully to MinIO S3!'));
       onProductUpdated?.();
     } catch (err: any) {
       console.error('Failed to upload image:', err);
-      toast.error(err?.message || 'Failed to upload product image.');
+      toast.error(err?.message || translateText('Failed to upload product image.'));
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -158,7 +159,7 @@ export function ProductDetailDrawer({
                           : 'bg-slate-100 text-slate-500 border-slate-200'
                       }`}
                     >
-                      {isActive ? 'Active SKU' : 'Inactive'}
+                      {isActive ? translateText('Active SKU') : translateText('Inactive')}
                     </span>
                   </div>
                 </div>
@@ -196,7 +197,7 @@ export function ProductDetailDrawer({
                         ) : (
                           <Camera className="w-3.5 h-3.5 text-brand" />
                         )}
-                        <span>Change Photo</span>
+                        <span>{translateText('Change Photo')}</span>
                       </button>
                     </div>
                   </div>
@@ -206,9 +207,11 @@ export function ProductDetailDrawer({
                       <Package className="w-8 h-8" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-700">No Image Uploaded</p>
+                      <p className="text-xs font-bold text-slate-700">
+                        {translateText('No Image Uploaded')}
+                      </p>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        Add a product photo for the POS register and catalog
+                        {translateText('Add a product photo for the POS register and catalog')}
                       </p>
                     </div>
                     <button
@@ -222,7 +225,7 @@ export function ProductDetailDrawer({
                       ) : (
                         <Camera className="w-3.5 h-3.5" />
                       )}
-                      <span>Upload Product Image</span>
+                      <span>{translateText('Upload Product Image')}</span>
                     </button>
                   </div>
                 )}
@@ -241,36 +244,36 @@ export function ProductDetailDrawer({
               <div>
                 <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-brand" />
-                  <span>Pricing & Profit Margins</span>
+                  <span>{translateText('Pricing & Profit Margins')}</span>
                 </h4>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                     <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
-                      Selling Price
+                      {translateText('Selling Price')}
                     </span>
                     <span className="text-lg font-black text-slate-900 font-mono">
                       ${selling.toFixed(2)}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5 font-medium">
-                      Retail / POS unit
+                      {translateText('Retail / POS unit')}
                     </span>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                     <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
-                      Unit Cost
+                      {translateText('Unit Cost')}
                     </span>
                     <span className="text-lg font-black text-slate-600 font-mono">
                       ${cost.toFixed(2)}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5 font-medium">
-                      Wholesale cost
+                      {translateText('Wholesale cost')}
                     </span>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                     <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
-                      Gross Margin
+                      {translateText('Gross Margin')}
                     </span>
                     <span
                       className={`text-lg font-black font-mono ${
@@ -284,7 +287,7 @@ export function ProductDetailDrawer({
                         marginDollar >= 0 ? 'text-emerald-700' : 'text-rose-700'
                       }`}
                     >
-                      {marginPercent.toFixed(1)}% margin
+                      {marginPercent.toFixed(1)}% {translateText('margin')}
                     </span>
                   </div>
                 </div>
@@ -294,13 +297,13 @@ export function ProductDetailDrawer({
               <div>
                 <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-brand" />
-                  <span>Inventory Balance & Valuation</span>
+                  <span>{translateText('Inventory Balance & Valuation')}</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                        Stock on Hand
+                        {translateText('Stock on Hand')}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
@@ -320,26 +323,30 @@ export function ProductDetailDrawer({
                               : 'bg-emerald-500'
                           }`}
                         />
-                        {isOutOfStock ? 'Out of Stock' : isLowStock ? 'Low Stock' : 'Optimal'}
+                        {isOutOfStock
+                          ? translateText('Out of Stock')
+                          : isLowStock
+                          ? translateText('Low Stock')
+                          : translateText('Optimal')}
                       </span>
                     </div>
                     <span className="text-xl font-black text-slate-900 font-mono">
                       {Number.isInteger(stock) ? stock : stock.toFixed(2)}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5 font-medium">
-                      Units available across outlets
+                      {translateText('Units available across outlets')}
                     </span>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                     <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
-                      Inventory Asset Value
+                      {translateText('Inventory Asset Value')}
                     </span>
                     <span className="text-xl font-black text-slate-900 font-mono">
                       ${totalValuation.toFixed(2)}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5 font-medium">
-                      Total stock cost valuation
+                      {translateText('Total stock cost valuation')}
                     </span>
                   </div>
                 </div>
@@ -348,9 +355,11 @@ export function ProductDetailDrawer({
                   <div className="mt-2.5 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between text-xs text-amber-800">
                     <span className="flex items-center gap-1.5 font-bold">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>Reorder Threshold:</span>
+                      <span>{translateText('Reorder Threshold:')}</span>
                     </span>
-                    <span className="font-mono font-black">{minBuffer} units buffer</span>
+                    <span className="font-mono font-black">
+                      {minBuffer} {translateText('units buffer')}
+                    </span>
                   </div>
                 )}
               </div>
@@ -359,20 +368,20 @@ export function ProductDetailDrawer({
               <div>
                 <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
                   <Tag className="w-3.5 h-3.5 text-brand" />
-                  <span>Catalog Taxonomy & Barcode</span>
+                  <span>{translateText('Catalog Taxonomy & Barcode')}</span>
                 </h4>
                 <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-medium">SKU Code</span>
+                    <span className="text-slate-500 font-medium">{translateText('SKU Code')}</span>
                     <div className="flex items-center gap-1.5">
                       <code className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-mono font-bold text-slate-800 text-xs">
-                        {product.sku || 'N/A'}
+                        {product.sku || translateText('N/A')}
                       </code>
                       <button
                         type="button"
                         onClick={handleCopySku}
                         className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
-                        title="Copy SKU"
+                        title={translateText('Copy SKU')}
                       >
                         {copiedSku ? (
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -384,22 +393,24 @@ export function ProductDetailDrawer({
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-medium">Barcode (EAN / UPC)</span>
+                    <span className="text-slate-500 font-medium">
+                      {translateText('Barcode (EAN / UPC)')}
+                    </span>
                     <span className="font-mono font-bold text-slate-800">
-                      {product.barcode || 'None assigned'}
+                      {product.barcode || translateText('None assigned')}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-medium">Category</span>
+                    <span className="text-slate-500 font-medium">{translateText('Category')}</span>
                     <span className="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-bold text-slate-800 text-[11px]">
-                      {product.category_name || product.category || 'General'}
+                      {product.category_name || product.category || translateText('General')}
                     </span>
                   </div>
 
                   {product.brand_name && (
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 font-medium">Brand</span>
+                      <span className="text-slate-500 font-medium">{translateText('Brand')}</span>
                       <span className="font-bold text-slate-800 text-[11px]">
                         {product.brand_name}
                       </span>
@@ -410,7 +421,7 @@ export function ProductDetailDrawer({
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 font-medium flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        <span>Expiry Date</span>
+                        <span>{translateText('Expiry Date')}</span>
                       </span>
                       <span className="font-mono font-bold text-slate-800 text-[11px]">
                         {String(product.expiry_date).split('T')[0]}
@@ -424,7 +435,7 @@ export function ProductDetailDrawer({
               {product.description && (
                 <div>
                   <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
-                    Description & Specifications
+                    {translateText('Description & Specifications')}
                   </h4>
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 leading-relaxed font-medium">
                     {product.description}
@@ -446,7 +457,7 @@ export function ProductDetailDrawer({
                     className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Adjust Stock</span>
+                    <span>{translateText('Adjust Stock')}</span>
                   </button>
                 )}
 
@@ -460,7 +471,7 @@ export function ProductDetailDrawer({
                     className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <History className="w-3.5 h-3.5 text-blue-600" />
-                    <span>History</span>
+                    <span>{translateText('History')}</span>
                   </button>
                 )}
               </div>
@@ -474,7 +485,7 @@ export function ProductDetailDrawer({
                       onDelete(product);
                     }}
                     className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
-                    title="Delete Product SKU"
+                    title={translateText('Delete Product SKU')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -490,7 +501,7 @@ export function ProductDetailDrawer({
                     className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>Edit SKU</span>
+                    <span>{translateText('Edit SKU')}</span>
                   </button>
                 )}
               </div>

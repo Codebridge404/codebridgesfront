@@ -3,6 +3,7 @@
 import React, { Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 import {
   useProductsManager,
   ProductFilterBar,
@@ -12,6 +13,7 @@ import {
 } from './';
 
 function ProductsContent() {
+  const { translateText } = useTranslation();
   const m = useProductsManager();
 
   return (
@@ -35,7 +37,7 @@ function ProductsContent() {
               ) : (
                 <AlertCircle className="w-4 h-4 shrink-0" />
               )}
-              {m.notification.message}
+              {translateText(m.notification.message)}
             </div>
             <button
               type="button"
@@ -108,15 +110,18 @@ function ProductsContent() {
   );
 }
 
+function ProductsFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="p-12 text-center text-xs text-slate-400 font-bold">
+      {translateText('Loading catalog management...')}
+    </div>
+  );
+}
+
 export function SuperAdminProductsView() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-12 text-center text-xs text-slate-400 font-bold">
-          Loading catalog management...
-        </div>
-      }
-    >
+    <Suspense fallback={<ProductsFallback />}>
       <ProductsContent />
     </Suspense>
   );

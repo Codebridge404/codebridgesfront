@@ -28,6 +28,7 @@ import {
   autoReorderPurchaseOrdersApi,
 } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ReorderItem {
   product_id: number;
@@ -67,6 +68,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
   onOrdersGenerated,
   outletId,
 }) => {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState<ReorderSuggestionsData | null>(null);
@@ -101,7 +103,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
       setExpandedSuppliers(initialExpanded);
     } catch (err: any) {
       console.error('Failed to fetch reorder suggestions:', err);
-      setErrorMessage(err.message || 'Failed to load reorder suggestions.');
+      setErrorMessage(err.message || translateText('Failed to load reorder suggestions.'));
       setData(null);
     } finally {
       setLoading(false);
@@ -155,7 +157,8 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
 
       const count = selectedSuppliers.length;
       setSuccessMessage(
-        res.message || `Successfully generated draft Purchase Orders for ${count} supplier(s).`
+        res.message ||
+          `${translateText('Successfully generated draft Purchase Orders for')} ${count} ${translateText('supplier(s).')}`
       );
 
       // Refresh parent if provided
@@ -169,7 +172,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
       }, 1200);
     } catch (err: any) {
       console.error('Failed to auto-reorder:', err);
-      setErrorMessage(err.message || 'Failed to auto-generate purchase orders.');
+      setErrorMessage(err.message || translateText('Failed to auto-generate purchase orders.'));
     } finally {
       setSubmitting(false);
     }
@@ -197,13 +200,13 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
             </div>
             <div>
               <h2 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                Reorder Suggestions
+                {translateText('Reorder Suggestions')}
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700">
-                  AI & Safety Stock
+                  {translateText('AI & Safety Stock')}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 font-medium">
-                Replenishment deficit audit against min reorder points
+                {translateText('Replenishment deficit audit against min reorder points')}
               </p>
             </div>
           </div>
@@ -212,7 +215,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
               onClick={fetchSuggestions}
               disabled={loading}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/50 transition-colors disabled:opacity-50"
-              title="Refresh suggestions"
+              title={translateText('Refresh suggestions')}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -231,7 +234,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
             <div className="bg-white p-3 rounded-xl border border-slate-200/70 shadow-2xs">
               <span className="text-slate-400 font-semibold flex items-center gap-1.5 mb-1">
                 <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                Suppliers
+                {translateText('Suppliers')}
               </span>
               <span className="text-base font-black text-slate-900">
                 {data.total_suppliers}
@@ -240,7 +243,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
             <div className="bg-white p-3 rounded-xl border border-slate-200/70 shadow-2xs">
               <span className="text-slate-400 font-semibold flex items-center gap-1.5 mb-1">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                Items Deficit
+                {translateText('Items Deficit')}
               </span>
               <span className="text-base font-black text-slate-900">
                 {data.total_items_to_reorder}
@@ -249,7 +252,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
             <div className="bg-white p-3 rounded-xl border border-slate-200/70 shadow-2xs">
               <span className="text-slate-400 font-semibold flex items-center gap-1.5 mb-1">
                 <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
-                Est. Restock Cost
+                {translateText('Est. Restock Cost')}
               </span>
               <span className="text-base font-black text-emerald-600 font-mono">
                 ${Number(data.total_estimated_cost || 0).toLocaleString(undefined, {
@@ -289,12 +292,15 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
                 <Square className="w-4 h-4 text-slate-400" />
               )}
               <span>
-                {allSelected ? 'Deselect All Suppliers' : 'Select All Suppliers'}
+                {allSelected
+                  ? translateText('Deselect All Suppliers')
+                  : translateText('Select All Suppliers')}
               </span>
             </button>
             <span className="text-slate-500 font-medium">
-              Selected: <strong className="text-slate-900">{selectedSuppliers.length}</strong> of{' '}
-              {data.suppliers.length}
+              {translateText('Selected:')}{' '}
+              <strong className="text-slate-900">{selectedSuppliers.length}</strong>{' '}
+              {translateText('of')} {data.suppliers.length}
             </span>
           </div>
         )}
@@ -304,14 +310,18 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400">
               <Loader2 className="w-8 h-8 animate-spin text-amber-500 mb-2" />
-              <p className="text-xs font-semibold">Auditing inventory balance thresholds...</p>
+              <p className="text-xs font-semibold">
+                {translateText('Auditing inventory balance thresholds...')}
+              </p>
             </div>
           ) : !data || data.suppliers.length === 0 ? (
             <div className="py-16 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 p-8">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-slate-800">All Stock Levels are Healthy</h3>
+              <h3 className="text-sm font-bold text-slate-800">
+                {translateText('All Stock Levels are Healthy')}
+              </h3>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                No products are currently under their configured minimum reorder points. No purchase orders needed at this time.
+                {translateText('No products are currently under their configured minimum reorder points. No purchase orders needed at this time.')}
               </p>
             </div>
           ) : (
@@ -347,11 +357,12 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
                             {supplier.supplier}
                           </h4>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                            {supplier.items_count} items
+                            {supplier.items_count} {translateText('items')}
                           </span>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                          Est. Total: <span className="text-slate-900 font-bold">${Number(supplier.est_total).toFixed(2)}</span>
+                          {translateText('Est. Total:')}{' '}
+                          <span className="text-slate-900 font-bold">${Number(supplier.est_total).toFixed(2)}</span>
                         </p>
                       </div>
                     </div>
@@ -359,7 +370,11 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
                     <button
                       onClick={() => toggleExpand(supplier.supplier)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                      title={isExpanded ? 'Collapse items' : 'Expand items'}
+                      title={
+                        isExpanded
+                          ? translateText('Collapse items')
+                          : translateText('Expand items')
+                      }
                     >
                       {isExpanded ? (
                         <ChevronDown className="w-4 h-4" />
@@ -375,11 +390,13 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
                       <table className="w-full text-left text-[11px]">
                         <thead>
                           <tr className="text-slate-400 font-bold uppercase border-b border-slate-200/60 pb-1">
-                            <th className="py-1.5">Product</th>
-                            <th className="py-1.5 text-center">On Hand</th>
-                            <th className="py-1.5 text-center">Min Reorder</th>
-                            <th className="py-1.5 text-center text-amber-700">Order Qty</th>
-                            <th className="py-1.5 text-right">Est Cost</th>
+                            <th className="py-1.5">{translateText('Product')}</th>
+                            <th className="py-1.5 text-center">{translateText('On Hand')}</th>
+                            <th className="py-1.5 text-center">{translateText('Min Reorder')}</th>
+                            <th className="py-1.5 text-center text-amber-700">
+                              {translateText('Order Qty')}
+                            </th>
+                            <th className="py-1.5 text-right">{translateText('Est Cost')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -419,8 +436,14 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
         <div className="p-6 border-t border-slate-200 bg-white flex items-center justify-between gap-4">
           <div>
             <div className="text-xs text-slate-500">
-              Selected: <strong className="text-slate-900">{totalSelectedItems} items</strong> across{' '}
-              <strong className="text-slate-900">{selectedSuppliers.length} suppliers</strong>
+              {translateText('Selected:')}{' '}
+              <strong className="text-slate-900">
+                {totalSelectedItems} {translateText('items')}
+              </strong>{' '}
+              {translateText('across')}{' '}
+              <strong className="text-slate-900">
+                {selectedSuppliers.length} {translateText('suppliers')}
+              </strong>
             </div>
             <div className="text-base font-black text-slate-900 font-mono">
               ${totalSelectedEstCost.toLocaleString(undefined, {
@@ -436,7 +459,7 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="button"
@@ -447,12 +470,12 @@ export const ReorderSuggestionsDrawer: React.FC<ReorderSuggestionsDrawerProps> =
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generating POs...</span>
+                  <span>{translateText('Generating POs...')}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Generate Purchase Orders</span>
+                  <span>{translateText('Generate Purchase Orders')}</span>
                 </>
               )}
             </button>

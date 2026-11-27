@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Package, Plus, UploadCloud, Search, ArrowUpDown, Filter } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ProductFilterBarProps {
   productsCount: number;
@@ -34,6 +35,7 @@ export function ProductFilterBar({
   onOpenImportModal,
   onSearchSubmit,
 }: ProductFilterBarProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-4 font-sans">
       {/* Header Bar */}
@@ -43,13 +45,13 @@ export function ProductFilterBar({
             <div className="p-2 rounded-xl bg-brand-subtle text-brand border border-brand/20">
               <Package className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900">Product Catalog Management</h1>
+            <h1 className="text-xl font-extrabold text-slate-900">{translateText('Product Catalog Management')}</h1>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200/50 text-slate-700 border border-slate-300/60">
-              {productsCount} Items
+              {productsCount} {translateText('Items')}
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium">
-            Manage your omnichannel SKU directory, retail prices, cost tracking, and stock visibility.
+            {translateText('Manage your omnichannel SKU directory, retail prices, cost tracking, and stock visibility.')}
           </p>
         </div>
 
@@ -60,7 +62,7 @@ export function ProductFilterBar({
             className="px-4 py-2.5 rounded-xl border border-slate-300/80 bg-transparent hover:bg-slate-200/50 text-slate-700 font-bold text-xs flex items-center gap-2 transition-all cursor-pointer"
           >
             <UploadCloud className="w-4 h-4 text-slate-500" />
-            <span>Bulk Import (CSV / Sheets)</span>
+            <span>{translateText('Bulk Import (CSV / Sheets)')}</span>
           </button>
           <button
             type="button"
@@ -68,7 +70,7 @@ export function ProductFilterBar({
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 flex items-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Single Product</span>
+            <span>{translateText('Add Single Product')}</span>
           </button>
         </div>
       </div>
@@ -82,7 +84,7 @@ export function ProductFilterBar({
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search products by SKU, name, or barcode..."
+                placeholder={translateText('Search products by SKU, name, or barcode...')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Truck, ArrowRight, Clock, CheckCircle2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { getTransfersApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface Transfer {
   id: string | number;
@@ -22,6 +23,7 @@ interface InterWarehouseTransfersCardProps {
 export function InterWarehouseTransfersCard({
   onReceiveTransfer,
 }: InterWarehouseTransfersCardProps = {}) {
+  const { translateText } = useTranslation();
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -66,24 +68,30 @@ export function InterWarehouseTransfersCard({
             <Truck className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900">Inter-Warehouse Transfers</h3>
-            <p className="text-xs text-slate-500 font-medium">Active shipments moving between storage zones and outlets</p>
+            <h3 className="font-extrabold text-sm text-slate-900">
+              {translateText('Inter-Warehouse Transfers')}
+            </h3>
+            <p className="text-xs text-slate-500 font-medium">
+              {translateText('Active shipments moving between storage zones and outlets')}
+            </p>
           </div>
         </div>
         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700">
-          {transfers.length} In Motion
+          {transfers.length} {translateText('In Motion')}
         </span>
       </div>
 
       {loading ? (
         <div className="py-8 text-center text-slate-400 font-medium text-xs flex flex-col items-center justify-center gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-brand" />
-          <span>Fetching live inventory transfer manifests...</span>
+          <span>{translateText('Fetching live inventory transfer manifests...')}</span>
         </div>
       ) : transfers.length === 0 ? (
         <div className="py-8 px-4 text-center text-slate-400 font-medium text-xs space-y-1">
-          <p className="font-extrabold text-slate-700">No Transfers in Transit</p>
-          <p className="text-[11px] text-slate-400">All warehouse hubs and store outlets are balanced.</p>
+          <p className="font-extrabold text-slate-700">{translateText('No Transfers in Transit')}</p>
+          <p className="text-[11px] text-slate-400">
+            {translateText('All warehouse hubs and store outlets are balanced.')}
+          </p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -96,7 +104,7 @@ export function InterWarehouseTransfersCard({
                   <span className="text-brand">{t.to}</span>
                 </div>
                 <p className="text-[11px] text-slate-400 font-mono">
-                  {t.transferNo} • {t.itemsCount} units • {t.driver}
+                  {t.transferNo} • {t.itemsCount} {translateText('units')} • {t.driver}
                 </p>
               </div>
 
@@ -108,17 +116,17 @@ export function InterWarehouseTransfersCard({
                       : 'bg-amber-100 text-amber-800'
                   }`}
                 >
-                  {t.status}
+                  {translateText(t.status)}
                 </span>
                 {t.status !== 'Received & Verified' && onReceiveTransfer && (
                   <button
                     type="button"
                     onClick={() => onReceiveTransfer(t.id)}
                     className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] transition-colors flex items-center gap-1 cursor-pointer"
-                    title="Mark shipment as received at destination hub"
+                    title={translateText('Mark shipment as received at destination hub')}
                   >
                     <CheckCircle2 className="w-3 h-3" />
-                    <span>Receive</span>
+                    <span>{translateText('Receive')}</span>
                   </button>
                 )}
               </div>

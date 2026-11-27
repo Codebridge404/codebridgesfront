@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { SlidersHorizontal, Plus, Minus, X, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import { adjustStockApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ProductStockAdjustModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export function ProductStockAdjustModal({
   product,
   onAdjustSuccess,
 }: ProductStockAdjustModalProps) {
+  const { translateText } = useTranslation();
   const [type, setType] = useState<'decrement' | 'increment'>('decrement');
   const [quantity, setQuantity] = useState('1');
   const [reason, setReason] = useState<'damaged' | 'spoilage' | 'count_variance' | 'found' | 'other'>('damaged');
@@ -40,7 +42,7 @@ export function ProductStockAdjustModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (qtyNum <= 0) {
-      setError('Please enter a valid quantity greater than 0.');
+      setError(translateText('Please enter a valid quantity greater than 0.'));
       return;
     }
 
@@ -60,7 +62,7 @@ export function ProductStockAdjustModal({
       onAdjustSuccess(product.name, projectedStock);
       onClose();
     } catch (err: any) {
-      setError(err?.message || 'Failed to adjust stock. Please try again.');
+      setError(err?.message || translateText('Failed to adjust stock. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -76,7 +78,9 @@ export function ProductStockAdjustModal({
               <SlidersHorizontal className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm text-slate-900">Adjust Stock Count</h3>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {translateText('Adjust Stock Count')}
+              </h3>
               <p className="text-[11px] text-slate-500 font-medium truncate max-w-[240px]">{product.name} ({product.sku})</p>
             </div>
           </div>
@@ -97,20 +101,28 @@ export function ProductStockAdjustModal({
           {/* Current vs Projected Counter */}
           <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
             <div>
-              <span className="text-[10px] uppercase font-extrabold text-slate-400 block">Current On Hand</span>
-              <span className="font-mono text-base font-black text-slate-800">{currentStock} units</span>
+              <span className="text-[10px] uppercase font-extrabold text-slate-400 block">
+                {translateText('Current On Hand')}
+              </span>
+              <span className="font-mono text-base font-black text-slate-800">
+                {currentStock} {translateText('units')}
+              </span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-extrabold text-slate-400 block">New Projected</span>
+              <span className="text-[10px] uppercase font-extrabold text-slate-400 block">
+                {translateText('New Projected')}
+              </span>
               <span className={`font-mono text-base font-black ${type === 'increment' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                {projectedStock} units
+                {projectedStock} {translateText('units')}
               </span>
             </div>
           </div>
 
           {/* Adjustment Direction Toggle */}
           <div className="space-y-1.5">
-            <label className="font-bold text-slate-700 block">Adjustment Direction</label>
+            <label className="font-bold text-slate-700 block">
+              {translateText('Adjustment Direction')}
+            </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -122,7 +134,7 @@ export function ProductStockAdjustModal({
                 }`}
               >
                 <Minus className="w-3.5 h-3.5" />
-                <span>Remove Stock</span>
+                <span>{translateText('Remove Stock')}</span>
               </button>
 
               <button
@@ -135,7 +147,7 @@ export function ProductStockAdjustModal({
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Stock</span>
+                <span>{translateText('Add Stock')}</span>
               </button>
             </div>
           </div>
@@ -143,7 +155,9 @@ export function ProductStockAdjustModal({
           {/* Quantity & Reason */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Quantity (Units)</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                {translateText('Quantity (Units)')}
+              </label>
               <input
                 type="number"
                 min="1"
@@ -155,27 +169,31 @@ export function ProductStockAdjustModal({
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Reason</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                {translateText('Reason')}
+              </label>
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value as any)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               >
-                <option value="damaged">Damaged Goods</option>
-                <option value="spoilage">Spoilage / Expired</option>
-                <option value="count_variance">Count Variance</option>
-                <option value="found">Found / Recount</option>
-                <option value="other">Other Reason</option>
+                <option value="damaged">{translateText('Damaged Goods')}</option>
+                <option value="spoilage">{translateText('Spoilage / Expired')}</option>
+                <option value="count_variance">{translateText('Count Variance')}</option>
+                <option value="found">{translateText('Found / Recount')}</option>
+                <option value="other">{translateText('Other Reason')}</option>
               </select>
             </div>
           </div>
 
           {/* Notes */}
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Audit Ledger Notes</label>
+            <label className="font-bold text-slate-700 block mb-1">
+              {translateText('Audit Ledger Notes')}
+            </label>
             <input
               type="text"
-              placeholder="e.g. Broken glass bottle in cooler"
+              placeholder={translateText('e.g. Broken glass bottle in cooler')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
@@ -189,7 +207,7 @@ export function ProductStockAdjustModal({
               onClick={onClose}
               className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -197,7 +215,7 @@ export function ProductStockAdjustModal({
               className="px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold disabled:opacity-50 shadow-md shadow-brand/20 flex items-center gap-1.5 cursor-pointer"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              <span>{saving ? 'Recording...' : 'Record Adjustment'}</span>
+              <span>{saving ? translateText('Recording...') : translateText('Record Adjustment')}</span>
             </button>
           </div>
         </form>

@@ -23,6 +23,7 @@ import {
   Package,
 } from 'lucide-react';
 import { getInventoryBatchesApi } from '@/lib/api/inventory';
+import { useTranslation } from '@/components/common';
 
 interface ProductBatchLotDrawerProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ export function ProductBatchLotDrawer({
   onClose,
   outletId = 1,
 }: ProductBatchLotDrawerProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [batches, setBatches] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>({});
@@ -99,10 +101,10 @@ export function ProductBatchLotDrawer({
             </div>
             <div>
               <h3 className="font-black text-base text-slate-900 tracking-tight">
-                Batch / Lot &amp; FEFO Expiry Queue
+                {translateText('Batch / Lot & FEFO Expiry Queue')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                First-Expired, First-Out (FEFO) priority tracking and perishable batch shelf-life monitoring
+                {translateText('First-Expired, First-Out (FEFO) priority tracking and perishable batch shelf-life monitoring')}
               </p>
             </div>
           </div>
@@ -118,27 +120,43 @@ export function ProductBatchLotDrawer({
         {/* Top Summary Metrics */}
         <div className="p-5 bg-slate-50 border-b border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0 text-xs">
           <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Total Batches</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase block">
+              {translateText('Total Batches')}
+            </span>
             <span className="text-sm font-black text-slate-900">{summary.total_batches || batches.length}</span>
-            <span className="text-[10px] text-slate-500 block mt-0.5">Active warehouse lots</span>
+            <span className="text-[10px] text-slate-500 block mt-0.5">
+              {translateText('Active warehouse lots')}
+            </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 shadow-2xs">
-            <span className="text-[10px] font-bold text-amber-700 uppercase block">FEFO Priority 1</span>
+            <span className="text-[10px] font-bold text-amber-700 uppercase block">
+              {translateText('FEFO Priority 1')}
+            </span>
             <span className="text-sm font-black text-amber-700">{summary.expiring_soon_count || 0}</span>
-            <span className="text-[10px] text-amber-600 block mt-0.5">&le; 30 days left</span>
+            <span className="text-[10px] text-amber-600 block mt-0.5">
+              &le; 30 {translateText('days left')}
+            </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200 shadow-2xs">
-            <span className="text-[10px] font-bold text-rose-700 uppercase block">Urgent Clearance</span>
+            <span className="text-[10px] font-bold text-rose-700 uppercase block">
+              {translateText('Urgent Clearance')}
+            </span>
             <span className="text-sm font-black text-rose-700">{summary.urgent_count || 0}</span>
-            <span className="text-[10px] text-rose-600 block mt-0.5">&le; 7 days left</span>
+            <span className="text-[10px] text-rose-600 block mt-0.5">
+              &le; 7 {translateText('days left')}
+            </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-100 border border-slate-200 shadow-2xs">
-            <span className="text-[10px] font-bold text-slate-600 uppercase block">Quarantined</span>
+            <span className="text-[10px] font-bold text-slate-600 uppercase block">
+              {translateText('Quarantined')}
+            </span>
             <span className="text-sm font-black text-slate-800">{summary.quarantined_count || 0}</span>
-            <span className="text-[10px] text-slate-500 block mt-0.5">Expired / Locked</span>
+            <span className="text-[10px] text-slate-500 block mt-0.5">
+              {translateText('Expired / Locked')}
+            </span>
           </div>
         </div>
 
@@ -150,14 +168,14 @@ export function ProductBatchLotDrawer({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by lot number, product name, SKU, or barcode..."
+              placeholder={translateText('Search by lot number, product name, SKU, or barcode...')}
               className="w-full pl-9 pr-24 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
             <button
               type="submit"
               className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] rounded-lg cursor-pointer"
             >
-              Search
+              {translateText('Search')}
             </button>
           </form>
 
@@ -180,7 +198,7 @@ export function ProductBatchLotDrawer({
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                {f.label}
+                {translateText(f.label)}
               </button>
             ))}
           </div>
@@ -191,15 +209,19 @@ export function ProductBatchLotDrawer({
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center gap-2 text-slate-400">
               <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-              <span className="text-xs font-bold">Scanning warehouse lot queues...</span>
+              <span className="text-xs font-bold">
+                {translateText('Scanning warehouse lot queues...')}
+              </span>
             </div>
           ) : batches.length === 0 ? (
             <div className="py-16 text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto text-indigo-600">
                 <Package className="w-6 h-6" />
               </div>
-              <p className="text-sm font-bold text-slate-800">No Batches Found</p>
-              <p className="text-xs text-slate-500">No perishable inventory lots match the selected filter.</p>
+              <p className="text-sm font-bold text-slate-800">{translateText('No Batches Found')}</p>
+              <p className="text-xs text-slate-500">
+                {translateText('No perishable inventory lots match the selected filter.')}
+              </p>
             </div>
           ) : (
             batches.map((batch) => {
@@ -231,7 +253,7 @@ export function ProductBatchLotDrawer({
                           type="button"
                           onClick={() => handleCopy(batch.lot_number)}
                           className="p-1 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                          title="Copy Lot Number"
+                          title={translateText('Copy Lot Number')}
                         >
                           {copiedLot === batch.lot_number ? (
                             <Check className="w-3 h-3 text-emerald-600" />
@@ -244,7 +266,8 @@ export function ProductBatchLotDrawer({
                         {batch.product_name}
                       </h4>
                       <p className="text-[11px] text-slate-500 font-mono">
-                        SKU: {batch.sku || 'N/A'} &bull; Category: {batch.category_name || 'General'}
+                        {translateText('SKU')}: {batch.sku || translateText('N/A')} &bull;{' '}
+                        {translateText('Category')}: {batch.category_name || translateText('General')}
                       </p>
                     </div>
 
@@ -274,7 +297,10 @@ export function ProductBatchLotDrawer({
                     <div className="flex items-center gap-4 text-slate-600">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Expiry: <strong>{batch.expiry_date || 'N/A'}</strong></span>
+                        <span>
+                          {translateText('Expiry:')}{' '}
+                          <strong>{batch.expiry_date || translateText('N/A')}</strong>
+                        </span>
                       </span>
                       <span
                         className={`font-mono text-[11px] font-black ${
@@ -288,14 +314,18 @@ export function ProductBatchLotDrawer({
                         }`}
                       >
                         {batch.days_left < 0
-                          ? `Expired (${Math.abs(batch.days_left)}d ago)`
-                          : `${batch.days_left} days left`}
+                          ? `${translateText('Expired')} (${Math.abs(batch.days_left)}${translateText('d ago')})`
+                          : `${batch.days_left} ${translateText('days left')}`}
                       </span>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block uppercase">On-Hand</span>
-                      <span className="font-mono font-black text-slate-900">{batch.on_hand} units</span>
+                      <span className="text-[10px] text-slate-400 block uppercase">
+                        {translateText('On-Hand')}
+                      </span>
+                      <span className="font-mono font-black text-slate-900">
+                        {batch.on_hand} {translateText('units')}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -311,7 +341,7 @@ export function ProductBatchLotDrawer({
             onClick={onClose}
             className="px-5 py-2 rounded-2xl bg-brand hover:bg-brand-hover-hover text-white text-xs font-bold transition-all cursor-pointer shadow-md"
           >
-            Close Batch Queue
+            {translateText('Close Batch Queue')}
           </button>
         </div>
       </div>

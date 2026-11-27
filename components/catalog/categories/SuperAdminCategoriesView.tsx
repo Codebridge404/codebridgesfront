@@ -7,8 +7,10 @@ import { Tag, Plus, Search, Layers, X, CheckCircle2, AlertCircle, Package } from
 import { CategoryItem, CategoryFormData } from './types';
 import { CategoryModal } from './CategoryModal';
 import { CategoryTable } from './CategoryTable';
+import { useTranslation } from '@/components/common';
 
 function CategoriesContent() {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -88,13 +90,13 @@ function CategoriesContent() {
           name: formData.name,
           parent_id: formData.parent_id ? parseInt(formData.parent_id, 10) : null,
         });
-        setNotification({ type: 'success', message: 'Category updated successfully.' });
+        setNotification({ type: 'success', message: translateText('Category updated successfully.') });
       } else {
         await createCategoryApi({
           name: formData.name,
           parent_id: formData.parent_id ? parseInt(formData.parent_id, 10) : null,
         });
-        setNotification({ type: 'success', message: 'Category created successfully.' });
+        setNotification({ type: 'success', message: translateText('Category created successfully.') });
       }
 
       setIsModalOpen(false);
@@ -133,13 +135,13 @@ function CategoriesContent() {
           </div>
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-              <span>Categories &amp; Taxonomy</span>
+              <span>{translateText('Categories & Taxonomy')}</span>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-subtle text-brand border border-brand/20">
-                {categories.length} Categories
+                {categories.length} {translateText('Categories')}
               </span>
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              Organize catalog items into main categories and nested sub-categories
+              {translateText('Organize catalog items into main categories and nested sub-categories')}
             </p>
           </div>
         </div>
@@ -151,7 +153,7 @@ function CategoriesContent() {
             className="px-3.5 py-2 bg-transparent hover:bg-slate-200/50 text-slate-700 hover:text-slate-900 border border-slate-300/80 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs backdrop-blur-sm"
           >
             <Layers className="w-4 h-4 text-brand" />
-            <span>Add Sub-Category</span>
+            <span>{translateText('Add Sub-Category')}</span>
           </button>
 
           <button
@@ -160,7 +162,7 @@ function CategoriesContent() {
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Main Category</span>
+            <span>{translateText('Add Main Category')}</span>
           </button>
         </div>
       </div>
@@ -178,7 +180,7 @@ function CategoriesContent() {
         >
           <div className="flex items-center gap-1.5 min-w-0">
             <Tag className={`w-3.5 h-3.5 shrink-0 ${typeFilter === 'main' ? 'text-brand' : 'text-slate-400'}`} />
-            <span className="text-[11px] font-bold text-slate-600 truncate">Main Categories</span>
+            <span className="text-[11px] font-bold text-slate-600 truncate">{translateText('Main Categories')}</span>
           </div>
           <span className="text-xs font-black text-slate-900 bg-slate-200/50 px-1.5 py-0.2 rounded font-mono border border-slate-300/60 shrink-0">
             {mainCatCount}
@@ -196,7 +198,7 @@ function CategoriesContent() {
         >
           <div className="flex items-center gap-1.5 min-w-0">
             <Layers className={`w-3.5 h-3.5 shrink-0 ${typeFilter === 'sub' ? 'text-indigo-600' : 'text-slate-400'}`} />
-            <span className="text-[11px] font-bold text-indigo-700 truncate">Sub-Categories</span>
+            <span className="text-[11px] font-bold text-indigo-700 truncate">{translateText('Sub-Categories')}</span>
           </div>
           <span className="text-xs font-black text-indigo-800 bg-indigo-100/80 px-1.5 py-0.2 rounded font-mono border border-indigo-200/60 shrink-0">
             {subCatCount}
@@ -206,7 +208,7 @@ function CategoriesContent() {
         <div className="px-2.5 py-1.5 rounded-lg border border-slate-300/80 bg-transparent flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <Package className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-            <span className="text-[11px] font-bold text-emerald-700 truncate">Assigned Products</span>
+            <span className="text-[11px] font-bold text-emerald-700 truncate">{translateText('Assigned Products')}</span>
           </div>
           <span className="text-xs font-black text-emerald-800 bg-emerald-100/80 px-1.5 py-0.2 rounded font-mono border border-emerald-200/60 shrink-0">
             {totalProductsAssigned}
@@ -220,7 +222,7 @@ function CategoriesContent() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search category name or slug..."
+            placeholder={translateText('Search category name or slug...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-8 py-2 rounded-xl bg-transparent border border-slate-300/80 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand shadow-2xs backdrop-blur-sm"
@@ -247,7 +249,7 @@ function CategoriesContent() {
               typeFilter === '' ? 'bg-brand text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
-            All ({categories.length})
+            {translateText('All')} ({categories.length})
           </button>
           <button
             type="button"
@@ -256,7 +258,7 @@ function CategoriesContent() {
               typeFilter === 'main' ? 'bg-brand text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
-            Main
+            {translateText('Main')}
           </button>
           <button
             type="button"
@@ -265,7 +267,7 @@ function CategoriesContent() {
               typeFilter === 'sub' ? 'bg-brand text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
-            Sub-Categories
+            {translateText('Sub-Categories')}
           </button>
         </div>
       </div>
@@ -317,10 +319,15 @@ function CategoriesContent() {
   );
 }
 
+function CategoriesLoadingFallback() {
+  const { translateText } = useTranslation();
+  return <div className="p-8 text-xs text-slate-400">{translateText('Loading categories...')}</div>;
+}
+
 export function SuperAdminCategoriesView() {
   return (
     <div className="h-full flex flex-col w-full font-sans text-slate-900 overflow-hidden">
-      <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading categories...</div>}>
+      <Suspense fallback={<CategoriesLoadingFallback />}>
         <CategoriesContent />
       </Suspense>
     </div>

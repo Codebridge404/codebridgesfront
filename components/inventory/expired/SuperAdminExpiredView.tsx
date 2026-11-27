@@ -11,12 +11,14 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { getExpiredProductsApi, adjustStockApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { OutletSelector } from '@/components/inventory-suite';
 import { DisposalModal } from './DisposalModal';
 import { ExpiredMetricsCards } from './ExpiredMetricsCards';
 import { ExpiredProductsTable } from './ExpiredProductsTable';
 
 export const SuperAdminExpiredView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [outletId, setOutletId] = useState<string>('');
@@ -61,7 +63,7 @@ export const SuperAdminExpiredView: React.FC = () => {
   const handleOpenDisposeModal = (item: any) => {
     setSelectedProduct(item);
     setDisposeQty(String(item.on_hand > 0 ? item.on_hand : 1));
-    setDisposeNotes('Expired items written off & disposed');
+    setDisposeNotes(translateText('Expired items written off & disposed'));
   };
 
   const handleSaveDisposal = async (e: React.FormEvent) => {
@@ -80,12 +82,15 @@ export const SuperAdminExpiredView: React.FC = () => {
 
       setNotification({
         type: 'success',
-        message: `Disposed ${disposeQty} units of ${selectedProduct.product_name}.`,
+        message: `${translateText('Disposed')} ${disposeQty} ${translateText('units of')} ${selectedProduct.product_name}.`,
       });
       setSelectedProduct(null);
       loadExpired();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to dispose stock.' });
+      setNotification({
+        type: 'error',
+        message: err.message || translateText('Failed to dispose stock.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -109,10 +114,10 @@ export const SuperAdminExpiredView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Clock className="w-6 h-6 text-rose-500" />
-            Expired &amp; Perishable Product Monitoring
+            {translateText('Expired & Perishable Product Monitoring')}
           </h1>
           <p className="text-xs text-slate-500">
-            Track shelf-life limits, FIFO/FEFO expiration schedules, and authorize stock write-offs
+            {translateText('Track shelf-life limits, FIFO/FEFO expiration schedules, and authorize stock write-offs')}
           </p>
         </div>
       </motion.div>
@@ -153,7 +158,7 @@ export const SuperAdminExpiredView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search perishable product or SKU..."
+            placeholder={translateText('Search perishable product or SKU...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -165,16 +170,16 @@ export const SuperAdminExpiredView: React.FC = () => {
 
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 ml-2">
             <Filter className="w-4 h-4 text-slate-400" />
-            Expiry Category:
+            {translateText('Expiry Category:')}
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           >
-            <option value="">All Perishables</option>
-            <option value="expired">Expired Only (Past Date)</option>
-            <option value="expiring_soon">Expiring Soon (Within 30 Days)</option>
+            <option value="">{translateText('All Perishables')}</option>
+            <option value="expired">{translateText('Expired Only (Past Date)')}</option>
+            <option value="expiring_soon">{translateText('Expiring Soon (Within 30 Days)')}</option>
           </select>
         </div>
       </div>

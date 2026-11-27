@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { BarcodeProductItem } from './types';
+import { useTranslation } from '@/components/common';
 
 interface BarcodePreviewGridProps {
   selectedItems: BarcodeProductItem[];
@@ -14,16 +15,17 @@ export function BarcodePreviewGrid({
   showSku,
   showPrice,
 }: BarcodePreviewGridProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
       <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider print:hidden">
-        Sticker Sheet Live Preview
+        {translateText('Sticker Sheet Live Preview')}
       </h3>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-slate-100 rounded-xl print:bg-white print:p-0 print:grid-cols-3">
         {selectedItems.length === 0 ? (
           <div className="col-span-full py-12 text-center text-slate-400 text-xs font-semibold print:hidden">
-            Select items above to generate barcode sticker previews.
+            {translateText('Select items above to generate barcode sticker previews.')}
           </div>
         ) : (
           selectedItems.flatMap((item) =>

@@ -10,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, Warehouse, Loader2, PackageCheck } from 'lucide-react';
 import { receivePurchaseOrderApi, getOutletsApi, getProductsApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ReceivePurchaseOrderModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ interface ReceivePurchaseOrderModalProps {
 }
 
 export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: ReceivePurchaseOrderModalProps) {
+  const { translateText } = useTranslation();
   const [outlets, setOutlets] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [selectedOutlet, setSelectedOutlet] = useState('');
@@ -58,7 +60,7 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to receive purchase order');
+      alert(err.message || translateText('Failed to receive purchase order'));
     } finally {
       setReceiving(false);
     }
@@ -74,7 +76,9 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
               <PackageCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Receive Stock from PO</h3>
+              <h3 className="font-black text-sm text-slate-900">
+                {translateText('Receive Stock from PO')}
+              </h3>
               <p className="text-[11px] text-slate-500 font-medium">{po.po_number} &bull; {po.supplier}</p>
             </div>
           </div>
@@ -88,29 +92,39 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
           {/* PO Overview Card */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500 font-bold">Purchase Order Ref:</span>
+              <span className="text-slate-500 font-bold">
+                {translateText('Purchase Order Ref:')}
+              </span>
               <span className="font-mono font-black text-slate-900">{po.po_number}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500 font-bold">Supplier / Vendor:</span>
+              <span className="text-slate-500 font-bold">
+                {translateText('Supplier / Vendor:')}
+              </span>
               <span className="font-extrabold text-slate-800">{po.supplier}</span>
             </div>
             <div className="flex justify-between text-xs border-t border-slate-200/60 pt-1.5">
-              <span className="text-slate-500 font-bold">Estimated Order Total:</span>
+              <span className="text-slate-500 font-bold">
+                {translateText('Estimated Order Total:')}
+              </span>
               <span className="font-mono font-black text-emerald-600">${Number(po.est_total || 0).toFixed(2)}</span>
             </div>
           </div>
 
           {/* Receiving Destination Warehouse */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Destination Warehouse / Outlet *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {translateText('Destination Warehouse / Outlet *')}
+            </label>
             <select
               value={selectedOutlet}
               onChange={(e) => setSelectedOutlet(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-brand"
             >
               {outlets.map((o) => (
-                <option key={o.id} value={o.id}>{o.name} ({o.code || 'Primary'})</option>
+                <option key={o.id} value={o.id}>
+                  {o.name} ({o.code || translateText('Primary')})
+                </option>
               ))}
             </select>
           </div>
@@ -118,7 +132,9 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
           {/* Stock Inbound SKU & Quantity */}
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">Receive Inbound SKU</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {translateText('Receive Inbound SKU')}
+              </label>
               <select
                 value={selectedProduct}
                 onChange={(e) => setSelectedProduct(e.target.value)}
@@ -131,7 +147,9 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Quantity</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {translateText('Quantity')}
+              </label>
               <input
                 type="number"
                 min="1"
@@ -143,7 +161,7 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
           </div>
 
           <p className="text-[11px] text-slate-500 italic bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 text-amber-800">
-            Confirming receipt will automatically increment warehouse on-hand stock and record an immutable inventory movement ledger entry.
+            {translateText('Confirming receipt will automatically increment warehouse on-hand stock and record an immutable inventory movement ledger entry.')}
           </p>
 
           {/* Buttons */}
@@ -153,7 +171,7 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -161,7 +179,7 @@ export function ReceivePurchaseOrderModal({ isOpen, onClose, po, onSuccess }: Re
               className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
             >
               {receiving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              <span>Confirm Stock Receiving</span>
+              <span>{translateText('Confirm Stock Receiving')}</span>
             </button>
           </div>
         </form>

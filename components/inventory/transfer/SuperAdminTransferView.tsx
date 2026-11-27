@@ -22,8 +22,10 @@ import {
 import { TransferModals } from './TransferModals';
 import { TransferMetricsCards } from './TransferMetricsCards';
 import { TransferTable } from './TransferTable';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminTransferView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [transfers, setTransfers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -111,7 +113,7 @@ export const SuperAdminTransferView: React.FC = () => {
     if (createForm.from_outlet_id === createForm.to_outlet_id) {
       setNotification({
         type: 'error',
-        message: 'Origin and destination outlets must be different.',
+        message: translateText('Origin and destination outlets must be different.'),
       });
       return;
     }
@@ -129,11 +131,17 @@ export const SuperAdminTransferView: React.FC = () => {
       };
 
       await createTransferApi(payload);
-      setNotification({ type: 'success', message: 'Stock transfer dispatched successfully!' });
+      setNotification({
+        type: 'success',
+        message: translateText('Stock transfer dispatched successfully!'),
+      });
       setIsCreateModalOpen(false);
       loadTransfers();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to dispatch transfer.' });
+      setNotification({
+        type: 'error',
+        message: err.message || translateText('Failed to dispatch transfer.'),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -148,7 +156,7 @@ export const SuperAdminTransferView: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to load transfer details.',
+        message: err.message || translateText('Failed to load transfer details.'),
       });
     } finally {
       setLoadingDetail(false);
@@ -156,7 +164,11 @@ export const SuperAdminTransferView: React.FC = () => {
   };
 
   const handleMarkReceived = async (id: string | number, transferNumber: string) => {
-    if (!confirm(`Confirm receipt for Transfer #${transferNumber}? Stock will be credited to destination.`)) {
+    if (
+      !confirm(
+        `${translateText('Confirm receipt for Transfer #')}${transferNumber}? ${translateText('Stock will be credited to destination.')}`
+      )
+    ) {
       return;
     }
 
@@ -164,12 +176,15 @@ export const SuperAdminTransferView: React.FC = () => {
       await receiveTransferApi(String(id));
       setNotification({
         type: 'success',
-        message: `Transfer #${transferNumber} received successfully. Stock levels updated!`,
+        message: `${translateText('Transfer #')}${transferNumber} ${translateText('received successfully. Stock levels updated!')}`,
       });
       if (isDetailModalOpen) setIsDetailModalOpen(false);
       loadTransfers();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to mark as received.' });
+      setNotification({
+        type: 'error',
+        message: err.message || translateText('Failed to mark as received.'),
+      });
     }
   };
 
@@ -188,10 +203,10 @@ export const SuperAdminTransferView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <ArrowRightLeft className="w-6 h-6 text-brand" />
-            Inter-Store Stock Transfers
+            {translateText('Inter-Store Stock Transfers')}
           </h1>
           <p className="text-xs text-slate-500">
-            Dispatch, track, and receive inventory shipments across store warehouses and retail outlets
+            {translateText('Dispatch, track, and receive inventory shipments across store warehouses and retail outlets')}
           </p>
         </div>
 
@@ -202,7 +217,7 @@ export const SuperAdminTransferView: React.FC = () => {
           className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          New Stock Transfer
+          {translateText('New Stock Transfer')}
         </motion.button>
       </motion.div>
 
@@ -242,7 +257,7 @@ export const SuperAdminTransferView: React.FC = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search transfer # or notes..."
+            placeholder={translateText('Search transfer # or notes...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
@@ -252,16 +267,16 @@ export const SuperAdminTransferView: React.FC = () => {
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Filter className="w-4 h-4 text-slate-400" />
-            Status:
+            {translateText('Status:')}
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           >
-            <option value="">All Statuses</option>
-            <option value="dispatched">In Transit (Dispatched)</option>
-            <option value="received">Completed & Received</option>
+            <option value="">{translateText('All Statuses')}</option>
+            <option value="dispatched">{translateText('In Transit (Dispatched)')}</option>
+            <option value="received">{translateText('Completed & Received')}</option>
           </select>
         </div>
       </div>

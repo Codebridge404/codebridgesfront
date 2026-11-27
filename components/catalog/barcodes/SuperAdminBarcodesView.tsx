@@ -3,10 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { Printer, Search, Plus, Trash2, RefreshCw } from 'lucide-react';
 import { getProductsApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { BarcodeProductItem } from './types';
 import { BarcodePreviewGrid } from './BarcodePreviewGrid';
 
 export function SuperAdminBarcodesView() {
+  const { translateText } = useTranslation();
   const [products, setProducts] = useState<any[]>([]);
   const [selectedItems, setSelectedItems] = useState<BarcodeProductItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,10 +67,10 @@ export function SuperAdminBarcodesView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <Printer className="w-7 h-7 text-brand" />
-            Barcode Label Print Studio
+            {translateText('Barcode Label Print Studio')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Generate and print custom product barcode stickers for thermal label printers
+            {translateText('Generate and print custom product barcode stickers for thermal label printers')}
           </p>
         </div>
 
@@ -77,7 +79,7 @@ export function SuperAdminBarcodesView() {
           disabled={selectedItems.length === 0}
           className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          <Printer className="w-4 h-4" /> Print Sticker Sheet
+          <Printer className="w-4 h-4" /> {translateText('Print Sticker Sheet')}
         </button>
       </div>
 
@@ -86,11 +88,11 @@ export function SuperAdminBarcodesView() {
         {/* Product Selector */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
           <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider flex items-center gap-2">
-            <Search className="w-4 h-4 text-brand" /> Select Products
+            <Search className="w-4 h-4 text-brand" /> {translateText('Select Products')}
           </h3>
           <input
             type="text"
-            placeholder="Search product name or SKU..."
+            placeholder={translateText('Search product name or SKU...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -99,7 +101,8 @@ export function SuperAdminBarcodesView() {
           <div className="max-h-60 overflow-y-auto space-y-1.5 divide-y divide-slate-100">
             {loading ? (
               <div className="py-6 text-center text-slate-400 text-xs">
-                <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-1 text-brand" /> Loading catalog...
+                <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-1 text-brand" />{' '}
+                {translateText('Loading catalog...')}
               </div>
             ) : (
               filteredProducts.map((p) => (
@@ -122,18 +125,22 @@ export function SuperAdminBarcodesView() {
 
         {/* Label Configuration */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-          <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">Label Settings</h3>
+          <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
+            {translateText('Label Settings')}
+          </h3>
 
           <div className="space-y-3 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Sticker Dimension</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                {translateText('Sticker Dimension')}
+              </label>
               <select
                 value={labelSize}
                 onChange={(e) => setLabelSize(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-semibold text-slate-900 cursor-pointer"
               >
-                <option value="38x25">38mm x 25mm (Standard Jewelry/Retail)</option>
-                <option value="50x30">50mm x 30mm (Large Supermarket)</option>
+                <option value="38x25">{translateText('38mm x 25mm (Standard Jewelry/Retail)')}</option>
+                <option value="50x30">{translateText('50mm x 30mm (Large Supermarket)')}</option>
               </select>
             </div>
 
@@ -145,7 +152,7 @@ export function SuperAdminBarcodesView() {
                   onChange={(e) => setShowPrice(e.target.checked)}
                   className="rounded text-brand focus:ring-brand/30 cursor-pointer"
                 />
-                Display Selling Price ($)
+                {translateText('Display Selling Price ($)')}
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -154,7 +161,7 @@ export function SuperAdminBarcodesView() {
                   onChange={(e) => setShowSku(e.target.checked)}
                   className="rounded text-brand focus:ring-brand/30 cursor-pointer"
                 />
-                Display Product SKU Code
+                {translateText('Display Product SKU Code')}
               </label>
             </div>
           </div>
@@ -162,18 +169,24 @@ export function SuperAdminBarcodesView() {
 
         {/* Selected List */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
-          <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">Print Queue ({selectedItems.length})</h3>
+          <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
+            {translateText('Print Queue')} ({selectedItems.length})
+          </h3>
 
           <div className="max-h-60 overflow-y-auto space-y-2">
             {selectedItems.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8 font-semibold">No products selected for barcode printing.</p>
+              <p className="text-xs text-slate-400 text-center py-8 font-semibold">
+                {translateText('No products selected for barcode printing.')}
+              </p>
             ) : (
               selectedItems.map((item) => (
                 <div key={item.id} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
                   <div className="truncate">
                     <p className="font-bold text-slate-900 truncate">{item.name}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] text-slate-500 font-mono">Copies:</span>
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        {translateText('Copies:')}
+                      </span>
                       <input
                         type="number"
                         min="1"

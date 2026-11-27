@@ -15,6 +15,7 @@ import {
   adjustStockApi,
   getProductsApi,
 } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { InventoryBalancesTable } from './InventoryBalancesTable';
 import { InventoryModals } from './InventoryModals';
 import { InventorySummaryCards } from './InventorySummaryCards';
@@ -22,6 +23,7 @@ import { InventoryFilterBar } from './InventoryFilterBar';
 import { InventoryHeaderBar } from './InventoryHeaderBar';
 
 function InventoryViewContent() {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
   const [balances, setBalances] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -131,11 +133,17 @@ function InventoryViewContent() {
         ],
       });
 
-      setNotification({ type: 'success', message: 'Stock received and inventory balance credited.' });
+      setNotification({
+        type: 'success',
+        message: translateText('Stock received and inventory balance credited.'),
+      });
       setShowReceiveModal(false);
       loadInventory();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to receive stock.' });
+      setNotification({
+        type: 'error',
+        message: err.message || translateText('Failed to receive stock.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -154,11 +162,17 @@ function InventoryViewContent() {
         notes: adjustForm.notes,
       });
 
-      setNotification({ type: 'success', message: 'Stock level adjusted successfully.' });
+      setNotification({
+        type: 'success',
+        message: translateText('Stock level adjusted successfully.'),
+      });
       setShowAdjustModal(false);
       loadInventory();
     } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Failed to adjust stock.' });
+      setNotification({
+        type: 'error',
+        message: err.message || translateText('Failed to adjust stock.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -204,15 +218,15 @@ function InventoryViewContent() {
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
             <div>
-              <span className="font-bold">Low Stock View Active:</span> Showing items running low on
-              stock that require reordering.
+              <span className="font-bold">{translateText('Low Stock View Active:')}</span>{' '}
+              {translateText('Showing items running low on stock that require reordering.')}
             </div>
           </div>
           <button
             onClick={() => setStatusFilter('')}
             className="px-3 py-1 rounded-xl bg-amber-200/60 hover:bg-amber-300/80 text-amber-900 text-xs font-bold transition-all"
           >
-            Clear Filter (Show All)
+            {translateText('Clear Filter (Show All)')}
           </button>
         </div>
       )}
@@ -277,11 +291,14 @@ function InventoryViewContent() {
   );
 }
 
+function InventoryViewFallback() {
+  const { translateText } = useTranslation();
+  return <div className="p-8 text-xs text-slate-400">{translateText('Loading inventory balances...')}</div>;
+}
+
 export const SuperAdminInventoryView: React.FC = () => {
   return (
-    <Suspense
-      fallback={<div className="p-8 text-xs text-slate-400">Loading inventory balances...</div>}
-    >
+    <Suspense fallback={<InventoryViewFallback />}>
       <InventoryViewContent />
     </Suspense>
   );

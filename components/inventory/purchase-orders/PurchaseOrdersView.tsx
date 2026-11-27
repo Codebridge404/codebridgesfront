@@ -19,8 +19,10 @@ import {
 import { LowStockAlertsTable } from '@/components/inventory';
 import { CreatePurchaseOrderModal } from './CreatePurchaseOrderModal';
 import { ReceivePurchaseOrderModal } from './ReceivePurchaseOrderModal';
+import { useTranslation } from '@/components/common';
 
 export function PurchaseOrdersView() {
+  const { translateText } = useTranslation();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -52,7 +54,7 @@ export function PurchaseOrdersView() {
       await updatePurchaseOrderStatusApi(id, status);
       loadPurchaseOrders();
     } catch (err: any) {
-      alert(err.message || 'Failed to update status');
+      alert(err.message || translateText('Failed to update status'));
     }
   };
 
@@ -74,9 +76,9 @@ export function PurchaseOrdersView() {
             <ShoppingCart className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">Purchase Orders (POs)</h1>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Purchase Orders (POs)')}</h1>
             <p className="text-xs text-slate-500 font-medium">
-              Vendor procurement pipelines, receiving inspections, and inventory ledger synchronization
+              {translateText('Vendor procurement pipelines, receiving inspections, and inventory ledger synchronization')}
             </p>
           </div>
         </div>
@@ -86,7 +88,7 @@ export function PurchaseOrdersView() {
             type="button"
             onClick={loadPurchaseOrders}
             className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Refresh POs"
+            title={translateText('Refresh POs')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -96,7 +98,7 @@ export function PurchaseOrdersView() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Issue Purchase Order</span>
+            <span>{translateText('Issue Purchase Order')}</span>
           </button>
         </div>
       </div>
@@ -107,7 +109,7 @@ export function PurchaseOrdersView() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search PO ref or supplier..."
+            placeholder={translateText('Search PO ref or supplier...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -120,12 +122,12 @@ export function PurchaseOrdersView() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer focus:outline-none"
           >
-            <option value="all">All Statuses</option>
-            <option value="ordered">Ordered</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="received">Received</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="all">{translateText('All Statuses')}</option>
+            <option value="ordered">{translateText('Ordered')}</option>
+            <option value="pending">{translateText('Pending')}</option>
+            <option value="approved">{translateText('Approved')}</option>
+            <option value="received">{translateText('Received')}</option>
+            <option value="cancelled">{translateText('Cancelled')}</option>
           </select>
         </div>
       </div>
@@ -135,13 +137,13 @@ export function PurchaseOrdersView() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200/80">
             <tr>
-              <th className="py-3 px-5">PO Number</th>
-              <th className="py-3 px-4">Supplier / Vendor</th>
-              <th className="py-3 px-4 text-center">Items</th>
-              <th className="py-3 px-4 text-right">Est. Total ($)</th>
-              <th className="py-3 px-4">Order Date</th>
-              <th className="py-3 px-4 text-center">Status</th>
-              <th className="py-3 px-5 text-right">Actions</th>
+              <th className="py-3 px-5">{translateText('PO Number')}</th>
+              <th className="py-3 px-4">{translateText('Supplier / Vendor')}</th>
+              <th className="py-3 px-4 text-center">{translateText('Items')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Est. Total ($)')}</th>
+              <th className="py-3 px-4">{translateText('Order Date')}</th>
+              <th className="py-3 px-4 text-center">{translateText('Status')}</th>
+              <th className="py-3 px-5 text-right">{translateText('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-semibold">
@@ -149,13 +151,13 @@ export function PurchaseOrdersView() {
               <tr>
                 <td colSpan={7} className="py-12 text-center text-slate-400">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-brand" />
-                  <span>Loading purchase orders...</span>
+                  <span>{translateText('Loading purchase orders...')}</span>
                 </td>
               </tr>
             ) : filteredOrders.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center text-slate-400">
-                  No purchase orders found matching current criteria.
+                  {translateText('No purchase orders found matching current criteria.')}
                 </td>
               </tr>
             ) : (
@@ -192,10 +194,10 @@ export function PurchaseOrdersView() {
                               type="button"
                               onClick={() => setReceivingPo(po)}
                               className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
-                              title="Receive stock into inventory"
+                              title={translateText('Receive stock into inventory')}
                             >
                               <PackageCheck className="w-3.5 h-3.5" />
-                              <span>Receive</span>
+                              <span>{translateText('Receive')}</span>
                             </button>
                             {po.status !== 'approved' && (
                               <button

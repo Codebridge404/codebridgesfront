@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Receipt, RefreshCw } from 'lucide-react';
 import { getPurchaseOrdersApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminPurchaseOrdersView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,10 +32,10 @@ export const SuperAdminPurchaseOrdersView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <Receipt className="w-7 h-7 text-indigo-600" />
-            Purchase Orders (PO) Management
+            {translateText('Purchase Orders (PO) Management')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Issue official purchase orders to suppliers and track delivery status
+            {translateText('Issue official purchase orders to suppliers and track delivery status')}
           </p>
         </div>
       </div>
@@ -42,12 +44,12 @@ export const SuperAdminPurchaseOrdersView: React.FC = () => {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">PO Number</th>
-              <th className="py-3 px-4">Target Supplier</th>
-              <th className="py-3 px-4">Items Count</th>
-              <th className="py-3 px-4">Est. Total ($)</th>
-              <th className="py-3 px-4">Order Date</th>
-              <th className="py-3 px-4 text-right">Status</th>
+              <th className="py-3 px-4">{translateText('PO Number')}</th>
+              <th className="py-3 px-4">{translateText('Target Supplier')}</th>
+              <th className="py-3 px-4">{translateText('Items Count')}</th>
+              <th className="py-3 px-4">{translateText('Est. Total ($)')}</th>
+              <th className="py-3 px-4">{translateText('Order Date')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -55,14 +57,16 @@ export const SuperAdminPurchaseOrdersView: React.FC = () => {
               <tr>
                 <td colSpan={6} className="py-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-1 text-indigo-600" />
-                  Loading purchase orders...
+                  {translateText('Loading purchase orders...')}
                 </td>
               </tr>
             ) : orders.map((po) => (
               <tr key={po.id} className="hover:bg-slate-50/50">
                 <td className="py-3.5 px-4 font-mono font-bold text-slate-900">{po.po_number}</td>
                 <td className="py-3.5 px-4 font-bold text-slate-800">{po.supplier}</td>
-                <td className="py-3.5 px-4 font-semibold text-slate-600">{po.items_count} items</td>
+                <td className="py-3.5 px-4 font-semibold text-slate-600">
+                  {po.items_count} {translateText('items')}
+                </td>
                 <td className="py-3.5 px-4 font-mono font-black text-indigo-600 text-sm">
                   ${Number(po.est_total).toFixed(2)}
                 </td>
@@ -75,7 +79,7 @@ export const SuperAdminPurchaseOrdersView: React.FC = () => {
                         : 'bg-amber-100 text-amber-700'
                     }`}
                   >
-                    {po.status}
+                    {translateText(po.status)}
                   </span>
                 </td>
               </tr>

@@ -10,6 +10,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Package, Save, X, AlertCircle, Loader2, Plus, Camera } from 'lucide-react';
 import { updateProductApi, createCategoryApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface EditProductModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export function EditProductModal({
   brands = [],
   onProductUpdated,
 }: EditProductModalProps) {
+  const { translateText } = useTranslation();
   const [localCategories, setLocalCategories] = useState<any[]>(categories);
   const [showQuickAddCat, setShowQuickAddCat] = useState(false);
   const [newCatName, setNewCatName] = useState('');
@@ -77,7 +79,7 @@ export function EditProductModal({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file (PNG, JPG, WebP)');
+      setError(translateText('Please choose an image file (PNG, JPG, WebP)'));
       return;
     }
     const reader = new FileReader();
@@ -101,7 +103,7 @@ export function EditProductModal({
       setNewCatName('');
       setShowQuickAddCat(false);
     } catch (err: any) {
-      setError(err?.message || 'Failed to create category.');
+      setError(err?.message || translateText('Failed to create category.'));
     } finally {
       setCreatingCat(false);
     }
@@ -112,7 +114,7 @@ export function EditProductModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      setError('Please enter a product name.');
+      setError(translateText('Please enter a product name.'));
       return;
     }
 
@@ -139,7 +141,9 @@ export function EditProductModal({
       onClose();
     } catch (err: any) {
       console.error('Failed to update product:', err);
-      setError(err?.message || 'Failed to update product details. Please try again.');
+      setError(
+        err?.message || translateText('Failed to update product details. Please try again.')
+      );
     } finally {
       setSaving(false);
     }
@@ -154,8 +158,12 @@ export function EditProductModal({
               <Package className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-base">Edit Product SKU</h3>
-              <p className="text-xs text-slate-500 font-medium">Update pricing, barcodes, and inventory thresholds</p>
+              <h3 className="font-extrabold text-slate-900 text-base">
+                {translateText('Edit Product SKU')}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                {translateText('Update pricing, barcodes, and inventory thresholds')}
+              </p>
             </div>
           </div>
           <button
@@ -178,7 +186,10 @@ export function EditProductModal({
           {/* Product Photo Upload Field */}
           <div>
             <label className="block text-slate-700 font-bold mb-1">
-              Product Photo <span className="text-slate-400 font-normal">(Uploaded to MinIO S3)</span>
+              {translateText('Product Photo')}{' '}
+              <span className="text-slate-400 font-normal">
+                {translateText('(Uploaded to MinIO S3)')}
+              </span>
             </label>
             <div className="flex items-center gap-3">
               <div
@@ -190,7 +201,9 @@ export function EditProductModal({
                 ) : (
                   <>
                     <Camera className="w-5 h-5 text-slate-400 group-hover:text-brand" />
-                    <span className="text-[9px] text-slate-400 font-bold mt-0.5">Upload</span>
+                    <span className="text-[9px] text-slate-400 font-bold mt-0.5">
+                      {translateText('Upload')}
+                    </span>
                   </>
                 )}
               </div>
@@ -200,7 +213,7 @@ export function EditProductModal({
                   onClick={() => fileInputRef.current?.click()}
                   className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer"
                 >
-                  {imagePreview ? 'Change Photo' : 'Select Image...'}
+                  {imagePreview ? translateText('Change Photo') : translateText('Select Image...')}
                 </button>
                 {imagePreview && (
                   <button
@@ -208,10 +221,12 @@ export function EditProductModal({
                     onClick={() => setImagePreview(null)}
                     className="ml-2 text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer"
                   >
-                    Remove
+                    {translateText('Remove')}
                   </button>
                 )}
-                <p className="text-[10px] text-slate-400 mt-1">PNG, JPG, or WebP up to 10MB</p>
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {translateText('PNG, JPG, or WebP up to 10MB')}
+                </p>
               </div>
               <input
                 ref={fileInputRef}
@@ -225,7 +240,9 @@ export function EditProductModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="block text-slate-700 font-bold mb-1">Product Name *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Product Name *')}
+              </label>
               <input
                 type="text"
                 required
@@ -236,7 +253,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">SKU Identifier</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('SKU Identifier')}
+              </label>
               <input
                 type="text"
                 value={formData.sku}
@@ -246,7 +265,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Barcode / UPC</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Barcode / UPC')}
+              </label>
               <input
                 type="text"
                 value={formData.barcode}
@@ -257,14 +278,20 @@ export function EditProductModal({
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-slate-700 font-bold">Category</label>
+                <label className="block text-slate-700 font-bold">
+                  {translateText('Category')}
+                </label>
                 <button
                   type="button"
                   onClick={() => setShowQuickAddCat(!showQuickAddCat)}
                   className="text-xs font-bold text-brand hover:underline flex items-center gap-0.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{showQuickAddCat ? 'Choose Existing' : '+ New Category'}</span>
+                  <span>
+                    {showQuickAddCat
+                      ? translateText('Choose Existing')
+                      : translateText('+ New Category')}
+                  </span>
                 </button>
               </div>
 
@@ -272,7 +299,7 @@ export function EditProductModal({
                 <div className="flex items-center gap-1.5">
                   <input
                     type="text"
-                    placeholder="New category name..."
+                    placeholder={translateText('New category name...')}
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-brand/40 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/30 bg-white"
@@ -283,7 +310,7 @@ export function EditProductModal({
                     disabled={creatingCat || !newCatName.trim()}
                     className="px-3 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shrink-0"
                   >
-                    {creatingCat ? 'Adding...' : 'Add'}
+                    {creatingCat ? translateText('Adding...') : translateText('Add')}
                   </button>
                 </div>
               ) : (
@@ -297,19 +324,23 @@ export function EditProductModal({
                       {c.name}
                     </option>
                   ))}
-                  {localCategories.length === 0 && <option value="">No categories yet</option>}
+                  {localCategories.length === 0 && (
+                    <option value="">{translateText('No categories yet')}</option>
+                  )}
                 </select>
               )}
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Brand</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Brand')}
+              </label>
               <select
                 value={formData.brand_id}
                 onChange={(e) => setFormData({ ...formData, brand_id: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               >
-                <option value="">No Brand / Generic</option>
+                <option value="">{translateText('No Brand / Generic')}</option>
                 {brands.map((b: any) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -319,7 +350,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Expiry Date (Optional)</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Expiry Date (Optional)')}
+              </label>
               <input
                 type="date"
                 value={formData.expiry_date}
@@ -329,7 +362,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Min Reorder Buffer</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Min Reorder Buffer')}
+              </label>
               <input
                 type="number"
                 min="0"
@@ -340,7 +375,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Cost Price ($) *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Cost Price ($) *')}
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -353,7 +390,9 @@ export function EditProductModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Selling Price ($) *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Selling Price ($) *')}
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -367,7 +406,9 @@ export function EditProductModal({
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Description / Notes</label>
+            <label className="block text-slate-700 font-bold mb-1">
+              {translateText('Description / Notes')}
+            </label>
             <textarea
               rows={2}
               value={formData.description}
@@ -382,7 +423,7 @@ export function EditProductModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -390,7 +431,7 @@ export function EditProductModal({
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-black shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>{saving ? 'Updating...' : 'Save Changes'}</span>
+              <span>{saving ? translateText('Updating...') : translateText('Save Changes')}</span>
             </button>
           </div>
         </form>

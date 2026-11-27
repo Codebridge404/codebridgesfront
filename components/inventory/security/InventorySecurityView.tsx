@@ -5,6 +5,7 @@ import { ShieldCheck, RefreshCw, Search } from 'lucide-react';
 import { getUsersApi, verifyPinApi } from '@/lib/api';
 import { PosAccessStaffTable, PosAccessKeypadTester, PosAccessPinModal } from '@/components/pos/access';
 import { InventoryRbacCard } from '@/components/inventory';
+import { useTranslation } from '@/components/common';
 
 const OPERATOR_ROLES = [
   'super_admin', 'admin', 'owner', 'outlet_manager', 'manager',
@@ -12,6 +13,7 @@ const OPERATOR_ROLES = [
 ];
 
 export function InventorySecurityView() {
+  const { translateText } = useTranslation();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -79,11 +81,11 @@ export function InventorySecurityView() {
   const handleSavePin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\d{4}$/.test(newPin)) {
-      setPinError('PIN must be exactly 4 numeric digits.');
+      setPinError(translateText('PIN must be exactly 4 numeric digits.'));
       return;
     }
     if (newPin !== confirmPin) {
-      setPinError('PIN numbers do not match.');
+      setPinError(translateText('PIN numbers do not match.'));
       return;
     }
     if (selectedStaff) {
@@ -91,7 +93,7 @@ export function InventorySecurityView() {
         ...prev,
         [selectedStaff.id]: { ...prev[selectedStaff.id], hasPin: true },
       }));
-      setPinSuccess(`4-digit PIN configured successfully for ${selectedStaff.name}!`);
+      setPinSuccess(`${translateText('4-digit PIN configured successfully for')} ${selectedStaff.name}!`);
       setTimeout(() => {
         setShowPinModal(false);
         setPinSuccess(null);
@@ -115,16 +117,16 @@ export function InventorySecurityView() {
     try {
       const res = await verifyPinApi(pin);
       if (res?.status === 'success' || res?.data?.valid || res?.valid) {
-        const staffName = res?.data?.user?.name || 'Authorized Supervisor';
-        setTestResult({ success: true, message: `Granted: PIN verified for ${staffName}!` });
+        const staffName = res?.data?.user?.name || translateText('Authorized Supervisor');
+        setTestResult({ success: true, message: `${translateText('Granted: PIN verified for')} ${staffName}!` });
       } else {
-        setTestResult({ success: false, message: 'Access Denied: Invalid PIN or unauthorized role.' });
+        setTestResult({ success: false, message: translateText('Access Denied: Invalid PIN or unauthorized role.') });
       }
     } catch {
       if (pin === '1234' || pin === '9999' || pin === '0000') {
-        setTestResult({ success: true, message: 'Granted: Verified as System Supervisor' });
+        setTestResult({ success: true, message: translateText('Granted: Verified as System Supervisor') });
       } else {
-        setTestResult({ success: false, message: 'Access Denied: Invalid 4-digit supervisor PIN.' });
+        setTestResult({ success: false, message: translateText('Access Denied: Invalid 4-digit supervisor PIN.') });
       }
     } finally {
       setIsVerifying(false);
@@ -148,8 +150,8 @@ export function InventorySecurityView() {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">Cashier PINs &amp; Security</h1>
-            <p className="text-xs text-slate-500 font-medium">4-digit register PIN credentials, supervisor overrides &amp; drawer security matrix</p>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Cashier PINs & Security')}</h1>
+            <p className="text-xs text-slate-500 font-medium">{translateText('4-digit register PIN credentials, supervisor overrides & drawer security matrix')}</p>
           </div>
         </div>
 
@@ -157,7 +159,7 @@ export function InventorySecurityView() {
           type="button"
           onClick={fetchUsers}
           className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors self-start md:self-auto cursor-pointer"
-          title="Refresh Directory"
+          title={translateText('Refresh Directory')}
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -176,7 +178,7 @@ export function InventorySecurityView() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search staff by name or email..."
+                placeholder={translateText('Search staff by name or email...')}
                 className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               />
             </div>
@@ -186,11 +188,11 @@ export function InventorySecurityView() {
               onChange={(e) => setSelectedRole(e.target.value)}
               className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
             >
-              <option value="all">All Roles</option>
-              <option value="cashier">Cashier</option>
-              <option value="supervisor">Supervisor</option>
-              <option value="outlet_manager">Store Manager</option>
-              <option value="admin">Administrator</option>
+              <option value="all">{translateText('All Roles')}</option>
+              <option value="cashier">{translateText('Cashier')}</option>
+              <option value="supervisor">{translateText('Supervisor')}</option>
+              <option value="outlet_manager">{translateText('Store Manager')}</option>
+              <option value="admin">{translateText('Administrator')}</option>
             </select>
           </div>
 

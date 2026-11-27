@@ -10,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { Warehouse, Building2, Snowflake, Store, Save, X, AlertCircle, Loader2 } from 'lucide-react';
 import { createOutletApi, updateOutletApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface WarehouseFormData {
   name: string;
@@ -34,6 +35,7 @@ export function WarehouseModal({
   editingWarehouse,
   onSaved,
 }: WarehouseModalProps) {
+  const { translateText } = useTranslation();
   const [formData, setFormData] = useState<WarehouseFormData>({
     name: '',
     code: '',
@@ -83,7 +85,7 @@ export function WarehouseModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      setError('Please provide a warehouse or store name.');
+      setError(translateText('Please provide a warehouse or store name.'));
       return;
     }
 
@@ -119,7 +121,9 @@ export function WarehouseModal({
       onClose();
     } catch (err: any) {
       console.error('Failed to save warehouse:', err);
-      setError(err?.message || 'Failed to save warehouse hub details. Please try again.');
+      setError(
+        err?.message || translateText('Failed to save warehouse hub details. Please try again.')
+      );
     } finally {
       setSaving(false);
     }
@@ -135,10 +139,12 @@ export function WarehouseModal({
             </div>
             <div>
               <h3 className="font-extrabold text-slate-900 text-base">
-                {editingWarehouse ? 'Edit Warehouse Hub' : 'Register New Warehouse Hub'}
+                {editingWarehouse
+                  ? translateText('Edit Warehouse Hub')
+                  : translateText('Register New Warehouse Hub')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                Storage facility parameters, address, and receipt configurations
+                {translateText('Storage facility parameters, address, and receipt configurations')}
               </p>
             </div>
           </div>
@@ -161,11 +167,13 @@ export function WarehouseModal({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="block text-slate-700 font-bold mb-1">Warehouse / Branch Name *</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Warehouse / Branch Name *')}
+              </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. Central Logistics Depot Phnom Penh"
+                placeholder={translateText('e.g. Central Logistics Depot Phnom Penh')}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -173,7 +181,9 @@ export function WarehouseModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Hub Code</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Hub Code')}
+              </label>
               <input
                 type="text"
                 value={formData.code}
@@ -183,20 +193,24 @@ export function WarehouseModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Facility Type</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Facility Type')}
+              </label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               >
-                <option value="central">Central Logistics Hub</option>
-                <option value="cold">Cold Chain Depot (Refrigerated)</option>
-                <option value="branch">Store Branch Storeroom</option>
+                <option value="central">{translateText('Central Logistics Hub')}</option>
+                <option value="cold">{translateText('Cold Chain Depot (Refrigerated)')}</option>
+                <option value="branch">{translateText('Store Branch Storeroom')}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Contact Phone</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Contact Phone')}
+              </label>
               <input
                 type="text"
                 placeholder="+855 23 888 999"
@@ -207,10 +221,12 @@ export function WarehouseModal({
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Physical Location / Address</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Physical Location / Address')}
+              </label>
               <input
                 type="text"
-                placeholder="e.g. St 271, Phnom Penh"
+                placeholder={translateText('e.g. St 271, Phnom Penh')}
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -220,7 +236,9 @@ export function WarehouseModal({
 
           <div className="space-y-3 pt-2 border-t border-slate-100">
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Store Receipt Header</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Store Receipt Header')}
+              </label>
               <input
                 type="text"
                 value={formData.receipt_header}
@@ -229,7 +247,9 @@ export function WarehouseModal({
               />
             </div>
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Store Receipt Footer Note</label>
+              <label className="block text-slate-700 font-bold mb-1">
+                {translateText('Store Receipt Footer Note')}
+              </label>
               <input
                 type="text"
                 value={formData.receipt_footer}
@@ -245,7 +265,7 @@ export function WarehouseModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -253,7 +273,13 @@ export function WarehouseModal({
               className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-black shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>{saving ? 'Saving...' : editingWarehouse ? 'Update Warehouse' : 'Create Warehouse'}</span>
+              <span>
+                {saving
+                  ? translateText('Saving...')
+                  : editingWarehouse
+                  ? translateText('Update Warehouse')
+                  : translateText('Create Warehouse')}
+              </span>
             </button>
           </div>
         </form>

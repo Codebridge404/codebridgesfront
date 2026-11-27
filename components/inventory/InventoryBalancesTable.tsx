@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Package, Boxes, AlertTriangle, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface InventoryBalancesTableProps {
   balances: any[];
@@ -17,30 +18,31 @@ export const InventoryBalancesTable: React.FC<InventoryBalancesTableProps> = ({
   onOpenAdjustModal,
   cardVariants,
 }) => {
+  const { translateText } = useTranslation();
   return (
     <div className="rounded-2xl bg-transparent border border-slate-300/80 overflow-hidden">
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-400 font-medium">
-          Loading stock balances...
+          {translateText('Loading stock balances...')}
         </div>
       ) : balances.length === 0 ? (
         <div className="p-12 text-center space-y-3">
           <Boxes className="w-10 h-10 text-slate-300 mx-auto" />
-          <p className="text-xs text-slate-500 font-semibold">No stock balances found</p>
+          <p className="text-xs text-slate-500 font-semibold">{translateText('No stock balances found')}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs bg-transparent">
             <thead className="bg-transparent border-b border-slate-300/80 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
-                <th className="py-3.5 px-4">Product</th>
-                <th className="py-3.5 px-4">SKU / Barcode</th>
-                <th className="py-3.5 px-4">Category</th>
-                <th className="py-3.5 px-4 text-right">On Hand</th>
-                <th className="py-3.5 px-4 text-right">Reserved</th>
-                <th className="py-3.5 px-4 text-right">Available</th>
-                <th className="py-3.5 px-4">Stock Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">{translateText('Product')}</th>
+                <th className="py-3.5 px-4">{translateText('SKU / Barcode')}</th>
+                <th className="py-3.5 px-4">{translateText('Category')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('On Hand')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Reserved')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Available')}</th>
+                <th className="py-3.5 px-4">{translateText('Stock Status')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300/60 font-medium text-slate-700 bg-transparent">
@@ -105,15 +107,15 @@ export const InventoryBalancesTable: React.FC<InventoryBalancesTableProps> = ({
                     <td className="py-3.5 px-4">
                       {isOut ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                          <XCircle className="w-3.5 h-3.5" /> Out of Stock
+                          <XCircle className="w-3.5 h-3.5" /> {translateText('Out of Stock')}
                         </span>
                       ) : isLow ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                          <AlertTriangle className="w-3.5 h-3.5" /> Low Stock ({item.on_hand})
+                          <AlertTriangle className="w-3.5 h-3.5" /> {translateText('Low Stock')} ({item.on_hand})
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> In Stock
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {translateText('In Stock')}
                         </span>
                       )}
                     </td>
@@ -123,7 +125,7 @@ export const InventoryBalancesTable: React.FC<InventoryBalancesTableProps> = ({
                         <button
                           onClick={() => onOpenAdjustModal(item)}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle transition-colors cursor-pointer"
-                          title="Adjust Stock Balance"
+                          title={translateText('Adjust Stock Balance')}
                         >
                           <RefreshCw className="w-4 h-4" />
                         </button>

@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag, RefreshCw } from 'lucide-react';
 import { getPurchasesApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export const SuperAdminPurchasesView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [purchases, setPurchases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,10 +32,10 @@ export const SuperAdminPurchasesView: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <ShoppingBag className="w-7 h-7 text-blue-600" />
-            Supplier Stock Purchases & Invoices
+            {translateText('Supplier Stock Purchases & Invoices')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Manage vendor stock receiving bills, cost invoices, and inventory replenishment records
+            {translateText('Manage vendor stock receiving bills, cost invoices, and inventory replenishment records')}
           </p>
         </div>
       </div>
@@ -42,12 +44,12 @@ export const SuperAdminPurchasesView: React.FC = () => {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">Purchase Ref</th>
-              <th className="py-3 px-4">Supplier Name</th>
-              <th className="py-3 px-4">Invoice No.</th>
-              <th className="py-3 px-4">Total Cost ($)</th>
-              <th className="py-3 px-4">Date Received</th>
-              <th className="py-3 px-4 text-right">Status</th>
+              <th className="py-3 px-4">{translateText('Purchase Ref')}</th>
+              <th className="py-3 px-4">{translateText('Supplier Name')}</th>
+              <th className="py-3 px-4">{translateText('Invoice No.')}</th>
+              <th className="py-3 px-4">{translateText('Total Cost ($)')}</th>
+              <th className="py-3 px-4">{translateText('Date Received')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -55,7 +57,7 @@ export const SuperAdminPurchasesView: React.FC = () => {
               <tr>
                 <td colSpan={6} className="py-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-1 text-blue-600" />
-                  Loading purchase invoices...
+                  {translateText('Loading purchase invoices...')}
                 </td>
               </tr>
             ) : purchases.map((p) => (
@@ -69,7 +71,7 @@ export const SuperAdminPurchasesView: React.FC = () => {
                 <td className="py-3.5 px-4 font-mono text-slate-500">{p.received_date}</td>
                 <td className="py-3.5 px-4 text-right">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700">
-                    {p.status}
+                    {translateText(p.status)}
                   </span>
                 </td>
               </tr>

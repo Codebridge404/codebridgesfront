@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { AlertTriangle, Plus, Search, Filter, ShoppingCart, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { getInventoryBalancesApi, getOutletsApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface LowStockItem {
   id: string | number;
@@ -18,6 +19,7 @@ interface LowStockItem {
 }
 
 export function LowStockAlertsTable() {
+  const { translateText } = useTranslation();
   const [items, setItems] = useState<LowStockItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -79,8 +81,8 @@ export function LowStockAlertsTable() {
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900">Critical Low Stock Reorder Queue</h3>
-            <p className="text-xs text-slate-500 font-medium">SKUs below safety stock buffer with automatic PO replenishment suggestions</p>
+            <h3 className="font-extrabold text-sm text-slate-900">{translateText('Critical Low Stock Reorder Queue')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('SKUs below safety stock buffer with automatic PO replenishment suggestions')}</p>
           </div>
         </div>
 
@@ -90,7 +92,7 @@ export function LowStockAlertsTable() {
             className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
-            <span>Generate Bulk POs</span>
+            <span>{translateText('Generate Bulk POs')}</span>
           </Link>
         </div>
       </div>
@@ -99,12 +101,12 @@ export function LowStockAlertsTable() {
         <table className="w-full text-xs">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Product &amp; SKU</th>
-              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Location Hub</th>
-              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Current Stock</th>
-              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Safety Threshold</th>
-              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">Primary Supplier</th>
-              <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">Action</th>
+              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Product & SKU')}</th>
+              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Location Hub')}</th>
+              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Current Stock')}</th>
+              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Safety Threshold')}</th>
+              <th className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase">{translateText('Primary Supplier')}</th>
+              <th className="px-4 py-3 text-right font-extrabold text-slate-500 uppercase">{translateText('Action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -112,7 +114,7 @@ export function LowStockAlertsTable() {
               <tr>
                 <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto text-brand mb-1" />
-                  Checking safety stock thresholds...
+                  {translateText('Checking safety stock thresholds...')}
                 </td>
               </tr>
             ) : items.length === 0 ? (
@@ -120,8 +122,8 @@ export function LowStockAlertsTable() {
                 <td colSpan={6} className="py-8 text-center text-slate-500 font-medium">
                   <div className="flex flex-col items-center justify-center gap-1.5">
                     <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-                    <span className="font-extrabold text-slate-800 text-xs">All Inventory Levels Healthy</span>
-                    <span className="text-[11px] text-slate-400">No items are currently below minimum safety stock buffer thresholds.</span>
+                    <span className="font-extrabold text-slate-800 text-xs">{translateText('All Inventory Levels Healthy')}</span>
+                    <span className="text-[11px] text-slate-400">{translateText('No items are currently below minimum safety stock buffer thresholds.')}</span>
                   </div>
                 </td>
               </tr>

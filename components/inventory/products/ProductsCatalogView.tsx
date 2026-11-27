@@ -11,9 +11,10 @@ import { ProductMovementsModal } from './ProductMovementsModal';
 import { InternalSuppliesExpenseModal } from '../InternalSuppliesExpenseModal';
 import { ProductBatchLotDrawer } from '../ProductBatchLotDrawer';
 import { getProductsApi, getCategoriesApi, getBrandsApi, deleteProductApi } from '@/lib/api';
-import { useToast, useConfirm } from '@/components/common';
+import { useToast, useConfirm, useTranslation } from '@/components/common';
 
 export function ProductsCatalogView() {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const confirm = useConfirm();
   const [products, setProducts] = useState<any[]>([]);
@@ -73,15 +74,18 @@ export function ProductsCatalogView() {
 
   const handleDeleteProduct = async (product: any) => {
     const confirmed = await confirm({
-      title: 'Delete Product SKU',
-      description: `Are you sure you want to permanently delete "${product.name}" from the product catalog? This action cannot be undone.`,
+      title: translateText('Delete Product SKU'),
+      description: `${translateText('Are you sure you want to permanently delete')} "${product.name}" ${translateText('from the product catalog? This action cannot be undone.')}`,
       variant: 'danger',
-      confirmText: 'Delete SKU',
+      confirmText: translateText('Delete SKU'),
       details: [
-        { label: 'Product Name', value: product.name },
-        { label: 'SKU', value: product.sku || 'N/A' },
-        { label: 'Barcode', value: product.barcode || 'N/A' },
-        { label: 'Stock on Hand', value: `${Math.floor(parseFloat(product.stock_on_hand || '0'))} units` },
+        { label: translateText('Product Name'), value: product.name },
+        { label: translateText('SKU'), value: product.sku || translateText('N/A') },
+        { label: translateText('Barcode'), value: product.barcode || translateText('N/A') },
+        {
+          label: translateText('Stock on Hand'),
+          value: `${Math.floor(parseFloat(product.stock_on_hand || '0'))} ${translateText('units')}`,
+        },
       ],
     });
 
@@ -89,11 +93,13 @@ export function ProductsCatalogView() {
 
     try {
       await deleteProductApi(product.id);
-      toast.success(`Product "${product.name}" was successfully deleted.`);
+      toast.success(
+        `${translateText('Product')} "${product.name}" ${translateText('was successfully deleted.')}`
+      );
       loadProductsData();
     } catch (err: any) {
       console.error('Failed to delete product:', err);
-      toast.error(err?.message || 'Failed to delete product SKU.');
+      toast.error(err?.message || translateText('Failed to delete product SKU.'));
     }
   };
 
@@ -147,7 +153,9 @@ export function ProductsCatalogView() {
         categories={categories}
         brands={brands}
         onProductCreated={(productName) => {
-          toast.success(`Product "${productName}" successfully created & added to inventory!`);
+          toast.success(
+            `${translateText('Product')} "${productName}" ${translateText('successfully created & added to inventory!')}`
+          );
           loadProductsData();
         }}
       />
@@ -160,7 +168,9 @@ export function ProductsCatalogView() {
         categories={categories}
         brands={brands}
         onProductUpdated={(productName) => {
-          toast.success(`Product "${productName}" details updated successfully!`);
+          toast.success(
+            `${translateText('Product')} "${productName}" ${translateText('details updated successfully!')}`
+          );
           loadProductsData();
         }}
       />
@@ -170,7 +180,9 @@ export function ProductsCatalogView() {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onImportSuccess={(count) => {
-          toast.success(`Successfully imported ${count} products into catalog & inventory!`);
+          toast.success(
+            `${translateText('Successfully imported')} ${count} ${translateText('products into catalog & inventory!')}`
+          );
           loadProductsData();
         }}
       />
@@ -181,7 +193,9 @@ export function ProductsCatalogView() {
         onClose={() => setAdjustingProduct(null)}
         product={adjustingProduct}
         onAdjustSuccess={(name, newQty) => {
-          toast.success(`Stock adjusted for "${name}" (New balance: ${newQty} units).`);
+          toast.success(
+            `${translateText('Stock adjusted for')} "${name}" (${translateText('New balance:')} ${newQty} ${translateText('units')}).`
+          );
           loadProductsData();
         }}
       />
@@ -191,7 +205,7 @@ export function ProductsCatalogView() {
         isOpen={isSuppliesModalOpen}
         onClose={() => setIsSuppliesModalOpen(false)}
         onSuccess={() => {
-          toast.success("Packaging consumption recorded and stock updated.");
+          toast.success(translateText('Packaging consumption recorded and stock updated.'));
           loadProductsData();
         }}
       />

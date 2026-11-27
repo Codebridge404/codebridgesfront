@@ -10,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { History, X, Loader2, ArrowUpRight, ArrowDownLeft, RefreshCw, FileText } from 'lucide-react';
 import { getInventoryMovementsApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ProductMovementsModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export function ProductMovementsModal({
   onClose,
   product,
 }: ProductMovementsModalProps) {
+  const { translateText } = useTranslation();
   const [movements, setMovements] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +59,9 @@ export function ProductMovementsModal({
               <History className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm text-slate-900">Stock Movement Audit Trail</h3>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {translateText('Stock Movement Audit Trail')}
+              </h3>
               <p className="text-[11px] text-slate-500 font-medium truncate max-w-md">
                 {product.name} • <span className="font-mono font-bold text-slate-700">{product.sku}</span>
               </p>
@@ -71,7 +75,7 @@ export function ProductMovementsModal({
         {/* Body */}
         <div className="p-5 overflow-y-auto flex-1 text-xs space-y-3">
           <div className="flex items-center justify-between text-slate-500 font-bold text-[11px]">
-            <span>Showing immutable ledger records for this SKU</span>
+            <span>{translateText('Showing immutable ledger records for this SKU')}</span>
             <button
               type="button"
               onClick={loadMovements}
@@ -79,7 +83,7 @@ export function ProductMovementsModal({
               className="inline-flex items-center gap-1 text-brand hover:underline cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
+              <span>{translateText('Refresh')}</span>
             </button>
           </div>
 
@@ -87,11 +91,11 @@ export function ProductMovementsModal({
             <table className="w-full text-left border-collapse text-[11px]">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th className="p-2.5">Timestamp</th>
-                  <th className="p-2.5">Type</th>
-                  <th className="p-2.5">Qty Change</th>
-                  <th className="p-2.5">User / Actor</th>
-                  <th className="p-2.5">Reference &amp; Notes</th>
+                  <th className="p-2.5">{translateText('Timestamp')}</th>
+                  <th className="p-2.5">{translateText('Type')}</th>
+                  <th className="p-2.5">{translateText('Qty Change')}</th>
+                  <th className="p-2.5">{translateText('User / Actor')}</th>
+                  <th className="p-2.5">{translateText('Reference & Notes')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
@@ -99,15 +103,19 @@ export function ProductMovementsModal({
                   <tr>
                     <td colSpan={5} className="py-10 text-center text-slate-400">
                       <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand mb-2" />
-                      <span>Loading ledger audit trail...</span>
+                      <span>{translateText('Loading ledger audit trail...')}</span>
                     </td>
                   </tr>
                 ) : movements.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-10 text-center text-slate-400 space-y-1">
                       <FileText className="w-6 h-6 mx-auto text-slate-300" />
-                      <p className="font-bold text-slate-600">No stock movements recorded yet</p>
-                      <p className="text-[10px]">Sales, restocks, and adjustments for this SKU will appear here.</p>
+                      <p className="font-bold text-slate-600">
+                        {translateText('No stock movements recorded yet')}
+                      </p>
+                      <p className="text-[10px]">
+                        {translateText('Sales, restocks, and adjustments for this SKU will appear here.')}
+                      </p>
                     </td>
                   </tr>
                 ) : (
@@ -116,7 +124,9 @@ export function ProductMovementsModal({
                     return (
                       <tr key={m.id} className="hover:bg-slate-50/80">
                         <td className="p-2.5 text-slate-500 font-mono text-[10px]">
-                          {m.created_at ? new Date(m.created_at).toLocaleString() : 'Just now'}
+                          {m.created_at
+                            ? new Date(m.created_at).toLocaleString()
+                            : translateText('Just now')}
                         </td>
                         <td className="p-2.5">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -129,14 +139,14 @@ export function ProductMovementsModal({
                               : 'bg-slate-100 text-slate-700'
                           }`}>
                             {isPositive ? <ArrowDownLeft className="w-3 h-3 text-emerald-600" /> : <ArrowUpRight className="w-3 h-3 text-rose-600" />}
-                            {m.movement_type || 'movement'}
+                            {translateText(m.movement_type || 'movement')}
                           </span>
                         </td>
                         <td className={`p-2.5 font-mono font-bold ${isPositive ? 'text-emerald-700' : 'text-rose-700'}`}>
-                          {isPositive ? `+${m.quantity}` : m.quantity} units
+                          {isPositive ? `+${m.quantity}` : m.quantity} {translateText('units')}
                         </td>
                         <td className="p-2.5 text-slate-700 font-semibold">
-                          {m.user_name || 'System / Cashier'}
+                          {m.user_name || translateText('System / Cashier')}
                         </td>
                         <td className="p-2.5 text-slate-500 text-[10px] max-w-[180px] truncate" title={m.notes}>
                           <span className="font-mono text-slate-700 font-semibold">{m.reference_id || '—'}</span>
@@ -154,14 +164,14 @@ export function ProductMovementsModal({
         {/* Footer */}
         <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between bg-slate-50">
           <span className="text-[11px] text-slate-400 font-semibold">
-            {movements.length} total movement transactions recorded
+            {movements.length} {translateText('total movement transactions recorded')}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs cursor-pointer"
           >
-            Close
+            {translateText('Close')}
           </button>
         </div>
       </div>

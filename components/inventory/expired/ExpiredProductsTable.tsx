@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Clock, AlertOctagon, AlertTriangle, Package, Trash2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface ExpiredProductsTableProps {
   items: any[];
@@ -24,17 +25,18 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
   loading,
   onOpenDisposeModal,
 }) => {
+  const { translateText } = useTranslation();
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-400 font-medium">
-          Loading perishable inventory...
+          {translateText('Loading perishable inventory...')}
         </div>
       ) : items.length === 0 ? (
         <div className="p-12 text-center space-y-3">
           <Clock className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="text-xs text-slate-500 font-semibold">
-            No expired or near-expiry products found
+            {translateText('No expired or near-expiry products found')}
           </p>
         </div>
       ) : (
@@ -42,14 +44,14 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
-                <th className="py-3.5 px-4">Product Name</th>
-                <th className="py-3.5 px-4">SKU</th>
-                <th className="py-3.5 px-4">Category</th>
-                <th className="py-3.5 px-4">Expiry Date</th>
-                <th className="py-3.5 px-4">Days Status</th>
-                <th className="py-3.5 px-4 text-right">On Hand Stock</th>
-                <th className="py-3.5 px-4 text-right">Valuation at Risk</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">{translateText('Product Name')}</th>
+                <th className="py-3.5 px-4">{translateText('SKU')}</th>
+                <th className="py-3.5 px-4">{translateText('Category')}</th>
+                <th className="py-3.5 px-4">{translateText('Expiry Date')}</th>
+                <th className="py-3.5 px-4">{translateText('Days Status')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('On Hand Stock')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Valuation at Risk')}</th>
+                <th className="py-3.5 px-4 text-right">{translateText('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -82,7 +84,8 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
                         <div>
                           <p className="font-bold text-slate-900 text-xs">{item.product_name}</p>
                           <p className="text-[10px] text-slate-400">
-                            Outlet: {item.outlet_name || 'All'}
+                            {translateText('Outlet:')}{' '}
+                            {item.outlet_name || translateText('All')}
                           </p>
                         </div>
                       </div>
@@ -92,7 +95,7 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
 
                     <td className="py-3.5 px-4">
                       <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold text-[10px]">
-                        {item.category_name || 'General'}
+                        {item.category_name || translateText('General')}
                       </span>
                     </td>
 
@@ -103,11 +106,12 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
                     <td className="py-3.5 px-4">
                       {isExpired ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                          <AlertOctagon className="w-3 h-3" /> Expired ({Math.abs(days)}d ago)
+                          <AlertOctagon className="w-3 h-3" /> {translateText('Expired')} ({Math.abs(days)}
+                          {translateText('d ago')})
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                          <AlertTriangle className="w-3 h-3" /> {days} days left
+                          <AlertTriangle className="w-3 h-3" /> {days} {translateText('days left')}
                         </span>
                       )}
                     </td>
@@ -125,7 +129,7 @@ export const ExpiredProductsTable: React.FC<ExpiredProductsTableProps> = ({
                         onClick={() => onOpenDisposeModal(item)}
                         className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition-colors inline-flex items-center gap-1 border border-rose-200"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Write Off
+                        <Trash2 className="w-3.5 h-3.5" /> {translateText('Write Off')}
                       </button>
                     </td>
                   </motion.tr>

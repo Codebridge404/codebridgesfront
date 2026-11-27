@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Boxes, AlertTriangle, Truck, ShoppingCart, Loader2 } from 'lucide-react';
 import { getProductsApi, getTransfersApi, getPurchaseOrdersApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export function InventoryKpiCards() {
+  const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [kpiData, setKpiData] = useState({
     stockValuation: 0,
@@ -74,40 +76,40 @@ export function InventoryKpiCards() {
 
   const cards = [
     {
-      title: 'Total Stock Valuation',
+      title: translateText('Total Stock Valuation'),
       value: `$${kpiData.stockValuation.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: 'Live FIFO Cost Basis',
-      change: 'Calculated from inventory',
+      subtitle: translateText('Live FIFO Cost Basis'),
+      change: translateText('Calculated from inventory'),
       isPositive: true,
       icon: Boxes,
       color: 'text-amber-600',
       bg: 'bg-amber-100',
     },
     {
-      title: 'Low Stock SKU Alerts',
-      value: `${kpiData.lowStockCount} Items`,
-      subtitle: 'At or Below Buffer Level',
-      change: kpiData.lowStockCount > 0 ? 'Requires replenishment' : 'All stocks healthy',
+      title: translateText('Low Stock SKU Alerts'),
+      value: `${kpiData.lowStockCount} ${translateText('Items')}`,
+      subtitle: translateText('At or Below Buffer Level'),
+      change: kpiData.lowStockCount > 0 ? translateText('Requires replenishment') : translateText('All stocks healthy'),
       isPositive: kpiData.lowStockCount === 0,
       icon: AlertTriangle,
       color: 'text-rose-600',
       bg: 'bg-rose-100',
     },
     {
-      title: 'In-Transit Transfers',
-      value: `${kpiData.inTransitCount} Shipments`,
-      subtitle: 'Moving Between Outlets',
-      change: kpiData.inTransitCount > 0 ? 'Active in transit' : 'No pending transfers',
+      title: translateText('In-Transit Transfers'),
+      value: `${kpiData.inTransitCount} ${translateText('Shipments')}`,
+      subtitle: translateText('Moving Between Outlets'),
+      change: kpiData.inTransitCount > 0 ? translateText('Active in transit') : translateText('No pending transfers'),
       isPositive: true,
       icon: Truck,
       color: 'text-blue-600',
       bg: 'bg-blue-100',
     },
     {
-      title: 'Open Purchase Orders',
+      title: translateText('Open Purchase Orders'),
       value: `$${kpiData.openPoAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${kpiData.openPoCount} Pending POs`,
-      change: 'Real-time vendor orders',
+      subtitle: `${kpiData.openPoCount} ${translateText('Pending POs')}`,
+      change: translateText('Real-time vendor orders'),
       isPositive: true,
       icon: ShoppingCart,
       color: 'text-purple-600',

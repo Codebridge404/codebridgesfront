@@ -5,10 +5,11 @@ import { Truck, RefreshCw, Plus } from 'lucide-react';
 import { InterWarehouseTransfersCard } from '@/components/inventory';
 import { CreateTransferModal } from './CreateTransferModal';
 import { getOutletsApi, getProductsApi, receiveTransferApi } from '@/lib/api';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function TransfersManagementView() {
   const toast = useToast();
+  const { translateText } = useTranslation();
   const [refreshKey, setRefreshKey] = useState(0);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -54,9 +55,9 @@ export function TransfersManagementView() {
             <Truck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">Transfers &amp; Shipments</h1>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Transfers & Shipments')}</h1>
             <p className="text-xs text-slate-500 font-medium">
-              Inter-warehouse logistics, route dispatch manifests, and in-transit custody verification
+              {translateText('Inter-warehouse logistics, route dispatch manifests, and in-transit custody verification')}
             </p>
           </div>
         </div>
@@ -68,14 +69,14 @@ export function TransfersManagementView() {
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New Stock Transfer</span>
+            <span>{translateText('New Stock Transfer')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleRefresh}
             className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Refresh Transfer Log"
+            title={translateText('Refresh Transfer Log')}
           >
             <RefreshCw className="w-4 h-4" />
           </button>

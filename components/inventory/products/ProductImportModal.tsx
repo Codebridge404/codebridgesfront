@@ -21,6 +21,7 @@ import {
 import { bulkCreateProductsApi } from '@/lib/api';
 import { downloadSampleProductCsvTemplate, parseProductImportCsv } from './productCsvUtils';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ProductImportModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export function ProductImportModal({
   onClose,
   onImportSuccess,
 }: ProductImportModalProps) {
+  const { translateText } = useTranslation();
   const [importTab, setImportTab] = useState<'file' | 'google_sheet'>('file');
   const [googleSheetUrl, setGoogleSheetUrl] = useState('');
   const [fetchingSheet, setFetchingSheet] = useState(false);
@@ -56,7 +58,9 @@ export function ProductImportModal({
       if (content) {
         const rows = parseProductImportCsv(content);
         if (rows.length === 0) {
-          setError('No valid rows found in file. Please ensure columns match the template.');
+          setError(
+            translateText('No valid rows found in file. Please ensure columns match the template.')
+          );
         } else {
           setParsedRows(rows);
         }
@@ -72,22 +76,29 @@ export function ProductImportModal({
       setError(null);
       const match = googleSheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
       if (!match || !match[1]) {
-        setError('Invalid Google Sheet URL. Please ensure it is a valid Google Sheets link.');
+        setError(
+          translateText('Invalid Google Sheet URL. Please ensure it is a valid Google Sheets link.')
+        );
         return;
       }
       const sheetId = match[1];
       const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
       const res = await fetch(exportUrl);
-      if (!res.ok) throw new Error('Could not fetch Google Sheet. Please ensure it is publicly shared (Anyone with link).');
+      if (!res.ok)
+        throw new Error(
+          translateText('Could not fetch Google Sheet. Please ensure it is publicly shared (Anyone with link).')
+        );
       const csvText = await res.text();
       const rows = parseProductImportCsv(csvText);
       if (rows.length === 0) {
-        setError('Google Sheet parsed 0 product rows. Please ensure header row has: name, sku, selling_price.');
+        setError(
+          translateText('Google Sheet parsed 0 product rows. Please ensure header row has: name, sku, selling_price.')
+        );
       } else {
         setParsedRows(rows);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to fetch Google Sheet.');
+      setError(err.message || translateText('Failed to fetch Google Sheet.'));
     } finally {
       setFetchingSheet(false);
     }
@@ -103,7 +114,7 @@ export function ProductImportModal({
       onImportSuccess(createdCount);
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Failed to import products.');
+      setError(err.message || translateText('Failed to import products.'));
     } finally {
       setImporting(false);
     }
@@ -119,8 +130,12 @@ export function ProductImportModal({
               <FileSpreadsheet className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm text-slate-900">Bulk Import Products</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Import multiple SKUs via CSV, Excel, or Google Sheets</p>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {translateText('Bulk Import Products')}
+              </h3>
+              <p className="text-[11px] text-slate-500 font-medium">
+                {translateText('Import multiple SKUs via CSV, Excel, or Google Sheets')}
+              </p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 cursor-pointer">
@@ -148,7 +163,7 @@ export function ProductImportModal({
                 }`}
               >
                 <UploadCloud className="w-3.5 h-3.5 text-brand" />
-                <span>CSV / Excel File</span>
+                <span>{translateText('CSV / Excel File')}</span>
               </button>
 
               <button
@@ -159,7 +174,7 @@ export function ProductImportModal({
                 }`}
               >
                 <Link className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Google Sheets Link</span>
+                <span>{translateText('Google Sheets Link')}</span>
               </button>
             </div>
 
@@ -169,7 +184,7 @@ export function ProductImportModal({
               className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-brand" />
-              <span>Download Sample (.csv)</span>
+              <span>{translateText('Download Sample (.csv)')}</span>
             </button>
           </div>
 
@@ -177,8 +192,10 @@ export function ProductImportModal({
           {importTab === 'file' && (
             <div className="border-2 border-dashed border-slate-200 hover:border-brand/40 rounded-2xl p-6 text-center transition-colors bg-slate-50/50 relative">
               <UploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="font-extrabold text-slate-800 text-xs mb-1">Click to select or drag &amp; drop file</p>
-              <p className="text-[11px] text-slate-400">Supports .csv files</p>
+              <p className="font-extrabold text-slate-800 text-xs mb-1">
+                {translateText('Click to select or drag & drop file')}
+              </p>
+              <p className="text-[11px] text-slate-400">{translateText('Supports .csv files')}</p>
               <input
                 type="file"
                 accept=".csv, .txt"
@@ -194,7 +211,10 @@ export function ProductImportModal({
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2">
                 <HelpCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="text-[11px] leading-relaxed">
-                  <strong>Instructions:</strong> Share Google Sheet as <em>&quot;Anyone with the link can view&quot;</em>, then paste the full link below.
+                  <strong>{translateText('Instructions:')}</strong>{' '}
+                  {translateText('Share Google Sheet as')}{' '}
+                  <em>{translateText('"Anyone with the link can view"')}</em>,{' '}
+                  {translateText('then paste the full link below.')}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -212,7 +232,7 @@ export function ProductImportModal({
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   {fetchingSheet ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                  <span>Fetch Sheet</span>
+                  <span>{translateText('Fetch Sheet')}</span>
                 </button>
               </div>
             </div>
@@ -224,22 +244,22 @@ export function ProductImportModal({
               <div className="flex items-center justify-between font-bold text-xs text-slate-700">
                 <span className="flex items-center gap-1 text-emerald-700">
                   <CheckCircle2 className="w-4 h-4" />
-                  Ready to Import: {parsedRows.length} Products
+                  {translateText('Ready to Import:')} {parsedRows.length} {translateText('Products')}
                 </span>
                 <button type="button" onClick={() => setParsedRows([])} className="text-slate-400 hover:text-slate-600 font-normal underline cursor-pointer">
-                  Clear
+                  {translateText('Clear')}
                 </button>
               </div>
               <div className="border border-slate-200 rounded-xl overflow-x-auto max-h-48">
                 <table className="w-full text-left border-collapse text-[11px]">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold sticky top-0">
                     <tr>
-                      <th className="p-2">Name</th>
-                      <th className="p-2">SKU</th>
-                      <th className="p-2">Category</th>
-                      <th className="p-2">Selling</th>
-                      <th className="p-2">Cost</th>
-                      <th className="p-2">Stock</th>
+                      <th className="p-2">{translateText('Name')}</th>
+                      <th className="p-2">{translateText('SKU')}</th>
+                      <th className="p-2">{translateText('Category')}</th>
+                      <th className="p-2">{translateText('Selling')}</th>
+                      <th className="p-2">{translateText('Cost')}</th>
+                      <th className="p-2">{translateText('Stock')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
@@ -258,7 +278,8 @@ export function ProductImportModal({
               </div>
               {parsedRows.length > 15 && (
                 <p className="text-[10px] text-slate-400 text-center font-medium">
-                  Showing first 15 of {parsedRows.length} items. All items will be imported.
+                  {translateText('Showing first 15 of')} {parsedRows.length}{' '}
+                  {translateText('items. All items will be imported.')}
                 </p>
               )}
             </div>
@@ -272,7 +293,7 @@ export function ProductImportModal({
             onClick={onClose}
             className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs cursor-pointer"
           >
-            Cancel
+            {translateText('Cancel')}
           </button>
           <button
             type="button"
@@ -281,7 +302,11 @@ export function ProductImportModal({
             className="px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-brand/20 flex items-center gap-1.5 cursor-pointer"
           >
             {importing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-            <span>{importing ? 'Importing Products...' : `Confirm & Import ${parsedRows.length} Products`}</span>
+            <span>
+              {importing
+                ? translateText('Importing Products...')
+                : `${translateText('Confirm & Import')} ${parsedRows.length} ${translateText('Products')}`}
+            </span>
           </button>
         </div>
       </div>

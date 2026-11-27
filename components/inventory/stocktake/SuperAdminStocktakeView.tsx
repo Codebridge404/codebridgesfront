@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardCheck, CheckCircle2, Loader2 } from 'lucide-react';
 import { getProductsApi, adjustStockApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import { OutletSelector } from '@/components/inventory-suite';
 import { StocktakeItem, StocktakeVarianceTable } from './StocktakeVarianceTable';
 
 export const SuperAdminStocktakeView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [items, setItems] = useState<StocktakeItem[]>([]);
   const [selectedOutlet, setSelectedOutlet] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,9 @@ export const SuperAdminStocktakeView: React.FC = () => {
   const handlePostVariance = async () => {
     const discrepancies = items.filter((i) => i.countedStock !== i.systemStock);
     if (discrepancies.length === 0) {
-      setToastMessage('All physical counts match system stock. No variance adjustments needed.');
+      setToastMessage(
+        translateText('All physical counts match system stock. No variance adjustments needed.')
+      );
       setTimeout(() => setToastMessage(null), 4000);
       return;
     }
@@ -81,11 +85,13 @@ export const SuperAdminStocktakeView: React.FC = () => {
       );
 
       setToastMessage(
-        `Stocktake posted! ${adjustedCount} item variances successfully updated in ledger.`
+        `${translateText('Stocktake posted!')} ${adjustedCount} ${translateText('item variances successfully updated in ledger.')}`
       );
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err: any) {
-      setToastMessage(`Failed to post adjustments: ${err.message || 'Error updating stock'}`);
+      setToastMessage(
+        `${translateText('Failed to post adjustments')}: ${err.message || translateText('Error updating stock')}`
+      );
       setTimeout(() => setToastMessage(null), 5000);
     } finally {
       setSubmitting(false);
@@ -129,14 +135,14 @@ export const SuperAdminStocktakeView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                Physical Stocktake &amp; Cycle Counting
+                {translateText('Physical Stocktake & Cycle Counting')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand text-[10px] font-extrabold border border-brand/20 uppercase">
-                Active Audit Session
+                {translateText('Active Audit Session')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Verify physical warehouse balances against system ledger records and reconcile inventory shrinkage.
+              {translateText('Verify physical warehouse balances against system ledger records and reconcile inventory shrinkage.')}
             </p>
           </div>
         </div>
@@ -160,7 +166,11 @@ export const SuperAdminStocktakeView: React.FC = () => {
             ) : (
               <CheckCircle2 className="w-4 h-4" />
             )}
-            <span>{submitting ? 'Posting Ledger...' : 'Post Discrepancies to Ledger'}</span>
+            <span>
+              {submitting
+                ? translateText('Posting Ledger...')
+                : translateText('Post Discrepancies to Ledger')}
+            </span>
           </button>
         </div>
       </div>
@@ -168,21 +178,29 @@ export const SuperAdminStocktakeView: React.FC = () => {
       {/* Stocktake Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-1">
-          <span className="text-[11px] font-black text-slate-400 uppercase">Items Audited</span>
+          <span className="text-[11px] font-black text-slate-400 uppercase">
+            {translateText('Items Audited')}
+          </span>
           <p className="text-2xl font-black text-slate-900 font-mono">
-            {loading ? '...' : `${items.length} SKUs (${matchedItemsCount} Perfect Matches)`}
+            {loading
+              ? '...'
+              : `${items.length} ${translateText('SKUs')} (${matchedItemsCount} ${translateText('Perfect Matches')})`}
           </p>
         </div>
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-1">
-          <span className="text-[11px] font-black text-slate-400 uppercase">Accuracy Rate</span>
+          <span className="text-[11px] font-black text-slate-400 uppercase">
+            {translateText('Accuracy Rate')}
+          </span>
           <p className="text-2xl font-black text-emerald-600 font-mono">
-            {loading ? '...' : `${matchRate}% Match`}
+            {loading ? '...' : `${matchRate}% ${translateText('Match')}`}
           </p>
         </div>
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-1">
-          <span className="text-[11px] font-black text-slate-400 uppercase">Shrinkage Cost Variance</span>
+          <span className="text-[11px] font-black text-slate-400 uppercase">
+            {translateText('Shrinkage Cost Variance')}
+          </span>
           <p
             className={`text-2xl font-black font-mono ${
               totalVarianceCost < 0 ? 'text-rose-600' : 'text-slate-900'

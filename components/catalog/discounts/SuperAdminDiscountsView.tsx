@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Percent, RefreshCw } from 'lucide-react';
 import { getDiscountsApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 export function SuperAdminDiscountsView() {
+  const { translateText } = useTranslation();
   const [discounts, setDiscounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,10 +32,10 @@ export function SuperAdminDiscountsView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <Percent className="w-7 h-7 text-purple-600" />
-            Promotions &amp; Special Price Rules
+            {translateText('Promotions & Special Price Rules')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure automated seasonal discounts, Happy Hour rules, and category price reductions
+            {translateText('Configure automated seasonal discounts, Happy Hour rules, and category price reductions')}
           </p>
         </div>
       </div>
@@ -42,10 +44,10 @@ export function SuperAdminDiscountsView() {
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
             <tr>
-              <th className="py-3 px-4">Promotion Name</th>
-              <th className="py-3 px-4">Discount Rate</th>
-              <th className="py-3 px-4">Category Scope</th>
-              <th className="py-3 px-4 text-right">Status</th>
+              <th className="py-3 px-4">{translateText('Promotion Name')}</th>
+              <th className="py-3 px-4">{translateText('Discount Rate')}</th>
+              <th className="py-3 px-4">{translateText('Category Scope')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -53,7 +55,7 @@ export function SuperAdminDiscountsView() {
               <tr>
                 <td colSpan={4} className="py-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-1 text-purple-600" />
-                  Loading discount rules...
+                  {translateText('Loading discount rules...')}
                 </td>
               </tr>
             ) : (

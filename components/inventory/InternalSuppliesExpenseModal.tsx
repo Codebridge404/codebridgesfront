@@ -20,6 +20,7 @@ import {
   Search,
 } from 'lucide-react';
 import { getInventoryBalancesApi, recordInternalConsumptionApi } from '@/lib/api/inventory';
+import { useTranslation } from '@/components/common';
 
 interface InternalSuppliesExpenseModalProps {
   isOpen: boolean;
@@ -51,6 +52,7 @@ export function InternalSuppliesExpenseModal({
   outletId = 1,
   onSuccess,
 }: InternalSuppliesExpenseModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
@@ -109,11 +111,11 @@ export function InternalSuppliesExpenseModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProductId) {
-      setErrorMsg('Please select a consumable product to expense.');
+      setErrorMsg(translateText('Please select a consumable product to expense.'));
       return;
     }
     if (quantity <= 0) {
-      setErrorMsg('Please enter a valid quantity of 1 or more.');
+      setErrorMsg(translateText('Please enter a valid quantity of 1 or more.'));
       return;
     }
 
@@ -132,7 +134,10 @@ export function InternalSuppliesExpenseModal({
       });
 
       if (res?.status === 'success') {
-        setSuccessMsg(res.message || `Successfully logged ${quantity} units consumed.`);
+        setSuccessMsg(
+          res.message ||
+            `${translateText('Successfully logged')} ${quantity} ${translateText('units consumed.')}`
+        );
         if (onSuccess) {
           onSuccess();
         }
@@ -140,10 +145,10 @@ export function InternalSuppliesExpenseModal({
           onClose();
         }, 1400);
       } else {
-        setErrorMsg(res?.message || 'Failed to record internal consumption.');
+        setErrorMsg(res?.message || translateText('Failed to record internal consumption.'));
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Error communicating with inventory API.');
+      setErrorMsg(err?.message || translateText('Error communicating with inventory API.'));
     } finally {
       setSubmitting(false);
     }
@@ -162,10 +167,10 @@ export function InternalSuppliesExpenseModal({
             </div>
             <div>
               <h3 className="font-black text-base text-slate-900 tracking-tight">
-                Log Consumables &amp; Packaging Expense
+                {translateText('Log Consumables & Packaging Expense')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                Record floor consumption of non-resale cups, lids, paper boxes, and supplies
+                {translateText('Record floor consumption of non-resale cups, lids, paper boxes, and supplies')}
               </p>
             </div>
           </div>
@@ -208,7 +213,7 @@ export function InternalSuppliesExpenseModal({
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                {cat.label}
+                {translateText(cat.label)}
               </button>
             ))}
           </div>
@@ -216,7 +221,7 @@ export function InternalSuppliesExpenseModal({
           {/* Product Search & Select */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-slate-700">
-              Select Packaging / Consumable Product
+              {translateText('Select Packaging / Consumable Product')}
             </label>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -224,7 +229,7 @@ export function InternalSuppliesExpenseModal({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by consumable name or SKU (e.g. Cups, Lids, Boxes)..."
+                placeholder={translateText('Search by consumable name or SKU (e.g. Cups, Lids, Boxes)...')}
                 className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
               />
             </div>
@@ -233,11 +238,11 @@ export function InternalSuppliesExpenseModal({
               {loadingProducts ? (
                 <div className="py-8 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin text-amber-600" />
-                  <span>Loading inventory items...</span>
+                  <span>{translateText('Loading inventory items...')}</span>
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="py-6 text-center text-slate-400 text-xs font-medium">
-                  No matching inventory items found.
+                  {translateText('No matching inventory items found.')}
                 </div>
               ) : (
                 filteredProducts.map((p) => {
@@ -271,7 +276,7 @@ export function InternalSuppliesExpenseModal({
                             : 'bg-rose-50 text-rose-700 border border-rose-200'
                         }`}
                       >
-                        {onHand} on-hand
+                        {onHand} {translateText('on-hand')}
                       </span>
                     </button>
                   );
@@ -290,7 +295,7 @@ export function InternalSuppliesExpenseModal({
                 </span>
               </div>
               <span className="font-mono font-bold text-amber-800">
-                Available: {selectedProduct.on_hand ?? 0} units
+                {translateText('Available:')} {selectedProduct.on_hand ?? 0} {translateText('units')}
               </span>
             </div>
           )}
@@ -299,7 +304,7 @@ export function InternalSuppliesExpenseModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Quantity Expensed (Units)
+                {translateText('Quantity Expensed (Units)')}
               </label>
               <input
                 type="number"
@@ -324,7 +329,7 @@ export function InternalSuppliesExpenseModal({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Operational Reason
+                {translateText('Operational Reason')}
               </label>
               <select
                 value={reason}
@@ -333,7 +338,7 @@ export function InternalSuppliesExpenseModal({
               >
                 {REASONS.map((r) => (
                   <option key={r} value={r}>
-                    {r}
+                    {translateText(r)}
                   </option>
                 ))}
               </select>
@@ -343,13 +348,13 @@ export function InternalSuppliesExpenseModal({
           {/* Notes */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Internal Notes / Details (Optional)
+              {translateText('Internal Notes / Details (Optional)')}
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. 2 sleeves of hot cups transferred to drive-thru station..."
+              placeholder={translateText('e.g. 2 sleeves of hot cups transferred to drive-thru station...')}
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 resize-none"
             />
           </div>
@@ -361,7 +366,7 @@ export function InternalSuppliesExpenseModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
@@ -369,7 +374,7 @@ export function InternalSuppliesExpenseModal({
               className="px-6 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black shadow-md shadow-amber-600/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Deduct Stock &amp; Record Expense</span>
+              <span>{translateText('Deduct Stock & Record Expense')}</span>
             </button>
           </div>
         </form>

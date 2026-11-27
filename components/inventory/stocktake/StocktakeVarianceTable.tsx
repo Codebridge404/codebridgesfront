@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Search, Barcode, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export interface StocktakeItem {
   id: string;
@@ -32,6 +33,7 @@ export const StocktakeVarianceTable: React.FC<StocktakeVarianceTableProps> = ({
   onBarcodeChange,
   onUpdateCount,
 }) => {
+  const { translateText } = useTranslation();
   const filteredItems = items.filter(
     (i) =>
       i.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -47,7 +49,7 @@ export const StocktakeVarianceTable: React.FC<StocktakeVarianceTableProps> = ({
             type="text"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search SKU or item name..."
+            placeholder={translateText('Search SKU or item name...')}
             className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           />
         </div>
@@ -58,7 +60,7 @@ export const StocktakeVarianceTable: React.FC<StocktakeVarianceTableProps> = ({
             type="text"
             value={barcodeInput}
             onChange={(e) => onBarcodeChange(e.target.value)}
-            placeholder="Scan barcode..."
+            placeholder={translateText('Scan barcode...')}
             className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           />
         </div>
@@ -68,22 +70,22 @@ export const StocktakeVarianceTable: React.FC<StocktakeVarianceTableProps> = ({
         {loading ? (
           <div className="py-12 text-center text-slate-400 font-medium text-xs flex flex-col items-center justify-center gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-brand" />
-            <span>Loading physical stock items from catalog...</span>
+            <span>{translateText('Loading physical stock items from catalog...')}</span>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="py-12 text-center text-slate-400 font-medium text-xs">
-            No products found to audit.
+            {translateText('No products found to audit.')}
           </div>
         ) : (
           <table className="w-full text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-black">
               <tr>
-                <th className="px-4 py-3 text-left">Product Item</th>
-                <th className="px-4 py-3 text-left">Category</th>
-                <th className="px-4 py-3 text-right">System Ledger Stock</th>
-                <th className="px-4 py-3 text-center">Physical Count</th>
-                <th className="px-4 py-3 text-right">Variance Delta</th>
-                <th className="px-4 py-3 text-right">Value Impact</th>
+                <th className="px-4 py-3 text-left">{translateText('Product Item')}</th>
+                <th className="px-4 py-3 text-left">{translateText('Category')}</th>
+                <th className="px-4 py-3 text-right">{translateText('System Ledger Stock')}</th>
+                <th className="px-4 py-3 text-center">{translateText('Physical Count')}</th>
+                <th className="px-4 py-3 text-right">{translateText('Variance Delta')}</th>
+                <th className="px-4 py-3 text-right">{translateText('Value Impact')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -99,7 +101,7 @@ export const StocktakeVarianceTable: React.FC<StocktakeVarianceTableProps> = ({
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-600">{item.category}</td>
                     <td className="px-4 py-3 text-right font-mono font-bold text-slate-800">
-                      {item.systemStock} units
+                      {item.systemStock} {translateText('units')}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <div className="inline-flex items-center gap-1.5">
