@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowDownLeft, ArrowUpRight, X, Banknote } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosCashMovementModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export function PosCashMovementModal({
   defaultType = 'in',
   onRecordMovement,
 }: PosCashMovementModalProps) {
+  const { translateText } = useTranslation();
   const [movementType, setMovementType] = useState<'in' | 'out'>(defaultType);
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
@@ -35,18 +37,18 @@ export function PosCashMovementModal({
     e.preventDefault();
     const num = parseFloat(amount);
     if (isNaN(num) || num <= 0) {
-      alert('Please enter a valid cash amount');
+      alert(translateText('Please enter a valid cash amount'));
       return;
     }
 
     try {
       setIsProcessing(true);
-      await onRecordMovement(movementType, num, reason.trim() || `${movementType === 'in' ? 'Cash Pay-In' : 'Cash Drop / Pay-Out'}`);
+      await onRecordMovement(movementType, num, reason.trim() || `${movementType === 'in' ? translateText('Cash Pay-In') : translateText('Cash Drop / Pay-Out')}`);
       setAmount('');
       setReason('');
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to record cash movement');
+      alert(err.message || translateText('Failed to record cash movement'));
     } finally {
       setIsProcessing(false);
     }
@@ -74,10 +76,10 @@ export function PosCashMovementModal({
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 leading-tight">
-                  Drawer Cash Movement
+                  {translateText('Drawer Cash Movement')}
                 </h3>
                 <p className="text-[11px] text-slate-500 font-medium">
-                  Record mid-shift pay-ins, petty cash withdrawals, or safe drops
+                  {translateText('Record mid-shift pay-ins, petty cash withdrawals, or safe drops')}
                 </p>
               </div>
             </div>
@@ -103,7 +105,7 @@ export function PosCashMovementModal({
                 }`}
               >
                 <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
-                <span>Cash In (Pay-In)</span>
+                <span>{translateText('Cash In (Pay-In)')}</span>
               </button>
 
               <button
@@ -116,13 +118,13 @@ export function PosCashMovementModal({
                 }`}
               >
                 <ArrowUpRight className="w-4 h-4 text-rose-600" />
-                <span>Cash Out (Drop)</span>
+                <span>{translateText('Cash Out (Drop)')}</span>
               </button>
             </div>
 
             {/* Amount Input */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Amount ($)</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Amount ($)')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -137,10 +139,10 @@ export function PosCashMovementModal({
 
             {/* Reason / Note */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Reason / Description</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Reason / Description')}</label>
               <input
                 type="text"
-                placeholder="e.g. Petty cash for ice, change replenishment..."
+                placeholder={translateText('e.g. Petty cash for ice, change replenishment...')}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -154,14 +156,14 @@ export function PosCashMovementModal({
                 onClick={onClose}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isProcessing}
                 className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 disabled:opacity-50 cursor-pointer transition-all"
               >
-                {isProcessing ? 'Recording...' : 'Confirm Movement'}
+                {isProcessing ? translateText('Recording...') : translateText('Confirm Movement')}
               </button>
             </div>
           </form>

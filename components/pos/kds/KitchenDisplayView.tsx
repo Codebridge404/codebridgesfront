@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import { getKdsTicketsApi, updateKdsStatusApi, bumpKdsTicketApi, getKdsStreamUrl } from '@/lib/api';
 import { posAudio } from '@/hooks/usePosAudio';
+import { useTranslation } from '@/components/common';
 
 export interface KdsTicket {
   id: string | number;
@@ -31,6 +32,7 @@ export interface KdsTicket {
 }
 
 export function KitchenDisplayView() {
+  const { translateText } = useTranslation();
   const [tickets, setTickets] = useState<KdsTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [isLiveStream, setIsLiveStream] = useState(false);
@@ -267,9 +269,9 @@ export function KitchenDisplayView() {
             <ChefHat className="w-8 h-8 opacity-60" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-white">Kitchen Display Suspended</h2>
+            <h2 className="text-xl font-black text-white">{translateText('Kitchen Display Suspended')}</h2>
             <p className="text-xs text-slate-400 font-medium mt-2 leading-relaxed">
-              Kitchen Display System (KDS) is currently closed in POS Terminal Settings. You can reactivate this station screen from POS Settings &gt; Sub-Terminals (KDS &amp; CFD).
+              {translateText('Kitchen Display System (KDS) is currently closed in POS Terminal Settings. You can reactivate this station screen from POS Settings > Sub-Terminals (KDS & CFD).')}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -277,14 +279,14 @@ export function KitchenDisplayView() {
               href="/pos/dashboard"
               className="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition-colors"
             >
-              POS Dashboard
+              {translateText('POS Dashboard')}
             </Link>
             <Link
               href="/pos/settings?tab=terminals"
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors flex items-center gap-1.5"
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>POS Settings</span>
+              <span>{translateText('POS Settings')}</span>
             </Link>
           </div>
         </div>
@@ -303,13 +305,13 @@ export function KitchenDisplayView() {
             </div>
             <div>
               <h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2">
-                <span>Kitchen Display System (KDS)</span>
+                <span>{translateText('Kitchen Display System (KDS)')}</span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
-                  Live Station Feed
+                  {translateText('Live Station Feed')}
                 </span>
               </h1>
               <p className="text-xs text-slate-500 font-medium">
-                Physical bump bar shortcuts: [1-9] to bump tickets &bull; [Space] to bump first &bull; [R] to reload
+                {translateText('Physical bump bar shortcuts: [1-9] to bump tickets • [Space] to bump first • [R] to reload')}
               </p>
             </div>
           </div>
@@ -324,7 +326,7 @@ export function KitchenDisplayView() {
               className="px-3.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Recall Last Ticket</span>
+              <span>{translateText('Recall Last Ticket')}</span>
             </button>
           )}
 
@@ -336,15 +338,15 @@ export function KitchenDisplayView() {
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                 : 'border-slate-200 bg-white text-slate-400'
             }`}
-            title={soundEnabled ? 'Kitchen Bell Sound On' : 'Kitchen Bell Sound Muted'}
+            title={soundEnabled ? translateText('Kitchen Bell Sound On') : translateText('Kitchen Bell Sound Muted')}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-            <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Muted'}</span>
+            <span className="hidden sm:inline">{soundEnabled ? translateText('Sound On') : translateText('Muted')}</span>
           </button>
 
           <div className="px-3 py-1.5 rounded-xl bg-brand-subtle border border-brand/20 text-brand text-xs font-black flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-brand animate-ping" />
-            <span>{filteredTickets.length} ACTIVE</span>
+            <span>{filteredTickets.length} {translateText('ACTIVE')}</span>
           </div>
 
           <div
@@ -353,21 +355,21 @@ export function KitchenDisplayView() {
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}
-            title={isLiveStream ? 'Real-Time Server-Sent Events stream connected' : 'Fallback polling active'}
+            title={isLiveStream ? translateText('Real-Time Server-Sent Events stream connected') : translateText('Fallback polling active')}
           >
             <span
               className={`w-2 h-2 rounded-full ${
                 isLiveStream ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
               }`}
             />
-            <span>{isLiveStream ? 'REAL-TIME SSE' : 'POLLING'}</span>
+            <span>{isLiveStream ? translateText('REAL-TIME SSE') : translateText('POLLING')}</span>
           </div>
 
           <button
             type="button"
             onClick={() => loadTickets(false)}
             className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Refresh KDS"
+            title={translateText('Refresh KDS')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
           </button>
@@ -382,10 +384,10 @@ export function KitchenDisplayView() {
               }
             }}
             className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
-            title="Close Kitchen Display System"
+            title={translateText('Close Kitchen Display System')}
           >
             <X className="w-3.5 h-3.5" />
-            <span>Close KDS</span>
+            <span>{translateText('Close KDS')}</span>
           </button>
         </div>
       </div>
@@ -403,7 +405,7 @@ export function KitchenDisplayView() {
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            {st} ({tickets.filter((t) => (st === 'all' ? t.status !== 'bumped' : t.status === st)).length})
+            {translateText(st.charAt(0).toUpperCase() + st.slice(1))} ({tickets.filter((t) => (st === 'all' ? t.status !== 'bumped' : t.status === st)).length})
           </button>
         ))}
       </div>
@@ -412,8 +414,8 @@ export function KitchenDisplayView() {
       {filteredTickets.length === 0 ? (
         <div className="p-16 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-2">
           <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-          <h3 className="text-base font-black text-slate-800">All Orders Expedited!</h3>
-          <p className="text-xs text-slate-400">No active kitchen orders in this view. Incoming tickets trigger sound alerts automatically.</p>
+          <h3 className="text-base font-black text-slate-800">{translateText('All Orders Expedited!')}</h3>
+          <p className="text-xs text-slate-400">{translateText('No active kitchen orders in this view. Incoming tickets trigger sound alerts automatically.')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -451,7 +453,7 @@ export function KitchenDisplayView() {
                         {ticket.ticket_number || `#${String(ticket.id).slice(0, 6)}`}
                       </span>
                       <span className="text-[11px] font-bold text-slate-500">
-                        {ticket.table_name || 'Takeaway Counter'}
+                        {ticket.table_name || translateText('Takeaway Counter')}
                       </span>
                     </div>
                   </div>
@@ -466,7 +468,7 @@ export function KitchenDisplayView() {
                 {/* Ticket Line Items */}
                 <div className="p-4 space-y-2 flex-1">
                   {items.length === 0 ? (
-                    <div className="text-xs text-slate-400 font-semibold italic">Standard Table Order</div>
+                    <div className="text-xs text-slate-400 font-semibold italic">{translateText('Standard Table Order')}</div>
                   ) : (
                     items.map((item, i) => (
                       <div
@@ -491,7 +493,7 @@ export function KitchenDisplayView() {
                       className="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <Flame className="w-3.5 h-3.5" />
-                      <span>Start Cooking</span>
+                      <span>{translateText('Start Cooking')}</span>
                     </button>
                   ) : (
                     <button
@@ -500,7 +502,7 @@ export function KitchenDisplayView() {
                       className="flex-1 py-2 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Mark Ready</span>
+                      <span>{translateText('Mark Ready')}</span>
                     </button>
                   )}
 
@@ -508,9 +510,9 @@ export function KitchenDisplayView() {
                     type="button"
                     onClick={() => handleUpdateStatus(ticket, 'bumped')}
                     className="py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-                    title="Bump order from screen"
+                    title={translateText('Bump order from screen')}
                   >
-                    Bump
+                    {translateText('Bump')}
                   </button>
                 </div>
               </div>

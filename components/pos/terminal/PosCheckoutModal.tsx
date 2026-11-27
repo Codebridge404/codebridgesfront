@@ -23,6 +23,7 @@ import { getPosReceiptSettings } from '@/lib/posReceiptUtils';
 import { PosCheckoutTenderSelector, PosTenderType } from './PosCheckoutTenderSelector';
 import { PosCustomer } from './usePosCustomerAndTable';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosCheckoutModalProps {
   isOpen: boolean;
@@ -50,6 +51,7 @@ export function PosCheckoutModal({
   onCompleteSale,
   onTriggerKhqrModal,
 }: PosCheckoutModalProps) {
+  const { translateText } = useTranslation();
   const [tenderType, setTenderType] = useState<PosTenderType>(defaultTender);
   const [cashTendered, setCashTendered] = useState<string>('');
   const [printReceipt, setPrintReceipt] = useState<boolean>(() => getPosReceiptSettings().autoPrintReceipt ?? true);
@@ -114,7 +116,7 @@ export function PosCheckoutModal({
       await onCompleteSale(tenderType, tenderedNum, printReceipt);
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to complete sale');
+      alert(err.message || translateText('Failed to complete sale'));
     } finally {
       setIsProcessing(false);
     }
@@ -141,9 +143,9 @@ export function PosCheckoutModal({
                 <DollarSign className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-900 leading-tight">Checkout & Tender</h3>
+                <h3 className="text-sm font-black text-slate-900 leading-tight">{translateText('Checkout & Tender')}</h3>
                 <p className="text-[11px] text-slate-500 font-medium">
-                  {customer ? `Customer: ${customer.name}` : 'Walk-in Customer'}
+                  {customer ? `${translateText('Customer')}: ${customer.name}` : translateText('Walk-in Customer')}
                 </p>
               </div>
             </div>
@@ -162,15 +164,15 @@ export function PosCheckoutModal({
             <div className="p-3.5 rounded-2xl bg-brand text-white shadow-sm flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-subtle">
-                  Total Amount Due
+                  {translateText('Total Amount Due')}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight font-mono">
                   ${grandTotal.toFixed(2)}
                 </h2>
               </div>
               <div className="text-right text-[11px] text-brand-subtle font-medium">
-                <p>{cart.length} item{cart.length === 1 ? '' : 's'}</p>
-                <p>{isTaxEnabled ? (taxLabel || 'Includes VAT') : 'No VAT (Tax Exempt)'}</p>
+                <p>{cart.length} {cart.length === 1 ? translateText('item') : translateText('items')}</p>
+                <p>{isTaxEnabled ? (taxLabel || translateText('Includes VAT')) : translateText('No VAT (Tax Exempt)')}</p>
               </div>
             </div>
 
@@ -186,8 +188,8 @@ export function PosCheckoutModal({
               <div className="space-y-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="space-y-1">
                   <div className="flex justify-between items-center">
-                    <label className="text-[11px] font-bold text-slate-700">Cash Tendered ($)</label>
-                    <span className="text-[10px] text-slate-400">Exact: ${grandTotal.toFixed(2)}</span>
+                    <label className="text-[11px] font-bold text-slate-700">{translateText('Cash Tendered ($)')}</label>
+                    <span className="text-[10px] text-slate-400">{translateText('Exact:')} ${grandTotal.toFixed(2)}</span>
                   </div>
                   <input
                     type="number"
@@ -213,7 +215,7 @@ export function PosCheckoutModal({
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-600">Change Due:</span>
+                  <span className="text-[11px] font-bold text-slate-600">{translateText('Change Due:')}</span>
                   <span className="text-base font-black text-emerald-600 font-mono">
                     ${changeDue.toFixed(2)}
                   </span>
@@ -227,21 +229,21 @@ export function PosCheckoutModal({
                 <div className="flex items-center justify-between font-extrabold">
                   <span className="flex items-center gap-1.5">
                     <Wallet className="w-4 h-4 text-purple-600" />
-                    Store Credit Tender
+                    {translateText('Store Credit Tender')}
                   </span>
                   <span className="font-mono text-purple-700">${grandTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-[11px] text-purple-700">
-                  <span>Available Balance:</span>
+                  <span>{translateText('Available Balance:')}</span>
                   <span className="font-mono font-bold">${customerCredit.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-[11px] text-purple-700 border-t border-purple-200/60 pt-1">
-                  <span>Remaining Credit:</span>
+                  <span>{translateText('Remaining Credit:')}</span>
                   <span className="font-mono font-bold">${Math.max(0, customerCredit - grandTotal).toFixed(2)}</span>
                 </div>
                 {!isCreditSufficient && (
                   <p className="text-rose-600 font-bold text-[10px] pt-1">
-                    Insufficient store credit. Please select Cash, KHQR, or Card.
+                    {translateText('Insufficient store credit. Please select Cash, KHQR, or Card.')}
                   </p>
                 )}
               </div>
@@ -250,9 +252,9 @@ export function PosCheckoutModal({
             {tenderType === 'khqr' && (
               <div className="p-3.5 rounded-2xl bg-brand-subtle border border-brand/20 text-center space-y-1 text-xs text-brand">
                 <QrCode className="w-6 h-6 text-brand mx-auto" />
-                <p className="font-extrabold text-xs">Bakong Dynamic KHQR Code</p>
+                <p className="font-extrabold text-xs">{translateText('Bakong Dynamic KHQR Code')}</p>
                 <p className="text-[11px] text-brand/80">
-                  Clicking confirm will launch the high-resolution Bakong KHQR prompt with live webhook verification.
+                  {translateText('Clicking confirm will launch the high-resolution Bakong KHQR prompt with live webhook verification.')}
                 </p>
               </div>
             )}
@@ -260,9 +262,9 @@ export function PosCheckoutModal({
             {tenderType === 'card' && (
               <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-center space-y-1 text-xs text-blue-900">
                 <CreditCard className="w-6 h-6 text-blue-600 mx-auto" />
-                <p className="font-extrabold text-xs">Credit / Debit Card Terminal</p>
+                <p className="font-extrabold text-xs">{translateText('Credit / Debit Card Terminal')}</p>
                 <p className="text-[11px] text-blue-700">
-                  Process card transaction on the physical payment terminal before finalizing.
+                  {translateText('Process card transaction on the physical payment terminal before finalizing.')}
                 </p>
               </div>
             )}
@@ -278,16 +280,16 @@ export function PosCheckoutModal({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1 font-bold text-xs text-slate-800">
                   <Printer className="w-3.5 h-3.5 text-brand shrink-0" />
-                  <span>Print customer receipt</span>
+                  <span>{translateText('Print customer receipt')}</span>
                 </div>
                 <p className="text-[10px] text-slate-500 truncate">
-                  {printReceipt ? `Receipt for ${getPosReceiptSettings().paperWidth || '80mm'} thermal printer` : 'Skip paper receipt and proceed'}
+                  {printReceipt ? `${translateText('Receipt for')} ${getPosReceiptSettings().paperWidth || '80mm'} ${translateText('thermal printer')}` : translateText('Skip paper receipt and proceed')}
                 </p>
               </div>
               <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 ${
                 printReceipt ? 'bg-brand-subtle text-brand' : 'bg-slate-200 text-slate-600'
               }`}>
-                {printReceipt ? 'Print' : 'No Print'}
+                {printReceipt ? translateText('Print') : translateText('No Print')}
               </span>
             </label>
           </div>
@@ -299,7 +301,7 @@ export function PosCheckoutModal({
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="button"
@@ -310,10 +312,10 @@ export function PosCheckoutModal({
               <CheckCircle2 className="w-4 h-4" />
               <span>
                 {isProcessing
-                  ? 'Finalizing...'
+                  ? translateText('Finalizing...')
                   : printReceipt
-                  ? 'Finalize & Print'
-                  : 'Finalize (No Receipt)'}
+                  ? translateText('Finalize & Print')
+                  : translateText('Finalize (No Receipt)')}
               </span>
             </button>
           </div>

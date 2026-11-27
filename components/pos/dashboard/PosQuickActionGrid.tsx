@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosQuickActionGridProps {
   onOpenShift: () => void;
@@ -25,6 +26,7 @@ export function PosQuickActionGrid({
   onOpenReturn,
   activeShift,
 }: PosQuickActionGridProps) {
+  const { translateText } = useTranslation();
   const [terminalSettings, setTerminalSettings] = React.useState<{ cfdEnabled?: boolean; kdsEnabled?: boolean }>({
     cfdEnabled: true,
     kdsEnabled: true,
@@ -52,68 +54,74 @@ export function PosQuickActionGrid({
 
   const allActions = [
     {
-      title: 'Launch Cashier Register',
-      subtitle: 'Start ringing orders & fast touch sales',
+      key: 'pos',
+      title: translateText('Launch Cashier Register'),
+      subtitle: translateText('Start ringing orders & fast touch sales'),
       href: '/pos/pos-terminal',
       target: '_blank',
       icon: Monitor,
       gradient: 'from-brand to-brand-hover',
-      badge: 'Primary Register',
+      badge: translateText('Primary Register'),
       badgeColor: 'bg-brand-subtle text-brand',
       isPrimary: true,
     },
     {
-      title: 'Shift & Cash Float Hub',
-      subtitle: activeShift ? 'Active shift in progress' : 'Drawer locked — open shift',
+      key: 'shifts',
+      title: translateText('Shift & Cash Float Hub'),
+      subtitle: activeShift ? translateText('Active shift in progress') : translateText('Drawer locked — open shift'),
       href: '/pos/shifts',
       icon: Clock,
       gradient: 'from-indigo-500 to-blue-600',
-      badge: activeShift ? 'Open' : 'Action Req',
+      badge: activeShift ? translateText('Open') : translateText('Action Req'),
       badgeColor: activeShift ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800',
     },
     {
-      title: "Today's POS Receipts",
-      subtitle: 'View transactions & reprint receipts',
+      key: 'orders',
+      title: translateText("Today's POS Receipts"),
+      subtitle: translateText('View transactions & reprint receipts'),
       href: '/pos/orders',
       icon: Receipt,
       gradient: 'from-emerald-500 to-teal-600',
-      badge: 'Receipts',
+      badge: translateText('Receipts'),
       badgeColor: 'bg-emerald-100 text-emerald-800',
     },
     {
-      title: 'Customer Display (CFD)',
-      subtitle: 'Secondary live basket & KHQR screen',
+      key: 'cfd',
+      title: translateText('Customer Display (CFD)'),
+      subtitle: translateText('Secondary live basket & KHQR screen'),
       href: '/pos/customer-display',
       icon: Tv,
       gradient: 'from-pink-500 to-rose-500',
-      badge: 'Dual Screen',
+      badge: translateText('Dual Screen'),
       badgeColor: 'bg-pink-100 text-pink-800',
       target: '_blank',
     },
     {
-      title: 'Sales Return & Refund',
-      subtitle: 'Process customer returns & store credit',
+      key: 'return',
+      title: translateText('Sales Return & Refund'),
+      subtitle: translateText('Process customer returns & store credit'),
       onClick: onOpenReturn,
       icon: RotateCcw,
       gradient: 'from-slate-700 to-slate-900',
-      badge: 'Refunds',
+      badge: translateText('Refunds'),
       badgeColor: 'bg-slate-100 text-slate-800',
     },
     {
-      title: 'Kitchen Display (KDS)',
-      subtitle: 'Real-time order ticket bump screen',
+      key: 'kds',
+      title: translateText('Kitchen Display (KDS)'),
+      subtitle: translateText('Real-time order ticket bump screen'),
       href: '/pos/kitchen-display',
       icon: ChefHat,
       gradient: 'from-amber-500 to-brand',
-      badge: 'Kitchen',
+      badge: translateText('Kitchen'),
       badgeColor: 'bg-amber-100 text-amber-800',
       target: '_blank',
     },
   ];
 
   const actions = allActions.filter((act) => {
-    if (act.title.includes('Customer Display') && terminalSettings.cfdEnabled === false) return false;
-    if (act.title.includes('Kitchen Display') && terminalSettings.kdsEnabled === false) return false;
+    if (act.key === 'cfd' && terminalSettings.cfdEnabled === false) return false;
+    if (act.key === 'kds' && terminalSettings.kdsEnabled === false) return false;
     return true;
   });
 
@@ -122,9 +130,9 @@ export function PosQuickActionGrid({
       <div className="flex items-center justify-between">
         <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-brand" />
-          <span>POS Operations Command Launchers</span>
+          <span>{translateText('POS Operations Command Launchers')}</span>
         </h3>
-        <span className="text-xs text-slate-400 font-medium">Terminal REG-01</span>
+        <span className="text-xs text-slate-400 font-medium">{translateText('Terminal REG-01')}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -175,7 +183,7 @@ export function PosQuickActionGrid({
                   act.isPrimary ? 'border-t border-white/20 text-white' : 'border-t border-slate-300/60 text-brand'
                 }`}
               >
-                <span>Launch Action</span>
+                <span>{translateText('Launch Action')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </motion.div>

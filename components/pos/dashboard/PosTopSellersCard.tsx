@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Package, ArrowUpRight, Flame, ShoppingBag } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export interface TopSellerItem {
   id: string | number;
@@ -18,6 +19,7 @@ interface PosTopSellersCardProps {
 }
 
 export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
+  const { translateText } = useTranslation();
   const topList = items || [];
 
   return (
@@ -29,8 +31,8 @@ export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
             <Flame className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900 leading-tight">Top Fast-Moving Items</h3>
-            <p className="text-xs text-slate-500 font-medium">Top selling products rang up at POS registers today</p>
+            <h3 className="font-extrabold text-sm text-slate-900 leading-tight">{translateText('Top Fast-Moving Items')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Top selling products rang up at POS registers today')}</p>
           </div>
         </div>
 
@@ -38,7 +40,7 @@ export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
           href="/super-admin/catalog/products"
           className="text-xs font-extrabold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors"
         >
-          <span>Catalog</span>
+          <span>{translateText('Catalog')}</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -47,8 +49,8 @@ export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
       {topList.length === 0 ? (
         <div className="py-8 text-center text-slate-400 font-medium text-xs flex flex-col items-center justify-center gap-1.5">
           <ShoppingBag className="w-6 h-6 text-slate-300" />
-          <span className="font-extrabold text-slate-700">No Sales Recorded Today</span>
-          <span className="text-[11px] text-slate-400">Products sold at the checkout terminal will appear here in real time.</span>
+          <span className="font-extrabold text-slate-700">{translateText('No Sales Recorded Today')}</span>
+          <span className="text-[11px] text-slate-400">{translateText('Products sold at the checkout terminal will appear here in real time.')}</span>
         </div>
       ) : (
         <div className="divide-y divide-slate-300/60">
@@ -63,14 +65,14 @@ export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
                 <div className="min-w-0">
                   <p className="font-extrabold text-xs text-slate-900 truncate">{item.name}</p>
                   <p className="text-[10px] text-slate-400 font-medium">
-                    {item.category} • <span className={item.stockRemaining <= 20 ? 'text-rose-500 font-bold' : 'text-slate-500'}>{item.stockRemaining} in stock</span>
+                    {item.category} • <span className={item.stockRemaining <= 20 ? 'text-rose-500 font-bold' : 'text-slate-500'}>{item.stockRemaining} {translateText('in stock')}</span>
                   </p>
                 </div>
               </div>
 
               <div className="text-right shrink-0">
                 <p className="text-xs font-black text-slate-900">${item.revenue.toFixed(2)}</p>
-                <p className="text-[10px] text-emerald-600 font-bold">{item.qtySold} sold</p>
+                <p className="text-[10px] text-emerald-600 font-bold">{item.qtySold} {translateText('sold')}</p>
               </div>
             </div>
           ))}

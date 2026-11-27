@@ -7,6 +7,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { mergeReceiptOutlet } from '@/lib/posReceiptUtils';
+import { useTranslation } from '@/components/common';
 
 interface ThermalReceiptPaperProps {
   sale: any;
@@ -35,6 +36,7 @@ export function ThermalReceiptPaper({
   hide_badge = false,
   formattedDate,
 }: ThermalReceiptPaperProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export function ThermalReceiptPaper({
                 : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
             }`}
           >
-            {print_badge || (is_reprint ? `*** REPRINT RECEIPT (#${print_count || 2}) ***` : '*** ORIGINAL RECEIPT ***')}
+            {print_badge || (is_reprint ? `*** ${translateText('REPRINT RECEIPT')} (#${print_count || 2}) ***` : `*** ${translateText('ORIGINAL RECEIPT')} ***`)}
           </span>
         </div>
       )}
@@ -92,38 +94,38 @@ export function ThermalReceiptPaper({
       {/* Metadata (Receipt No, Date, Order Mode & Table, Customer, Cashier, Register) */}
       <div className="py-2.5 border-b border-dashed border-slate-300 space-y-1 text-[10px]">
         <div className="flex justify-between">
-          <span className="text-slate-500">Receipt No:</span>
+          <span className="text-slate-500">{translateText('Receipt No:')}:</span>
           <span className="font-extrabold text-slate-900">{sale?.receipt_number || 'REC-00000'}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-slate-500">Date/Time:</span>
+          <span className="text-slate-500">{translateText('Date/Time:')}</span>
           <span>{formattedDate}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-slate-500">Dining Mode:</span>
+          <span className="text-slate-500">{translateText('Dining Mode:')}</span>
           <span className="font-extrabold uppercase">
             {sale?.order_type === 'dine_in'
-              ? `Dine-In (${sale?.table_name || 'Open Table'})`
+              ? `${translateText('Dine-In')} (${sale?.table_name || translateText('Open Table')})`
               : sale?.order_type === 'takeaway'
-              ? 'Takeaway'
+              ? translateText('Takeaway')
               : sale?.order_type === 'delivery'
-              ? 'Delivery'
-              : 'Dine-In'}
+              ? translateText('Delivery')
+              : translateText('Dine-In')}
           </span>
         </div>
         {sale?.customer_name && (
           <div className="flex justify-between">
-            <span className="text-slate-500">Customer:</span>
+            <span className="text-slate-500">{translateText('Customer')}:</span>
             <span className="font-bold text-slate-900">{sale.customer_name}</span>
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-slate-500">Cashier:</span>
-          <span className="font-bold">{cashier?.name || 'Admin Cashier'}</span>
+          <span className="text-slate-500">{translateText('Cashier')}:</span>
+          <span className="font-bold">{cashier?.name || translateText('Admin Cashier')}</span>
         </div>
         {register?.name && (
           <div className="flex justify-between">
-            <span className="text-slate-500">Register:</span>
+            <span className="text-slate-500">{translateText('Register')}:</span>
             <span>{register.name}</span>
           </div>
         )}
@@ -132,10 +134,10 @@ export function ThermalReceiptPaper({
       {/* Line Items List (4 Columns: Item, QTY, Price, Total) */}
       <div className="py-3 border-b border-dashed border-slate-300 space-y-2">
         <div className="grid grid-cols-12 gap-1 font-bold text-[9.5px] text-slate-500 uppercase tracking-wider pb-1 border-b border-slate-200">
-          <span className="col-span-5 text-left">Item</span>
-          <span className="col-span-2 text-center">QTY</span>
-          <span className="col-span-2 text-right">Price</span>
-          <span className="col-span-3 text-right">Total</span>
+          <span className="col-span-5 text-left">{translateText('Item')}</span>
+          <span className="col-span-2 text-center">{translateText('QTY')}</span>
+          <span className="col-span-2 text-right">{translateText('Price')}</span>
+          <span className="col-span-3 text-right">{translateText('Total')}</span>
         </div>
 
         {lines && lines.length > 0 ? (
@@ -163,33 +165,33 @@ export function ThermalReceiptPaper({
             </div>
           ))
         ) : (
-          <p className="text-center text-slate-400 text-[10px]">No line items</p>
+          <p className="text-center text-slate-400 text-[10px]">{translateText('No line items')}</p>
         )}
       </div>
 
       {/* Financial Totals */}
       <div className="py-2.5 border-b border-dashed border-slate-300 space-y-1.5 text-[11px]">
         <div className="flex justify-between text-slate-600">
-          <span>Subtotal:</span>
+          <span>{translateText('Subtotal')}:</span>
           <span>${Number(sale?.subtotal || 0).toFixed(2)}</span>
         </div>
 
         {Number(sale?.discount_total) > 0 && (
           <div className="flex justify-between text-rose-600 font-semibold">
-            <span>Discount:</span>
+            <span>{translateText('Discount')}:</span>
             <span>-${Number(sale.discount_total).toFixed(2)}</span>
           </div>
         )}
 
         {Number(sale?.tax_total) > 0 && (
           <div className="flex justify-between text-slate-600">
-            <span>{outlet?.tax_label ? `Tax (${outlet.tax_label}):` : "Tax (VAT):"}</span>
+            <span>{outlet?.tax_label ? `${translateText('Tax')} (${outlet.tax_label}):` : `${translateText('Tax (VAT):')}`}</span>
             <span>${Number(sale.tax_total).toFixed(2)}</span>
           </div>
         )}
 
         <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
-          <span>GRAND TOTAL:</span>
+          <span>{translateText('GRAND TOTAL:')}</span>
           <span>${Number(sale?.grand_total || 0).toFixed(2)}</span>
         </div>
       </div>
@@ -197,17 +199,17 @@ export function ThermalReceiptPaper({
       {/* Tender & Payment Info */}
       <div className="py-2.5 border-b border-dashed border-slate-300 space-y-1 text-[10px]">
         <div className="flex justify-between font-semibold">
-          <span className="text-slate-500">Payment Method:</span>
-          <span className="uppercase">{primaryPayment?.tender_type || 'CASH'}</span>
+          <span className="text-slate-500">{translateText('Payment Method:')}</span>
+          <span className="uppercase">{primaryPayment?.tender_type || translateText('CASH')}</span>
         </div>
         {primaryPayment?.tender_type === 'cash' && (
           <>
             <div className="flex justify-between">
-              <span className="text-slate-500">Tendered:</span>
+              <span className="text-slate-500">{translateText('Tendered:')}</span>
               <span>${Number(primaryPayment?.amount || sale?.grand_total || 0).toFixed(2)}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-900">
-              <span className="text-slate-500">Change:</span>
+              <span className="text-slate-500">{translateText('Change:')}</span>
               <span>
                 $
                 {Math.max(
@@ -225,7 +227,7 @@ export function ThermalReceiptPaper({
         {outlet?.receipt_footer ? (
           <p className="text-[10px] text-slate-600 italic leading-snug whitespace-pre-line">{outlet.receipt_footer}</p>
         ) : (
-          <p className="text-[10px] text-slate-500 italic">Thank you for your visit! Please come again.</p>
+          <p className="text-[10px] text-slate-500 italic">{translateText('Thank you for your visit! Please come again.')}</p>
         )}
 
         {/* Pseudo Barcode Representation */}

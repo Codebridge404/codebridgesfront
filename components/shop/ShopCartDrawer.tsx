@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, X, Plus, Minus, Store, Truck, QrCode } from 'lucide-react';
 import { ShopProduct } from './ShopProductGrid';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 export interface CartItem {
   product: ShopProduct;
@@ -62,6 +63,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
   isSubmitting,
   onSubmitCheckout,
 }) => {
+  const { translateText } = useTranslation();
   return (
     <Portal><AnimatePresence>
       {isOpen && (
@@ -77,7 +79,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
             <div className="p-5 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-brand" />
-                <h2 className="font-bold text-sm text-white">Your Shopping Cart</h2>
+                <h2 className="font-bold text-sm text-white">{translateText('Your Shopping Cart')}</h2>
               </div>
               <button
                 onClick={onClose}
@@ -93,7 +95,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
               {cart.length === 0 ? (
                 <div className="py-16 text-center text-slate-500 space-y-2">
                   <ShoppingBag className="w-10 h-10 mx-auto text-slate-600" />
-                  <p className="text-xs font-semibold">Your cart is empty.</p>
+                  <p className="text-xs font-semibold">{translateText('Your cart is empty.')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -136,7 +138,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                 <form onSubmit={onSubmitCheckout} className="space-y-4 pt-4 border-t border-slate-800">
                   <div>
                     <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase">
-                      Fulfillment Option
+                      {translateText('Fulfillment Option')}
                     </label>
                     <div className="grid grid-cols-2 gap-2 bg-slate-800 p-1 rounded-xl">
                       <button
@@ -148,7 +150,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                             : 'text-slate-400 hover:text-white'
                         }`}
                       >
-                        <Store className="w-4 h-4" /> Store Pickup
+                        <Store className="w-4 h-4" /> {translateText('Store Pickup')}
                       </button>
                       <button
                         type="button"
@@ -159,19 +161,19 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                             : 'text-slate-400 hover:text-white'
                         }`}
                       >
-                        <Truck className="w-4 h-4" /> Delivery (+$1.50)
+                        <Truck className="w-4 h-4" /> {translateText('Delivery')} (+$1.50)
                       </button>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-400 mb-1">
-                      Your Name *
+                      {translateText('Your Name *')}
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="Enter full name..."
+                      placeholder={translateText('Enter full name...')}
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -180,7 +182,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-400 mb-1">
-                      Phone Number *
+                      {translateText('Phone Number *')}
                     </label>
                     <input
                       type="tel"
@@ -195,12 +197,12 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                   {deliveryType === 'delivery' && (
                     <div>
                       <label className="block text-xs font-semibold text-slate-400 mb-1">
-                        Delivery Address *
+                        {translateText('Delivery Address *')}
                       </label>
                       <textarea
                         required
                         rows={2}
-                        placeholder="Street, House No, Phnom Penh..."
+                        placeholder={translateText('Street, House No, Phnom Penh...')}
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -211,7 +213,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                   {/* Summary Totals */}
                   <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5 text-xs">
                     <div className="flex justify-between text-slate-400">
-                      <span>Subtotal:</span>
+                      <span>{translateText('Subtotal')}:</span>
                       <span>${subtotal.toFixed(2)}</span>
                     </div>
                     {isTaxEnabled && (
@@ -221,11 +223,11 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                       </div>
                     )}
                     <div className="flex justify-between text-slate-400">
-                      <span>Delivery Fee:</span>
+                      <span>{translateText('Delivery Fee:')}</span>
                       <span>${deliveryFee.toFixed(2)}</span>
                     </div>
                     <div className="border-t border-slate-800 pt-1.5 flex justify-between font-extrabold text-sm text-white">
-                      <span>Total Due:</span>
+                      <span>{translateText('Total Due:')}</span>
                       <span className="text-brand">${grandTotal.toFixed(2)}</span>
                     </div>
                   </div>
@@ -236,7 +238,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({
                     className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-lg shadow-brand/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <QrCode className="w-4 h-4" />
-                    Pay ${grandTotal.toFixed(2)} via Bakong KHQR
+                    {translateText('Pay')} ${grandTotal.toFixed(2)} {translateText('via Bakong KHQR')}
                   </button>
                 </form>
               )}

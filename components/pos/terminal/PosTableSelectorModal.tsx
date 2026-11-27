@@ -11,6 +11,7 @@ import { UtensilsCrossed, X, Check, Users, Coffee, ShoppingBag, Truck, Loader2 }
 import { getTablesApi } from '@/lib/api';
 import { PosTable } from './usePosCustomerAndTable';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosTableSelectorModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export function PosTableSelectorModal({
   selectedTable,
   onSelectTable,
 }: PosTableSelectorModalProps) {
+  const { translateText } = useTranslation();
   const [tables, setTables] = useState<PosTable[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -63,8 +65,8 @@ export function PosTableSelectorModal({
               <UtensilsCrossed className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Dining Mode &amp; Table Selection</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Choose Dine-In table, Takeaway counter, or Delivery</p>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Dining Mode & Table Selection')}</h3>
+              <p className="text-[11px] text-slate-500 font-medium">{translateText('Choose Dine-In table, Takeaway counter, or Delivery')}</p>
             </div>
           </div>
           <button
@@ -81,7 +83,7 @@ export function PosTableSelectorModal({
           {/* Order Type Selector */}
           <div>
             <label className="block text-[11px] font-bold uppercase text-slate-400 tracking-wider mb-2">
-              Select Dining Mode
+              {translateText('Select Dining Mode')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -94,7 +96,7 @@ export function PosTableSelectorModal({
                 }`}
               >
                 <Coffee className="w-4 h-4" />
-                <span className="text-xs">Dine-In</span>
+                <span className="text-xs">{translateText('Dine-In')}</span>
               </button>
 
               <button
@@ -111,7 +113,7 @@ export function PosTableSelectorModal({
                 }`}
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span className="text-xs">Takeaway</span>
+                <span className="text-xs">{translateText('Takeaway')}</span>
               </button>
 
               <button
@@ -128,7 +130,7 @@ export function PosTableSelectorModal({
                 }`}
               >
                 <Truck className="w-4 h-4" />
-                <span className="text-xs">Delivery</span>
+                <span className="text-xs">{translateText('Delivery')}</span>
               </button>
             </div>
           </div>
@@ -137,14 +139,14 @@ export function PosTableSelectorModal({
           {orderType === 'dine_in' && (
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                <span>Select Dining Table</span>
+                <span>{translateText('Select Dining Table')}</span>
                 {selectedTable && (
                   <button
                     type="button"
                     onClick={() => onSelectTable(null)}
                     className="text-rose-600 hover:underline cursor-pointer"
                   >
-                    Clear Table
+                    {translateText('Clear Table')}
                   </button>
                 )}
               </div>
@@ -152,11 +154,11 @@ export function PosTableSelectorModal({
               {loading ? (
                 <div className="py-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin text-brand" />
-                  <span>Loading restaurant tables...</span>
+                  <span>{translateText('Loading restaurant tables...')}</span>
                 </div>
               ) : tables.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 text-xs">
-                  No restaurant tables found. You can still proceed as Open Dine-In.
+                  {translateText('No restaurant tables found. You can still proceed as Open Dine-In.')}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">

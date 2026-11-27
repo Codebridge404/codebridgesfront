@@ -25,6 +25,7 @@ import {
   getOutletBusinessProfileApi,
   updateOutletBusinessProfileApi,
 } from '@/lib/api/tenants';
+import { useTranslation } from '@/components/common';
 
 interface PosBusinessProfileTabProps {
   currentType?: PosBusinessTypeId;
@@ -39,6 +40,7 @@ export function PosBusinessProfileTab({
   outletName = 'Main Store',
   onProfileChanged,
 }: PosBusinessProfileTabProps) {
+  const { translateText } = useTranslation();
   const [selectedType, setSelectedType] = useState<PosBusinessTypeId>(() => currentType || getPosBusinessType());
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -130,10 +132,10 @@ export function PosBusinessProfileTab({
             </div>
             <div>
               <h3 className="text-base font-extrabold text-slate-900">
-                POS Business Operating Profile
+                {translateText('POS Business Operating Profile')}
               </h3>
               <p className="text-xs text-slate-500">
-                Configuring store operating model for <strong className="text-slate-800">{outletName}</strong>. Adapts sidebar navigation, floor plans, and registers.
+                {translateText('Configuring store operating model for')} <strong className="text-slate-800">{outletName}</strong>. {translateText('Adapts sidebar navigation, floor plans, and registers.')}
               </p>
             </div>
           </div>
@@ -149,7 +151,7 @@ export function PosBusinessProfileTab({
             ) : (
               <Save className="w-4 h-4" />
             )}
-            <span>{isSaving ? 'Saving...' : 'Apply Selected Profile'}</span>
+            <span>{isSaving ? translateText('Saving...') : translateText('Apply Selected Profile')}</span>
           </button>
         </div>
 
@@ -160,7 +162,7 @@ export function PosBusinessProfileTab({
             className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 mt-3"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Business operating profile saved to cloud database! Sidebar and POS features have adapted immediately.</span>
+            <span>{translateText('Business operating profile saved to cloud database! Sidebar and POS features have adapted immediately.')}</span>
           </motion.div>
         )}
       </div>
@@ -218,7 +220,7 @@ export function PosBusinessProfileTab({
                 {/* Features enabled */}
                 <div className="mt-4 space-y-1.5 border-t border-slate-200/60 pt-3">
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    Included Capabilities
+                    {translateText('Included Capabilities')}
                   </p>
                   {profile.enabledFeatures.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700">
@@ -237,13 +239,13 @@ export function PosBusinessProfileTab({
 
               {/* Presets footer summary */}
               <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-600">
-                <span className="font-medium">Tables & Dining:</span>
+                <span className="font-medium">{translateText('Tables & Dining')}:</span>
                 <span className={`font-bold ${profile.presets.tablesEnabled ? 'text-emerald-700' : 'text-slate-600'}`}>
-                  {profile.presets.tablesEnabled ? 'Enabled' : 'Hidden'}
+                  {translateText(profile.presets.tablesEnabled ? 'Enabled' : 'Hidden')}
                 </span>
-                <span className="font-medium ml-2">Kitchen KDS:</span>
+                <span className="font-medium ml-2">{translateText('Kitchen KDS')}:</span>
                 <span className={`font-bold ${profile.presets.kdsEnabled ? 'text-emerald-700' : 'text-slate-600'}`}>
-                  {profile.presets.kdsEnabled ? 'Enabled' : 'Disabled'}
+                  {translateText(profile.presets.kdsEnabled ? 'Enabled' : 'Disabled')}
                 </span>
               </div>
             </div>

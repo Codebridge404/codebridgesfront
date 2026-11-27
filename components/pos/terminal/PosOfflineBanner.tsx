@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosOfflineBannerProps {
   isOnline: boolean;
@@ -16,6 +17,7 @@ export function PosOfflineBanner({
   isSyncing,
   onSyncOffline,
 }: PosOfflineBannerProps) {
+  const { translateText } = useTranslation();
   if (isOnline && offlineQueueCount === 0) return null;
 
   return (
@@ -28,8 +30,8 @@ export function PosOfflineBanner({
         )}
         <span>
           {!isOnline
-            ? 'Operating in Offline Mode (Offline Queue Active)'
-            : `${offlineQueueCount} Offline Transactions Ready to Sync`}
+            ? translateText('Operating in Offline Mode (Offline Queue Active)')
+            : `${offlineQueueCount} ${translateText('Offline Transactions Ready to Sync')}`}
         </span>
       </div>
 
@@ -41,7 +43,7 @@ export function PosOfflineBanner({
           className="px-3 py-1 rounded-xl bg-white text-amber-800 font-extrabold text-[11px] shadow-2xs hover:bg-amber-50 transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-1"
         >
           <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
-          <span>{isSyncing ? 'Syncing...' : 'Sync to Cloud Now'}</span>
+          <span>{isSyncing ? translateText('Syncing...') : translateText('Sync to Cloud Now')}</span>
         </button>
       )}
     </div>

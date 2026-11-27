@@ -13,8 +13,10 @@ import {
 } from './index';
 import { PosThermalReportModal } from '../shifts/PosThermalReportModal';
 import { PosReportsTaxCard } from './PosReportsTaxCard';
+import { useTranslation } from '@/components/common';
 
 export function PosReportsManagementView() {
+  const { translateText } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'executive' | 'tax'>('executive');
@@ -134,8 +136,8 @@ export function PosReportsManagementView() {
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">POS Reports &amp; Ledger</h1>
-            <p className="text-xs text-slate-500 font-medium">Real-time terminal transaction analytics and tax settlement records</p>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('POS Reports & Ledger')}</h1>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Real-time terminal transaction analytics and tax settlement records')}</p>
           </div>
         </div>
 
@@ -144,7 +146,7 @@ export function PosReportsManagementView() {
             type="button"
             onClick={fetchReportData}
             className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Refresh Ledger"
+            title={translateText('Refresh Ledger')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -154,7 +156,7 @@ export function PosReportsManagementView() {
             className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4 text-slate-500" />
-            <span>Export CSV</span>
+            <span>{translateText('Export CSV')}</span>
           </button>
           <button
             type="button"
@@ -162,7 +164,7 @@ export function PosReportsManagementView() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            <span>Print Z-Report</span>
+            <span>{translateText('Print Z-Report')}</span>
           </button>
         </div>
       </div>
@@ -179,7 +181,7 @@ export function PosReportsManagementView() {
           }`}
         >
           <BarChart3 className="w-3.5 h-3.5" />
-          <span>Executive Sales &amp; Velocity</span>
+          <span>{translateText('Executive Sales & Velocity')}</span>
         </button>
         <button
           type="button"
@@ -191,7 +193,7 @@ export function PosReportsManagementView() {
           }`}
         >
           <Landmark className="w-3.5 h-3.5" />
-          <span>VAT &amp; Tax Compliance (10%)</span>
+          <span>{translateText('VAT & Tax Compliance (10%)')}</span>
         </button>
       </div>
 

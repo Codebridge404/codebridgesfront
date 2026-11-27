@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export interface ShopProduct {
   id: string;
@@ -34,6 +35,7 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
   loading,
   onAddToCart,
 }) => {
+  const { translateText } = useTranslation();
   const filteredProducts = products.filter((p) => {
     const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
     const matchesSearch =
@@ -58,7 +60,7 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
               }`}
             >
-              {cat}
+              {cat === 'All' ? translateText('All') : cat}
             </button>
           ))}
         </div>
@@ -68,7 +70,7 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search products or SKU..."
+            placeholder={translateText('Search products or SKU...')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -80,12 +82,12 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
       {loading ? (
         <div className="py-24 text-center space-y-3">
           <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin mx-auto" />
-          <p className="text-xs font-semibold text-slate-400">Loading storefront catalog...</p>
+          <p className="text-xs font-semibold text-slate-400">{translateText('Loading storefront catalog...')}</p>
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="py-24 text-center space-y-2">
-          <p className="text-base font-bold text-slate-300">No products found</p>
-          <p className="text-xs text-slate-500">Try searching for a different item or category.</p>
+          <p className="text-base font-bold text-slate-300">{translateText('No products found')}</p>
+          <p className="text-xs text-slate-500">{translateText('Try searching for a different item or category.')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -111,7 +113,7 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
                 onClick={() => onAddToCart(p)}
                 className="w-full py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm shadow-brand/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Add to Order
+                <Plus className="w-3.5 h-3.5" /> {translateText('Add to Order')}
               </button>
             </motion.div>
           ))}

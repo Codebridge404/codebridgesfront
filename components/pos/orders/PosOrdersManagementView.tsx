@@ -12,8 +12,10 @@ import { PosOrdersFilterBar } from './PosOrdersFilterBar';
 import { PosOrdersTable } from './PosOrdersTable';
 import { ThermalReceiptModal } from '@/components/receipt/ThermalReceiptModal';
 import { SalesReturnModal } from '@/components/returns/SalesReturnModal';
+import { useTranslation } from '@/components/common';
 
 export function PosOrdersManagementView() {
+  const { translateText } = useTranslation();
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [activeShift, setActiveShift] = useState<any>(null);
@@ -91,14 +93,14 @@ export function PosOrdersManagementView() {
       <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Orders &amp; Receipts
+            {translateText('Orders & Receipts')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Search completed checkout transactions, re-print thermal receipts, and initiate customer returns
+            {translateText('Search completed checkout transactions, re-print thermal receipts, and initiate customer returns')}
           </p>
         </div>
         <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-subtle text-brand border border-brand/20 w-fit">
-          {filteredTransactions.length} Transactions
+          {filteredTransactions.length} {translateText('Transactions')}
         </span>
       </div>
 

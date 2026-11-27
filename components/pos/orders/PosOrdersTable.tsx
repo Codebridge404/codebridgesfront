@@ -10,6 +10,7 @@ import {
   CreditCard,
   CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosOrdersTableProps {
   transactions: any[];
@@ -24,6 +25,7 @@ export function PosOrdersTable({
   onReprintReceipt,
   onIssueRefund,
 }: PosOrdersTableProps) {
+  const { translateText } = useTranslation();
   if (loading) {
     return (
       <div className="p-6 rounded-3xl bg-white border border-slate-200/90 space-y-3">
@@ -39,29 +41,29 @@ export function PosOrdersTable({
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
           <Receipt className="w-4 h-4 text-brand" />
-          <span>Transactions & Receipts Log</span>
+          <span>{translateText('Transactions & Receipts Log')}</span>
         </h3>
         <span className="text-xs font-bold text-slate-400">
-          {transactions.length} records found
+          {transactions.length} {translateText('records found')}
         </span>
       </div>
 
       {transactions.length === 0 ? (
         <div className="p-12 text-center text-xs text-slate-400 font-medium">
-          No transactions match your current search or tender filter.
+          {translateText('No transactions match your current search or tender filter.')}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 uppercase tracking-wider font-bold text-[10px]">
-                <th className="pb-3">Invoice #</th>
-                <th className="pb-3">Customer</th>
-                <th className="pb-3">Timestamp</th>
-                <th className="pb-3">Payment Tender</th>
-                <th className="pb-3 text-right">Items</th>
-                <th className="pb-3 text-right">Grand Total</th>
-                <th className="pb-3 text-center">Receipt Action</th>
+                <th className="pb-3">{translateText('Invoice #')}</th>
+                <th className="pb-3">{translateText('Customer')}</th>
+                <th className="pb-3">{translateText('Timestamp')}</th>
+                <th className="pb-3">{translateText('Payment Tender')}</th>
+                <th className="pb-3 text-right">{translateText('Items')}</th>
+                <th className="pb-3 text-right">{translateText('Grand Total')}</th>
+                <th className="pb-3 text-center">{translateText('Receipt Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -74,7 +76,7 @@ export function PosOrdersTable({
                       {tx.invoice_number || tx.receipt_number || `#CB-${String(tx.id || '').slice(0, 6)}`}
                     </td>
                     <td className="py-3 font-semibold text-slate-800">
-                      {tx.customer_name || 'Walk-in Customer'}
+                      {tx.customer_name || translateText('Walk-in Customer')}
                     </td>
                     <td className="py-3 text-slate-500">
                       {new Date(tx.created_at || Date.now()).toLocaleTimeString([], {
@@ -115,7 +117,7 @@ export function PosOrdersTable({
                         className="px-2.5 py-1 rounded-lg bg-brand-subtle hover:bg-brand text-brand hover:text-white border border-brand/20 text-xs font-bold transition-all flex items-center gap-1 mx-auto cursor-pointer shadow-2xs"
                       >
                         <Printer className="w-3 h-3" />
-                        <span>Print</span>
+                        <span>{translateText('Print')}</span>
                       </button>
                     </td>
                   </tr>

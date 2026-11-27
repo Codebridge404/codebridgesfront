@@ -27,6 +27,7 @@ import {
 import { getTablesApi, updateTableStatusApi, createTableApi } from '@/lib/api';
 import { PosSplitBillModal } from './PosSplitBillModal';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 export interface RestaurantTable {
   id: string | number;
@@ -39,6 +40,7 @@ export interface RestaurantTable {
 }
 
 export function PosTablesFloorPlanView() {
+  const { translateText } = useTranslation();
   const router = useRouter();
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +81,7 @@ export function PosTablesFloorPlanView() {
         prev.map((t) => (t.id === id ? { ...t, status: newStatus } : t))
       );
     } catch (err: any) {
-      alert(err.message || 'Failed to update table status');
+      alert(err.message || translateText('Failed to update table status'));
     } finally {
       setUpdatingId(null);
     }
@@ -99,7 +101,7 @@ export function PosTablesFloorPlanView() {
       setIsAddModalOpen(false);
       fetchTables();
     } catch (err: any) {
-      alert(err.message || 'Failed to create table');
+      alert(err.message || translateText('Failed to create table'));
     } finally {
       setSaving(false);
     }
@@ -131,8 +133,8 @@ export function PosTablesFloorPlanView() {
             <UtensilsCrossed className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight">Tables &amp; Dining Floor Plan</h1>
-            <p className="text-xs text-slate-500 font-medium">Live occupancy tracking and table billing overview</p>
+            <h1 className="text-lg font-black text-slate-900 tracking-tight">{translateText('Tables & Dining Floor Plan')}</h1>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Live occupancy tracking and table billing overview')}</p>
           </div>
         </div>
 
@@ -141,7 +143,7 @@ export function PosTablesFloorPlanView() {
             type="button"
             onClick={fetchTables}
             className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
-            title="Refresh tables"
+            title={translateText('Refresh tables')}
           >
             <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
           </button>
@@ -151,7 +153,7 @@ export function PosTablesFloorPlanView() {
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Table</span>
+            <span>{translateText('Add Table')}</span>
           </button>
         </div>
       </div>
@@ -159,24 +161,24 @@ export function PosTablesFloorPlanView() {
       {/* KPI Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400">Total Tables</span>
+          <span className="text-[10px] font-extrabold uppercase text-slate-400">{translateText('Total Tables')}</span>
           <div className="text-2xl font-black text-slate-900 mt-1">{tables.length}</div>
-          <span className="text-[11px] text-slate-500 font-semibold">{totalSeats} Total Dining Seats</span>
+          <span className="text-[11px] text-slate-500 font-semibold">{totalSeats} {translateText('Total Dining Seats')}</span>
         </div>
         <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 shadow-2xs">
-          <span className="text-[10px] font-extrabold uppercase text-emerald-700">Available / Vacant</span>
+          <span className="text-[10px] font-extrabold uppercase text-emerald-700">{translateText('Available / Vacant')}</span>
           <div className="text-2xl font-black text-emerald-800 mt-1">{vacantCount}</div>
-          <span className="text-[11px] text-emerald-600 font-semibold">Ready for seating</span>
+          <span className="text-[11px] text-emerald-600 font-semibold">{translateText('Ready for seating')}</span>
         </div>
         <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 shadow-2xs">
-          <span className="text-[10px] font-extrabold uppercase text-amber-700">Occupied &amp; Dining</span>
+          <span className="text-[10px] font-extrabold uppercase text-amber-700">{translateText('Occupied & Dining')}</span>
           <div className="text-2xl font-black text-amber-800 mt-1">{occupiedCount}</div>
-          <span className="text-[11px] text-amber-600 font-semibold">Active guest orders</span>
+          <span className="text-[11px] text-amber-600 font-semibold">{translateText('Active guest orders')}</span>
         </div>
         <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 shadow-2xs">
-          <span className="text-[10px] font-extrabold uppercase text-rose-700">Bill Requested</span>
+          <span className="text-[10px] font-extrabold uppercase text-rose-700">{translateText('Bill Requested')}</span>
           <div className="text-2xl font-black text-rose-800 mt-1">{billCount}</div>
-          <span className="text-[11px] text-rose-600 font-semibold">Awaiting checkout</span>
+          <span className="text-[11px] text-rose-600 font-semibold">{translateText('Awaiting checkout')}</span>
         </div>
       </div>
 
@@ -194,7 +196,7 @@ export function PosTablesFloorPlanView() {
                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {z}
+              {z === 'All' ? translateText('All') : z}
             </button>
           ))}
         </div>
@@ -204,7 +206,7 @@ export function PosTablesFloorPlanView() {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search tables..."
+              placeholder={translateText('Search tables...')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -215,11 +217,11 @@ export function PosTablesFloorPlanView() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-brand cursor-pointer"
           >
-            <option value="all">All Statuses</option>
-            <option value="vacant">Vacant</option>
-            <option value="occupied">Occupied</option>
-            <option value="bill_requested">Bill Requested</option>
-            <option value="reserved">Reserved</option>
+            <option value="all">{translateText('All Statuses')}</option>
+            <option value="vacant">{translateText('Vacant')}</option>
+            <option value="occupied">{translateText('Occupied')}</option>
+            <option value="bill_requested">{translateText('Bill Requested')}</option>
+            <option value="reserved">{translateText('Reserved')}</option>
           </select>
         </div>
       </div>
@@ -228,13 +230,13 @@ export function PosTablesFloorPlanView() {
       {loading ? (
         <div className="py-20 text-center text-slate-400 flex items-center justify-center gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-brand" />
-          <span className="font-semibold text-xs">Loading floor plan layout...</span>
+          <span className="font-semibold text-xs">{translateText('Loading floor plan layout...')}</span>
         </div>
       ) : filteredTables.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 space-y-2">
           <UtensilsCrossed className="w-8 h-8 mx-auto text-slate-300" />
-          <p className="font-bold text-sm text-slate-700">No tables found</p>
-          <p className="text-xs">Adjust your zone filter or click "Add Table" to create a new layout node.</p>
+          <p className="font-bold text-sm text-slate-700">{translateText('No tables found')}</p>
+          <p className="text-xs">{translateText('Adjust your zone filter or click "Add Table" to create a new layout node.')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -267,23 +269,23 @@ export function PosTablesFloorPlanView() {
 
                 <div className="flex items-center gap-1.5 text-xs text-slate-600 font-bold bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                   <Users className="w-4 h-4 text-slate-400" />
-                  <span>Capacity: {tbl.capacity || 4} Guests</span>
+                  <span>{translateText('Capacity:')} {tbl.capacity || 4} {translateText('Guests')}</span>
                 </div>
 
                 {/* Status Switcher & POS Launcher */}
                 <div className="space-y-2 pt-2 border-t border-slate-100">
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                    <span>Quick Status:</span>
+                    <span>{translateText('Quick Status:')}</span>
                     <select
                       value={tbl.status}
                       disabled={updatingId === tbl.id}
                       onChange={(e) => handleUpdateStatus(tbl.id, e.target.value as any)}
                       className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-800 cursor-pointer focus:outline-none"
                     >
-                      <option value="vacant">Vacant</option>
-                      <option value="occupied">Occupied</option>
-                      <option value="bill_requested">Bill Requested</option>
-                      <option value="reserved">Reserved</option>
+                      <option value="vacant">{translateText('Vacant')}</option>
+                      <option value="occupied">{translateText('Occupied')}</option>
+                      <option value="bill_requested">{translateText('Bill Requested')}</option>
+                      <option value="reserved">{translateText('Reserved')}</option>
                     </select>
                   </div>
 
@@ -294,7 +296,7 @@ export function PosTablesFloorPlanView() {
                       className="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Store className="w-3.5 h-3.5" />
-                      <span>Ring POS</span>
+                      <span>{translateText('Ring POS')}</span>
                     </button>
                     <button
                       type="button"
@@ -302,7 +304,7 @@ export function PosTablesFloorPlanView() {
                       className="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Split className="w-3.5 h-3.5" />
-                      <span>Split Bill</span>
+                      <span>{translateText('Split Bill')}</span>
                     </button>
                   </div>
                 </div>
@@ -320,7 +322,7 @@ export function PosTablesFloorPlanView() {
             className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-black text-sm text-slate-900">Add Dining Table</h3>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Add Dining Table')}</h3>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
@@ -332,11 +334,11 @@ export function PosTablesFloorPlanView() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Table Name *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Table Name *')}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Table #09 or Patio #03"
+                  placeholder={translateText('e.g. Table #09 or Patio #03')}
                   value={newTableName}
                   onChange={(e) => setNewTableName(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -344,10 +346,10 @@ export function PosTablesFloorPlanView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Dining Zone</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Dining Zone')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Main Dining, Patio, VIP Lounge"
+                  placeholder={translateText('e.g. Main Dining, Patio, VIP Lounge')}
                   value={newTableZone}
                   onChange={(e) => setNewTableZone(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand"
@@ -355,7 +357,7 @@ export function PosTablesFloorPlanView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Seating Capacity</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Seating Capacity')}</label>
                 <input
                   type="number"
                   min="1"
@@ -373,7 +375,7 @@ export function PosTablesFloorPlanView() {
                 onClick={() => setIsAddModalOpen(false)}
                 className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="submit"
@@ -381,7 +383,7 @@ export function PosTablesFloorPlanView() {
                 className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Save Table</span>
+                <span>{translateText('Save Table')}</span>
               </button>
             </div>
           </form>

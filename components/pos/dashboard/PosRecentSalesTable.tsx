@@ -14,6 +14,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { RecentPosSale } from '../types';
+import { useTranslation } from '@/components/common';
 
 interface PosRecentSalesTableProps {
   sales: RecentPosSale[];
@@ -26,6 +27,7 @@ export function PosRecentSalesTable({
   onViewReceipt,
   onReturnSale,
 }: PosRecentSalesTableProps) {
+  const { translateText } = useTranslation();
   const getTenderBadge = (tender: string) => {
     switch (tender?.toLowerCase()) {
       case 'khqr':
@@ -60,9 +62,9 @@ export function PosRecentSalesTable({
             <Receipt className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm font-extrabold text-slate-900">Recent Completed Sales</h4>
+            <h4 className="text-sm font-extrabold text-slate-900">{translateText('Recent Completed Sales')}</h4>
             <p className="text-[11px] text-slate-400 font-medium">
-              Live POS transaction feed for today
+              {translateText('Live POS transaction feed for today')}
             </p>
           </div>
         </div>
@@ -71,7 +73,7 @@ export function PosRecentSalesTable({
           href="/pos/orders"
           className="text-xs font-bold text-brand hover:text-brand-hover hover:underline flex items-center gap-1"
         >
-          <span>All Receipts</span>
+          <span>{translateText('All Receipts')}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -80,18 +82,18 @@ export function PosRecentSalesTable({
         <table className="w-full text-left text-xs bg-transparent">
           <thead>
             <tr className="border-b border-slate-300/80 text-[10px] uppercase font-bold text-slate-400">
-              <th className="py-2.5 px-3">Receipt / Time</th>
-              <th className="py-2.5 px-3">Customer</th>
-              <th className="py-2.5 px-3">Tender</th>
-              <th className="py-2.5 px-3 text-right">Total</th>
-              <th className="py-2.5 px-3 text-center">Actions</th>
+              <th className="py-2.5 px-3">{translateText('Receipt / Time')}</th>
+              <th className="py-2.5 px-3">{translateText('Customer')}</th>
+              <th className="py-2.5 px-3">{translateText('Tender')}</th>
+              <th className="py-2.5 px-3 text-right">{translateText('Total')}</th>
+              <th className="py-2.5 px-3 text-center">{translateText('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-300/60 font-medium text-slate-700 bg-transparent">
             {sales.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
-                  No sales recorded yet today. Launch the register terminal to begin!
+                  {translateText('No sales recorded yet today. Launch the register terminal to begin!')}
                 </td>
               </tr>
             ) : (
@@ -106,7 +108,7 @@ export function PosRecentSalesTable({
 
                   <td className="py-3 px-3">
                     <p className="font-bold text-slate-900">
-                      {sale.customer_name || 'Walk-in Customer'}
+                      {sale.customer_name || translateText('Walk-in Customer')}
                     </p>
                   </td>
 
@@ -123,11 +125,11 @@ export function PosRecentSalesTable({
                         className="px-2.5 py-1 rounded-lg bg-slate-200/50 hover:bg-slate-200 text-slate-700 font-bold text-[10px] transition-colors border border-slate-300/60 flex items-center gap-1 cursor-pointer"
                       >
                         <Receipt className="w-3 h-3 text-slate-500" />
-                        <span>Receipt</span>
+                        <span>{translateText('Receipt')}</span>
                       </button>
                       <button
                         onClick={() => onReturnSale(sale.id)}
-                        title="Process Return / Refund"
+                        title={translateText('Process Return / Refund')}
                         className="p-1 rounded-lg bg-transparent hover:bg-rose-50 border border-slate-300/60 text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />

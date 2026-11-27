@@ -9,12 +9,14 @@ import {
   Vault,
 } from 'lucide-react';
 import { PosKpis } from '../types';
+import { useTranslation } from '@/components/common';
 
 interface PosKpiSummaryProps {
   kpis: PosKpis;
 }
 
 export function PosKpiSummary({ kpis }: PosKpiSummaryProps) {
+  const { translateText } = useTranslation();
   const cardVariants: Variants = {
     hidden: { opacity: 0, y: 10 },
     visible: (i: number) => ({
@@ -27,33 +29,33 @@ export function PosKpiSummary({ kpis }: PosKpiSummaryProps) {
   const cards = [
     // 1. Total Sales
     {
-      title: "Today's POS Sales",
+      title: translateText("Today's POS Sales"),
       value: `$${kpis.todaySales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subtitle: `${kpis.todayTransactions} sales`,
+      subtitle: `${kpis.todayTransactions} ${translateText('sales')}`,
       icon: DollarSign,
       iconBg: 'bg-brand-subtle text-brand border border-brand/20',
     },
     // 2. Transactions
     {
-      title: 'Transactions Today',
+      title: translateText('Transactions Today'),
       value: kpis.todayTransactions.toString(),
-      subtitle: 'completed',
+      subtitle: translateText('completed'),
       icon: ShoppingBag,
       iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
     },
     // 3. Average Order
     {
-      title: 'Average Order Value',
+      title: translateText('Average Order Value'),
       value: `$${kpis.averageTicket.toFixed(2)}`,
-      subtitle: 'per ticket',
+      subtitle: translateText('per ticket'),
       icon: TrendingUp,
       iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
     },
     // 4. Drawer Float / Cash Safe
     {
-      title: 'Drawer Cash Float',
+      title: translateText('Drawer Cash Float'),
       value: `$${kpis.drawerFloat.toFixed(2)}`,
-      subtitle: 'in drawer',
+      subtitle: translateText('in drawer'),
       icon: Vault,
       iconBg: 'bg-purple-50 text-purple-600 border border-purple-200/60',
     },

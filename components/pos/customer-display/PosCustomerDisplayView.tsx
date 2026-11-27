@@ -17,8 +17,10 @@ import { getPersistentCart } from '@/lib/offlineStore';
 import { calculateCartTax } from '@/lib/posTaxUtils';
 import { CfdItemsList } from './CfdItemsList';
 import { CfdPaymentCard } from './CfdPaymentCard';
+import { useTranslation } from '@/components/common';
 
 export function PosCustomerDisplayView() {
+  const { translateText } = useTranslation();
   const [cart, setCart] = useState<any[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -130,9 +132,9 @@ export function PosCustomerDisplayView() {
             <MonitorOff className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-white">CFD Screen Disabled</h2>
+            <h2 className="text-xl font-black text-white">{translateText('CFD Screen Disabled')}</h2>
             <p className="text-xs text-slate-400 font-medium mt-2 leading-relaxed">
-              Customer-Facing Display is currently suspended in POS Terminal Settings. You can reactivate this screen from POS Settings &gt; Sub-Terminals (CFD).
+              {translateText('Customer-Facing Display is currently suspended in POS Terminal Settings. You can reactivate this screen from POS Settings > Sub-Terminals (CFD).')}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -140,14 +142,14 @@ export function PosCustomerDisplayView() {
               href="/pos/pos-terminal"
               className="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition-colors"
             >
-              Open POS Terminal
+              {translateText('Open POS Terminal')}
             </Link>
             <Link
               href="/pos/settings?tab=terminals"
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors flex items-center gap-1.5"
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>POS Settings</span>
+              <span>{translateText('POS Settings')}</span>
             </Link>
           </div>
         </div>
@@ -167,11 +169,11 @@ export function PosCustomerDisplayView() {
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
               <span>CodeBridges Cloud POS</span>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-subtle border border-brand/40">
-                Customer Display
+                {translateText('Customer Display')}
               </span>
             </h1>
             <p className="text-xs text-slate-400 font-medium">
-              Live shopper bill projection &bull; Real-time dynamic KHQR settlement
+              {translateText('Live shopper bill projection • Real-time dynamic KHQR settlement')}
             </p>
           </div>
         </div>
@@ -181,15 +183,15 @@ export function PosCustomerDisplayView() {
             type="button"
             onClick={handleToggleFullscreen}
             className="px-3.5 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Toggle fullscreen kiosk display"
+            title={translateText('Toggle fullscreen kiosk display')}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            <span className="hidden sm:inline">{isFullscreen ? 'Exit Kiosk' : 'Fullscreen Kiosk'}</span>
+            <span className="hidden sm:inline">{isFullscreen ? translateText('Exit Kiosk') : translateText('Fullscreen Kiosk')}</span>
           </button>
 
           <div className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-black text-xs flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>TERMINAL SYNCED</span>
+            <span>{translateText('TERMINAL SYNCED')}</span>
           </div>
 
           <button
@@ -202,10 +204,10 @@ export function PosCustomerDisplayView() {
               }
             }}
             className="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-700 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
-            title="Close Customer-Facing Display"
+            title={translateText('Close Customer-Facing Display')}
           >
             <X className="w-3.5 h-3.5" />
-            <span>Close CFD</span>
+            <span>{translateText('Close CFD')}</span>
           </button>
         </div>
       </div>
@@ -216,13 +218,13 @@ export function PosCustomerDisplayView() {
           <div className="w-20 h-20 rounded-3xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center mx-auto shadow-inner">
             <Sparkles className="w-10 h-10" />
           </div>
-          <h2 className="text-2xl font-black text-white tracking-tight">Welcome to CodeBridges</h2>
+          <h2 className="text-2xl font-black text-white tracking-tight">{translateText('Welcome to CodeBridges')}</h2>
           <p className="text-sm text-slate-400 font-medium leading-relaxed">
-            Please place your items on the counter. Your itemized receipt and Bakong KHQR dynamic payment code will project right here as items are scanned.
+            {translateText('Please place your items on the counter. Your itemized receipt and Bakong KHQR dynamic payment code will project right here as items are scanned.')}
           </p>
           <div className="pt-2 flex items-center justify-center gap-2 text-xs text-slate-500 font-bold uppercase tracking-wider">
             <Monitor className="w-4 h-4 text-brand" />
-            <span>Secondary Display Kiosk Active</span>
+            <span>{translateText('Secondary Display Kiosk Active')}</span>
           </div>
         </div>
       ) : (
@@ -234,8 +236,8 @@ export function PosCustomerDisplayView() {
 
       {/* Footer Branding */}
       <div className="text-center text-xs text-slate-500 font-medium border-t border-slate-800 pt-4 flex items-center justify-between">
-        <span>Powered by CodeBridges Enterprise Cloud ERP</span>
-        <span>Secure NBC Bakong &amp; EMV KHQR Verified</span>
+        <span>{translateText('Powered by CodeBridges Enterprise Cloud ERP')}</span>
+        <span>{translateText('Secure NBC Bakong & EMV KHQR Verified')}</span>
       </div>
     </div>
   );

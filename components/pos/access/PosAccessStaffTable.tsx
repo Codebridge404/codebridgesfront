@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { Users, Check, AlertCircle, KeyRound, Lock, ShieldCheck, Eye } from 'lucide-react';
 import { UserDetailModal } from '@/components/security/users/UserDetailModal';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
+import { useTranslation } from '@/components/common';
 
 interface StaffUser {
   id: string | number;
@@ -36,34 +37,35 @@ export function PosAccessStaffTable({
   onTogglePermission,
   onOpenPinModal,
 }: PosAccessStaffTableProps) {
+  const { translateText } = useTranslation();
   const [viewingStaff, setViewingStaff] = useState<StaffUser | null>(null);
   return (
     <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
       <div className="p-5 border-b border-slate-100 flex items-center justify-between">
         <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
           <Users className="w-4 h-4 text-brand" />
-          <span>Active Register Operators ({users.length})</span>
+          <span>{translateText('Active Register Operators')} ({users.length})</span>
         </h3>
-        <span className="text-[10px] font-bold text-slate-400">Click &quot;Set PIN&quot; to configure register access</span>
+        <span className="text-[10px] font-bold text-slate-400">{translateText('Click "Set PIN" to configure register access')}</span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold text-[10px] uppercase bg-slate-50/50">
-              <th className="py-3 px-4">Operator</th>
-              <th className="py-3 px-2 text-center">4-Digit PIN</th>
-              <th className="py-3 px-2 text-center">Void Items</th>
-              <th className="py-3 px-2 text-center">Refunds</th>
-              <th className="py-3 px-2 text-center">Discounts</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4">{translateText('Operator')}</th>
+              <th className="py-3 px-2 text-center">{translateText('4-Digit PIN')}</th>
+              <th className="py-3 px-2 text-center">{translateText('Void Items')}</th>
+              <th className="py-3 px-2 text-center">{translateText('Refunds')}</th>
+              <th className="py-3 px-2 text-center">{translateText('Discounts')}</th>
+              <th className="py-3 px-4 text-right">{translateText('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {users.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
-                  No frontline POS operators (Cashier, Supervisor, Store Manager) found.
+                  {translateText('No frontline POS operators (Cashier, Supervisor, Store Manager) found.')}
                 </td>
               </tr>
             ) : (
@@ -76,7 +78,7 @@ export function PosAccessStaffTable({
                       <div
                         className="flex items-center gap-3 cursor-pointer group/op"
                         onClick={() => setViewingStaff(u)}
-                        title="Click to view operator profile"
+                        title={translateText('Click to view operator profile')}
                       >
                         <div className="relative w-8 h-8 rounded-xl bg-brand text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs select-none">
                           <span>{u.name ? u.name.slice(0, 2).toUpperCase() : 'OP'}</span>
@@ -105,12 +107,12 @@ export function PosAccessStaffTable({
                       {perms.hasPin ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
                           <Check className="w-3 h-3" />
-                          <span>Active</span>
+                          <span>{translateText('Active')}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">
                           <AlertCircle className="w-3 h-3" />
-                          <span>Not Set</span>
+                          <span>{translateText('Not Set')}</span>
                         </span>
                       )}
                     </td>
@@ -161,10 +163,10 @@ export function PosAccessStaffTable({
                           type="button"
                           onClick={() => setViewingStaff(u)}
                           className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-brand hover:border-brand/40 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-slate-50 hover:bg-white"
-                          title="Display Operator Profile"
+                          title={translateText('Display Operator Profile')}
                         >
                           <Eye className="w-3.5 h-3.5 text-brand" />
-                          <span>Profile</span>
+                          <span>{translateText('Profile')}</span>
                         </button>
                         <button
                           type="button"
@@ -172,7 +174,7 @@ export function PosAccessStaffTable({
                           className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                         >
                           <KeyRound className="w-3.5 h-3.5 text-brand" />
-                          <span>{perms.hasPin ? 'Change PIN' : 'Set PIN'}</span>
+                          <span>{translateText(perms.hasPin ? 'Change PIN' : 'Set PIN')}</span>
                         </button>
                       </div>
                     </td>

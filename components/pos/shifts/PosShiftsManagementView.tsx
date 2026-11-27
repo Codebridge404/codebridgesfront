@@ -28,8 +28,10 @@ import {
   PosSafeDropModal,
   PosEodDispatchModal,
 } from './index';
+import { useTranslation } from '@/components/common';
 
 export function PosShiftsManagementView() {
+  const { translateText } = useTranslation();
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [activeShift, setActiveShift] = useState<any>(null);
@@ -139,20 +141,20 @@ export function PosShiftsManagementView() {
       <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Shifts &amp; Till Float
+            {translateText('Shifts & Till Float')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Cash drawer opening float, paid-in/out movements, mid-shift safe drops, and Z-report end-of-day reconciliation
+            {translateText('Cash drawer opening float, paid-in/out movements, mid-shift safe drops, and Z-report end-of-day reconciliation')}
           </p>
         </div>
         <div className="flex items-center gap-3">
           {activeShift ? (
             <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              ● Shift Active (#{String(activeShift.id).slice(0, 6)})
+              ● {translateText('Shift Active')} (#{String(activeShift.id).slice(0, 6)})
             </span>
           ) : (
             <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 border border-slate-200">
-              No Active Shift
+              {translateText('No Active Shift')}
             </span>
           )}
 
@@ -160,10 +162,10 @@ export function PosShiftsManagementView() {
             type="button"
             onClick={() => setShowEodDispatchModal(true)}
             className="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-indigo-600/20"
-            title="Perform End-of-Day reconciliation & dispatch nightly summary"
+            title={translateText('Perform End-of-Day reconciliation & dispatch nightly summary')}
           >
             <Send className="w-3.5 h-3.5" />
-            <span>End-of-Day Z-Report</span>
+            <span>{translateText('End-of-Day Z-Report')}</span>
           </button>
         </div>
       </div>

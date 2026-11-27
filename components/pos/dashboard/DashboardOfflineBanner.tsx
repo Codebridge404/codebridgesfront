@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface DashboardOfflineBannerProps {
   offlineQueueCount: number;
@@ -14,6 +15,7 @@ export function DashboardOfflineBanner({
   isSyncing,
   onSync,
 }: DashboardOfflineBannerProps) {
+  const { translateText } = useTranslation();
   if (offlineQueueCount <= 0) return null;
 
   return (
@@ -24,10 +26,10 @@ export function DashboardOfflineBanner({
         </div>
         <div>
           <p className="text-xs font-black text-amber-900">
-            {offlineQueueCount} Offline Transaction(s) Pending Sync
+            {offlineQueueCount} {translateText('Offline Transaction(s) Pending Sync')}
           </p>
           <p className="text-[11px] text-amber-700">
-            Transactions processed during connection dips are safely cached and awaiting sync.
+            {translateText('Transactions processed during connection dips are safely cached and awaiting sync.')}
           </p>
         </div>
       </div>
@@ -38,7 +40,7 @@ export function DashboardOfflineBanner({
         className="px-4 py-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm flex items-center gap-2 cursor-pointer transition-all shrink-0"
       >
         <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-        <span>{isSyncing ? 'Syncing...' : 'Sync Pending Sales Now'}</span>
+        <span>{isSyncing ? translateText('Syncing...') : translateText('Sync Pending Sales Now')}</span>
       </button>
     </div>
   );

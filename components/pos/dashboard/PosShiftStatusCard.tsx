@@ -11,6 +11,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosShiftStatusCardProps {
   activeShift: any;
@@ -27,6 +28,7 @@ export function PosShiftStatusCard({
   onCloseShift,
   onViewShiftHistory,
 }: PosShiftStatusCardProps) {
+  const { translateText } = useTranslation();
   const isOpen = Boolean(activeShift);
 
   const formatTime = (timeStr: string) => {
@@ -60,10 +62,10 @@ export function PosShiftStatusCard({
             </div>
             <div>
               <h4 className="text-sm font-extrabold text-slate-900">
-                Cash Drawer Shift Status
+                {translateText('Cash Drawer Shift Status')}
               </h4>
               <p className="text-[11px] text-slate-400 font-medium">
-                Terminal REG-01 Float Auditing
+                {translateText('Terminal REG-01 Float Auditing')}
               </p>
             </div>
           </div>
@@ -80,7 +82,7 @@ export function PosShiftStatusCard({
                 isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
               }`}
             />
-            <span>{isOpen ? 'ACTIVE SHIFT' : 'SHIFT CLOSED'}</span>
+            <span>{isOpen ? translateText('ACTIVE SHIFT') : translateText('SHIFT CLOSED')}</span>
           </span>
         </div>
 
@@ -90,7 +92,7 @@ export function PosShiftStatusCard({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-slate-200/40 border border-slate-300/60 space-y-0.5">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Opening Float
+                  {translateText('Opening Float')}
                 </span>
                 <p className="text-sm font-black text-slate-900">
                   ${parseFloat(activeShift.opening_float || 0).toFixed(2)}
@@ -99,7 +101,7 @@ export function PosShiftStatusCard({
 
               <div className="p-3 rounded-2xl bg-slate-200/40 border border-slate-300/60 space-y-0.5">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Opened At
+                  {translateText('Opened At')}
                 </span>
                 <p className="text-sm font-black text-slate-900">
                   {formatTime(activeShift.opened_at || activeShift.created_at)}
@@ -108,7 +110,7 @@ export function PosShiftStatusCard({
 
               <div className="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/60 space-y-0.5">
                 <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
-                  Cash Collected
+                  {translateText('Cash Collected')}
                 </span>
                 <p className="text-sm font-black text-emerald-900">
                   ${parseFloat(shiftSummary?.cash_sales_total || 0).toFixed(2)}
@@ -117,7 +119,7 @@ export function PosShiftStatusCard({
 
               <div className="p-3 rounded-2xl bg-brand-subtle/60 border border-brand/20 space-y-0.5">
                 <span className="text-[10px] font-bold text-brand uppercase tracking-wider">
-                  Expected in Drawer
+                  {translateText('Expected in Drawer')}
                 </span>
                 <p className="text-sm font-black text-brand-strong">
                   ${(
@@ -132,10 +134,10 @@ export function PosShiftStatusCard({
           <div className="p-4 rounded-2xl bg-rose-50/50 border border-rose-200/60 text-xs text-rose-800 space-y-1 my-2">
             <p className="font-bold flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 text-rose-600" />
-              Cash Drawer Currently Locked
+              {translateText('Cash Drawer Currently Locked')}
             </p>
             <p className="text-[11px] text-rose-700">
-              Open a shift to set opening cash float and start ringing transactions.
+              {translateText('Open a shift to set opening cash float and start ringing transactions.')}
             </p>
           </div>
         )}
@@ -148,7 +150,7 @@ export function PosShiftStatusCard({
             onClick={onCloseShift}
             className="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <span>Close &amp; Audit Shift</span>
+            <span>{translateText('Close & Audit Shift')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         ) : (
@@ -156,7 +158,7 @@ export function PosShiftStatusCard({
             onClick={onOpenShift}
             className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <span>Open New Shift</span>
+            <span>{translateText('Open New Shift')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}
@@ -165,7 +167,7 @@ export function PosShiftStatusCard({
           onClick={onViewShiftHistory}
           className="px-3.5 py-2.5 rounded-xl bg-slate-200/50 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-300/60 cursor-pointer"
         >
-          History
+          {translateText('History')}
         </button>
       </div>
     </motion.div>

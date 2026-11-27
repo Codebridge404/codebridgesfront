@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Printer, Zap, CheckCircle2, ScanBarcode } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosHardwareSettingsTabProps {
   settings: any;
@@ -20,6 +21,7 @@ export function PosHardwareSettingsTab({
   onTestDrawerKick,
   testDrawerSuccess,
 }: PosHardwareSettingsTabProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-6 font-sans">
       {/* 1. Thermal Receipt Printer Card */}
@@ -30,8 +32,8 @@ export function PosHardwareSettingsTab({
               <Printer className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">ESC/POS Thermal Receipt Printer</h3>
-              <p className="text-xs text-slate-500 font-medium">Configure network, USB, or Bluetooth receipt printing hardware</p>
+              <h3 className="text-sm font-extrabold text-slate-900">{translateText('ESC/POS Thermal Receipt Printer')}</h3>
+              <p className="text-xs text-slate-500 font-medium">{translateText('Configure network, USB, or Bluetooth receipt printing hardware')}</p>
             </div>
           </div>
 
@@ -43,30 +45,30 @@ export function PosHardwareSettingsTab({
             {testPrintSuccess ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="text-emerald-600">Test Printed!</span>
+                <span className="text-emerald-600">{translateText('Test Printed!')}</span>
               </>
             ) : (
-              'Send Test Print'
+              translateText('Send Test Print')
             )}
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Connection Protocol</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Connection Protocol')}</label>
             <select
               value={settings.printerType}
               onChange={(e) => onChange('printerType', e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-2xl bg-transparent border border-slate-300/80 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
             >
-              <option value="network" className="bg-white text-slate-900">TCP / IP (Network Ethernet / WiFi)</option>
-              <option value="usb" className="bg-white text-slate-900">USB Direct (WebUSB / RawBT)</option>
-              <option value="bluetooth" className="bg-white text-slate-900">Bluetooth ESC/POS (Mobile)</option>
+              <option value="network" className="bg-white text-slate-900">{translateText('TCP / IP (Network Ethernet / WiFi)')}</option>
+              <option value="usb" className="bg-white text-slate-900">{translateText('USB Direct (WebUSB / RawBT)')}</option>
+              <option value="bluetooth" className="bg-white text-slate-900">{translateText('Bluetooth ESC/POS (Mobile)')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Printer IP Address</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Printer IP Address')}</label>
             <input
               type="text"
               value={settings.printerIp}
@@ -77,7 +79,7 @@ export function PosHardwareSettingsTab({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Printer Port</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Printer Port')}</label>
             <input
               type="text"
               value={settings.printerPort}
@@ -96,7 +98,7 @@ export function PosHardwareSettingsTab({
               onChange={(e) => onChange('paperWidth', e.target.checked ? '80mm' : '58mm')}
               className="w-4 h-4 text-brand rounded focus:ring-brand"
             />
-            <span className="text-xs font-bold text-slate-800">80mm Wide Receipt Paper (Standard)</span>
+            <span className="text-xs font-bold text-slate-800">{translateText('80mm Wide Receipt Paper (Standard)')}</span>
           </label>
 
           <label className="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-300/80 bg-transparent cursor-pointer">
@@ -106,7 +108,7 @@ export function PosHardwareSettingsTab({
               onChange={(e) => onChange('autoPrintReceipt', e.target.checked)}
               className="w-4 h-4 text-brand rounded focus:ring-brand"
             />
-            <span className="text-xs font-bold text-slate-800">Auto-Print Receipt on Successful Sale</span>
+            <span className="text-xs font-bold text-slate-800">{translateText('Auto-Print Receipt on Successful Sale')}</span>
           </label>
 
           <label className="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-300/80 bg-transparent cursor-pointer">
@@ -116,7 +118,7 @@ export function PosHardwareSettingsTab({
               onChange={(e) => onChange('printKitchenTicket', e.target.checked)}
               className="w-4 h-4 text-brand rounded focus:ring-brand"
             />
-            <span className="text-xs font-bold text-slate-800">Duplicate Kitchen Order Ticket (KOT)</span>
+            <span className="text-xs font-bold text-slate-800">{translateText('Duplicate Kitchen Order Ticket (KOT)')}</span>
           </label>
         </div>
       </div>
@@ -131,8 +133,8 @@ export function PosHardwareSettingsTab({
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">RJ-11 Cash Drawer</h3>
-                <p className="text-xs text-slate-500 font-medium">Printer-kick pulse triggers for cash transactions</p>
+                <h3 className="text-sm font-extrabold text-slate-900">{translateText('RJ-11 Cash Drawer')}</h3>
+                <p className="text-xs text-slate-500 font-medium">{translateText('Printer-kick pulse triggers for cash transactions')}</p>
               </div>
             </div>
 
@@ -145,12 +147,12 @@ export function PosHardwareSettingsTab({
                 {testDrawerSuccess ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                    <span className="text-emerald-600">Pulse Sent!</span>
+                    <span className="text-emerald-600">{translateText('Pulse Sent!')}</span>
                   </>
                 ) : (
                   <>
                     <Zap className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Test Drawer Kick</span>
+                    <span>{translateText('Test Drawer Kick')}</span>
                   </>
                 )}
               </button>
@@ -165,18 +167,18 @@ export function PosHardwareSettingsTab({
                 onChange={(e) => onChange('drawerKickOnCash', e.target.checked)}
                 className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
               />
-              <span className="text-xs font-bold text-slate-800">Kick Open Cash Drawer on Cash Tenders</span>
+              <span className="text-xs font-bold text-slate-800">{translateText('Kick Open Cash Drawer on Cash Tenders')}</span>
             </label>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Solenoid Pulse Voltage</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Solenoid Pulse Voltage')}</label>
               <select
                 value={settings.drawerKickPulse || '24v'}
                 onChange={(e) => onChange('drawerKickPulse', e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-2xl bg-transparent border border-slate-300/80 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
               >
-                <option value="24v" className="bg-white text-slate-900">24V Pulse (Standard Heavy-Duty Drawer)</option>
-                <option value="12v" className="bg-white text-slate-900">12V Pulse (Compact / Mobile Drawer)</option>
+                <option value="24v" className="bg-white text-slate-900">{translateText('24V Pulse (Standard Heavy-Duty Drawer)')}</option>
+                <option value="12v" className="bg-white text-slate-900">{translateText('12V Pulse (Compact / Mobile Drawer)')}</option>
               </select>
             </div>
           </div>
@@ -189,8 +191,8 @@ export function PosHardwareSettingsTab({
               <ScanBarcode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">Barcode Scanner &amp; Inputs</h3>
-              <p className="text-xs text-slate-500 font-medium">HID Keyboard emulation &amp; serial scanners</p>
+              <h3 className="text-sm font-extrabold text-slate-900">{translateText('Barcode Scanner & Inputs')}</h3>
+              <p className="text-xs text-slate-500 font-medium">{translateText('HID Keyboard emulation & serial scanners')}</p>
             </div>
           </div>
 
@@ -202,7 +204,7 @@ export function PosHardwareSettingsTab({
                 onChange={(e) => onChange('barcodeContinuousMode', e.target.checked)}
                 className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
               />
-              <span className="text-xs font-bold text-slate-800">Auto-Submit Cart Line on Enter Suffix</span>
+              <span className="text-xs font-bold text-slate-800">{translateText('Auto-Submit Cart Line on Enter Suffix')}</span>
             </label>
 
             <label className="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-300/80 bg-transparent cursor-pointer">
@@ -212,7 +214,7 @@ export function PosHardwareSettingsTab({
                 onChange={(e) => onChange('barcodeBeeper', e.target.checked)}
                 className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
               />
-              <span className="text-xs font-bold text-slate-800">Audio Beep Feedback on Successful Scan</span>
+              <span className="text-xs font-bold text-slate-800">{translateText('Audio Beep Feedback on Successful Scan')}</span>
             </label>
           </div>
         </div>

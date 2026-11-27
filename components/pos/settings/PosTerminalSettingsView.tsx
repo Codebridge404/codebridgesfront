@@ -22,7 +22,7 @@ import {
 } from '@/lib/api';
 import { kickCashDrawer } from '@/lib/hardwareService';
 import { buttonStyles } from '@/lib/theme';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { PosHardwareSettingsTab } from './PosHardwareSettingsTab';
 import { PosPolicySettingsTab } from './PosPolicySettingsTab';
 import { PosReceiptSettingsTab } from './PosReceiptSettingsTab';
@@ -73,6 +73,7 @@ const DEFAULT_SETTINGS = {
 };
 
 function PosTerminalSettingsContent() {
+  const { translateText } = useTranslation();
   const searchParams = useSearchParams();
   const toast = useToast();
   const tabParam = searchParams.get('tab') as PosSettingsTab | null;
@@ -178,11 +179,11 @@ function PosTerminalSettingsContent() {
       window.dispatchEvent(new CustomEvent('cb_terminal_settings_updated', { detail: nextSettings }));
     }
 
-    const title = terminal === 'kds' ? 'Kitchen Display System (KDS)' : 'Customer-Facing Display (CFD)';
+    const title = terminal === 'kds' ? translateText('Kitchen Display System (KDS)') : translateText('Customer-Facing Display (CFD)');
     if (enable) {
-      toast.success(`${title} feature has been opened and enabled.`);
+      toast.success(`${title} ${translateText('feature has been opened and enabled.')}`);
     } else {
-      toast.info(`${title} feature has been closed and suspended.`);
+      toast.info(`${title} ${translateText('feature has been closed and suspended.')}`);
     }
 
     if (settings.outletId) {
@@ -322,11 +323,11 @@ function PosTerminalSettingsContent() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
             <Settings className="w-4 h-4" />
-            <span>POS Module</span>
+            <span>{translateText('POS Module')}</span>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Setting</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">{translateText('Setting')}</h1>
           <p className="text-xs text-slate-500 font-medium">
-            Configure hardware peripherals, receipt printouts, sub-terminal screens (KDS/CFD), and cashier policies
+            {translateText('Configure hardware peripherals, receipt printouts, sub-terminal screens (KDS/CFD), and cashier policies')}
           </p>
         </div>
 
@@ -337,7 +338,7 @@ function PosTerminalSettingsContent() {
             className="px-3.5 py-2 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Defaults</span>
+            <span>{translateText('Reset Defaults')}</span>
           </button>
           <button
             type="button"
@@ -348,17 +349,17 @@ function PosTerminalSettingsContent() {
             {loading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Saving Changes...</span>
+                <span>{translateText('Saving Changes...')}</span>
               </>
             ) : saveSuccess ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Saved &amp; Synced!</span>
+                <span>{translateText('Saved & Synced!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-3.5 h-3.5" />
-                <span>Save Configuration</span>
+                <span>{translateText('Save Configuration')}</span>
               </>
             )}
           </button>
@@ -375,7 +376,7 @@ function PosTerminalSettingsContent() {
             className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2 shadow-xs"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>POS hardware configuration, receipt template &amp; terminal policies successfully updated!</span>
+            <span>{translateText('POS hardware configuration, receipt template & terminal policies successfully updated!')}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -434,8 +435,8 @@ function PosTerminalSettingsContent() {
               <div className="p-6 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800">Assigned Store / Outlet</label>
-                    <p className="text-[11px] text-slate-500">Select which outlet to configure sub-terminal displays for</p>
+                    <label className="block text-xs font-bold text-slate-800">{translateText('Assigned Store / Outlet')}</label>
+                    <p className="text-[11px] text-slate-500">{translateText('Select which outlet to configure sub-terminal displays for')}</p>
                   </div>
 
                   <select
@@ -451,7 +452,7 @@ function PosTerminalSettingsContent() {
                     className="w-full sm:w-72 px-3.5 py-2 rounded-2xl border border-slate-300/80 bg-transparent text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
                   >
                     {outlets.length === 0 ? (
-                      <option value="" className="text-slate-900 bg-white">Loading outlets...</option>
+                      <option value="" className="text-slate-900 bg-white">{translateText('Loading outlets...')}</option>
                     ) : (
                       outlets.map((outlet) => (
                         <option key={outlet.id} value={String(outlet.id)} className="text-slate-900 bg-white">
@@ -480,7 +481,7 @@ function PosTerminalSettingsContent() {
                               : 'bg-slate-100 text-slate-500 border border-slate-200'
                           }`}
                         >
-                          {settings.kdsEnabled !== false ? '● Open / Active' : '○ Closed / Disabled'}
+                          {settings.kdsEnabled !== false ? `● ${translateText('Open / Active')}` : `○ ${translateText('Closed / Disabled')}`}
                         </span>
                         <button
                           type="button"
@@ -491,15 +492,15 @@ function PosTerminalSettingsContent() {
                               : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
                           }`}
                         >
-                          {settings.kdsEnabled !== false ? 'Close Feature' : 'Open Feature'}
+                          {translateText(settings.kdsEnabled !== false ? 'Close Feature' : 'Open Feature')}
                         </button>
                       </div>
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-extrabold text-slate-900">Kitchen Display System (KDS)</h3>
+                      <h3 className="text-sm font-extrabold text-slate-900">{translateText('Kitchen Display System (KDS)')}</h3>
                       <p className="text-xs text-slate-500 font-medium mt-1">
-                        Paperless kitchen order display terminal with color-coded timers, preparation queues, and order bump capabilities.
+                        {translateText('Paperless kitchen order display terminal with color-coded timers, preparation queues, and order bump capabilities.')}
                       </p>
                     </div>
                   </div>
@@ -507,8 +508,8 @@ function PosTerminalSettingsContent() {
                   <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] gap-2">
                     <span className="text-slate-500 font-medium">
                       {settings.kdsEnabled !== false
-                        ? 'Operational station display is active and listening.'
-                        : 'Kitchen display screen is currently suspended.'}
+                        ? translateText('Operational station display is active and listening.')
+                        : translateText('Kitchen display screen is currently suspended.')}
                     </span>
 
                     {settings.kdsEnabled !== false ? (
@@ -516,9 +517,9 @@ function PosTerminalSettingsContent() {
                         href="/pos/kitchen-display"
                         target="_blank"
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs transition-colors shadow-sm cursor-pointer shrink-0"
-                        title="Open Kitchen Display System in new window"
+                        title={translateText('Open Kitchen Display System in new window')}
                       >
-                        <span>Open KDS Screen</span>
+                        <span>{translateText('Open KDS Screen')}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
                     ) : (
@@ -530,7 +531,7 @@ function PosTerminalSettingsContent() {
                         }}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer shrink-0"
                       >
-                        <span>Enable &amp; Open KDS</span>
+                        <span>{translateText('Enable & Open KDS')}</span>
                       </button>
                     )}
                   </div>
@@ -552,7 +553,7 @@ function PosTerminalSettingsContent() {
                               : 'bg-slate-100 text-slate-500 border border-slate-200'
                           }`}
                         >
-                          {settings.cfdEnabled !== false ? '● Open / Active' : '○ Closed / Disabled'}
+                          {settings.cfdEnabled !== false ? `● ${translateText('Open / Active')}` : `○ ${translateText('Closed / Disabled')}`}
                         </span>
                         <button
                           type="button"
@@ -563,15 +564,15 @@ function PosTerminalSettingsContent() {
                               : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
                           }`}
                         >
-                          {settings.cfdEnabled !== false ? 'Close Feature' : 'Open Feature'}
+                          {translateText(settings.cfdEnabled !== false ? 'Close Feature' : 'Open Feature')}
                         </button>
                       </div>
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-extrabold text-slate-900">Customer-Facing Display (CFD)</h3>
+                      <h3 className="text-sm font-extrabold text-slate-900">{translateText('Customer-Facing Display (CFD)')}</h3>
                       <p className="text-xs text-slate-500 font-medium mt-1">
-                        Secondary screen facing shoppers that displays line items in real-time and renders dynamic Bakong KHQR for contactless payments.
+                        {translateText('Secondary screen facing shoppers that displays line items in real-time and renders dynamic Bakong KHQR for contactless payments.')}
                       </p>
                     </div>
 
@@ -584,7 +585,7 @@ function PosTerminalSettingsContent() {
                             onChange={(e) => handleChange('cfdAutoKhqr', e.target.checked)}
                             className="w-4 h-4 rounded text-brand focus:ring-brand"
                           />
-                          <span>Automatically display dynamic KHQR on payment checkout</span>
+                          <span>{translateText('Automatically display dynamic KHQR on payment checkout')}</span>
                         </label>
                       </div>
                     )}
@@ -593,8 +594,8 @@ function PosTerminalSettingsContent() {
                   <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] gap-2">
                     <span className="text-slate-500 font-medium">
                       {settings.cfdEnabled !== false
-                        ? 'Customer projection display is active and broadcasting.'
-                        : 'Customer display screen is currently suspended.'}
+                        ? translateText('Customer projection display is active and broadcasting.')
+                        : translateText('Customer display screen is currently suspended.')}
                     </span>
 
                     {settings.cfdEnabled !== false ? (
@@ -602,9 +603,9 @@ function PosTerminalSettingsContent() {
                         href="/pos/customer-display"
                         target="_blank"
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs transition-colors shadow-sm cursor-pointer shrink-0"
-                        title="Open Customer-Facing Display in new window"
+                        title={translateText('Open Customer-Facing Display in new window')}
                       >
-                        <span>Open CFD Screen</span>
+                        <span>{translateText('Open CFD Screen')}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
                     ) : (
@@ -616,7 +617,7 @@ function PosTerminalSettingsContent() {
                         }}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer shrink-0"
                       >
-                        <span>Enable &amp; Open CFD</span>
+                        <span>{translateText('Enable & Open CFD')}</span>
                       </button>
                     )}
                   </div>
@@ -644,18 +645,21 @@ function PosTerminalSettingsContent() {
   );
 }
 
+function PosTerminalSettingsFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="min-h-[400px] flex items-center justify-center p-6">
+      <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+        <Loader2 className="w-5 h-5 animate-spin text-brand" />
+        <span>{translateText('Loading Terminal Settings...')}</span>
+      </div>
+    </div>
+  );
+}
+
 export function PosTerminalSettingsView() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-[400px] flex items-center justify-center p-6">
-          <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
-            <Loader2 className="w-5 h-5 animate-spin text-brand" />
-            <span>Loading Terminal Settings...</span>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<PosTerminalSettingsFallback />}>
       <PosTerminalSettingsContent />
     </Suspense>
   );

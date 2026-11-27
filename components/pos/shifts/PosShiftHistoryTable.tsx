@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
 } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 
 interface PosShiftHistoryTableProps {
   shiftHistory: any[];
@@ -29,6 +30,7 @@ export function PosShiftHistoryTable({
   loading,
   onViewSummary,
 }: PosShiftHistoryTableProps) {
+  const { translateText } = useTranslation();
   if (loading) {
     return (
       <Card>
@@ -46,10 +48,10 @@ export function PosShiftHistoryTable({
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-brand" />
-          <span>Shift Auditing History &amp; Z-Reports</span>
+          <span>{translateText('Shift Auditing History & Z-Reports')}</span>
         </CardTitle>
         <Badge variant="neutral" size="sm">
-          {shiftHistory.length} recorded shifts
+          {shiftHistory.length} {translateText('recorded shifts')}
         </Badge>
       </CardHeader>
 
@@ -57,23 +59,23 @@ export function PosShiftHistoryTable({
         <Table className="border-0 rounded-none shadow-none">
           <TableHeader>
             <TableRow>
-              <TableHead>Shift ID</TableHead>
-              <TableHead>Cashier</TableHead>
-              <TableHead>Opened At</TableHead>
-              <TableHead>Closed At</TableHead>
-              <TableHead className="text-right">Float</TableHead>
-              <TableHead className="text-right">Counted</TableHead>
-              <TableHead className="text-right">Variance</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-right">Slip</TableHead>
+              <TableHead>{translateText('Shift ID')}</TableHead>
+              <TableHead>{translateText('Cashier')}</TableHead>
+              <TableHead>{translateText('Opened At')}</TableHead>
+              <TableHead>{translateText('Closed At')}</TableHead>
+              <TableHead className="text-right">{translateText('Float')}</TableHead>
+              <TableHead className="text-right">{translateText('Counted')}</TableHead>
+              <TableHead className="text-right">{translateText('Variance')}</TableHead>
+              <TableHead className="text-center">{translateText('Status')}</TableHead>
+              <TableHead className="text-right">{translateText('Slip')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {shiftHistory.length === 0 ? (
               <TableEmptyState
                 colSpan={9}
-                title="No historical shifts recorded yet"
-                description="Completed cashier shift sessions and fiscal Z-reports will appear here."
+                title={translateText('No historical shifts recorded yet')}
+                description={translateText('Completed cashier shift sessions and fiscal Z-reports will appear here.')}
               />
             ) : (
               shiftHistory.map((shift) => {

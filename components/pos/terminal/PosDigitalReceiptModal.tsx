@@ -25,6 +25,7 @@ import {
 import { sendDigitalReceiptApi, getReceiptHtmlUrl } from '@/lib/api/sales';
 import { getPosReceiptSettings } from '@/lib/posReceiptUtils';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosDigitalReceiptModalProps {
   isOpen: boolean;
@@ -41,6 +42,7 @@ export function PosDigitalReceiptModal({
   outlet,
   onPrintThermal,
 }: PosDigitalReceiptModalProps) {
+  const { translateText } = useTranslation();
   const [channel, setChannel] = useState<'email' | 'sms' | 'both'>('email');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -75,17 +77,17 @@ export function PosDigitalReceiptModal({
     const cleanPhone = phone.trim();
 
     if (channel === 'email' && !cleanEmail) {
-      setErrorMsg('Please enter a valid customer email address.');
+      setErrorMsg(translateText('Please enter a valid customer email address.'));
       return;
     }
 
     if (channel === 'sms' && !cleanPhone) {
-      setErrorMsg('Please enter a customer mobile phone number.');
+      setErrorMsg(translateText('Please enter a customer mobile phone number.'));
       return;
     }
 
     if (channel === 'both' && !cleanEmail && !cleanPhone) {
-      setErrorMsg('Please provide at least an email or phone number.');
+      setErrorMsg(translateText('Please provide at least an email or phone number.'));
       return;
     }
 
@@ -102,10 +104,10 @@ export function PosDigitalReceiptModal({
         setSendSuccess(true);
         setDispatchedData(res.data || res);
       } else {
-        throw new Error(res.message || 'Failed to dispatch digital receipt.');
+        throw new Error(res.message || translateText('Failed to dispatch digital receipt.'));
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to send receipt. Please verify contact information.');
+      setErrorMsg(err.message || translateText('Failed to send receipt. Please verify contact information.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -128,8 +130,8 @@ export function PosDigitalReceiptModal({
               <Receipt className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Send Digital E-Receipt</h3>
-              <p className="text-[11px] text-slate-500">Slip #{receiptNumber}</p>
+              <h3 className="font-bold text-sm">{translateText('Send Digital E-Receipt')}</h3>
+              <p className="text-[11px] text-slate-500">{translateText('Slip')} #{receiptNumber}</p>
             </div>
           </div>
           <button
@@ -143,7 +145,7 @@ export function PosDigitalReceiptModal({
         {/* Amount Banner */}
         <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-blue-50 border-b border-indigo-100 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Sale Total</span>
+            <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">{translateText('Sale Total')}</span>
             <div className="flex items-baseline gap-2">
               <span className="text-xl font-extrabold text-slate-900">${grandTotal.toFixed(2)}</span>
               <span className="text-xs font-semibold text-slate-500">({grandTotalKhr.toLocaleString()} KHR)</span>
@@ -151,7 +153,7 @@ export function PosDigitalReceiptModal({
           </div>
           <div className="text-right">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Paid in Full
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> {translateText('Paid in Full')}
             </span>
           </div>
         </div>
@@ -168,9 +170,9 @@ export function PosDigitalReceiptModal({
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="text-base font-extrabold text-slate-900">Digital Receipt Dispatched!</h4>
+                <h4 className="text-base font-extrabold text-slate-900">{translateText('Digital Receipt Dispatched!')}</h4>
                 <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                  Customer receipt has been queued and sent to{' '}
+                  {translateText('Customer receipt has been queued and sent to')}{' '}
                   <span className="font-semibold text-slate-800">
                     {dispatchedData?.recipient?.email || dispatchedData?.recipient?.phone || email || phone}
                   </span>
@@ -186,7 +188,7 @@ export function PosDigitalReceiptModal({
                   className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  View Public Verified Receipt
+                  {translateText('View Public Verified Receipt')}
                 </a>
                 {onPrintThermal && (
                   <button
@@ -198,7 +200,7 @@ export function PosDigitalReceiptModal({
                     className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover-hover text-white text-xs font-bold transition-all"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    Also Print Thermal Paper (${getPosReceiptSettings().paperWidth || '80mm'})
+                    {translateText('Also Print Thermal Paper')} ({getPosReceiptSettings().paperWidth || '80mm'})
                   </button>
                 )}
               </div>
@@ -207,7 +209,7 @@ export function PosDigitalReceiptModal({
             <form onSubmit={handleSend} className="space-y-4">
               {/* Channel Switcher */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Delivery Channel</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">{translateText('Delivery Channel')}</label>
                 <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
                   <button
                     type="button"
@@ -218,7 +220,7 @@ export function PosDigitalReceiptModal({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Mail className="w-3.5 h-3.5" /> Email
+                    <Mail className="w-3.5 h-3.5" /> {translateText('Email')}
                   </button>
                   <button
                     type="button"
@@ -229,7 +231,7 @@ export function PosDigitalReceiptModal({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <MessageSquare className="w-3.5 h-3.5" /> SMS
+                    <MessageSquare className="w-3.5 h-3.5" /> {translateText('SMS')}
                   </button>
                   <button
                     type="button"
@@ -240,7 +242,7 @@ export function PosDigitalReceiptModal({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Both
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" /> {translateText('Both')}
                   </button>
                 </div>
               </div>
@@ -248,7 +250,7 @@ export function PosDigitalReceiptModal({
               {/* Email Input */}
               {(channel === 'email' || channel === 'both') && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Customer Email</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Customer Email')}</label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -265,7 +267,7 @@ export function PosDigitalReceiptModal({
               {/* Phone Input */}
               {(channel === 'sms' || channel === 'both') && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Phone (Cambodia / Int'l)</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{translateText("Mobile Phone (Cambodia / Int'l)")}</label>
                   <div className="relative">
                     <Smartphone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -282,7 +284,7 @@ export function PosDigitalReceiptModal({
               {/* Receipt Language Switch */}
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-slate-400" /> Language
+                  <Globe className="w-3.5 h-3.5 text-slate-400" /> {translateText('Language')}
                 </span>
                 <div className="flex items-center gap-1.5 text-xs">
                   <button
@@ -320,7 +322,7 @@ export function PosDigitalReceiptModal({
                   onClick={onClose}
                   className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer text-center"
                 >
-                  Skip
+                  {translateText('Skip')}
                 </button>
                 <button
                   type="submit"
@@ -330,12 +332,12 @@ export function PosDigitalReceiptModal({
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending...</span>
+                      <span>{translateText('Sending...')}</span>
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Send E-Receipt</span>
+                      <span>{translateText('Send E-Receipt')}</span>
                     </>
                   )}
                 </button>

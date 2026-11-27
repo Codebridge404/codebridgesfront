@@ -10,6 +10,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, X, AlertCircle, RefreshCw } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CloseShiftModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export function CloseShiftModal({
   onSubmit,
   onClose,
 }: CloseShiftModalProps) {
+  const { translateText } = useTranslation();
   return (
     <Portal><AnimatePresence>
       {isOpen && (
@@ -60,10 +62,10 @@ export function CloseShiftModal({
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    Close Register Shift
+                    {translateText('Close Register Shift')}
                   </h3>
                   <p className="text-xs text-slate-400 font-medium">
-                    End of Day Till Balance
+                    {translateText('End of Day Till Balance')}
                   </p>
                 </div>
               </div>
@@ -79,7 +81,7 @@ export function CloseShiftModal({
             <form onSubmit={onSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Counted Physical Cash ($)
+                  {translateText('Counted Physical Cash ($)')}
                 </label>
                 <input
                   type="number"
@@ -89,20 +91,20 @@ export function CloseShiftModal({
                   value={countedCash}
                   onChange={(e) => onCountedCashChange(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-sm font-bold outline-hidden transition-all"
-                  placeholder="Total cash in drawer"
+                  placeholder={translateText('Total cash in drawer')}
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Closing Audit Note (Optional)
+                  {translateText('Closing Audit Note (Optional)')}
                 </label>
                 <input
                   type="text"
                   value={closingNote}
                   onChange={(e) => onClosingNoteChange(e.target.value)}
                   className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs outline-hidden"
-                  placeholder="e.g. End of evening shift drawer handover"
+                  placeholder={translateText('e.g. End of evening shift drawer handover')}
                 />
               </div>
 
@@ -110,7 +112,7 @@ export function CloseShiftModal({
                 <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
                   <p className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Supervisor PIN Authorization Required</span>
+                    <span>{translateText('Supervisor PIN Authorization Required')}</span>
                   </p>
                   <input
                     type="password"
@@ -118,7 +120,7 @@ export function CloseShiftModal({
                     value={supervisorPinInput}
                     onChange={(e) => onPinChange(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white"
-                    placeholder="Enter 4-6 digit supervisor PIN"
+                    placeholder={translateText('Enter 4-6 digit supervisor PIN')}
                   />
                 </div>
               )}
@@ -129,7 +131,7 @@ export function CloseShiftModal({
                   onClick={onClose}
                   className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -141,7 +143,7 @@ export function CloseShiftModal({
                   ) : (
                     <Lock className="w-3.5 h-3.5" />
                   )}
-                  <span>Audit & Close Shift</span>
+                  <span>{translateText('Audit & Close Shift')}</span>
                 </button>
               </div>
             </form>

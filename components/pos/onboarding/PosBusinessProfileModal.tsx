@@ -19,6 +19,7 @@ import {
   PosBusinessTypeId,
   PosBusinessProfile,
 } from '@/lib/posBusinessProfiles';
+import { useTranslation } from '@/components/common';
 
 interface PosBusinessProfileModalProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export function PosBusinessProfileModal({
   onConfirm,
   isActivating = false,
 }: PosBusinessProfileModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [selected, setSelected] = useState<PosBusinessTypeId>(currentType);
 
@@ -146,7 +148,7 @@ export function PosBusinessProfileModal({
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                      Select POS Operating Profile
+                      {translateText('Select POS Operating Profile')}
                     </h3>
                     {orgName && (
                       <span className="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand border border-brand/20 text-[10px] font-extrabold truncate max-w-[160px] sm:max-w-none">
@@ -155,7 +157,7 @@ export function PosBusinessProfileModal({
                     )}
                   </div>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    Tailor cashier register features, order screens, and receipt workflows to your business model.
+                    {translateText('Tailor cashier register features, order screens, and receipt workflows to your business model.')}
                   </p>
                 </div>
               </div>
@@ -165,7 +167,7 @@ export function PosBusinessProfileModal({
                 onClick={onClose}
                 disabled={isActivating}
                 className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                title="Close modal"
+                title={translateText('Close modal')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -227,7 +229,7 @@ export function PosBusinessProfileModal({
             <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
                 <Sparkles className="w-4 h-4 text-brand shrink-0" />
-                <span>You can switch or customize register features anytime in POS Settings.</span>
+                <span>{translateText('You can switch or customize register features anytime in POS Settings.')}</span>
               </div>
 
               <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -237,7 +239,7 @@ export function PosBusinessProfileModal({
                   disabled={isActivating}
                   className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
 
                 <button
@@ -249,7 +251,7 @@ export function PosBusinessProfileModal({
                   {isActivating ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <span>Continue</span>
+                    <span>{translateText('Continue')}</span>
                   )}
                 </button>
               </div>

@@ -24,6 +24,7 @@ import {
 import { splitBillApi, SplitBillPayload } from '@/lib/api';
 import { posAudio } from '@/hooks/usePosAudio';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosSplitBillModalProps {
   table: {
@@ -37,6 +38,7 @@ interface PosSplitBillModalProps {
 }
 
 export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillModalProps) {
+  const { translateText } = useTranslation();
   const [splitType, setSplitType] = useState<'equal' | 'itemized'>('equal');
   const [equalCount, setEqualCount] = useState<number>(2);
   const [defaultTender, setDefaultTender] = useState<string>('cash');
@@ -82,11 +84,11 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
         posAudio.playCheckoutChime();
         setCompletedSplits(res.data?.split_sales || []);
       } else {
-        throw new Error(res?.message || 'Split bill request failed');
+        throw new Error(res?.message || translateText('Split bill request failed'));
       }
     } catch (err: any) {
       console.error('Failed to split bill:', err);
-      setErrorMsg(err.message || 'Failed to split bill on server');
+      setErrorMsg(err.message || translateText('Failed to split bill on server'));
     } finally {
       setSubmitting(false);
     }
@@ -107,9 +109,9 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
               <Split className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base text-slate-900 tracking-tight">Split Table Bill</h3>
+              <h3 className="font-black text-base text-slate-900 tracking-tight">{translateText('Split Table Bill')}</h3>
               <p className="text-xs text-slate-500 font-medium">
-                {table.name} &bull; {table.zone || 'Main Dining'}
+                {table.name} &bull; {table.zone || translateText('Main Dining')}
               </p>
             </div>
           </div>
@@ -128,10 +130,10 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-1">
               <div className="flex items-center gap-2 font-black text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Bill Successfully Settled &amp; Split!</span>
+                <span>{translateText('Bill Successfully Settled & Split!')}</span>
               </div>
               <p className="text-xs text-emerald-700 font-medium">
-                Table {table.name} has been cleared and marked vacant. {completedSplits.length} individual guest receipts generated.
+                {translateText('Table')} {table.name} {translateText('has been cleared and marked vacant.')} {completedSplits.length} {translateText('individual guest receipts generated.')}
               </p>
             </div>
 
@@ -147,10 +149,10 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                     </div>
                     <div>
                       <div className="text-xs font-black text-slate-900">
-                        {split.customer_name || `Guest #${idx + 1}`}
+                        {split.customer_name || `${translateText('Guest')} #${idx + 1}`}
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono">
-                        {split.receipt_number} &bull; Paid
+                        {split.receipt_number} &bull; {translateText('Paid')}
                       </div>
                     </div>
                   </div>
@@ -173,14 +175,14 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                 className="flex-1 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
-                <span>Print Split Receipts</span>
+                <span>{translateText('Print Split Receipts')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleFinishAndClose}
                 className="flex-1 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 transition-all cursor-pointer"
               >
-                Done &amp; Return to Floor Plan
+                {translateText('Done & Return to Floor Plan')}
               </button>
             </div>
           </div>
@@ -204,7 +206,7 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                Equal Split (N-Way)
+                {translateText('Equal Split (N-Way)')}
               </button>
               <button
                 type="button"
@@ -215,7 +217,7 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                Itemized / By Seat
+                {translateText('Itemized / By Seat')}
               </button>
             </div>
 
@@ -223,8 +225,8 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="text-xs font-black text-slate-800 block">Number of Guests / Splits</label>
-                  <p className="text-[11px] text-slate-500">How many ways should the bill be divided?</p>
+                  <label className="text-xs font-black text-slate-800 block">{translateText('Number of Guests / Splits')}</label>
+                  <p className="text-[11px] text-slate-500">{translateText('How many ways should the bill be divided?')}</p>
                 </div>
                 <div className="flex items-center gap-2 bg-white px-2 py-1 rounded-xl border border-slate-200">
                   <button
@@ -250,7 +252,7 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
 
             {/* Guest Tender Selection */}
             <div className="space-y-2">
-              <label className="text-xs font-black text-slate-800 block">Payment Method Per Guest</label>
+              <label className="text-xs font-black text-slate-800 block">{translateText('Payment Method Per Guest')}</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
                 {Array.from({ length: equalCount }, (_, idx) => {
                   const seat = idx + 1;
@@ -262,16 +264,16 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                     >
                       <div className="flex items-center gap-2">
                         <Users className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="text-xs font-bold text-slate-800">Guest #{seat}</span>
+                        <span className="text-xs font-bold text-slate-800">{translateText('Guest')} #{seat}</span>
                       </div>
                       <select
                         value={currentTender}
                         onChange={(e) => handleTenderSelect(seat, e.target.value)}
                         className="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 bg-white cursor-pointer"
                       >
-                        <option value="cash">Cash (USD/KHR)</option>
-                        <option value="khqr">Bakong KHQR</option>
-                        <option value="card">Card / Visa</option>
+                        <option value="cash">{translateText('Cash (USD/KHR)')}</option>
+                        <option value="khqr">{translateText('Bakong KHQR')}</option>
+                        <option value="card">{translateText('Card / Visa')}</option>
                       </select>
                     </div>
                   );
@@ -287,7 +289,7 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                 disabled={submitting}
                 className="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="button"
@@ -298,12 +300,12 @@ export function PosSplitBillModal({ table, onClose, onSuccess }: PosSplitBillMod
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Processing Split Bill...</span>
+                    <span>{translateText('Processing Split Bill...')}</span>
                   </>
                 ) : (
                   <>
                     <Split className="w-4 h-4" />
-                    <span>Confirm &amp; Settle {equalCount} Splits</span>
+                    <span>{translateText('Confirm & Settle')} {equalCount} {translateText('Splits')}</span>
                   </>
                 )}
               </button>

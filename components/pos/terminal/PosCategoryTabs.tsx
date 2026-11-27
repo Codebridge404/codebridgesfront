@@ -8,6 +8,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from '@/components/common';
 
 export interface PosCategoryItem {
   id?: string | number;
@@ -27,6 +28,7 @@ export function PosCategoryTabs({
   selectedCategory,
   onSelectCategory,
 }: PosCategoryTabsProps) {
+  const { translateText } = useTranslation();
   // Normalize categories into unique, clean string labels
   const rawList = Array.isArray(categories) ? categories : [];
   const normalizedSet = new Set<string>();
@@ -56,7 +58,7 @@ export function PosCategoryTabs({
                 : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs'
             }`}
           >
-            {catName}
+            {catName === 'All' ? translateText('All') : catName}
           </motion.button>
         );
       })}

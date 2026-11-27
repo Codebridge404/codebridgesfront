@@ -11,6 +11,7 @@ import { motion, Variants } from 'framer-motion';
 import { Package, Plus, AlertTriangle } from 'lucide-react';
 import { Product } from '../types';
 import { appleSpring, pressSpring } from '@/lib/animations';
+import { useTranslation } from '@/components/common';
 
 interface PosProductGridProps {
   products: Product[];
@@ -34,6 +35,7 @@ function PosProductCard({
   onAddToCart: (product: Product) => void;
   onLowStockAlert?: (msg: string) => void;
 }) {
+  const { translateText } = useTranslation();
   const [imgError, setImgError] = useState(false);
   const imageUrl = product.image_url || product.image;
   const stockLevel = product.stock_on_hand ?? product.stock;
@@ -52,7 +54,7 @@ function PosProductCard({
         if (isOutOfStock) return;
         if (stockLevel !== undefined && stockLevel <= 2 && stockLevel > 0) {
           onLowStockAlert?.(
-            `Low Stock Warning: Only ${stockLevel} units remaining in inventory for "${product.name}"`
+            `${translateText('Low Stock Warning')}: ${translateText('Only')} ${stockLevel} ${translateText('units remaining in inventory for')} "${product.name}"`
           );
         }
         onAddToCart(product);
@@ -66,7 +68,7 @@ function PosProductCard({
       {/* Top Category Tag & Stock */}
       <div className="flex items-center justify-between gap-1 mb-2">
         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[80px]">
-          {product.category || 'General'}
+          {product.category || translateText('General')}
         </span>
         {stockLevel !== undefined && (
           <span
@@ -81,14 +83,14 @@ function PosProductCard({
             }`}
           >
             {isOutOfStock ? (
-              'Out of Stock'
+              translateText('Out of Stock')
             ) : stockLevel <= 2 ? (
               <>
                 <AlertTriangle className="w-2.5 h-2.5 text-rose-600" />
-                <span>Only {stockLevel} left!</span>
+                <span>{translateText('Only')} {stockLevel} {translateText('left!')}</span>
               </>
             ) : (
-              `${stockLevel} left`
+              `${stockLevel} ${translateText('left')}`
             )}
           </span>
         )}
@@ -142,6 +144,7 @@ export function PosProductGrid({
   onAddToCart,
   onLowStockAlert,
 }: PosProductGridProps) {
+  const { translateText } = useTranslation();
   const filteredProducts = products.filter((p) => {
     const matchesCategory =
       selectedCategory === 'All' ||
@@ -198,11 +201,11 @@ export function PosProductGrid({
           <Package className="w-7 h-7" />
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-bold text-slate-800">No products found</p>
+          <p className="text-sm font-bold text-slate-800">{translateText('No products found')}</p>
           <p className="text-xs text-slate-400">
             {searchQuery
-              ? `No items match "${searchQuery}" in ${selectedCategory}`
-              : `No items available in category "${selectedCategory}"`}
+              ? `${translateText('No items match')} "${searchQuery}" (${selectedCategory === 'All' ? translateText('All') : selectedCategory})`
+              : `${translateText('No items available in category')} "${selectedCategory === 'All' ? translateText('All') : selectedCategory}"`}
           </p>
         </div>
       </div>

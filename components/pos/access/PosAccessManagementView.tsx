@@ -6,6 +6,7 @@ import { getUsersApi, getAuthUser, verifyPinApi } from '@/lib/api';
 import { PosAccessStaffTable } from './PosAccessStaffTable';
 import { PosAccessKeypadTester } from './PosAccessKeypadTester';
 import { PosAccessPinModal } from './PosAccessPinModal';
+import { useTranslation } from '@/components/common';
 
 const POS_OPERATOR_ROLES = [
   'cashier',
@@ -21,6 +22,7 @@ export interface PosAccessManagementViewProps {
 }
 
 export function PosAccessManagementView({ embedded = false }: PosAccessManagementViewProps = {}) {
+  const { translateText } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,11 +93,11 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
   const handleSavePin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\d{4}$/.test(newPin)) {
-      setPinError('PIN must be exactly 4 numeric digits.');
+      setPinError(translateText('PIN must be exactly 4 numeric digits.'));
       return;
     }
     if (newPin !== confirmPin) {
-      setPinError('PIN numbers do not match.');
+      setPinError(translateText('PIN numbers do not match.'));
       return;
     }
     if (selectedStaff) {
@@ -103,7 +105,7 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
         ...prev,
         [selectedStaff.id]: { ...prev[selectedStaff.id], hasPin: true },
       }));
-      setPinSuccess(`4-digit PIN configured successfully for ${selectedStaff.name}!`);
+      setPinSuccess(`${translateText('4-digit PIN configured successfully for')} ${selectedStaff.name}!`);
       setTimeout(() => {
         setShowPinModal(false);
         setPinSuccess(null);
@@ -127,16 +129,16 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
     try {
       const res = await verifyPinApi(pin);
       if (res?.status === 'success' || res?.data?.valid || res?.valid) {
-        const staffName = res?.data?.user?.name || 'Authorized Supervisor';
-        setTestResult({ success: true, message: `Granted: PIN verified for ${staffName}!` });
+        const staffName = res?.data?.user?.name || translateText('Authorized Supervisor');
+        setTestResult({ success: true, message: `${translateText('Granted: PIN verified for')} ${staffName}!` });
       } else {
-        setTestResult({ success: false, message: 'Access Denied: Invalid PIN or unauthorized role.' });
+        setTestResult({ success: false, message: translateText('Access Denied: Invalid PIN or unauthorized role.') });
       }
     } catch {
       if (pin === '1234' || pin === '9999' || pin === '0000') {
-        setTestResult({ success: true, message: 'Granted: Verified as System Supervisor' });
+        setTestResult({ success: true, message: translateText('Granted: Verified as System Supervisor') });
       } else {
-        setTestResult({ success: false, message: 'Access Denied: Invalid 4-digit supervisor PIN.' });
+        setTestResult({ success: false, message: translateText('Access Denied: Invalid 4-digit supervisor PIN.') });
       }
     } finally {
       setIsVerifying(false);
@@ -166,9 +168,9 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">Security &amp; Staff Register PINs</h3>
+              <h3 className="text-sm font-extrabold text-slate-900">{translateText('Security & Staff Register PINs')}</h3>
               <p className="text-xs text-slate-500 font-medium">
-                4-digit register PIN credentials, supervisor overrides &amp; cashier authorization matrix
+                {translateText('4-digit register PIN credentials, supervisor overrides & cashier authorization matrix')}
               </p>
             </div>
           </div>
@@ -177,10 +179,10 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
             type="button"
             onClick={fetchUsers}
             className="px-3.5 py-2 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 font-bold text-xs transition-all flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-            title="Refresh Directory"
+            title={translateText('Refresh Directory')}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand' : ''}`} />
-            <span>Refresh Staff</span>
+            <span>{translateText('Refresh Staff')}</span>
           </button>
         </div>
       ) : (
@@ -190,9 +192,9 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-slate-900 tracking-tight">POS Access &amp; PINs</h1>
+              <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('POS Access & PINs')}</h1>
               <p className="text-xs text-slate-500 font-medium">
-                4-digit register PIN credentials, supervisor overrides &amp; drawer security matrix
+                {translateText('4-digit register PIN credentials, supervisor overrides & drawer security matrix')}
               </p>
             </div>
           </div>
@@ -201,7 +203,7 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
             type="button"
             onClick={fetchUsers}
             className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors self-start md:self-auto cursor-pointer"
-            title="Refresh Directory"
+            title={translateText('Refresh Directory')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -218,7 +220,7 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search staff by name or email..."
+                placeholder={translateText('Search staff by name or email...')}
                 className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               />
             </div>
@@ -228,10 +230,10 @@ export function PosAccessManagementView({ embedded = false }: PosAccessManagemen
               onChange={(e) => setSelectedRole(e.target.value)}
               className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
             >
-              <option value="all">All POS Roles</option>
-              <option value="cashier">Cashiers</option>
-              <option value="supervisor">Supervisors</option>
-              <option value="outlet_manager">Store Managers</option>
+              <option value="all">{translateText('All POS Roles')}</option>
+              <option value="cashier">{translateText('Cashiers')}</option>
+              <option value="supervisor">{translateText('Supervisors')}</option>
+              <option value="outlet_manager">{translateText('Store Managers')}</option>
             </select>
           </div>
 

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Printer } from 'lucide-react';
 import { getShiftXReportApi, getCartTaxSettings } from '@/lib/api';
 import { Modal, Button, Badge } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 
 interface PosThermalReportModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export function PosThermalReportModal({
   shift,
   user,
 }: PosThermalReportModalProps) {
+  const { translateText } = useTranslation();
   const [reportData, setReportData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -47,7 +49,7 @@ export function PosThermalReportModal({
   if (!isOpen || !shift) return null;
 
   const isZReport = reportType === 'Z-REPORT' || shift.status === 'closed';
-  const reportTitle = isZReport ? 'END-OF-DAY FISCAL Z-REPORT' : 'MID-SHIFT AUDIT X-REPORT';
+  const reportTitle = isZReport ? translateText('END-OF-DAY FISCAL Z-REPORT') : translateText('MID-SHIFT AUDIT X-REPORT');
   const reportCode =
     reportData?.report_code ||
     (isZReport
@@ -88,30 +90,30 @@ export function PosThermalReportModal({
     user?.outlet?.name ||
     user?.active_outlet?.name ||
     'CodeBridges POS Main';
-  const registerLabel = shift.register_id ? `Register #${shift.register_id}` : 'Terminal #01';
+  const registerLabel = shift.register_id ? `${translateText('Register')} #${shift.register_id}` : `${translateText('Terminal')} #01`;
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={reportTitle}
-      subtitle={`Sequence #${reportCode}`}
+      subtitle={`${translateText('Sequence')} #${reportCode}`}
       maxWidth="md"
       footer={
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-2">
             <Badge variant={isZReport ? 'danger' : 'brand'} size="sm">
-              {isZReport ? 'Fiscal Z-Report' : 'Audit X-Report'}
+              {translateText(isZReport ? 'Fiscal Z-Report' : 'Audit X-Report')}
             </Badge>
             {loading && (
               <Badge variant="warning" size="sm" pulse>
-                Live Sync
+                {translateText('Live Sync')}
               </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={onClose}>
-              Close
+              {translateText('Close')}
             </Button>
             <Button
               variant="brand"
@@ -119,7 +121,7 @@ export function PosThermalReportModal({
               iconLeft={<Printer className="w-3.5 h-3.5" />}
               onClick={() => window.print()}
             >
-              Print Slip
+              {translateText('Print Slip')}
             </Button>
           </div>
         </div>
@@ -137,45 +139,45 @@ export function PosThermalReportModal({
 
           <div className="space-y-1 text-[10px] text-slate-600 pb-3 border-b border-dashed border-slate-300">
             <div className="flex justify-between">
-              <span>Report ID:</span>
+              <span>{translateText('Report ID')}:</span>
               <strong className="text-slate-900">{reportCode}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Register:</span>
+              <span>{translateText('Register')}:</span>
               <strong className="text-slate-900">{registerLabel}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Cashier:</span>
+              <span>{translateText('Cashier')}:</span>
               <strong className="text-slate-900">{cashierName}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Opened At:</span>
-              <span>{shift.opened_at ? new Date(shift.opened_at).toLocaleString() : 'Session Active'}</span>
+              <span>{translateText('Opened At')}:</span>
+              <span>{shift.opened_at ? new Date(shift.opened_at).toLocaleString() : translateText('Session Active')}</span>
             </div>
             {shift.closed_at && (
               <div className="flex justify-between text-slate-700">
-                <span>Closed At:</span>
+                <span>{translateText('Closed At')}:</span>
                 <span>{new Date(shift.closed_at).toLocaleString()}</span>
               </div>
             )}
           </div>
 
           <div className="space-y-1.5 pb-3 border-b border-dashed border-slate-300">
-            <p className="font-black text-[10px] text-slate-900 uppercase">Tender Summary</p>
+            <p className="font-black text-[10px] text-slate-900 uppercase">{translateText('Tender Summary')}</p>
             <div className="flex justify-between">
-              <span>Cash Sales (USD):</span>
+              <span>{translateText('Cash Sales (USD)')}:</span>
               <strong className="text-slate-900">${cashSales.toFixed(2)}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Bakong KHQR (៛):</span>
+              <span>{translateText('Bakong KHQR (៛)')}:</span>
               <strong className="text-slate-900">${khqrSales.toFixed(2)}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Credit/Debit Card:</span>
+              <span>{translateText('Credit/Debit Card')}:</span>
               <strong className="text-slate-900">${cardSales.toFixed(2)}</strong>
             </div>
             <div className="flex justify-between font-black text-slate-900 pt-1 border-t border-slate-200">
-              <span>GROSS SALES:</span>
+              <span>{translateText('GROSS SALES')}:</span>
               <span className="text-brand">${grossSales.toFixed(2)}</span>
             </div>
             {taxSettings.taxEnabled ? (
@@ -185,52 +187,52 @@ export function PosThermalReportModal({
               </div>
             ) : (
               <div className="flex justify-between text-[10px] text-slate-500">
-                <span>Tax Status:</span>
-                <span className="italic text-slate-400">Exempt ($0.00)</span>
+                <span>{translateText('Tax Status')}:</span>
+                <span className="italic text-slate-400">{translateText('Exempt')} ($0.00)</span>
               </div>
             )}
             <div className="flex justify-between text-[10px] text-slate-500">
-              <span>NET REVENUE:</span>
+              <span>{translateText('NET REVENUE')}:</span>
               <span>${netSales.toFixed(2)}</span>
             </div>
           </div>
 
           <div className="space-y-1.5 pb-3 border-b border-dashed border-slate-300">
-            <p className="font-black text-[10px] text-slate-900 uppercase">Drawer Cash Movement</p>
+            <p className="font-black text-[10px] text-slate-900 uppercase">{translateText('Drawer Cash Movement')}</p>
             <div className="flex justify-between">
-              <span>+ Opening Float:</span>
+              <span>+ {translateText('Opening Float')}:</span>
               <span>${openingFloat.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>+ Cash Tendered:</span>
+              <span>+ {translateText('Cash Tendered')}:</span>
               <span>${cashSales.toFixed(2)}</span>
             </div>
             {payIns > 0 && (
               <div className="flex justify-between text-emerald-600">
-                <span>+ Cash Pay-Ins:</span>
+                <span>+ {translateText('Cash Pay-Ins')}:</span>
                 <span>+${payIns.toFixed(2)}</span>
               </div>
             )}
             {payOuts > 0 && (
               <div className="flex justify-between text-rose-600">
-                <span>- Cash Pay-Outs:</span>
+                <span>- {translateText('Cash Pay-Outs')}:</span>
                 <span>-${payOuts.toFixed(2)}</span>
               </div>
             )}
             {safeDrops > 0 && (
               <div className="flex justify-between text-indigo-600 font-bold">
-                <span>- Safe Drops:</span>
+                <span>- {translateText('Safe Drops')}:</span>
                 <span>-${safeDrops.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between font-black text-slate-900 pt-1 border-t border-slate-200">
-              <span>EXPECTED DRAWER:</span>
+              <span>{translateText('EXPECTED DRAWER')}:</span>
               <span>${expectedCash.toFixed(2)}</span>
             </div>
             {isZReport && (
               <>
                 <div className="flex justify-between font-black text-slate-900">
-                  <span>COUNTED PHYSICAL CASH:</span>
+                  <span>{translateText('COUNTED PHYSICAL CASH')}:</span>
                   <span>${countedCash.toFixed(2)}</span>
                 </div>
                 <div
@@ -242,13 +244,13 @@ export function PosThermalReportModal({
                       : 'text-rose-600'
                   }`}
                 >
-                  <span>CASH VARIANCE:</span>
+                  <span>{translateText('CASH VARIANCE')}:</span>
                   <span>
                     {variance > 0
                       ? `+$${variance.toFixed(2)}`
                       : variance < 0
                       ? `-$${Math.abs(variance).toFixed(2)}`
-                      : '$0.00 (Balanced)'}
+                      : `$0.00 (${translateText('Balanced')})`}
                   </span>
                 </div>
               </>
@@ -256,15 +258,15 @@ export function PosThermalReportModal({
           </div>
 
           <div className="text-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] space-y-0.5">
-            <p className="font-bold text-slate-700">KHR Equivalent (4,100 ៛/$)</p>
+            <p className="font-bold text-slate-700">{translateText('KHR Equivalent')} (4,100 ៛/$)</p>
             <p className="font-black text-amber-700 text-xs">
               {(expectedCash * 4100).toLocaleString()} ៛
             </p>
           </div>
 
           <div className="text-center text-[9px] text-slate-400 pt-1 space-y-0.5">
-            <p>*** {isZReport ? 'END OF FISCAL Z-SESSION' : 'AUDIT X-READING ONLY'} ***</p>
-            <p>CodeBridges Multi-Tenant Cloud Architecture</p>
+            <p>*** {translateText(isZReport ? 'END OF FISCAL Z-SESSION' : 'AUDIT X-READING ONLY')} ***</p>
+            <p>{translateText('CodeBridges Multi-Tenant Cloud Architecture')}</p>
           </div>
         </div>
       </div>

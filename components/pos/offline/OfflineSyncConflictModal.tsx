@@ -29,7 +29,7 @@ import {
   resolveOfflineSyncConflictApi,
   OfflineSyncConflictItem,
 } from '@/lib/api/sales';
-import { useToast } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
 interface OfflineSyncConflictModalProps {
@@ -43,6 +43,7 @@ export function OfflineSyncConflictModal({
   onClose,
   outletId,
 }: OfflineSyncConflictModalProps) {
+  const { translateText } = useTranslation();
   const toast = useToast();
   const [mounted, setMounted] = useState(false);
   const [conflicts, setConflicts] = useState<OfflineSyncConflictItem[]>([]);
@@ -78,7 +79,7 @@ export function OfflineSyncConflictModal({
         setCounts(res.counts);
       }
     } catch {
-      toast.error('Failed to load offline sync conflicts.');
+      toast.error(translateText('Failed to load offline sync conflicts.'));
     } finally {
       setLoading(false);
     }
@@ -152,14 +153,14 @@ export function OfflineSyncConflictModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                  Offline Sync Conflicts &amp; Collision Center
+                  {translateText('Offline Sync Conflicts & Collision Center')}
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
-                  {counts.pending} Pending
+                  {counts.pending} {translateText('Pending')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                Resolve inventory collisions and negative balance discrepancies caused by concurrent offline register checkouts.
+                {translateText('Resolve inventory collisions and negative balance discrepancies caused by concurrent offline register checkouts.')}
               </p>
             </div>
           </div>
@@ -170,7 +171,7 @@ export function OfflineSyncConflictModal({
               onClick={loadConflicts}
               disabled={loading}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-              title="Refresh"
+              title={translateText('Refresh')}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -197,7 +198,7 @@ export function OfflineSyncConflictModal({
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Pending Action</span>
+              <span>{translateText('Pending Action')}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
                 {counts.pending}
               </span>
@@ -213,7 +214,7 @@ export function OfflineSyncConflictModal({
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Resolved</span>
+              <span>{translateText('Resolved')}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
                 {counts.resolved}
               </span>
@@ -229,7 +230,7 @@ export function OfflineSyncConflictModal({
               }`}
             >
               <XCircle className="w-3.5 h-3.5" />
-              <span>Dismissed</span>
+              <span>{translateText('Dismissed')}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
                 {counts.dismissed}
               </span>
@@ -244,7 +245,7 @@ export function OfflineSyncConflictModal({
                   : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
               }`}
             >
-              All Records
+              {translateText('All Records')}
             </button>
           </div>
 
@@ -252,7 +253,7 @@ export function OfflineSyncConflictModal({
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search product, receipt, SKU..."
+              placeholder={translateText('Search product, receipt, SKU...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
@@ -265,27 +266,27 @@ export function OfflineSyncConflictModal({
           {loading ? (
             <div className="py-20 text-center space-y-2">
               <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
-              <p className="text-xs text-slate-500 font-medium">Loading offline sync collisions...</p>
+              <p className="text-xs text-slate-500 font-medium">{translateText('Loading offline sync collisions...')}</p>
             </div>
           ) : filteredConflicts.length === 0 ? (
             <div className="py-20 text-center space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-extrabold text-slate-900">Zero Outstanding Collisions</h4>
+              <h4 className="text-sm font-extrabold text-slate-900">{translateText('Zero Outstanding Collisions')}</h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto font-medium">
-                All offline transactions for this outlet were synced and reconciled cleanly against the inventory master.
+                {translateText('All offline transactions for this outlet were synced and reconciled cleanly against the inventory master.')}
               </p>
             </div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/80 text-slate-600 font-bold uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-5">Discrepancy Product</th>
-                  <th className="py-3 px-4">Receipt / Offline ID</th>
-                  <th className="py-3 px-4">Sync Collision Deficit</th>
-                  <th className="py-3 px-4">Status &amp; Resolution</th>
-                  <th className="py-3 px-5 text-right">Action</th>
+                  <th className="py-3 px-5">{translateText('Discrepancy Product')}</th>
+                  <th className="py-3 px-4">{translateText('Receipt / Offline ID')}</th>
+                  <th className="py-3 px-4">{translateText('Sync Collision Deficit')}</th>
+                  <th className="py-3 px-4">{translateText('Status & Resolution')}</th>
+                  <th className="py-3 px-5 text-right">{translateText('Action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -403,14 +404,14 @@ export function OfflineSyncConflictModal({
         {/* Footer */}
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
           <span className="text-xs text-slate-500 font-medium">
-            Showing {filteredConflicts.length} collision cases &bull; Idempotent offline deduplication enabled
+            {translateText('Showing')} {filteredConflicts.length} {translateText('collision cases')} &bull; {translateText('Idempotent offline deduplication enabled')}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-brand text-white font-bold text-xs hover:bg-brand-hover-hover transition-colors cursor-pointer shadow-xs"
           >
-            Close Center
+            {translateText('Close Center')}
           </button>
         </div>
       </div>
@@ -425,9 +426,9 @@ export function OfflineSyncConflictModal({
                   <Sliders className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">Resolve Offline Stock Collision</h3>
+                  <h3 className="text-sm font-black text-slate-900">{translateText('Resolve Offline Stock Collision')}</h3>
                   <p className="text-[11px] text-slate-500">
-                    Conflict #{selectedConflict.id} &bull; {selectedConflict.product?.name}
+                    {translateText('Conflict')} #{selectedConflict.id} &bull; {selectedConflict.product?.name}
                   </p>
                 </div>
               </div>
@@ -442,7 +443,7 @@ export function OfflineSyncConflictModal({
 
             <form onSubmit={handleExecuteResolution} className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 block">Resolution Strategy</label>
+                <label className="font-bold text-slate-700 block">{translateText('Resolution Strategy')}</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -453,9 +454,9 @@ export function OfflineSyncConflictModal({
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="block font-black text-xs mb-0.5">Recount &amp; Restock</span>
+                    <span className="block font-black text-xs mb-0.5">{translateText('Recount & Restock')}</span>
                     <span className="text-[10px] text-slate-500 block font-normal leading-tight">
-                      Adjust inventory balance to match physical floor count.
+                      {translateText('Adjust inventory balance to match physical floor count.')}
                     </span>
                   </button>
 
@@ -468,9 +469,9 @@ export function OfflineSyncConflictModal({
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="block font-black text-xs mb-0.5">Write-Off Deficit</span>
+                    <span className="block font-black text-xs mb-0.5">{translateText('Write-Off Deficit')}</span>
                     <span className="text-[10px] text-slate-500 block font-normal leading-tight">
-                      Record shrinkage expense without altering stock.
+                      {translateText('Record shrinkage expense without altering stock.')}
                     </span>
                   </button>
 
@@ -483,9 +484,9 @@ export function OfflineSyncConflictModal({
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="block font-black text-xs mb-0.5">Dismiss Alert</span>
+                    <span className="block font-black text-xs mb-0.5">{translateText('Dismiss Alert')}</span>
                     <span className="text-[10px] text-slate-500 block font-normal leading-tight">
-                      Acknowledge discrepancy as cashier override.
+                      {translateText('Acknowledge discrepancy as cashier override.')}
                     </span>
                   </button>
                 </div>
@@ -494,7 +495,7 @@ export function OfflineSyncConflictModal({
               {resolutionAction === 'inventory_adjustment' && (
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">
-                    Compensating Stock Quantity Adjustment (+ units)
+                    {translateText('Compensating Stock Quantity Adjustment (+ units)')}
                   </label>
                   <input
                     type="number"
@@ -505,18 +506,18 @@ export function OfflineSyncConflictModal({
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                   />
                   <p className="text-[10px] text-slate-500 mt-1">
-                    Will increment warehouse stock balance by this amount and append a ledger entry.
+                    {translateText('Will increment warehouse stock balance by this amount and append a ledger entry.')}
                   </p>
                 </div>
               )}
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Supervisor Resolution Notes</label>
+                <label className="font-bold text-slate-700 block mb-1">{translateText('Supervisor Resolution Notes')}</label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Reason for stock reconciliation..."
+                  placeholder={translateText('Reason for stock reconciliation...')}
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>
@@ -527,7 +528,7 @@ export function OfflineSyncConflictModal({
                   onClick={() => setSelectedConflict(null)}
                   className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -535,7 +536,7 @@ export function OfflineSyncConflictModal({
                   className="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700 transition-colors shadow-md shadow-amber-600/20 flex items-center justify-center gap-1.5"
                 >
                   {resolving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
-                  <span>{resolving ? 'Applying...' : 'Confirm Resolution'}</span>
+                  <span>{resolving ? translateText('Applying...') : translateText('Confirm Resolution')}</span>
                 </button>
               </div>
             </form>

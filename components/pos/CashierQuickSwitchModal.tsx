@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lock, KeyRound, UserCheck, AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { quickSwitchApi } from '@/lib/api/auth';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface CashierQuickSwitchModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export function CashierQuickSwitchModal({
   onSwitchSuccess,
   onSuccess,
 }: CashierQuickSwitchModalProps) {
+  const { translateText } = useTranslation();
   const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -71,11 +73,11 @@ export function CashierQuickSwitchModal({
           onClose();
         }, 900);
       } else {
-        setError(res.message || 'Invalid PIN code.');
+        setError(res.message || translateText('Invalid PIN code.'));
         setPin('');
       }
     } catch (err: any) {
-      setError(err.message || 'Quick switch failed. Invalid PIN code.');
+      setError(err.message || translateText('Quick switch failed. Invalid PIN code.'));
       setPin('');
     } finally {
       setLoading(false);
@@ -109,10 +111,10 @@ export function CashierQuickSwitchModal({
               </div>
               <div>
                 <h3 className="text-lg font-black tracking-tight flex items-center gap-1.5">
-                  Fast Cashier Quick-Switch
+                  {translateText('Fast Cashier Quick-Switch')}
                 </h3>
                 <p className="text-xs text-brand-subtle font-medium">
-                  Current: <span className="font-bold underline">{currentUser?.name || 'Cashier'}</span>
+                  {translateText('Current:')} <span className="font-bold underline">{currentUser?.name || translateText('Cashier')}</span>
                 </p>
               </div>
             </div>
@@ -138,7 +140,7 @@ export function CashierQuickSwitchModal({
                 ))}
               </div>
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Enter 4-digit staff POS PIN
+                {translateText('Enter 4-digit staff POS PIN')}
               </p>
             </div>
 
@@ -161,7 +163,7 @@ export function CashierQuickSwitchModal({
                 className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-xs font-bold text-emerald-800"
               >
                 <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Switched to {successUser.name}! Loading workstation...</span>
+                <span>{translateText('Switched to')} {successUser.name}! {translateText('Loading workstation...')}</span>
               </motion.div>
             )}
 
@@ -185,7 +187,7 @@ export function CashierQuickSwitchModal({
                 disabled={loading || pin.length === 0}
                 className="h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-black text-slate-600 uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40"
               >
-                Clear
+                {translateText('Clear')}
               </button>
 
               <button
@@ -203,7 +205,7 @@ export function CashierQuickSwitchModal({
                 disabled={loading || pin.length === 0}
                 className="h-14 rounded-2xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs font-black text-slate-600 uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40"
               >
-                Delete
+                {translateText('Delete')}
               </button>
             </div>
           </div>

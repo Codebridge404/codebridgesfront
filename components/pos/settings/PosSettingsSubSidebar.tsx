@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from '@/components/common/LanguageContext';
 import {
   Printer,
   Receipt,
@@ -67,6 +68,7 @@ export function PosSettingsSubSidebar({
   isOpen,
   onToggle,
 }: PosSettingsSubSidebarProps) {
+  const { translateText } = useTranslation();
   const [internalOpen, setInternalOpen] = useState(true);
   const isExpanded = isOpen !== undefined ? isOpen : internalOpen;
   const toggle = onToggle || (() => setInternalOpen(!internalOpen));
@@ -80,8 +82,8 @@ export function PosSettingsSubSidebar({
       <div className={`px-2 pt-1 flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-2`}>
         {isExpanded && (
           <div className="min-w-0">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">Setting Menu</h2>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">POS Terminal Configuration</p>
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 truncate">{translateText('Setting Menu')}</h2>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">{translateText('POS Terminal Configuration')}</p>
           </div>
         )}
         <button
@@ -138,7 +140,7 @@ export function PosSettingsSubSidebar({
                           isActive ? 'text-brand' : 'text-slate-900'
                         }`}
                       >
-                        {item.label}
+                        {translateText(item.label)}
                       </div>
                       <div className="text-[10px] text-slate-400 truncate font-normal">
                         {item.description}

@@ -28,6 +28,7 @@ import {
   Receipt,
   Printer,
 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 import { CartItem } from '../types';
 
 function CartItemThumbnail({ item }: { item: CartItem }) {
@@ -90,6 +91,7 @@ export function PosCartPanel({
   outlet,
   receiptSettings: propReceiptSettings,
 }: PosCartPanelProps) {
+  const { translateText, language } = useTranslation();
   const [viewMode, setViewMode] = useState<'cart' | 'receipt'>(() => {
     if (typeof window !== 'undefined') {
       const savedMode = localStorage.getItem('cb_pos_cart_view_mode');
@@ -174,9 +176,9 @@ export function PosCartPanel({
       receiptSettings.receiptDigits ?? 5
     ),
     order_type: orderType || 'dine_in',
-    table_name: table?.name || (orderType === 'dine_in' ? 'Open Table' : ''),
-    customer_name: customer?.name || 'Walk-in Customer',
-    cashier_name: cashier?.name || 'Cashier',
+    table_name: table?.name || (orderType === 'dine_in' ? translateText('Open Table') : ''),
+    customer_name: customer?.name || translateText('Walk-in Customer'),
+    cashier_name: cashier?.name || translateText('Cashier'),
     subtotal: subtotal,
     discount_total: discountAmount,
     tax_total: tax,
@@ -253,10 +255,10 @@ export function PosCartPanel({
             </div>
             <div className="min-w-0">
               <h3 className="font-extrabold text-xs text-slate-900 leading-none truncate">
-                Current Order
+                {translateText('Current Order')}
               </h3>
               <span className="text-[10px] text-slate-500 font-medium">
-                {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'} in basket
+                {totalItemsCount} {totalItemsCount === 1 ? translateText('item') : translateText('items')} {translateText('in basket')}
               </span>
             </div>
           </div>
@@ -272,10 +274,10 @@ export function PosCartPanel({
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
-                title="Interactive touch basket"
+                title={translateText('Interactive touch basket')}
               >
                 <ShoppingBag className="w-3 h-3" />
-                <span>Cart</span>
+                <span>{translateText('Cart')}</span>
               </button>
               <button
                 type="button"
@@ -285,10 +287,10 @@ export function PosCartPanel({
                     ? 'bg-white text-brand shadow-2xs font-black'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
-                title="Preview order using organization receipt customization template"
+                title={translateText('Preview order using organization receipt customization template')}
               >
                 <Receipt className="w-3 h-3 text-brand" />
-                <span>Slip</span>
+                <span>{translateText('Slip')}</span>
               </button>
             </div>
 
@@ -297,7 +299,7 @@ export function PosCartPanel({
                 <button
                   type="button"
                   onClick={onOpenHoldModal}
-                  title="Hold this cart"
+                  title={translateText('Hold this cart')}
                   className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.93] text-amber-700 border border-amber-200 text-xs font-bold transition-all cursor-pointer"
                 >
                   <PauseCircle className="w-3.5 h-3.5" />
@@ -305,7 +307,7 @@ export function PosCartPanel({
                 <button
                   type="button"
                   onClick={onClearCart}
-                  title="Clear basket"
+                  title={translateText('Clear basket')}
                   className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-[0.93] text-rose-700 border border-rose-200 text-xs font-bold transition-all cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -322,17 +324,17 @@ export function PosCartPanel({
           <div className="w-full flex items-center justify-between text-xs px-1">
             <span className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5">
               <Receipt className="w-3.5 h-3.5 text-brand" />
-              <span>Thermal Receipt Slip Template</span>
+              <span>{translateText('Thermal Receipt Slip Template')}</span>
             </span>
             <button
               type="button"
               onClick={handlePrintSlip}
               disabled={cart.length === 0}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-2xs font-bold text-[10px] cursor-pointer transition-all disabled:opacity-50"
-              title="Print pre-bill check slip"
+              title={translateText('Print pre-bill check slip')}
             >
               <Printer className="w-3 h-3 text-slate-600" />
-              <span>Print Bill Slip</span>
+              <span>{translateText('Print Bill Slip')}</span>
             </button>
           </div>
 
@@ -341,9 +343,9 @@ export function PosCartPanel({
               <div className="w-12 h-12 rounded-2xl bg-slate-100/80 flex items-center justify-center text-slate-400">
                 <Receipt className="w-6 h-6" />
               </div>
-              <p className="text-xs font-bold text-slate-700">Receipt is empty</p>
+              <p className="text-xs font-bold text-slate-700">{translateText('Receipt is empty')}</p>
               <p className="text-[11px] text-slate-400 max-w-[180px]">
-                Add products to the basket to see the live receipt template.
+                {translateText('Add products to the basket to see the live receipt template.')}
               </p>
             </div>
           ) : (
@@ -353,7 +355,7 @@ export function PosCartPanel({
                 lines={draftLines}
                 outlet={draftOutlet}
                 cashier={cashier}
-                formattedDate={new Date().toLocaleString('en-US', {
+                formattedDate={new Date().toLocaleString(language === 'km' ? 'km-KH' : 'en-US', {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 })}
@@ -370,9 +372,9 @@ export function PosCartPanel({
               <div className="w-12 h-12 rounded-2xl bg-slate-100/80 flex items-center justify-center text-slate-400">
                 <ShoppingBag className="w-6 h-6" />
               </div>
-              <p className="text-xs font-bold text-slate-700">Basket is empty</p>
+              <p className="text-xs font-bold text-slate-700">{translateText('Basket is empty')}</p>
               <p className="text-[11px] text-slate-400 max-w-[180px]">
-                Tap products on the left or scan a barcode to start ringing.
+                {translateText('Tap products on the left or scan a barcode to start ringing.')}
               </p>
             </div>
           ) : (
@@ -400,7 +402,7 @@ export function PosCartPanel({
                       {item.name}
                     </h4>
                     <p className="text-[10px] text-slate-500 font-mono font-semibold">
-                      ${item.price.toFixed(2)} each
+                      ${item.price.toFixed(2)} {translateText('each')}
                     </p>
                   </div>
 
@@ -473,7 +475,7 @@ export function PosCartPanel({
                 <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Coupon code..."
+                  placeholder={translateText('Coupon code...')}
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   autoFocus
@@ -485,7 +487,7 @@ export function PosCartPanel({
                 disabled={!couponInput.trim()}
                 className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.95] text-slate-800 border border-slate-200 font-extrabold text-xs transition-all disabled:opacity-50 cursor-pointer"
               >
-                Apply
+                {translateText('Apply')}
               </button>
               <button
                 type="button"
@@ -494,7 +496,7 @@ export function PosCartPanel({
                   setCouponInput('');
                 }}
                 className="p-1 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer"
-                title="Cancel coupon"
+                title={translateText('Cancel coupon')}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -508,7 +510,7 @@ export function PosCartPanel({
           <div className="space-y-1 text-xs text-slate-600 font-medium">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span>Subtotal</span>
+                <span>{translateText('Subtotal')}</span>
                 {!appliedCoupon && !showCouponInput && (
                   <button
                     type="button"
@@ -516,7 +518,7 @@ export function PosCartPanel({
                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-200/70 hover:bg-slate-200 text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
                   >
                     <Tag className="w-2.5 h-2.5" />
-                    <span>+ Coupon</span>
+                    <span>{translateText('+ Coupon')}</span>
                   </button>
                 )}
               </div>
@@ -526,7 +528,7 @@ export function PosCartPanel({
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
-                <span>Discount</span>
+                <span>{translateText('Discount')}</span>
                 <span className="font-mono">-${discountAmount.toFixed(2)}</span>
               </div>
             )}
@@ -537,7 +539,7 @@ export function PosCartPanel({
               </div>
             )}
             <div className="flex justify-between text-base font-black text-slate-900 pt-1 border-t border-slate-200">
-              <span>Grand Total</span>
+              <span>{translateText('Grand Total')}</span>
               <span className="text-brand font-mono">
                 ${grandTotal.toFixed(2)}
               </span>
@@ -553,7 +555,7 @@ export function PosCartPanel({
             onClick={() => onOpenCheckout('cash')}
             className="w-full py-2.5 rounded-2xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-white font-black text-sm shadow-md shadow-brand/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
-            <span>Charge ${grandTotal.toFixed(2)}</span>
+            <span>{translateText('Charge')} ${grandTotal.toFixed(2)}</span>
             <ArrowRight className="w-4 h-4" />
           </motion.button>
         </div>

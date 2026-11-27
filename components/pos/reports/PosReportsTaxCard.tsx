@@ -5,6 +5,7 @@ import { FileText, Download, Landmark, Calculator, Loader2, Clock } from 'lucide
 import { AsyncExportQueueDrawer } from './AsyncExportQueueDrawer';
 import { getTaxReportApi, downloadReportCsvApi } from '@/lib/api';
 import { getPlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface PosReportsTaxCardProps {
   startDate: string;
@@ -12,6 +13,7 @@ interface PosReportsTaxCardProps {
 }
 
 export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps) {
+  const { translateText } = useTranslation();
   const [taxData, setTaxData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -39,7 +41,7 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
       setDownloading(true);
       await downloadReportCsvApi('tax');
     } catch (err: any) {
-      alert(err.message || 'Failed to download tax CSV');
+      alert(err.message || translateText('Failed to download tax CSV'));
     } finally {
       setDownloading(false);
     }
@@ -49,7 +51,7 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
     return (
       <div className="bg-white p-12 rounded-3xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-slate-400 text-xs font-bold">
         <Loader2 className="w-5 h-5 animate-spin text-brand" />
-        <span>Calculating VAT &amp; Tax Liabilities...</span>
+        <span>{translateText('Calculating VAT & Tax Liabilities...')}</span>
       </div>
     );
   }
@@ -71,9 +73,9 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
             <Landmark className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-black text-slate-900">VAT &amp; Tax Settlement Report</h2>
+            <h2 className="text-base font-black text-slate-900">{translateText('VAT & Tax Settlement Report')}</h2>
             <p className="text-xs text-slate-500 font-medium">
-              Applicable Period: {startDate} to {endDate} &bull; {exchangeRate}
+              {translateText('Applicable Period:')} {startDate} {translateText('to')} {endDate} &bull; {exchangeRate}
             </p>
           </div>
         </div>
@@ -85,7 +87,7 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
             className="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs shadow-2xs transition-all flex items-center gap-2 cursor-pointer"
           >
             <Clock className="w-4 h-4 text-indigo-600" />
-            <span>Heavy Tax Audit Queue</span>
+            <span>{translateText('Heavy Tax Audit Queue')}</span>
           </button>
 
           <button
@@ -95,7 +97,7 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-black text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            <span>Export Tax Ledger CSV</span>
+            <span>{translateText('Export Tax Ledger CSV')}</span>
           </button>
         </div>
       </div>
@@ -103,14 +105,14 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
       {/* Tax Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400">Total Taxable Sales</span>
+          <span className="text-[10px] font-extrabold uppercase text-slate-400">{translateText('Total Taxable Sales')}</span>
           <div className="text-2xl font-black text-slate-900 font-mono">${taxableUsd.toFixed(2)}</div>
-          <span className="text-[11px] text-slate-500 font-medium">Net base before 10% VAT deduction</span>
+          <span className="text-[11px] text-slate-500 font-medium">{translateText('Net base before 10% VAT deduction')}</span>
         </div>
 
         <div className="bg-amber-50/70 p-5 rounded-3xl border border-amber-200/80 shadow-2xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-extrabold uppercase text-amber-700">10% VAT Collected</span>
+            <span className="text-[10px] font-extrabold uppercase text-amber-700">{translateText('10% VAT Collected')}</span>
             <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-200/60 text-amber-900 font-mono">10%</span>
           </div>
           <div className="text-2xl font-black text-amber-900 font-mono">${vatUsd.toFixed(2)}</div>
@@ -120,7 +122,7 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
         </div>
 
         <div className="bg-brand-subtle p-5 rounded-3xl border border-brand/20 shadow-2xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-brand">Gross Total (Tax Included)</span>
+          <span className="text-[10px] font-extrabold uppercase text-brand">{translateText('Gross Total (Tax Included)')}</span>
           <div className="text-2xl font-black text-brand font-mono">${grandUsd.toFixed(2)}</div>
           <span className="text-[11px] text-brand/80 font-medium font-mono">
             &asymp; {grandKhr.toLocaleString()} KHR
@@ -131,27 +133,27 @@ export function PosReportsTaxCard({ startDate, endDate }: PosReportsTaxCardProps
       {/* Detailed Settlement Breakdown */}
       <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
         <h3 className="text-xs font-black uppercase text-slate-500 tracking-wider">
-          Statutory Tax Breakdown
+          {translateText('Statutory Tax Breakdown')}
         </h3>
         <div className="space-y-2.5 text-xs font-semibold">
           <div className="flex items-center justify-between py-2 border-b border-slate-100">
-            <span className="text-slate-600">Standard Value-Added Tax (VAT Rate)</span>
+            <span className="text-slate-600">{translateText('Standard Value-Added Tax (VAT Rate)')}</span>
             <span className="font-mono font-bold text-slate-900">10.00%</span>
           </div>
           <div className="flex items-center justify-between py-2 border-b border-slate-100">
-            <span className="text-slate-600">Total Standard Rate Sales (USD)</span>
+            <span className="text-slate-600">{translateText('Total Standard Rate Sales (USD)')}</span>
             <span className="font-mono font-bold text-slate-900">${taxableUsd.toFixed(2)}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-b border-slate-100">
-            <span className="text-slate-600">Output VAT Collected Payable (USD)</span>
+            <span className="text-slate-600">{translateText('Output VAT Collected Payable (USD)')}</span>
             <span className="font-mono font-black text-amber-700">${vatUsd.toFixed(2)}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-b border-slate-100">
-            <span className="text-slate-600">Output VAT Collected Payable (KHR)</span>
+            <span className="text-slate-600">{translateText('Output VAT Collected Payable (KHR)')}</span>
             <span className="font-mono font-black text-amber-700">{vatKhr.toLocaleString()} ៛</span>
           </div>
           <div className="flex items-center justify-between pt-2 text-sm font-black text-slate-900">
-            <span>Total Gross Invoiced (USD)</span>
+            <span>{translateText('Total Gross Invoiced (USD)')}</span>
             <span className="font-mono text-brand">${grandUsd.toFixed(2)}</span>
           </div>
         </div>

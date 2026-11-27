@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Banknote, CreditCard, Wallet } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export type PosTenderType = 'cash' | 'khqr' | 'card' | 'store_credit';
 
@@ -16,6 +17,7 @@ export function PosCheckoutTenderSelector({
   onSelectTender,
   customerCredit = 0,
 }: PosCheckoutTenderSelectorProps) {
+  const { translateText } = useTranslation();
   const hasStoreCredit = customerCredit > 0;
 
   return (
@@ -30,7 +32,7 @@ export function PosCheckoutTenderSelector({
         }`}
       >
         <Banknote className="w-4 h-4 text-emerald-600" />
-        <span>Cash</span>
+        <span>{translateText('Cash')}</span>
       </button>
 
       <button
@@ -43,7 +45,7 @@ export function PosCheckoutTenderSelector({
         }`}
       >
         <img src="/BakongKHQR/Bakong.png" alt="Bakong KHQR" className="w-4 h-4 rounded-xs object-contain" />
-        <span className="truncate">Bakong KHQR</span>
+        <span className="truncate">{translateText('Bakong KHQR')}</span>
       </button>
 
       <button
@@ -56,7 +58,7 @@ export function PosCheckoutTenderSelector({
         }`}
       >
         <CreditCard className="w-4 h-4 text-blue-600" />
-        <span>Card</span>
+        <span>{translateText('Card')}</span>
       </button>
 
       {hasStoreCredit && (
@@ -68,10 +70,10 @@ export function PosCheckoutTenderSelector({
               ? 'bg-purple-50 text-purple-900 border-purple-300 shadow-xs'
               : 'bg-white text-purple-700 border-purple-200 hover:bg-purple-50'
           }`}
-          title={`Pay with Store Credit (Available: $${customerCredit.toFixed(2)})`}
+          title={`${translateText('Pay with Store Credit')} (${translateText('Available:')}) $${customerCredit.toFixed(2)}`}
         >
           <Wallet className="w-4 h-4 text-purple-600" />
-          <span className="text-[11px] truncate">Store Credit</span>
+          <span className="text-[11px] truncate">{translateText('Store Credit')}</span>
           <span className="font-mono text-[9px] text-purple-600 font-bold">${customerCredit.toFixed(2)}</span>
         </button>
       )}

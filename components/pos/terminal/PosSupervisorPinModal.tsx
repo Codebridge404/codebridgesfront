@@ -12,6 +12,7 @@ import { ShieldCheck, X, Delete, Lock, AlertCircle } from 'lucide-react';
 import { posAudio } from '@/hooks/usePosAudio';
 import { appleSpring, pressSpring } from '@/lib/animations';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosSupervisorPinModalProps {
   actionName: string;
@@ -26,6 +27,7 @@ export function PosSupervisorPinModal({
   onCancel,
   supervisorPin = '1234',
 }: PosSupervisorPinModalProps) {
+  const { translateText } = useTranslation();
   const [pin, setPin] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -54,7 +56,7 @@ export function PosSupervisorPinModal({
       onSuccess();
     } else {
       posAudio.playErrorBeep();
-      setErrorMsg('Invalid supervisor PIN code');
+      setErrorMsg(translateText('Invalid supervisor PIN code'));
       setPin('');
     }
   };
@@ -91,7 +93,7 @@ export function PosSupervisorPinModal({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Supervisor Override</h3>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Supervisor Override')}</h3>
               <p className="text-[11px] text-slate-500 font-medium">{actionName}</p>
             </div>
           </div>
@@ -127,7 +129,7 @@ export function PosSupervisorPinModal({
             </p>
           )}
           <p className="text-[10px] text-slate-400 font-medium">
-            Enter 4-digit supervisor PIN on keypad or keyboard
+            {translateText('Enter 4-digit supervisor PIN on keypad or keyboard')}
           </p>
         </div>
 
@@ -148,7 +150,7 @@ export function PosSupervisorPinModal({
             onClick={handleClear}
             className="h-13 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-[0.93] border border-rose-200 text-rose-700 text-xs font-black transition-all cursor-pointer"
           >
-            Clear
+            {translateText('Clear')}
           </button>
           <button
             type="button"
@@ -175,7 +177,7 @@ export function PosSupervisorPinModal({
           className="w-full py-3 rounded-2xl bg-brand hover:bg-brand-hover active:scale-[0.97] text-white text-xs font-black shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
         >
           <Lock className="w-4 h-4" />
-          <span>Authorize Override</span>
+          <span>{translateText('Authorize Override')}</span>
         </button>
       </motion.div>
     </div></Portal>

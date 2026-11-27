@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Clock } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface HourlySalesItem {
   hour: string;
@@ -14,6 +15,7 @@ interface PosReportsHourlyVelocityProps {
 }
 
 export function PosReportsHourlyVelocity({ hourlySales = [] }: PosReportsHourlyVelocityProps) {
+  const { translateText } = useTranslation();
   const maxSales = Math.max(...hourlySales.map((h) => h.sales), 10);
   const peak = hourlySales.reduce(
     (prev, curr) => (curr.sales > prev.sales ? curr : prev),
@@ -26,12 +28,12 @@ export function PosReportsHourlyVelocity({ hourlySales = [] }: PosReportsHourlyV
         <div>
           <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
             <Clock className="w-4 h-4 text-brand" />
-            <span>Hourly Sales Volume &amp; Rush Hours</span>
+            <span>{translateText('Hourly Sales Volume & Rush Hours')}</span>
           </h3>
-          <p className="text-xs text-slate-400 font-medium">Transaction flow across operating hours</p>
+          <p className="text-xs text-slate-400 font-medium">{translateText('Transaction flow across operating hours')}</p>
         </div>
         <span className="px-2.5 py-1 rounded-full bg-brand-subtle text-brand text-[10px] font-black border border-brand/20">
-          {peak.sales > 0 ? `Peak: ${peak.hour} ($${peak.sales.toFixed(2)})` : 'Real-time Flow'}
+          {peak.sales > 0 ? `${translateText('Peak:')} ${peak.hour} ($${peak.sales.toFixed(2)})` : translateText('Real-time Flow')}
         </span>
       </div>
 

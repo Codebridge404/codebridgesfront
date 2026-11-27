@@ -8,6 +8,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { Modal, Button, Badge } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 
 const USD_DENOMS = [100, 50, 20, 10, 5, 1];
 const KHR_DENOMS = [50000, 20000, 10000, 5000, 1000, 500, 100];
@@ -28,6 +29,7 @@ export function DualCurrencyDenominationModal({
   title = 'Physical Cash Denomination Counter',
   exchangeRate = DEFAULT_KHR_RATE,
 }: DualCurrencyDenominationModalProps) {
+  const { translateText } = useTranslation();
   const [activeCurrency, setActiveCurrency] = useState<'USD' | 'KHR'>('USD');
   const [usdCounts, setUsdCounts] = useState<Record<number, number>>({
     100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 1: 0,
@@ -61,27 +63,27 @@ export function DualCurrencyDenominationModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={title}
-      subtitle={`Dual-currency physical bill count (1 USD = ${exchangeRate.toLocaleString()} KHR)`}
+      title={translateText(title)}
+      subtitle={`${translateText('Dual-currency physical bill count')} (1 USD = ${exchangeRate.toLocaleString()} KHR)`}
       maxWidth="xl"
       footer={
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
           <div className="space-y-0.5 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 font-medium">USD Cash:</span>
+              <span className="text-slate-500 font-medium">{translateText('USD Cash')}:</span>
               <strong className="text-slate-900 font-bold">${totalUsd.toFixed(2)}</strong>
               <span className="text-slate-300">|</span>
-              <span className="text-slate-500 font-medium">KHR Cash:</span>
+              <span className="text-slate-500 font-medium">{translateText('KHR Cash')}:</span>
               <strong className="text-amber-700 font-bold">{totalKhr.toLocaleString()} ៛</strong>
             </div>
             <p className="text-sm font-black text-slate-900">
-              Blended Cash Total: <span className="text-brand">${blendedUsdTotal.toFixed(2)}</span>
+              {translateText('Blended Cash Total')}: <span className="text-brand">${blendedUsdTotal.toFixed(2)}</span>
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={onClose}>
-              Cancel
+              {translateText('Cancel')}
             </Button>
             <Button
               variant="brand"
@@ -96,7 +98,7 @@ export function DualCurrencyDenominationModal({
                 onClose();
               }}
             >
-              Apply (${blendedUsdTotal.toFixed(2)})
+              {translateText('Apply')} (${blendedUsdTotal.toFixed(2)})
             </Button>
           </div>
         </div>
@@ -112,7 +114,7 @@ export function DualCurrencyDenominationModal({
               iconLeft={<DollarSign className="w-3.5 h-3.5" />}
               onClick={() => setActiveCurrency('USD')}
             >
-              USD Bills ($)
+              {translateText('USD Bills ($)')}
             </Button>
             <Button
               variant={activeCurrency === 'KHR' ? 'brand' : 'ghost'}
@@ -120,7 +122,7 @@ export function DualCurrencyDenominationModal({
               iconLeft={<Banknote className="w-3.5 h-3.5" />}
               onClick={() => setActiveCurrency('KHR')}
             >
-              KHR Bills (៛)
+              {translateText('KHR Bills (៛)')}
             </Button>
           </div>
 
@@ -130,7 +132,7 @@ export function DualCurrencyDenominationModal({
             iconLeft={<RotateCcw className="w-3.5 h-3.5" />}
             onClick={handleReset}
           >
-            Reset Counts
+            {translateText('Reset Counts')}
           </Button>
         </div>
 

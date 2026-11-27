@@ -22,6 +22,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { getZReportApi, dispatchEodZReportApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface PosEodDispatchModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export function PosEodDispatchModal({
   onSuccess,
   onPrintThermal,
 }: PosEodDispatchModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [targetDate, setTargetDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [recipientEmail, setRecipientEmail] = useState(user?.email || '');
@@ -72,10 +74,10 @@ export function PosEodDispatchModal({
         setZReport(res.data);
       } else {
         setZReport(null);
-        setErrorMsg(res?.message || 'Failed to load Z-Report preview for selected date.');
+        setErrorMsg(res?.message || translateText('Failed to load Z-Report preview for selected date.'));
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Error generating daily Z-Report reconciliation.');
+      setErrorMsg(err?.message || translateText('Error generating daily Z-Report reconciliation.'));
       setZReport(null);
     } finally {
       setLoading(false);
@@ -95,7 +97,7 @@ export function PosEodDispatchModal({
       });
 
       if (res?.status === 'success') {
-        setSuccessMsg(res.message || 'End-of-Day Z-Report dispatched and registers finalized successfully!');
+        setSuccessMsg(res.message || translateText('End-of-Day Z-Report dispatched and registers finalized successfully!'));
         if (res.data) {
           setZReport(res.data);
         }
@@ -199,40 +201,40 @@ export function PosEodDispatchModal({
               {/* Financial Snapshot Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Gross Sales</span>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">{translateText('Gross Sales')}</span>
                   <span className="text-sm font-black text-slate-900">
                     ${Number(zReport.gross_sales || 0).toFixed(2)}
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    {zReport.total_orders || 0} orders
+                    {zReport.total_orders || 0} {translateText('orders')}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">Net Sales</span>
+                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">{translateText('Net Sales')}</span>
                   <span className="text-sm font-black text-emerald-700">
                     ${Number(zReport.net_sales || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-emerald-600 block mt-0.5">After tax &amp; discounts</span>
+                  <span className="text-[10px] text-emerald-600 block mt-0.5">{translateText('After tax & discounts')}</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Tax Collected</span>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">{translateText('Tax Collected')}</span>
                   <span className="text-sm font-black text-slate-800">
                     ${Number(zReport.tax_total || 0).toFixed(2)}
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    Disc: -${Number(zReport.discount_total || 0).toFixed(2)}
+                    {translateText('Disc')}: -${Number(zReport.discount_total || 0).toFixed(2)}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200">
-                  <span className="text-[10px] uppercase font-bold text-rose-700 block">Refunds</span>
+                  <span className="text-[10px] uppercase font-bold text-rose-700 block">{translateText('Refunds')}</span>
                   <span className="text-sm font-black text-rose-700">
                     ${Number(zReport.refund_total || 0).toFixed(2)}
                   </span>
                   <span className="text-[10px] text-rose-600 block mt-0.5">
-                    {zReport.refund_count || 0} returned
+                    {zReport.refund_count || 0} {translateText('returned')}
                   </span>
                 </div>
               </div>
@@ -241,29 +243,29 @@ export function PosEodDispatchModal({
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                   <Receipt className="w-3.5 h-3.5 text-slate-500" />
-                  Tender Breakdown (Payment Methods)
+                  {translateText('Tender Breakdown (Payment Methods)')}
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Cash</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Cash')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.payment_breakdown?.cash || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">KHQR (Bakong)</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('KHQR (Bakong)')}</span>
                     <span className="font-black text-indigo-600">
                       ${Number(zReport.payment_breakdown?.khqr || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Card Terminal</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Card Terminal')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.payment_breakdown?.card || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Store Credit / Other</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Store Credit / Other')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.payment_breakdown?.other || 0).toFixed(2)}
                     </span>
@@ -276,7 +278,7 @@ export function PosEodDispatchModal({
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                     <DollarSign className="w-3.5 h-3.5 text-slate-500" />
-                    Cash Drawer Audit ({zReport.cash_drawer?.total_shifts || 0} Shifts Logged)
+                    {translateText('Cash Drawer Audit')} ({zReport.cash_drawer?.total_shifts || 0} {translateText('Shifts Logged')})
                   </h4>
                   <span className="text-[10px] font-bold text-slate-500 font-mono">
                     ID: {zReport.z_report_code}
@@ -284,25 +286,25 @@ export function PosEodDispatchModal({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Opening Floats</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Opening Floats')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.cash_drawer?.opening_float || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Expected in Drawers</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Expected in Drawers')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.cash_drawer?.expected_cash || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Physical Counted</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Physical Counted')}</span>
                     <span className="font-black text-slate-900">
                       ${Number(zReport.cash_drawer?.counted_cash || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 block">Net Variance</span>
+                    <span className="text-[10px] font-bold text-slate-400 block">{translateText('Net Variance')}</span>
                     <span
                       className={`font-black ${
                         Number(zReport.cash_drawer?.cash_variance || 0) < 0
@@ -323,12 +325,12 @@ export function PosEodDispatchModal({
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-indigo-600" />
                   <span className="text-xs font-black text-indigo-950">
-                    Nightly Email Spooler &amp; Executive Summary
+                    {translateText('Nightly Email Spooler & Executive Summary')}
                   </span>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-indigo-900 mb-1">
-                    Recipient Email Address (Store Owner / Finance)
+                    {translateText('Recipient Email Address (Store Owner / Finance)')}
                   </label>
                   <input
                     type="email"
@@ -345,7 +347,7 @@ export function PosEodDispatchModal({
                     onChange={(e) => setCloseOpenRegisters(e.target.checked)}
                     className="rounded text-indigo-600 focus:ring-indigo-500"
                   />
-                  <span>Automatically close all open shifts/registers for this outlet upon EOD dispatch</span>
+                  <span>{translateText('Automatically close all open shifts/registers for this outlet upon EOD dispatch')}</span>
                 </label>
               </div>
             </div>
@@ -362,7 +364,7 @@ export function PosEodDispatchModal({
                 className="px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
               >
                 <Printer className="w-4 h-4 text-slate-500" />
-                <span>Print Thermal Z-Report</span>
+                <span>{translateText('Print Thermal Z-Report')}</span>
               </button>
             )}
           </div>
@@ -373,7 +375,7 @@ export function PosEodDispatchModal({
               onClick={onClose}
               className="px-5 py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="button"
@@ -384,12 +386,12 @@ export function PosEodDispatchModal({
               {dispatching ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Finalizing &amp; Spooling...</span>
+                  <span>{translateText('Finalizing & Spooling...')}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  <span>Finalize EOD &amp; Dispatch</span>
+                  <span>{translateText('Finalize EOD & Dispatch')}</span>
                 </>
               )}
             </button>

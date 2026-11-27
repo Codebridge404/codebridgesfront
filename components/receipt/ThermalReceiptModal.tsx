@@ -12,6 +12,7 @@ import { ThermalReceiptPaper } from './ThermalReceiptPaper';
 import { getPosReceiptSettings, mergeReceiptOutlet } from '@/lib/posReceiptUtils';
 import { PosDigitalReceiptModal } from '@/components/pos/terminal/PosDigitalReceiptModal';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface ThermalReceiptModalProps {
   receiptData?: {
@@ -36,6 +37,7 @@ export function ThermalReceiptModal({
   isOpen = true,
   onClose,
 }: ThermalReceiptModalProps) {
+  const { translateText, language } = useTranslation();
   if (!isOpen) return null;
 
   const data = receiptData || {
@@ -82,11 +84,11 @@ export function ThermalReceiptModal({
   }, [onClose]);
 
   const formattedDate = sale?.created_at
-    ? new Date(sale.created_at).toLocaleString('en-US', {
+    ? new Date(sale.created_at).toLocaleString(language === 'km' ? 'km-KH' : 'en-US', {
         dateStyle: 'medium',
         timeStyle: 'short',
       })
-    : new Date().toLocaleString();
+    : new Date().toLocaleString(language === 'km' ? 'km-KH' : 'en-US');
 
   return (
     <Portal><div className="fixed inset-0 z-[9999] cb-modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
@@ -128,7 +130,7 @@ export function ThermalReceiptModal({
         <div className="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 text-slate-900 flex items-center justify-between no-print shrink-0">
           <div className="flex items-center gap-2">
             <Printer className="w-4 h-4 text-brand" />
-            <h3 className="font-bold text-xs">Customer Sales Receipt</h3>
+            <h3 className="font-bold text-xs">{translateText('Customer Sales Receipt')}</h3>
           </div>
           <button
             onClick={onClose}
@@ -143,8 +145,8 @@ export function ThermalReceiptModal({
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-brand shrink-0" />
             <div>
-              <p className="text-xs font-bold text-slate-900">Transaction Finalized</p>
-              <p className="text-[11px] text-brand/80">Receipt ready for ${paperWidth} thermal printing</p>
+              <p className="text-xs font-bold text-slate-900">{translateText('Transaction Finalized')}</p>
+              <p className="text-[11px] text-brand/80">{translateText('Receipt ready for')} {paperWidth} {translateText('thermal printing')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -154,21 +156,21 @@ export function ThermalReceiptModal({
               className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5 text-indigo-600" />
-              <span>E-Receipt</span>
+              <span>{translateText('E-Receipt')}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition-colors cursor-pointer"
             >
-              Don't Print
+              {translateText("Don't Print")}
             </button>
             <button
               type="button"
               onClick={handlePrint}
               className="px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Printer className="w-4 h-4" /> Print Receipt
+              <Printer className="w-4 h-4" /> {translateText('Print Receipt')}
             </button>
           </div>
         </div>
@@ -197,7 +199,7 @@ export function ThermalReceiptModal({
             className="flex-1 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4 text-slate-400" />
-            <span>Skip</span>
+            <span>{translateText('Skip')}</span>
           </button>
           <button
             type="button"
@@ -205,7 +207,7 @@ export function ThermalReceiptModal({
             className="flex-1 py-3 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-indigo-200 cursor-pointer"
           >
             <Mail className="w-4 h-4 text-indigo-600" />
-            <span>Email/SMS E-Receipt</span>
+            <span>{translateText('Email/SMS E-Receipt')}</span>
           </button>
           <button
             type="button"
@@ -213,7 +215,7 @@ export function ThermalReceiptModal({
             className="flex-1.5 py-3 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            <span>Print 80mm Slip</span>
+            <span>{translateText('Print 80mm Slip')}</span>
           </button>
         </div>
       </motion.div>

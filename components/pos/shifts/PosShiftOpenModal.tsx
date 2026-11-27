@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Plus, X, Banknote } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosShiftOpenModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export function PosShiftOpenModal({
   onClose,
   onConfirmOpen,
 }: PosShiftOpenModalProps) {
+  const { translateText } = useTranslation();
   const [openingFloat, setOpeningFloat] = useState('100.00');
   const [note, setNote] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -32,7 +34,7 @@ export function PosShiftOpenModal({
     e.preventDefault();
     const floatNum = parseFloat(openingFloat);
     if (isNaN(floatNum) || floatNum < 0) {
-      alert('Please enter a valid starting cash float');
+      alert(translateText('Please enter a valid starting cash float'));
       return;
     }
 
@@ -41,7 +43,7 @@ export function PosShiftOpenModal({
       await onConfirmOpen(floatNum, note);
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to open shift');
+      alert(err.message || translateText('Failed to open shift'));
     } finally {
       setIsProcessing(false);
     }
@@ -71,10 +73,10 @@ export function PosShiftOpenModal({
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 leading-tight">
-                  Open Register Shift
+                  {translateText('Open Register Shift')}
                 </h3>
                 <p className="text-[11px] text-slate-500 font-medium">
-                  Count and enter the initial drawer cash float
+                  {translateText('Count and enter the initial drawer cash float')}
                 </p>
               </div>
             </div>
@@ -90,7 +92,7 @@ export function PosShiftOpenModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Opening Float Input */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Opening Cash Float ($)</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Opening Cash Float ($)')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -117,10 +119,10 @@ export function PosShiftOpenModal({
 
             {/* Note */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Opening Note (Optional)</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Opening Note (Optional)')}</label>
               <input
                 type="text"
-                placeholder="e.g. Morning Shift - Terminal 01..."
+                placeholder={translateText('e.g. Morning Shift - Terminal 01...')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -134,14 +136,14 @@ export function PosShiftOpenModal({
                 onClick={onClose}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isProcessing}
                 className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 disabled:opacity-50 cursor-pointer transition-all"
               >
-                {isProcessing ? 'Opening...' : 'Confirm Open Shift'}
+                {isProcessing ? translateText('Opening...') : translateText('Confirm Open Shift')}
               </button>
             </div>
           </form>

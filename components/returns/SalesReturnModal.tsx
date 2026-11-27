@@ -20,6 +20,7 @@ import {
 import { getReturnQuoteApi, processRefundApi } from '@/lib/api';
 import { ReturnLineItemsTable } from './ReturnLineItemsTable';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface SalesReturnModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export function SalesReturnModal({
   onSuccess,
   onReturnProcessed,
 }: SalesReturnModalProps) {
+  const { translateText } = useTranslation();
   const [receiptNumber, setReceiptNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<any>(null);
@@ -75,7 +77,7 @@ export function SalesReturnModal({
       });
       setReturnItems(initialItems);
     } catch (err: any) {
-      setErrorMessage(err.message || 'Sale record not found or ineligible for return.');
+      setErrorMessage(err.message || translateText('Sale record not found or ineligible for return.'));
       setQuoteData(null);
     } finally {
       setLoading(false);
@@ -119,7 +121,7 @@ export function SalesReturnModal({
       }));
 
     if (itemsToRefund.length === 0) {
-      setErrorMessage('Please select at least one item and quantity to return.');
+      setErrorMessage(translateText('Please select at least one item and quantity to return.'));
       return;
     }
 
@@ -137,7 +139,7 @@ export function SalesReturnModal({
       if (onSuccess) onSuccess();
       if (onReturnProcessed) onReturnProcessed();
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to process refund transaction.');
+      setErrorMessage(err.message || translateText('Failed to process refund transaction.'));
     } finally {
       setProcessing(false);
     }
@@ -156,8 +158,8 @@ export function SalesReturnModal({
           <div className="flex items-center gap-2">
             <RotateCcw className="w-5 h-5 text-brand" />
             <div>
-              <h3 className="font-bold text-sm">Sales Return &amp; Customer Refund</h3>
-              <p className="text-[11px] text-slate-500">Lookup original receipt and restock returned items</p>
+              <h3 className="font-bold text-sm">{translateText('Sales Return & Customer Refund')}</h3>
+              <p className="text-[11px] text-slate-500">{translateText('Lookup original receipt and restock returned items')}</p>
             </div>
           </div>
           <button
@@ -183,23 +185,23 @@ export function SalesReturnModal({
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="text-base font-extrabold text-emerald-950">Refund Processed Successfully!</h4>
+                <h4 className="text-base font-extrabold text-emerald-950">{translateText('Refund Processed Successfully!')}</h4>
                 <p className="text-xs text-emerald-700 mt-1">
-                  Inventory balances updated &amp; append-only movement ledger recorded.
+                  {translateText('Inventory balances updated & append-only movement ledger recorded.')}
                 </p>
               </div>
 
               <div className="p-4 bg-white rounded-xl border border-emerald-100 font-mono text-xs max-w-sm mx-auto text-left space-y-1.5 shadow-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Refund ID:</span>
+                  <span className="text-slate-500">{translateText('Refund ID:')}:</span>
                   <span className="font-bold text-slate-900">{successResult.refund_id?.substring(0, 13)}...</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Refund Total:</span>
+                  <span className="text-slate-500">{translateText('Refund Total:')}</span>
                   <span className="font-extrabold text-brand">${Number(successResult.refund_amount).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">New Sale Status:</span>
+                  <span className="text-slate-500">{translateText('New Sale Status:')}</span>
                   <span className="uppercase font-bold text-emerald-700">{successResult.new_sale_status}</span>
                 </div>
               </div>
@@ -209,7 +211,7 @@ export function SalesReturnModal({
                   onClick={onClose}
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors cursor-pointer"
                 >
-                  Done &amp; Close Modal
+                  {translateText('Done & Close Modal')}
                 </button>
               </div>
             </div>
@@ -222,7 +224,7 @@ export function SalesReturnModal({
                   <input
                     type="text"
                     required
-                    placeholder="Enter Receipt No (e.g. REC-MAIN-20260811-00001 or Sale ID)..."
+                    placeholder={translateText('Enter Receipt No (e.g. REC-MAIN-20260811-00001 or Sale ID)...')}
                     value={receiptNumber}
                     onChange={(e) => setReceiptNumber(e.target.value)}
                     className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
@@ -233,7 +235,7 @@ export function SalesReturnModal({
                   disabled={loading}
                   className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm shadow-brand/20 transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                 >
-                  {loading ? 'Searching...' : 'Lookup Sale'}
+                  {loading ? translateText('Searching...') : translateText('Lookup Sale')}
                 </button>
               </form>
 
@@ -242,9 +244,9 @@ export function SalesReturnModal({
                   {/* Sale Header Summary */}
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs flex justify-between items-center">
                     <div>
-                      <p className="font-extrabold text-slate-900">Receipt: {quoteData.sale.receipt_number}</p>
+                      <p className="font-extrabold text-slate-900">{translateText('Receipt:')} {quoteData.sale.receipt_number}</p>
                       <p className="text-[11px] text-slate-500">
-                        Date: {new Date(quoteData.sale.created_at).toLocaleString()} • Original Total: ${Number(quoteData.sale.grand_total).toFixed(2)}
+                        {translateText('Date:')} {new Date(quoteData.sale.created_at).toLocaleString()} • {translateText('Original Total:')} ${Number(quoteData.sale.grand_total).toFixed(2)}
                       </p>
                     </div>
                     <span
@@ -273,8 +275,8 @@ export function SalesReturnModal({
                       <div className="flex-1">
                         <span className="font-extrabold block">
                           {quoteData.requires_supervisor_approval
-                            ? 'Policy Exception: Supervisor Authorization Required'
-                            : 'Return Policy Active'}
+                            ? translateText('Policy Exception: Supervisor Authorization Required')
+                            : translateText('Return Policy Active')}
                         </span>
                         <span className="text-[11px] leading-relaxed">{quoteData.policy_notice}</span>
                       </div>
@@ -292,35 +294,35 @@ export function SalesReturnModal({
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <div>
                       <label className="block text-slate-600 mb-1 font-semibold text-xs">
-                        Overall Refund Reason *
+                        {translateText('Overall Refund Reason *')}
                       </label>
                       <select
                         value={overallReason}
                         onChange={(e) => setOverallReason(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none"
                       >
-                        <option value="customer_change_of_mind">Customer Change of Mind</option>
-                        <option value="defective_item">Defective / Damaged Item</option>
-                        <option value="wrong_item">Wrong Item Issued</option>
-                        <option value="expired_product">Expired Product</option>
+                        <option value="customer_change_of_mind">{translateText('Customer Change of Mind')}</option>
+                        <option value="defective_item">{translateText('Defective / Damaged Item')}</option>
+                        <option value="wrong_item">{translateText('Wrong Item Issued')}</option>
+                        <option value="expired_product">{translateText('Expired Product')}</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-slate-600 mb-1 font-semibold text-xs flex items-center justify-between">
                         <span className="flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5 text-brand" /> Supervisor PIN
+                          <ShieldCheck className="w-3.5 h-3.5 text-brand" /> {translateText('Supervisor PIN')}
                         </span>
                         {quoteData.requires_supervisor_approval && (
                           <span className="text-[10px] font-black text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md uppercase">
-                            Mandatory (&gt;7 Days)
+                            {translateText('Mandatory (>7 Days)')}
                           </span>
                         )}
                       </label>
                       <input
                         type="password"
                         required={Boolean(quoteData.requires_supervisor_approval)}
-                        placeholder={quoteData.requires_supervisor_approval ? 'Supervisor PIN required (>7d)...' : 'Enter Supervisor PIN...'}
+                        placeholder={quoteData.requires_supervisor_approval ? translateText('Supervisor PIN required (>7d)...') : translateText('Enter Supervisor PIN...')}
                         value={supervisorPin}
                         onChange={(e) => setSupervisorPin(e.target.value)}
                         className={`w-full px-3 py-2 rounded-xl bg-slate-50 border text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 ${
@@ -335,7 +337,7 @@ export function SalesReturnModal({
                   {/* Refund Total Summary Bar */}
                   <div className="p-4 bg-brand-subtle border border-brand/20 rounded-xl flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-brand font-bold">Estimated Refund Credit</p>
+                      <p className="text-[11px] text-brand font-bold">{translateText('Estimated Refund Credit')}</p>
                       <p className="text-xl font-black text-brand font-mono">
                         ${calculatedRefundTotal.toFixed(2)}
                       </p>
@@ -347,7 +349,7 @@ export function SalesReturnModal({
                       className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all disabled:opacity-40 flex items-center gap-2 cursor-pointer"
                     >
                       <DollarSign className="w-4 h-4" />
-                      {processing ? 'Processing Refund...' : 'Confirm & Process Refund'}
+                      {processing ? translateText('Processing Refund...') : translateText('Confirm & Process Refund')}
                     </button>
                   </div>
                 </form>

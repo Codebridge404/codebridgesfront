@@ -4,6 +4,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PauseCircle, PlayCircle, Trash2, User, Clock, ShoppingBag } from 'lucide-react';
 import { HeldCart } from '../types';
+import { useTranslation } from '@/components/common';
 
 interface PosHeldOrdersListProps {
   heldCarts: HeldCart[];
@@ -16,15 +17,16 @@ export function PosHeldOrdersList({
   onResumeCart,
   onDeleteCart,
 }: PosHeldOrdersListProps) {
+  const { translateText } = useTranslation();
   if (!heldCarts || heldCarts.length === 0) {
     return (
       <div className="p-6 rounded-3xl bg-transparent border border-slate-300/80 flex flex-col items-center justify-center text-center text-slate-400 py-10 space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-200/60">
           <PauseCircle className="w-6 h-6" />
         </div>
-        <p className="text-xs font-bold text-slate-700">No Held Orders</p>
+        <p className="text-xs font-bold text-slate-700">{translateText('No Held Orders')}</p>
         <p className="text-[11px] text-slate-400 max-w-xs">
-          Suspended customer orders will appear here for fast recall and checkout.
+          {translateText('Suspended customer orders will appear here for fast recall and checkout.')}
         </p>
       </div>
     );
@@ -38,15 +40,15 @@ export function PosHeldOrdersList({
             <PauseCircle className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm font-extrabold text-slate-900">Held &amp; Suspended Carts</h4>
+            <h4 className="text-sm font-extrabold text-slate-900">{translateText('Held & Suspended Carts')}</h4>
             <p className="text-[11px] text-slate-400 font-medium">
-              {heldCarts.length} customer carts on hold
+              {heldCarts.length} {translateText('customer carts on hold')}
             </p>
           </div>
         </div>
 
         <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-          Ready to Resume
+          {translateText('Ready to Resume')}
         </span>
       </div>
 
@@ -73,10 +75,10 @@ export function PosHeldOrdersList({
                   </div>
                   <div className="min-w-0">
                     <p className="font-extrabold text-xs text-slate-900 truncate">
-                      {c.customer_name || 'Walk-in Customer'}
+                      {c.customer_name || translateText('Walk-in Customer')}
                     </p>
                     <p className="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5">
-                      <span>{itemsCount} items</span>
+                      <span>{itemsCount} {translateText('items')}</span>
                       <span>•</span>
                       <span className="font-bold text-brand">${Number(cartTotal).toFixed(2)}</span>
                     </p>
@@ -89,11 +91,11 @@ export function PosHeldOrdersList({
                     className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[11px] shadow-xs flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
-                    <span>Resume</span>
+                    <span>{translateText('Resume')}</span>
                   </button>
                   <button
                     onClick={() => onDeleteCart(c.id)}
-                    title="Discard Cart"
+                    title={translateText('Discard Cart')}
                     className="p-1.5 rounded-xl bg-transparent hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-300/60 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

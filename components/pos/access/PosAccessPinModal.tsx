@@ -9,6 +9,7 @@
 import React from 'react';
 import { KeyRound, X, Check, AlertCircle } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosAccessPinModalProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ export function PosAccessPinModal({
   pinSuccess,
   onSave,
 }: PosAccessPinModalProps) {
+  const { translateText } = useTranslation();
   if (!isOpen || !staff) return null;
 
   return (
@@ -46,8 +48,8 @@ export function PosAccessPinModal({
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Set 4-Digit POS PIN</h3>
-              <p className="text-[11px] text-slate-400 font-medium">For {staff.name}</p>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Set 4-Digit POS PIN')}</h3>
+              <p className="text-[11px] text-slate-400 font-medium">{translateText('For')} {staff.name}</p>
             </div>
           </div>
           <button
@@ -76,7 +78,7 @@ export function PosAccessPinModal({
         <form onSubmit={onSave} className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              New 4-Digit Numeric PIN
+              {translateText('New 4-Digit Numeric PIN')}
             </label>
             <input
               type="password"
@@ -91,7 +93,7 @@ export function PosAccessPinModal({
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Confirm 4-Digit PIN
+              {translateText('Confirm 4-Digit PIN')}
             </label>
             <input
               type="password"
@@ -109,13 +111,13 @@ export function PosAccessPinModal({
               onClick={onClose}
               className="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs shadow-md shadow-brand/20 transition-all cursor-pointer"
             >
-              Save PIN
+              {translateText('Save PIN')}
             </button>
           </div>
         </form>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Banknote, QrCode, CreditCard } from 'lucide-react';
 import { getPlatformSettings } from '@/lib/platformSettings';
+import { useTranslation } from '@/components/common';
 
 interface PosReportsTenderSettlementProps {
   cashUsd: number;
@@ -15,6 +16,7 @@ export function PosReportsTenderSettlement({
   khqrSales = 0,
   cardSales = 0,
 }: PosReportsTenderSettlementProps) {
+  const { translateText } = useTranslation();
   const totalTender = cashUsd + khqrSales + cardSales;
   const cashPct = totalTender > 0 ? Math.round((cashUsd / totalTender) * 100) : 0;
   const khqrPct = totalTender > 0 ? Math.round((khqrSales / totalTender) * 100) : 0;
@@ -25,9 +27,9 @@ export function PosReportsTenderSettlement({
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
           <Banknote className="w-4 h-4 text-brand" />
-          <span>Tender Settlement Ratio</span>
+          <span>{translateText('Tender Settlement Ratio')}</span>
         </h3>
-        <span className="text-[10px] font-bold text-slate-400">Total ${totalTender.toFixed(2)}</span>
+        <span className="text-[10px] font-bold text-slate-400">{translateText('Total')} ${totalTender.toFixed(2)}</span>
       </div>
 
       {/* Progress Multi-Bar */}
@@ -46,9 +48,9 @@ export function PosReportsTenderSettlement({
               $
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900">Cash (USD &amp; KHR)</p>
+              <p className="text-xs font-black text-slate-900">{translateText('Cash (USD & KHR)')}</p>
               <p className="text-[10px] text-slate-400 font-medium">
-                ៛{(cashUsd * (getPlatformSettings().exchangeRateUsdToKhr || 4100)).toLocaleString()} KHR Equiv.
+                ៛{(cashUsd * (getPlatformSettings().exchangeRateUsdToKhr || 4100)).toLocaleString()} {translateText('KHR Equiv.')}
               </p>
             </div>
           </div>
@@ -65,7 +67,7 @@ export function PosReportsTenderSettlement({
               <QrCode className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900">NBC Bakong KHQR</p>
+              <p className="text-xs font-black text-slate-900">{translateText('NBC Bakong KHQR')}</p>
               <p className="text-[10px] text-slate-400 font-medium">ABA PayWay, Wing, Acleda</p>
             </div>
           </div>
@@ -82,7 +84,7 @@ export function PosReportsTenderSettlement({
               <CreditCard className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900">Credit / Debit Cards</p>
+              <p className="text-xs font-black text-slate-900">{translateText('Credit / Debit Cards')}</p>
               <p className="text-[10px] text-slate-400 font-medium">Visa, Mastercard, UnionPay</p>
             </div>
           </div>

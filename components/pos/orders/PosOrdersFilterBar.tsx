@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Search, RotateCcw, Filter } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosOrdersFilterBarProps {
   searchQuery: string;
@@ -18,6 +19,7 @@ export function PosOrdersFilterBar({
   onFilterTenderChange,
   onOpenReturnModal,
 }: PosOrdersFilterBarProps) {
+  const { translateText } = useTranslation();
   const tenders = ['all', 'cash', 'khqr', 'card'];
 
   return (
@@ -27,7 +29,7 @@ export function PosOrdersFilterBar({
         <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
-          placeholder="Search receipts by invoice #, customer name, cashier..."
+          placeholder={translateText('Search receipts by invoice #, customer name, cashier...')}
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="w-full pl-9 pr-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
@@ -47,7 +49,7 @@ export function PosOrdersFilterBar({
                 : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
             }`}
           >
-            {t === 'all' ? 'All Tenders' : t.toUpperCase()}
+            {t === 'all' ? translateText('All Tenders') : t.toUpperCase()}
           </button>
         ))}
 
@@ -57,7 +59,7 @@ export function PosOrdersFilterBar({
           className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-extrabold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 ml-1"
         >
           <RotateCcw className="w-3.5 h-3.5 text-brand" />
-          <span>Return</span>
+          <span>{translateText('Return')}</span>
         </button>
       </div>
     </div>

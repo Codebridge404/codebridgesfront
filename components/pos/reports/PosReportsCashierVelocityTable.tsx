@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Users, User } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface CashierPerformanceItem {
   id: string | number;
@@ -17,28 +18,29 @@ interface PosReportsCashierVelocityTableProps {
 }
 
 export function PosReportsCashierVelocityTable({ cashiers = [] }: PosReportsCashierVelocityTableProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
           <Users className="w-4 h-4 text-brand" />
-          <span>Cashier Sales Velocity</span>
+          <span>{translateText('Cashier Sales Velocity')}</span>
         </h3>
-        <span className="text-[10px] font-bold text-slate-400">By Transactions</span>
+        <span className="text-[10px] font-bold text-slate-400">{translateText('By Transactions')}</span>
       </div>
 
       {cashiers.length === 0 ? (
         <div className="py-8 text-center text-slate-400 text-xs font-medium">
-          No cashier shift sales recorded in this period yet.
+          {translateText('No cashier shift sales recorded in this period yet.')}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold text-[10px] uppercase">
-                <th className="pb-2.5">Staff Member</th>
-                <th className="pb-2.5 text-center">Orders</th>
-                <th className="pb-2.5 text-right">Revenue</th>
+                <th className="pb-2.5">{translateText('Staff Member')}</th>
+                <th className="pb-2.5 text-center">{translateText('Orders')}</th>
+                <th className="pb-2.5 text-right">{translateText('Revenue')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">

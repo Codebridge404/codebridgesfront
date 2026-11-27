@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslation } from '@/components/common';
 
 interface ReturnLineItemsTableProps {
   lines: any[];
@@ -21,21 +22,22 @@ export function ReturnLineItemsTable({
   onQuantityChange,
   onDecisionChange,
 }: ReturnLineItemsTableProps) {
+  const { translateText } = useTranslation();
   return (
     <div className="space-y-2">
       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-        Select Items to Return &amp; Restock
+        {translateText('Select Items to Return & Restock')}
       </h4>
 
       <div className="border border-slate-200 rounded-xl overflow-hidden">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3">Item</th>
-              <th className="py-2.5 px-3">Price</th>
-              <th className="py-2.5 px-3">Remaining</th>
-              <th className="py-2.5 px-3 w-24">Return Qty</th>
-              <th className="py-2.5 px-3">Restock Action</th>
+              <th className="py-2.5 px-3">{translateText('Item')}</th>
+              <th className="py-2.5 px-3">{translateText('Price')}</th>
+              <th className="py-2.5 px-3">{translateText('Remaining')}</th>
+              <th className="py-2.5 px-3 w-24">{translateText('Return Qty')}</th>
+              <th className="py-2.5 px-3">{translateText('Restock Action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -46,7 +48,7 @@ export function ReturnLineItemsTable({
                   <td className="py-2.5 px-3">
                     <p className="font-bold text-slate-900">{line.product_name}</p>
                     <p className="text-[10px] text-slate-400">
-                      Purchased: {line.purchased_qty} • Returned: {line.already_returned_qty}
+                      {translateText('Purchased:')}: {line.purchased_qty} • {translateText('Returned:')}: {line.already_returned_qty}
                     </p>
                   </td>
                   <td className="py-2.5 px-3 font-semibold text-slate-700">
@@ -82,9 +84,9 @@ export function ReturnLineItemsTable({
                       disabled={item.quantity <= 0}
                       className="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none disabled:opacity-40"
                     >
-                      <option value="restock">Restock into Inventory</option>
-                      <option value="wastage">Mark Damaged / Wastage</option>
-                      <option value="non_returnable">Discard / No Restock</option>
+                      <option value="restock">{translateText('Restock into Inventory')}</option>
+                      <option value="wastage">{translateText('Mark Damaged / Wastage')}</option>
+                      <option value="non_returnable">{translateText('Discard / No Restock')}</option>
                     </select>
                   </td>
                 </tr>

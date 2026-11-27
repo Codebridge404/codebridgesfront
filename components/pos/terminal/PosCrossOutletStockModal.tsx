@@ -19,6 +19,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { getCrossOutletStockApi } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 
 interface PosCrossOutletStockModalProps {
   initialSearch?: string;
@@ -29,6 +30,7 @@ export function PosCrossOutletStockModal({
   initialSearch = '',
   onClose,
 }: PosCrossOutletStockModalProps) {
+  const { translateText } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState(initialSearch);
   const [loading, setLoading] = useState(false);
@@ -48,11 +50,11 @@ export function PosCrossOutletStockModal({
       if (res?.status === 'success' && res.data) {
         setStockData(res.data);
       } else {
-        setErrorMsg(res?.message || 'No matching product found across branch network.');
+        setErrorMsg(res?.message || translateText('No matching product found across branch network.'));
         setStockData(null);
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to fetch cross-branch inventory levels.');
+      setErrorMsg(err.message || translateText('Failed to fetch cross-branch inventory levels.'));
       setStockData(null);
     } finally {
       setLoading(false);
@@ -82,9 +84,9 @@ export function PosCrossOutletStockModal({
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base text-slate-900 tracking-tight">Cross-Branch Store Stock Lookup</h3>
+              <h3 className="font-black text-base text-slate-900 tracking-tight">{translateText('Cross-Branch Store Stock Lookup')}</h3>
               <p className="text-xs text-slate-500 font-medium">
-                Check real-time inventory balances across all chain outlets
+                {translateText('Check real-time inventory balances across all chain outlets')}
               </p>
             </div>
           </div>
@@ -106,7 +108,7 @@ export function PosCrossOutletStockModal({
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name, SKU, or barcode..."
+              placeholder={translateText('Search by product name, SKU, or barcode...')}
               className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>
@@ -115,7 +117,7 @@ export function PosCrossOutletStockModal({
             disabled={loading || !search.trim()}
             className="px-5 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-black shadow-md shadow-brand/20 transition-all cursor-pointer disabled:opacity-40"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search Network'}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : translateText('Search Network')}
           </button>
         </form>
 
@@ -145,15 +147,15 @@ export function PosCrossOutletStockModal({
 
               <div className="flex items-center gap-4 text-xs font-bold shrink-0">
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase">Network On-Hand</span>
+                  <span className="text-[10px] text-slate-400 block uppercase">{translateText('Network On-Hand')}</span>
                   <span className="text-sm font-black text-slate-900">
-                    {stockData.company_totals?.on_hand || 0} units
+                    {stockData.company_totals?.on_hand || 0} {translateText('units')}
                   </span>
                 </div>
                 <div className="text-right pl-3 border-l border-slate-200">
-                  <span className="text-[10px] text-slate-400 block uppercase">Total Available</span>
+                  <span className="text-[10px] text-slate-400 block uppercase">{translateText('Total Available')}</span>
                   <span className="text-sm font-black text-emerald-600">
-                    {stockData.company_totals?.available || 0} units
+                    {stockData.company_totals?.available || 0} {translateText('units')}
                   </span>
                 </div>
               </div>
@@ -209,11 +211,11 @@ export function PosCrossOutletStockModal({
                           }`}
                         >
                           {isOutOfStock ? (
-                            '0 in Stock'
+                            translateText('0 in Stock')
                           ) : (
                             <>
                               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                              <span>{avail} Available</span>
+                              <span>{avail} {translateText('Available')}</span>
                             </>
                           )}
                         </span>
@@ -233,7 +235,7 @@ export function PosCrossOutletStockModal({
             onClick={onClose}
             className="px-5 py-2 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
           >
-            Close Lookup
+            {translateText('Close Lookup')}
           </button>
         </div>
       </div>

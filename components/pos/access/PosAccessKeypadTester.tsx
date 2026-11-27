@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { KeyRound, ShieldCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface PosAccessKeypadTesterProps {
   testPinInput: string;
@@ -20,6 +21,7 @@ export function PosAccessKeypadTester({
   onKeypadClear,
   onVerify,
 }: PosAccessKeypadTesterProps) {
+  const { translateText } = useTranslation();
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '✓'];
 
   return (
@@ -30,8 +32,8 @@ export function PosAccessKeypadTester({
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-black text-sm text-slate-900">PIN Authorizer Test</h3>
-            <p className="text-[11px] text-slate-400 font-medium">Simulate cashier manager overrides</p>
+            <h3 className="font-black text-sm text-slate-900">{translateText('PIN Authorizer Test')}</h3>
+            <p className="text-[11px] text-slate-400 font-medium">{translateText('Simulate cashier manager overrides')}</p>
           </div>
         </div>
 
@@ -51,7 +53,7 @@ export function PosAccessKeypadTester({
             })}
           </div>
           <span className="text-[10px] text-slate-400 font-bold">
-            {testPinInput.length}/4 digits entered
+            {testPinInput.length}/4 {translateText('digits entered')}
           </span>
         </div>
 
@@ -84,7 +86,7 @@ export function PosAccessKeypadTester({
                   onClick={onKeypadClear}
                   className="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition-all active:scale-95 cursor-pointer"
                 >
-                  Clear
+                  {translateText('Clear')}
                 </button>
               );
             }
@@ -97,7 +99,7 @@ export function PosAccessKeypadTester({
                   disabled={testPinInput.length !== 4 || isVerifying}
                   className="py-3 rounded-2xl bg-brand hover:bg-brand-hover disabled:opacity-40 text-white font-black text-xs shadow-md shadow-brand/20 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
                 >
-                  {isVerifying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : 'Enter'}
+                  {isVerifying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : translateText('Enter')}
                 </button>
               );
             }
@@ -116,7 +118,7 @@ export function PosAccessKeypadTester({
       </div>
 
       <div className="pt-3 border-t border-slate-100 text-[10px] text-slate-400 font-medium text-center">
-        Verified with live POS cryptographic authorization hash
+        {translateText('Verified with live POS cryptographic authorization hash')}
       </div>
     </div>
   );

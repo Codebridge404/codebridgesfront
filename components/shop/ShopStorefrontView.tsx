@@ -7,8 +7,10 @@ import { BakongKhqrModal } from '@/components/payments/BakongKhqrModal';
 import { ShopProduct, ShopProductGrid } from './ShopProductGrid';
 import { CartItem, ShopCartDrawer } from './ShopCartDrawer';
 import { calculateCartTax } from '@/lib/posTaxUtils';
+import { useTranslation, LanguageToggle } from '@/components/common';
 
 export const ShopStorefrontView: React.FC = () => {
+  const { translateText } = useTranslation();
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -95,11 +97,11 @@ export const ShopStorefrontView: React.FC = () => {
     e.preventDefault();
     if (cart.length === 0) return;
     if (!customerName.trim() || !customerPhone.trim()) {
-      alert('Please enter your Name and Phone Number to proceed.');
+      alert(translateText('Please enter your Name and Phone Number to proceed.'));
       return;
     }
     if (deliveryType === 'delivery' && !deliveryAddress.trim()) {
-      alert('Please provide your Delivery Address.');
+      alert(translateText('Please provide your Delivery Address.'));
       return;
     }
     setShowKhqrModal(true);
@@ -128,7 +130,7 @@ export const ShopStorefrontView: React.FC = () => {
       setCart([]);
       setShowCartDrawer(false);
     } catch (err: any) {
-      alert(err.message || 'Order submission failed.');
+      alert(err.message || translateText('Order submission failed.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -146,25 +148,28 @@ export const ShopStorefrontView: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-              Freshmart Online Storefront <Sparkles className="w-4 h-4 text-brand" />
+              {translateText('Freshmart Online Storefront')} <Sparkles className="w-4 h-4 text-brand" />
             </h1>
-            <p className="text-[11px] text-slate-400">Order Online • Express Delivery or Store Pickup</p>
+            <p className="text-[11px] text-slate-400">{translateText('Order Online • Express Delivery or Store Pickup')}</p>
           </div>
         </div>
 
-        {/* Cart Drawer Trigger */}
-        <button
-          onClick={() => setShowCartDrawer(true)}
-          className="relative px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2"
-        >
-          <ShoppingBag className="w-4 h-4" />
-          <span>My Cart</span>
-          {cartTotalItems > 0 && (
-            <span className="w-5 h-5 rounded-full bg-white text-brand font-extrabold text-[10px] flex items-center justify-center">
-              {cartTotalItems}
-            </span>
-          )}
-        </button>
+        {/* Cart Drawer Trigger & Language Toggle */}
+        <div className="flex items-center gap-2">
+          <LanguageToggle compact />
+          <button
+            onClick={() => setShowCartDrawer(true)}
+            className="relative px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span>{translateText('My Cart')}</span>
+            {cartTotalItems > 0 && (
+              <span className="w-5 h-5 rounded-full bg-white text-brand font-extrabold text-[10px] flex items-center justify-center">
+                {cartTotalItems}
+              </span>
+            )}
+          </button>
+        </div>
       </header>
 
       {/* Main Content Area */}
@@ -176,18 +181,18 @@ export const ShopStorefrontView: React.FC = () => {
               <CheckCircle2 className="w-8 h-8 text-emerald-400 shrink-0" />
               <div>
                 <h2 className="text-lg font-black text-white">
-                  Order Confirmed! #{placedOrder.order_number}
+                  {translateText('Order Confirmed!')} #{placedOrder.order_number}
                 </h2>
                 <p className="text-xs text-emerald-200">
-                  Thank you! Your online order has been placed and is currently being prepared by our store staff.
+                  {translateText('Thank you! Your online order has been placed and is currently being prepared by our store staff.')}
                 </p>
               </div>
             </div>
             <button
               onClick={() => setPlacedOrder(null)}
-              className="text-xs font-bold text-emerald-400 hover:underline"
+              className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
             >
-              Dismiss Banner
+              {translateText('Dismiss Banner')}
             </button>
           </div>
         )}

@@ -12,6 +12,7 @@ import { getCustomersApi, createCustomerApi } from '@/lib/api';
 import { PosCustomer } from './usePosCustomerAndTable';
 import { PosLoyaltyQrScannerModal } from './PosLoyaltyQrScannerModal';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosCustomerSelectorModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export function PosCustomerSelectorModal({
   selectedCustomer,
   onSelectCustomer,
 }: PosCustomerSelectorModalProps) {
+  const { translateText } = useTranslation();
   const [search, setSearch] = useState('');
   const [customers, setCustomers] = useState<PosCustomer[]>([]);
   const [loading, setLoading] = useState(false);
@@ -72,7 +74,7 @@ export function PosCustomerSelectorModal({
         onClose();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to create customer');
+      alert(err.message || translateText('Failed to create customer'));
     } finally {
       setSaving(false);
     }
@@ -90,8 +92,8 @@ export function PosCustomerSelectorModal({
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900">Select Order Customer</h3>
-              <p className="text-[11px] text-slate-500 font-medium">Link customer to earn loyalty points or spend credit</p>
+              <h3 className="font-black text-sm text-slate-900">{translateText('Select Order Customer')}</h3>
+              <p className="text-[11px] text-slate-500 font-medium">{translateText('Link customer to earn loyalty points or spend credit')}</p>
             </div>
           </div>
           <button
@@ -113,7 +115,7 @@ export function PosCustomerSelectorModal({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by customer name or phone..."
+                placeholder={translateText('Search by customer name or phone...')}
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
                 autoFocus
               />
@@ -122,10 +124,10 @@ export function PosCustomerSelectorModal({
               type="button"
               onClick={() => setShowQrScanner(true)}
               className="px-3 py-2 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-600 text-white border border-amber-500 shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
-              title="Scan Customer VIP Loyalty Card with WebCam"
+              title={translateText('Scan Customer VIP Loyalty Card with WebCam')}
             >
               <QrCode className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Scan VIP QR</span>
+              <span className="hidden sm:inline">{translateText('Scan VIP QR')}</span>
             </button>
             <button
               type="button"
@@ -137,17 +139,17 @@ export function PosCustomerSelectorModal({
               }`}
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>{isAddingNew ? 'Search List' : 'Quick Add'}</span>
+              <span>{isAddingNew ? translateText('Search List') : translateText('Quick Add')}</span>
             </button>
           </div>
 
           {/* Quick Add Form */}
           {isAddingNew ? (
             <form onSubmit={handleCreateCustomer} className="p-4 rounded-2xl bg-brand-subtle/40 border border-brand/20 space-y-3">
-              <h4 className="font-extrabold text-xs text-brand">Register New Customer</h4>
+              <h4 className="font-extrabold text-xs text-brand">{translateText('Register New Customer')}</h4>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Customer Name *</label>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">{translateText('Customer Name *')}</label>
                   <input
                     type="text"
                     required
@@ -158,7 +160,7 @@ export function PosCustomerSelectorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Phone Number</label>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">{translateText('Phone Number')}</label>
                   <input
                     type="text"
                     placeholder="e.g. 012 345 678"
@@ -174,7 +176,7 @@ export function PosCustomerSelectorModal({
                   onClick={() => setIsAddingNew(false)}
                   className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 font-bold text-xs cursor-pointer"
                 >
-                  Cancel
+                  {translateText('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -182,7 +184,7 @@ export function PosCustomerSelectorModal({
                   className="px-4 py-1 rounded-lg bg-brand text-white font-black text-xs shadow-xs hover:bg-brand-hover disabled:opacity-50 cursor-pointer flex items-center gap-1"
                 >
                   {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                  <span>Save &amp; Attach</span>
+                  <span>{translateText('Save & Attach')}</span>
                 </button>
               </div>
             </form>
@@ -199,7 +201,7 @@ export function PosCustomerSelectorModal({
                   }}
                   className="w-full p-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-left transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  <span className="text-xs font-bold text-rose-700">Revert to Anonymous Walk-in Customer</span>
+                  <span className="text-xs font-bold text-rose-700">{translateText('Revert to Anonymous Walk-in Customer')}</span>
                   <X className="w-3.5 h-3.5 text-rose-500" />
                 </button>
               )}
@@ -207,12 +209,12 @@ export function PosCustomerSelectorModal({
               {loading ? (
                 <div className="py-8 text-center text-slate-400 font-medium text-xs flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin text-brand" />
-                  <span>Searching customers...</span>
+                  <span>{translateText('Searching customers...')}</span>
                 </div>
               ) : customers.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 space-y-1">
-                  <p className="text-xs font-bold text-slate-600">No matching customers found</p>
-                  <p className="text-[11px]">Click "Quick Add" above to register this customer.</p>
+                  <p className="text-xs font-bold text-slate-600">{translateText('No matching customers found')}</p>
+                  <p className="text-[11px]">{translateText('Click "Quick Add" above to register this customer.')}</p>
                 </div>
               ) : (
                 customers.map((c) => {

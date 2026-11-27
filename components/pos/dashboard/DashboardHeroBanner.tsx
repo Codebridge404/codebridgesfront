@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Clock, RefreshCw, Store, ArrowUpRight } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 interface DashboardHeroBannerProps {
   user: any;
@@ -25,9 +26,10 @@ export function DashboardHeroBanner({
   onCloseShift,
   onRefreshData,
 }: DashboardHeroBannerProps) {
+  const { translateText } = useTranslation();
   const currentHour = new Date().getHours();
   const timeGreeting =
-    currentHour < 12 ? 'morning' : currentHour < 18 ? 'afternoon' : 'evening';
+    currentHour < 12 ? translateText('Good morning') : currentHour < 18 ? translateText('Good afternoon') : translateText('Good evening');
 
   return (
     <div className="relative rounded-3xl bg-transparent text-slate-800 p-6 sm:p-8 border border-slate-300/80 overflow-hidden">
@@ -42,16 +44,15 @@ export function DashboardHeroBanner({
             </span>
             <span className="text-xs text-slate-400 font-bold">•</span>
             <span className="text-xs text-slate-500 font-extrabold">
-              {roleName} Cockpit
+              {roleName} {translateText('Cockpit')}
             </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Good {timeGreeting}, {user?.name || 'Owner'}
+            {timeGreeting}, {user?.name || translateText('Owner')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl leading-relaxed">
-            Unified executive command center for your store fleet, cashier registers,
-            multi-warehouse inventory, and financial ledger streams.
+            {translateText('Unified executive command center for your store fleet, cashier registers, multi-warehouse inventory, and financial ledger streams.')}
           </p>
         </div>
 
@@ -64,7 +65,7 @@ export function DashboardHeroBanner({
               className="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs flex items-center gap-2 transition-all cursor-pointer"
             >
               <Clock className="w-4 h-4 text-rose-600" />
-              <span>Close Shift (${activeShift.opening_float || '0'})</span>
+              <span>{translateText('Close Shift')} (${activeShift.opening_float || '0'})</span>
             </button>
           ) : (
             <button
@@ -73,14 +74,14 @@ export function DashboardHeroBanner({
               className="px-4 py-2.5 rounded-2xl bg-slate-200/50 hover:bg-slate-200 text-slate-700 border border-slate-300/60 font-extrabold text-xs flex items-center gap-2 transition-all cursor-pointer"
             >
               <Clock className="w-4 h-4 text-brand" />
-              <span>Open Shift Float</span>
+              <span>{translateText('Open Shift Float')}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onRefreshData}
-            title="Refresh Live Data"
+            title={translateText('Refresh Live Data')}
             className="p-2.5 rounded-2xl bg-slate-200/50 hover:bg-slate-200 text-slate-600 border border-slate-300/60 cursor-pointer transition-all"
           >
             <RefreshCw
@@ -95,7 +96,7 @@ export function DashboardHeroBanner({
             className="px-5 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs sm:text-sm shadow-md shadow-brand/20 flex items-center gap-2 transition-all cursor-pointer"
           >
             <Store className="w-4 h-4" />
-            <span>Open Cashier Register</span>
+            <span>{translateText('Open Cashier Register')}</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>

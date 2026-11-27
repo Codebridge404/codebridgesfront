@@ -37,8 +37,10 @@ import {
   POS_BUSINESS_PROFILES,
   PosBusinessTypeId,
 } from '@/lib/posBusinessProfiles';
+import { useTranslation } from '@/components/common';
 
 function PosTerminalContent() {
+  const { translateText } = useTranslation();
   const t = usePosTerminalState();
   const custTable = usePosCustomerAndTable();
   const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -150,10 +152,10 @@ function PosTerminalContent() {
               type="button"
               onClick={() => setShowStockLookupModal(true)}
               className="px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
-              title="Lookup inventory across chain branches"
+              title={translateText('Lookup inventory across chain branches')}
             >
               <Building2 className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="hidden xl:inline">Branch Stock</span>
+              <span className="hidden xl:inline">{translateText('Branch Stock')}</span>
             </button>
           </div>
 
@@ -191,7 +193,7 @@ function PosTerminalContent() {
               onRemoveItem={t.handleRemoveCartItem}
               onClearCart={() => {
                 setPendingSupervisorAction({
-                  actionName: 'Void Entire Cart',
+                  actionName: translateText('Void Entire Cart'),
                   onExecute: () => {
                     t.handleClearCart();
                     custTable.resetCustomerAndTable();

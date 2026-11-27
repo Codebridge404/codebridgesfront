@@ -19,6 +19,7 @@ import {
   Key,
 } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosSafeDropModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export function PosSafeDropModal({
   onConfirm,
   currentCashInDrawer,
 }: PosSafeDropModalProps) {
+  const { translateText } = useTranslation();
   const [dropAmount, setDropAmount] = useState('');
   const [envelopeSerial, setEnvelopeSerial] = useState(`BAG-${Math.floor(100000 + Math.random() * 900000)}`);
   const [supervisorPin, setSupervisorPin] = useState('');
@@ -47,17 +49,17 @@ export function PosSafeDropModal({
 
     const amountNum = parseFloat(dropAmount);
     if (!amountNum || amountNum <= 0) {
-      setError('Please enter a valid drop amount.');
+      setError(translateText('Please enter a valid drop amount.'));
       return;
     }
 
     if (amountNum > currentCashInDrawer) {
-      setError(`Drop amount ($${amountNum.toFixed(2)}) exceeds current drawer cash ($${currentCashInDrawer.toFixed(2)}).`);
+      setError(`${translateText('Drop amount')} ($${amountNum.toFixed(2)}) ${translateText('exceeds current drawer cash')} ($${currentCashInDrawer.toFixed(2)}).`);
       return;
     }
 
     if (!supervisorPin || supervisorPin.length < 4) {
-      setError('Supervisor PIN (4 to 6 digits) is required for safe drops.');
+      setError(translateText('Supervisor PIN (4 to 6 digits) is required for safe drops.'));
       return;
     }
 
@@ -85,9 +87,9 @@ export function PosSafeDropModal({
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black tracking-tight">Safe Cash Drop (Skim)</h2>
+              <h2 className="text-base font-black tracking-tight">{translateText('Safe Cash Drop (Skim)')}</h2>
               <p className="text-[11px] text-brand-subtle font-medium">
-                Transfer excess register cash to the store master safe
+                {translateText('Transfer excess register cash to the store master safe')}
               </p>
             </div>
           </div>
@@ -103,7 +105,7 @@ export function PosSafeDropModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Current Drawer Balance Banner */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Current Cash in Drawer:</span>
+            <span className="text-xs font-bold text-slate-500">{translateText('Current Cash in Drawer:')}</span>
             <span className="text-sm font-black text-slate-900">${currentCashInDrawer.toFixed(2)}</span>
           </div>
 
@@ -117,7 +119,7 @@ export function PosSafeDropModal({
           {/* Drop Amount */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Drop Amount (USD $) *
+              {translateText('Drop Amount (USD $) *')}
             </label>
             <div className="relative">
               <DollarSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -136,7 +138,7 @@ export function PosSafeDropModal({
           {/* Envelope / Bag Serial */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Tamper-Evident Bag Serial # *
+              {translateText('Tamper-Evident Bag Serial # *')}
             </label>
             <input
               type="text"
@@ -150,8 +152,8 @@ export function PosSafeDropModal({
           {/* Supervisor PIN */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
-              <span>Supervisor Authorization PIN *</span>
-              <span className="text-[10px] text-brand font-bold uppercase">Required</span>
+              <span>{translateText('Supervisor Authorization PIN *')}</span>
+              <span className="text-[10px] text-brand font-bold uppercase">{translateText('Required')}</span>
             </label>
             <div className="relative">
               <Key className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -174,14 +176,14 @@ export function PosSafeDropModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
             >
-              Cancel
+              {translateText('Cancel')}
             </button>
             <button
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all cursor-pointer flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Confirm Safe Drop</span>
+              <span>{translateText('Confirm Safe Drop')}</span>
             </button>
           </div>
         </form>

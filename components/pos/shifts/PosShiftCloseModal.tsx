@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, X, Lock, AlertTriangle } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
+import { useTranslation } from '@/components/common';
 
 interface PosShiftCloseModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export function PosShiftCloseModal({
   activeShift,
   onConfirmClose,
 }: PosShiftCloseModalProps) {
+  const { translateText } = useTranslation();
   const [countedCash, setCountedCash] = useState('');
   const [closingNote, setClosingNote] = useState('');
   const [supervisorPin, setSupervisorPin] = useState('');
@@ -44,7 +46,7 @@ export function PosShiftCloseModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!countedCash) {
-      alert('Please enter the physically counted drawer cash');
+      alert(translateText('Please enter the physically counted drawer cash'));
       return;
     }
 
@@ -53,7 +55,7 @@ export function PosShiftCloseModal({
       await onConfirmClose(countedNum, closingNote, supervisorPin.trim() || undefined);
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to close shift');
+      alert(err.message || translateText('Failed to close shift'));
     } finally {
       setIsProcessing(false);
     }
@@ -81,10 +83,10 @@ export function PosShiftCloseModal({
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 leading-tight">
-                  Close Shift & Cash Drawer Audit
+                  {translateText('Close Shift & Cash Drawer Audit')}
                 </h3>
                 <p className="text-[11px] text-slate-500 font-medium">
-                  Perform blind count and generate End-of-Shift Z-Report
+                  {translateText('Perform blind count and generate End-of-Shift Z-Report')}
                 </p>
               </div>
             </div>
@@ -99,7 +101,7 @@ export function PosShiftCloseModal({
 
           {/* Expected Cash Box */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs font-semibold">
-            <span className="text-slate-600">Calculated Expected Cash:</span>
+            <span className="text-slate-600">{translateText('Calculated Expected Cash:')}</span>
             <span className="text-base font-black text-slate-900 font-mono">
               ${expectedCash.toFixed(2)}
             </span>
@@ -109,7 +111,7 @@ export function PosShiftCloseModal({
             {/* Physical Counted Cash Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">
-                Physically Counted Cash in Drawer ($)
+                {translateText('Physically Counted Cash in Drawer ($)')}
               </label>
               <input
                 type="number"
@@ -134,9 +136,9 @@ export function PosShiftCloseModal({
                     : 'bg-rose-50 text-rose-800 border-rose-200'
                 }`}
               >
-                <span>Drawer Variance / Difference:</span>
+                <span>{translateText('Drawer Variance / Difference:')}</span>
                 <span className="font-black text-sm font-mono">
-                  {variance >= 0 ? `+$${variance.toFixed(2)} (Over)` : `-$${Math.abs(variance).toFixed(2)} (Short)`}
+                  {variance >= 0 ? `+$${variance.toFixed(2)} (${translateText('Over')})` : `-$${Math.abs(variance).toFixed(2)} (${translateText('Short')})`}
                 </span>
               </div>
             )}
@@ -146,14 +148,14 @@ export function PosShiftCloseModal({
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-amber-900">
                   <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  <span>Variance Detected: Supervisor PIN Required</span>
+                  <span>{translateText('Variance Detected: Supervisor PIN Required')}</span>
                 </div>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     maxLength={6}
-                    placeholder="Enter Supervisor PIN"
+                    placeholder={translateText('Enter Supervisor PIN')}
                     value={supervisorPin}
                     onChange={(e) => setSupervisorPin(e.target.value)}
                     className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-mono"
@@ -164,10 +166,10 @@ export function PosShiftCloseModal({
 
             {/* Closing Note */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Closing Audit Note</label>
+              <label className="text-xs font-bold text-slate-700">{translateText('Closing Audit Note')}</label>
               <input
                 type="text"
-                placeholder="e.g. Clean register handover, petty cash balanced..."
+                placeholder={translateText('e.g. Clean register handover, petty cash balanced...')}
                 value={closingNote}
                 onChange={(e) => setClosingNote(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"
@@ -181,14 +183,14 @@ export function PosShiftCloseModal({
                 onClick={onClose}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
               >
-                Cancel
+                {translateText('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isProcessing}
                 className="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs shadow-xs transition-all disabled:opacity-50 cursor-pointer"
               >
-                {isProcessing ? 'Auditing...' : 'Confirm Shift Close'}
+                {isProcessing ? translateText('Auditing...') : translateText('Confirm Shift Close')}
               </button>
             </div>
           </form>

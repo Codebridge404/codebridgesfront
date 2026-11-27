@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { BarChart3, Clock } from 'lucide-react';
+import { useTranslation } from '@/components/common';
 
 export interface HourlyDataPoint {
   hour: string;
@@ -16,6 +17,7 @@ interface PosHourlySalesChartProps {
 }
 
 export function PosHourlySalesChart({ data, todayTotal }: PosHourlySalesChartProps) {
+  const { translateText } = useTranslation();
   const hours = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
   
   const baselineData: HourlyDataPoint[] = hours.map((h) => ({
@@ -42,8 +44,8 @@ export function PosHourlySalesChart({ data, todayTotal }: PosHourlySalesChartPro
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-slate-900 leading-tight">Hourly POS Sales Velocity</h3>
-            <p className="text-xs text-slate-500 font-medium">Real-time hourly checkout traffic throughout today</p>
+            <h3 className="font-extrabold text-sm text-slate-900 leading-tight">{translateText('Hourly POS Sales Velocity')}</h3>
+            <p className="text-xs text-slate-500 font-medium">{translateText('Real-time hourly checkout traffic throughout today')}</p>
           </div>
         </div>
 
@@ -51,9 +53,9 @@ export function PosHourlySalesChart({ data, todayTotal }: PosHourlySalesChartPro
           <Clock className="w-3.5 h-3.5 text-brand" />
           <span>
             {peak.sales > 0 ? (
-              <>Peak: <strong className="text-slate-900">{peak.hour}</strong> (${peak.sales.toFixed(2)})</>
+              <>{translateText('Peak:')}{' '}<strong className="text-slate-900">{peak.hour}</strong> (${peak.sales.toFixed(2)})</>
             ) : (
-              <span>Today&apos;s Velocity: <strong className="text-slate-900">${(todayTotal || 0).toFixed(2)}</strong></span>
+              <span>{translateText("Today's Velocity:")}{' '}<strong className="text-slate-900">${(todayTotal || 0).toFixed(2)}</strong></span>
             )}
           </span>
         </div>
@@ -70,7 +72,7 @@ export function PosHourlySalesChart({ data, todayTotal }: PosHourlySalesChartPro
               <div key={item.hour} className="flex flex-col items-center gap-2 h-full justify-end group relative">
                 {/* Tooltip on hover */}
                 <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity bg-white border border-slate-200 text-slate-800 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-lg pointer-events-none whitespace-nowrap z-20">
-                  ${item.sales.toFixed(2)} ({item.transactions} orders)
+                  ${item.sales.toFixed(2)} ({item.transactions} {translateText('orders')})
                 </div>
 
                 {/* Bar */}
