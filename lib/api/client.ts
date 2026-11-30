@@ -151,8 +151,21 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // Inject active organization/tenant context header if available
+  // Inject active organization/tenant context and persistent device installation ID
   if (typeof window !== 'undefined') {
+    try {
+      let deviceInstallId = localStorage.getItem('cb_device_install_id');
+      if (!deviceInstallId || deviceInstallId.length < 16) {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        deviceInstallId = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('cb_device_install_id', deviceInstallId);
+      }
+      headers['X-Device-Id'] = deviceInstallId;
+    } catch {
+      // Fallback if localStorage or crypto is unavailable
+    }
+
     const user = getAuthUser();
     const tenantId = user?.tenant_id || user?.tenant?.id || localStorage.getItem('active_tenant_id');
     if (tenantId) {
@@ -182,6 +195,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${endpoint}`, {
+      credentials: 'include',
       ...options,
       headers,
     });
