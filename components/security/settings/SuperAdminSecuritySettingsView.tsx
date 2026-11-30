@@ -23,6 +23,7 @@ import {
   updateUserPasswordApi,
 } from '@/lib/api/auth';
 import { ActiveSessionsCard } from './ActiveSessionsCard';
+import TwoFactorEnrollmentModal from '@/components/security/TwoFactorEnrollmentModal';
 import { useTranslation } from '@/components/common';
 
 export const SuperAdminSecuritySettingsView: React.FC = () => {
@@ -35,6 +36,7 @@ export const SuperAdminSecuritySettingsView: React.FC = () => {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null);
   const [toggling2fa, setToggling2fa] = useState(false);
+  const [showEnroll2faModal, setShowEnroll2faModal] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   // Password Change State
@@ -98,10 +100,13 @@ export const SuperAdminSecuritySettingsView: React.FC = () => {
   };
 
   const handleToggle2FA = async () => {
+    if (!twoFactorEnabled) {
+      setShowEnroll2faModal(true);
+      return;
+    }
     setToggling2fa(true);
     try {
-      const nextState = !twoFactorEnabled;
-      const res = await toggle2faApi(nextState);
+      const res = await toggle2faApi(false);
       if (res.status === 'success') {
         setTwoFactorEnabled(res.two_factor_enabled);
         setTwoFactorSecret(res.secret || null);
@@ -385,6 +390,15 @@ export const SuperAdminSecuritySettingsView: React.FC = () => {
         onRefresh={fetchSessions}
         onLogoutAllOther={handleLogoutAllOther}
         onRevokeSession={handleRevokeSession}
+      />
+
+      <TwoFactorEnrollmentModal
+        open={showEnroll2faModal}
+        onClose={() => setShowEnroll2faModal(false)}
+        onSuccess={({ secret }) => {
+          setTwoFactorEnabled(true);
+          setTwoFactorSecret(secret);
+        }}
       />
     </div>
   );

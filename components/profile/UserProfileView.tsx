@@ -49,6 +49,7 @@ import {
   getRoleDisplayName,
 } from '@/lib/api';
 import { toggle2faApi, setup2faApi, confirm2faApi } from '@/lib/api/auth';
+import TwoFactorEnrollmentModal from '@/components/security/TwoFactorEnrollmentModal';
 import { badgeStyles, buttonStyles } from '@/lib/theme';
 import { ProfileSubSidebar, ProfileTab } from './ProfileSubSidebar';
 import { TwoFactorRecoveryCodesModal } from './TwoFactorRecoveryCodesModal';
@@ -85,6 +86,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(!!user?.two_factor_enabled);
   const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null);
   const [toggling2fa, setToggling2fa] = useState(false);
+  const [showEnroll2faModal, setShowEnroll2faModal] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [showRecoveryCodesModal, setShowRecoveryCodesModal] = useState(false);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
@@ -291,17 +293,16 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
 
   // Handle 2FA Toggle
   const handleToggle2FA = async () => {
+    if (!twoFactorEnabled) {
+      setShowEnroll2faModal(true);
+      return;
+    }
     setToggling2fa(true);
     try {
-      const nextState = !twoFactorEnabled;
-      const res = await toggle2faApi(nextState);
+      const res = await toggle2faApi(false);
       if (res.status === 'success') {
         setTwoFactorEnabled(res.two_factor_enabled);
         setTwoFactorSecret(res.secret || null);
-        if (res.recovery_codes && Array.isArray(res.recovery_codes)) {
-          setNewRecoveryCodes(res.recovery_codes);
-          setShowRecoveryCodesModal(true);
-        }
       }
     } catch (err: any) {
       alert(err.message || 'Failed to toggle 2FA.');
@@ -1026,6 +1027,19 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
           )}
         </main>
       </div>
+
+      <TwoFactorEnrollmentModal
+        open={showEnroll2faModal}
+        onClose={() => setShowEnroll2faModal(false)}
+        onSuccess={({ secret, recoveryCodes }) => {
+          setTwoFactorEnabled(true);
+          setTwoFactorSecret(secret);
+          if (recoveryCodes.length > 0) {
+            setNewRecoveryCodes(recoveryCodes);
+            setShowRecoveryCodesModal(true);
+          }
+        }}
+      />
     </div>
   );
 }

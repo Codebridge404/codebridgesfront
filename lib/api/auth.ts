@@ -538,6 +538,13 @@ export async function regenerateTwoFactorRecoveryCodesApi() {
   });
 }
 
+export async function revokeAllPasskeysApi(grantToken: string) {
+  return await apiFetch('/auth/passkeys', {
+    method: 'DELETE',
+    body: JSON.stringify({ grant_token: grantToken }),
+  });
+}
+
 // -------------------------------------------------------------
 // Email Verification & OTP
 // -------------------------------------------------------------
