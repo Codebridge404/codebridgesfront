@@ -7,10 +7,23 @@ import { apiFetch, getAuthToken, setAuthToken, setRefreshToken, setAuthUser, rem
 import { syncBrowserSessionLocation } from '../sessionLocation';
 
 export async function loginApi(email: string, password: string) {
-  const res = await apiFetch('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
+  let res: any;
+  try {
+    res = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  } catch (err: any) {
+    if (
+      err?.code === 'TWO_FACTOR_REQUIRED' ||
+      err?.payload?.code === 'TWO_FACTOR_REQUIRED' ||
+      err?.payload?.two_factor_required ||
+      err?.payload?.requires_two_factor
+    ) {
+      return err.payload;
+    }
+    throw err;
+  }
 
   const authToken = res?.token || res?.access_token || res?.data?.token || res?.data?.access_token;
   const refreshToken = res?.refresh_token || res?.data?.refresh_token;

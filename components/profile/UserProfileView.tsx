@@ -48,8 +48,9 @@ import {
   logoutAllDevicesApi,
   getRoleDisplayName,
 } from '@/lib/api';
-import { toggle2faApi, setup2faApi, confirm2faApi } from '@/lib/api/auth';
+import { setup2faApi, confirm2faApi } from '@/lib/api/auth';
 import TwoFactorEnrollmentModal from '@/components/security/TwoFactorEnrollmentModal';
+import TwoFactorDisableModal from '@/components/security/TwoFactorDisableModal';
 import { ActiveSessionsCard } from '@/components/security/settings/ActiveSessionsCard';
 import { badgeStyles, buttonStyles } from '@/lib/theme';
 import { ProfileSubSidebar, ProfileTab } from './ProfileSubSidebar';
@@ -88,6 +89,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
   const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null);
   const [toggling2fa, setToggling2fa] = useState(false);
   const [showEnroll2faModal, setShowEnroll2faModal] = useState(false);
+  const [showDisable2faModal, setShowDisable2faModal] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [showRecoveryCodesModal, setShowRecoveryCodesModal] = useState(false);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
@@ -298,18 +300,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
       setShowEnroll2faModal(true);
       return;
     }
-    setToggling2fa(true);
-    try {
-      const res = await toggle2faApi(false);
-      if (res.status === 'success') {
-        setTwoFactorEnabled(res.two_factor_enabled);
-        setTwoFactorSecret(res.secret || null);
-      }
-    } catch (err: any) {
-      alert(err.message || 'Failed to toggle 2FA.');
-    } finally {
-      setToggling2fa(false);
-    }
+    setShowDisable2faModal(true);
   };
 
   const handleReconfigSetup = async (e: React.FormEvent) => {
@@ -940,6 +931,15 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
             setNewRecoveryCodes(recoveryCodes);
             setShowRecoveryCodesModal(true);
           }
+        }}
+      />
+
+      <TwoFactorDisableModal
+        open={showDisable2faModal}
+        onClose={() => setShowDisable2faModal(false)}
+        onSuccess={() => {
+          setTwoFactorEnabled(false);
+          setTwoFactorSecret(null);
         }}
       />
     </div>

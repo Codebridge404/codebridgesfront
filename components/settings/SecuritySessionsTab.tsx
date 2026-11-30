@@ -18,12 +18,13 @@ import {
   getSessionsApi,
   revokeSessionApi,
   logoutAllDevicesApi,
-  toggle2faApi,
   getMeApi,
   updateUserPasswordApi,
 } from '@/lib/api/auth';
 import { ActiveSessionsCard } from '@/components/security/settings/ActiveSessionsCard';
 import TwoFactorEnrollmentModal from '@/components/security/TwoFactorEnrollmentModal';
+import TwoFactorDisableModal from '@/components/security/TwoFactorDisableModal';
+import { TwoFactorRecoveryCodesModal } from '@/components/profile/TwoFactorRecoveryCodesModal';
 import { useTranslation } from '@/components/common';
 
 export function SecuritySessionsTab() {
@@ -37,6 +38,9 @@ export function SecuritySessionsTab() {
   const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null);
   const [toggling2fa, setToggling2fa] = useState(false);
   const [showEnroll2faModal, setShowEnroll2faModal] = useState(false);
+  const [showDisable2faModal, setShowDisable2faModal] = useState(false);
+  const [showRecoveryCodesModal, setShowRecoveryCodesModal] = useState(false);
+  const [newRecoveryCodes, setNewRecoveryCodes] = useState<string[]>([]);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   // Password Change State
@@ -104,18 +108,7 @@ export function SecuritySessionsTab() {
       setShowEnroll2faModal(true);
       return;
     }
-    setToggling2fa(true);
-    try {
-      const res = await toggle2faApi(false);
-      if (res.status === 'success') {
-        setTwoFactorEnabled(res.two_factor_enabled);
-        setTwoFactorSecret(res.secret || null);
-      }
-    } catch (err: any) {
-      alert(err.message || 'Failed to toggle 2FA.');
-    } finally {
-      setToggling2fa(false);
-    }
+    setShowDisable2faModal(true);
   };
 
   const handleCopySecret = (secret: string) => {
@@ -195,18 +188,32 @@ export function SecuritySessionsTab() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleToggle2FA}
-            disabled={toggling2fa}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 shrink-0 ${
-              twoFactorEnabled
-                ? 'bg-rose-500/10 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200/80'
-                : 'bg-brand hover:bg-brand-hover text-white shadow-brand/20'
-            }`}
-          >
-            {toggling2fa ? translateText('Processing...') : twoFactorEnabled ? translateText('Disable 2FA') : translateText('Enable 2FA Protection')}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {twoFactorEnabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNewRecoveryCodes([]);
+                  setShowRecoveryCodesModal(true);
+                }}
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 border border-slate-200 transition-all cursor-pointer shadow-xs"
+              >
+                {translateText('Recovery Codes')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleToggle2FA}
+              disabled={toggling2fa}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 shrink-0 ${
+                twoFactorEnabled
+                  ? 'bg-rose-500/10 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200/80'
+                  : 'bg-brand hover:bg-brand-hover text-white shadow-brand/20'
+              }`}
+            >
+              {toggling2fa ? translateText('Processing...') : twoFactorEnabled ? translateText('Disable 2FA') : translateText('Enable 2FA Protection')}
+            </button>
+          </div>
         </div>
 
         {/* 2FA Secret Reveal Box */}
@@ -367,10 +374,32 @@ export function SecuritySessionsTab() {
       <TwoFactorEnrollmentModal
         open={showEnroll2faModal}
         onClose={() => setShowEnroll2faModal(false)}
-        onSuccess={({ secret }) => {
+        onSuccess={({ secret, recoveryCodes }) => {
           setTwoFactorEnabled(true);
           setTwoFactorSecret(secret);
+          if (recoveryCodes.length > 0) {
+            setNewRecoveryCodes(recoveryCodes);
+            setShowRecoveryCodesModal(true);
+          }
         }}
+      />
+
+      <TwoFactorDisableModal
+        open={showDisable2faModal}
+        onClose={() => setShowDisable2faModal(false)}
+        onSuccess={() => {
+          setTwoFactorEnabled(false);
+          setTwoFactorSecret(null);
+        }}
+      />
+
+      <TwoFactorRecoveryCodesModal
+        isOpen={showRecoveryCodesModal}
+        onClose={() => {
+          setShowRecoveryCodesModal(false);
+          setNewRecoveryCodes([]);
+        }}
+        initialCodes={newRecoveryCodes.length > 0 ? newRecoveryCodes : undefined}
       />
     </div>
   );

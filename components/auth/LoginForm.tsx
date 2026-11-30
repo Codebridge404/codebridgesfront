@@ -60,13 +60,38 @@ export function LoginForm() {
     setError(null);
 
     try {
-      await loginApi(identifier, password);
+      const res = await loginApi(identifier, password);
+      const resChallengeId =
+        res?.challenge_id ||
+        res?.challenge_token ||
+        res?.data?.challenge_id ||
+        res?.data?.challenge_token;
+      if (
+        (res?.two_factor_required ||
+          res?.requires_two_factor ||
+          res?.code === 'TWO_FACTOR_REQUIRED' ||
+          res?.status === 'requires_mfa') &&
+        resChallengeId
+      ) {
+        setTwoFactorChallengeId(String(resChallengeId));
+        setTwoFactorCode('');
+        setError(null);
+        return;
+      }
       // Deterministically route to launchpad on login success per task requirement
       router.push('/launchpad');
     } catch (err: any) {
-      console.error('Login Error:', err);
-      const challengeId = err?.payload?.challenge_id || err?.payload?.challenge_token;
-      if ((err?.code === 'TWO_FACTOR_REQUIRED' || err?.payload?.two_factor_required) && challengeId) {
+      const challengeId =
+        err?.payload?.challenge_id ||
+        err?.payload?.challenge_token ||
+        err?.payload?.data?.challenge_id ||
+        err?.payload?.data?.challenge_token;
+      if (
+        (err?.code === 'TWO_FACTOR_REQUIRED' ||
+          err?.payload?.two_factor_required ||
+          err?.payload?.requires_two_factor) &&
+        challengeId
+      ) {
         setTwoFactorChallengeId(String(challengeId));
         setTwoFactorCode('');
         setError(null);
