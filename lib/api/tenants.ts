@@ -19,6 +19,80 @@ export async function getSubscriptionPlansApi() {
   }
 }
 
+export async function getTenantSubscriptionPlansApi() {
+  try {
+    return await apiFetch('/tenants/subscription-plans');
+  } catch (err) {
+    console.warn('[Tenants API] Unable to fetch tenant subscription plans:', err);
+    return { success: false, data: [] };
+  }
+}
+
+export async function createSubscriptionPlanApi(payload: Record<string, any>) {
+  return await apiFetch('/super-admin/subscription-plans', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSubscriptionPlanApi(idOrUuid: string | number, payload: Record<string, any>) {
+  return await apiFetch(`/super-admin/subscription-plans/${idOrUuid}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteSubscriptionPlanApi(idOrUuid: string | number) {
+  return await apiFetch(`/super-admin/subscription-plans/${idOrUuid}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function assignTenantSubscriptionApi(
+  tenantId: string | number,
+  payload: {
+    plan_name: string;
+    billing_cycle: 'monthly' | 'quarterly' | 'annual';
+    price: number;
+    currency?: string;
+    client_tier?: string;
+    max_outlets?: number;
+    max_registers?: number;
+    max_users?: number;
+    expires_at?: string;
+    notes?: string;
+  }
+) {
+  return await apiFetch(`/super-admin/tenants/${tenantId}/subscription`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getClientTiersApi() {
+  return await apiFetch('/super-admin/client-tiers');
+}
+
+export async function createClientTierApi(payload: Record<string, any>) {
+  return await apiFetch('/super-admin/client-tiers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateClientTierApi(idOrUuid: string | number, payload: Record<string, any>) {
+  return await apiFetch(`/super-admin/client-tiers/${idOrUuid}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteClientTierApi(idOrUuid: string | number) {
+  return await apiFetch(`/super-admin/client-tiers/${idOrUuid}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function registerTenantApi(data: any) {
   return await apiFetch('/tenants/register', {
     method: 'POST',

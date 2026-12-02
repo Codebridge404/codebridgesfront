@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getSubscriptionPlansApi } from '@/lib/api';
+import { getTenantSubscriptionPlansApi } from '@/lib/api';
 import { SubscriptionPlan } from '@/components/finance/billing/types';
 import { AppIcons } from '@/components/ui/icons';
 import { modalBackdrop, modalContent } from '@/lib/animations';
@@ -44,7 +44,7 @@ export function SubscriptionHubModal({
     async function loadPlans() {
       setLoading(true);
       try {
-        const res = await getSubscriptionPlansApi();
+        const res = await getTenantSubscriptionPlansApi();
         const data = Array.isArray(res) ? res : res?.data || [];
         if (isMounted) setPlans(data);
       } catch (err) {
@@ -61,10 +61,13 @@ export function SubscriptionHubModal({
 
   if (!isOpen) return null;
 
-  const currentPlanName = user?.subscription_tier || user?.plan || 'Professional Tier';
+  const currentTier = user?.tenant?.client_tier || user?.client_tier || '';
+  const currentPlanName = user?.subscription_tier || user?.plan || '';
   const currentPlan =
     plans.find(
-      (p) => p.name.toLowerCase() === currentPlanName.toLowerCase() || p.id === 'pro'
+      (p) =>
+        (currentTier && p.tier_code === currentTier) ||
+        (currentPlanName && p.name.toLowerCase() === currentPlanName.toLowerCase())
     ) || plans[1] || plans[0];
 
   return (

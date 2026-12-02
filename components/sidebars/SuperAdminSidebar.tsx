@@ -53,7 +53,7 @@ export const platformNavGroups: NavGroup[] = [
     id: 'saas-monetization',
     title: 'SaaS Monetization & Plans',
     items: [
-      { name: 'Subscription Plans & Tiers', href: '/super-admin/finance/billing', icon: CreditCard },
+      { name: 'Subscription Management', href: '/super-admin/finance/billing', icon: CreditCard },
       { name: 'SaaS Revenue Reports', href: '/super-admin/finance/reports', icon: DollarSign },
       { name: 'Payment Gateways & Invoices', href: '/super-admin/finance/reconciliation', icon: Receipt },
     ],
