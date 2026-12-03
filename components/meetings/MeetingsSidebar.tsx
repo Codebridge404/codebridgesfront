@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from '@/components/common/LanguageContext';
+import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import {
   CalendarClock,
   Calendar,
@@ -126,10 +127,13 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
     { title: 'Setting', href: '/meetings/settings', icon: Settings },
   ];
 
+  const { isDragging, sidebarStyle, handleMouseDown, resetWidth } = useResizableSidebar(sidebarOpen);
+
   return (
     <aside
-      className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col justify-between p-2.5 select-none shrink-0 overflow-hidden ${
-        sidebarOpen ? 'w-64' : 'w-[72px]'
+      style={sidebarStyle}
+      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col justify-between p-2.5 select-none shrink-0 overflow-hidden ${
+        isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
       <div className={`space-y-4 ${sidebarOpen ? '' : 'flex flex-col items-center'}`}>
@@ -282,6 +286,12 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
           }}
         />
       )}
+      <SidebarResizeHandle
+        sidebarOpen={sidebarOpen}
+        isDragging={isDragging}
+        onMouseDown={handleMouseDown}
+        onDoubleClick={resetWidth}
+      />
     </aside>
   );
 }

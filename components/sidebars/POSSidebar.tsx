@@ -7,7 +7,7 @@ import { getActiveShiftApi } from '@/lib/api';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 
 import { SidebarNavList } from './SidebarNavList';
-import { useTranslation } from '@/components/common';
+import { useTranslation, useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 
 export interface POSSidebarProps {
   sidebarOpen: boolean;
@@ -85,10 +85,13 @@ function SidebarNavContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
 }
 
 export function POSSidebar({ sidebarOpen = true }: POSSidebarProps) {
+  const { isDragging, sidebarStyle, handleMouseDown, resetWidth } = useResizableSidebar(sidebarOpen);
+
   return (
     <aside
-      className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
-        sidebarOpen ? 'w-64' : 'w-[72px]'
+      style={sidebarStyle}
+      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
+        isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
       <Suspense
@@ -101,6 +104,12 @@ export function POSSidebar({ sidebarOpen = true }: POSSidebarProps) {
       >
         <SidebarNavContent sidebarOpen={sidebarOpen} />
       </Suspense>
+      <SidebarResizeHandle
+        sidebarOpen={sidebarOpen}
+        isDragging={isDragging}
+        onMouseDown={handleMouseDown}
+        onDoubleClick={resetWidth}
+      />
     </aside>
   );
 }

@@ -9,6 +9,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/components/common/LanguageContext';
+import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { appleSpring, pressSpring } from '@/lib/animations';
@@ -172,10 +173,13 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
     return pathname === href || pathname.startsWith(href + '/');
   };
 
+  const { isDragging, sidebarStyle, handleMouseDown, resetWidth } = useResizableSidebar(sidebarOpen);
+
   return (
     <aside
-      className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col shrink-0 select-none z-20 ${
-        sidebarOpen ? 'w-64' : 'w-[72px]'
+      style={sidebarStyle}
+      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 ${
+        isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
       {/* Top Context Pill */}
@@ -315,6 +319,12 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
           </div>
         )}
       </div>
+      <SidebarResizeHandle
+        sidebarOpen={sidebarOpen}
+        isDragging={isDragging}
+        onMouseDown={handleMouseDown}
+        onDoubleClick={resetWidth}
+      />
     </aside>
   );
 }

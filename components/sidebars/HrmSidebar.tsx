@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/components/common/LanguageContext';
+import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import {
   LayoutDashboard,
   Users,
@@ -179,10 +180,13 @@ function HrmSidebarContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
 }
 
 export function HrmSidebar({ sidebarOpen = true }: HrmSidebarProps) {
+  const { isDragging, sidebarStyle, handleMouseDown, resetWidth } = useResizableSidebar(sidebarOpen);
+
   return (
     <aside
-      className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
-        sidebarOpen ? 'w-64' : 'w-[72px]'
+      style={sidebarStyle}
+      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
+        isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
       <Suspense
@@ -195,6 +199,12 @@ export function HrmSidebar({ sidebarOpen = true }: HrmSidebarProps) {
       >
         <HrmSidebarContent sidebarOpen={sidebarOpen} />
       </Suspense>
+      <SidebarResizeHandle
+        sidebarOpen={sidebarOpen}
+        isDragging={isDragging}
+        onMouseDown={handleMouseDown}
+        onDoubleClick={resetWidth}
+      />
     </aside>
   );
 }

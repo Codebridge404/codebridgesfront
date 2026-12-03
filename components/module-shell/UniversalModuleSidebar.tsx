@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { LucideIcon } from 'lucide-react';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 import { useTranslation } from '@/components/common/LanguageContext';
+import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 
 export interface NavItem {
   label: string;
@@ -128,12 +129,14 @@ export function UniversalModuleSidebar({
   sidebarOpen = true,
 }: UniversalModuleSidebarProps) {
   const { translateText } = useTranslation();
+  const { isDragging, sidebarStyle, handleMouseDown, resetWidth } = useResizableSidebar(sidebarOpen);
   const displayModuleName = translateText(moduleName || 'Suite');
 
   return (
     <aside
-      className={`h-full bg-transparent border-r border-slate-200/80 transition-all duration-300 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
-        sidebarOpen ? 'w-64' : 'w-[72px]'
+      style={sidebarStyle}
+      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
+        isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
       <Suspense fallback={<div className="p-4 text-xs text-slate-400">{translateText('Loading navigation...')}</div>}>
@@ -164,6 +167,12 @@ export function UniversalModuleSidebar({
           </div>
         )}
       </div>
+      <SidebarResizeHandle
+        sidebarOpen={sidebarOpen}
+        isDragging={isDragging}
+        onMouseDown={handleMouseDown}
+        onDoubleClick={resetWidth}
+      />
     </aside>
   );
 }
