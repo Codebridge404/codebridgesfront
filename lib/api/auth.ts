@@ -3,10 +3,12 @@
  * Date: 2026-11-17
  * Task: BD-0162 - Strict 2FA Login Challenge & Setup Password Confirmation
  */
-import { apiFetch, getAuthToken, setAuthToken, setRefreshToken, setAuthUser, removeAuthToken } from './client';
+import { apiFetch, ensureCsrfCookie, getAuthToken, setAuthToken, setRefreshToken, setAuthUser, removeAuthToken } from './client';
+import { clearOfflineNonQueueData } from '../offlineStore';
 import { syncBrowserSessionLocation } from '../sessionLocation';
 
 export async function loginApi(email: string, password: string) {
+  await ensureCsrfCookie();
   let res: any;
   try {
     res = await apiFetch('/auth/login', {
@@ -67,6 +69,7 @@ export async function loginApi(email: string, password: string) {
 }
 
 export async function quickSwitchApi(pin_code: string, outlet_id?: string) {
+  await ensureCsrfCookie();
   const res = await apiFetch('/auth/quick-switch', {
     method: 'POST',
     body: JSON.stringify({ pin_code, outlet_id }),
@@ -160,6 +163,7 @@ export async function logoutApi() {
   } catch {
     // Token may already be revoked or expired on backend
   } finally {
+    await clearOfflineNonQueueData();
     removeAuthToken();
   }
 }
@@ -479,6 +483,7 @@ export function getRoleDisplayName(userOrRole?: any, activeOrgName?: string): st
 // -------------------------------------------------------------
 
 export async function verify2faChallengeApi(challenge_id: string, code: string) {
+  await ensureCsrfCookie();
   const res = await apiFetch('/auth/2fa/challenge', {
     method: 'POST',
     body: JSON.stringify({ challenge_id, code }),

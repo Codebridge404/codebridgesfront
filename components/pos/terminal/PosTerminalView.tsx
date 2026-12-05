@@ -135,6 +135,7 @@ function PosTerminalContent() {
             <PosOfflineBanner
               isOnline={t.isOnline}
               offlineQueueCount={t.offlineQueueCount}
+              offlineFailedCount={t.offlineFailedCount}
               isSyncing={t.isSyncing}
               onSyncOffline={t.autoSyncOfflineQueue}
             />

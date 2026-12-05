@@ -9,6 +9,7 @@ import {
   getDashboardSummaryApi,
 } from '@/lib/api';
 import { getOfflineQueue } from '@/lib/offlineSync';
+import { getOfflineQueueCount } from '@/lib/offlineStore';
 import { PosKpis, RecentPosSale, HeldCart } from '../types';
 
 export function useOrganizationDashboardData(
@@ -52,7 +53,11 @@ export function useOrganizationDashboardData(
     if (typeof window !== 'undefined') {
       const storedOrg = localStorage.getItem('cb_active_org_name');
       if (storedOrg) setOrgName(storedOrg);
-      setOfflineQueueCount(getOfflineQueue().length);
+      const legacyCount = getOfflineQueue().length;
+      setOfflineQueueCount(legacyCount);
+      getOfflineQueueCount()
+        .then((idbCount) => setOfflineQueueCount(Math.max(idbCount, legacyCount)))
+        .catch(() => {});
     }
   }, [initialUser]);
 

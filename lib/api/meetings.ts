@@ -3,7 +3,7 @@
  * Date: 2026-11-04
  * Task: Meeting iCalendar (.ics) Export & RSVP (BD-0132)
  */
-import { apiFetch } from './client';
+import { apiFetch, apiFetchRaw } from './client';
 
 export interface MeetingItem {
   id: number;
@@ -379,13 +379,10 @@ export async function reportMeetingIssueApi(roomId: number | string, data: { cat
 }
 
 export async function reportMeetingIssuePublicApi(roomId: number | string, data: { category: string; priority?: string; description: string }) {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1';
-  const res = await fetch(`${baseUrl}/meeting-rooms/${roomId}/issues/public`, {
+  return await apiFetch(`/meeting-rooms/${roomId}/issues/public`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  return await res.json();
 }
 
 export async function updateMeetingIssueStatusApi(id: number | string, status: string, resolution_notes?: string) {
@@ -636,18 +633,9 @@ export function generateOutlookCalendarUrl(meeting: Partial<MeetingItem>): strin
 }
 
 export async function downloadMeetingIcsApi(id: number | string, filename?: string) {
-  const token = typeof window !== 'undefined'
-    ? localStorage.getItem('token') || localStorage.getItem('access_token') || sessionStorage.getItem('token')
-    : null;
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1';
-  const url = `${baseUrl}/meetings/${id}/ics`;
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(url, { headers });
+  const response = await apiFetchRaw(`/meetings/${id}/ics`, {
+    headers: { Accept: 'text/calendar' },
+  });
   if (!response.ok) {
     throw new Error(`Failed to export calendar file (${response.status})`);
   }

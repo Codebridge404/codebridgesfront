@@ -122,7 +122,7 @@ const PUBLIC_ROUTES = ['/', '/launchpad', '/login', '/register', '/register-tena
 function handleSessionExpired() {
   if (isRedirectingToLogin) return;
   if (typeof window !== 'undefined') {
-    const hadToken = !!getAuthToken() || !!getRefreshToken();
+    const hadToken = !!getAuthToken() || !!getRefreshToken() || !!getAuthUser();
     removeAuthToken();
     if (!hadToken) return;
 
@@ -135,10 +135,40 @@ function handleSessionExpired() {
   }
 }
 
-export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
-  const token = getAuthToken();
-  const baseUrl = getApiUrl();
+function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
 
+function getSanctumRootUrl(baseUrl: string): string {
+  return baseUrl.replace(/\/api(?:\/v\d+)?\/?$/, '');
+}
+
+let csrfPromise: Promise<void> | null = null;
+
+export async function ensureCsrfCookie(force = false): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if (!force && getCookieValue('XSRF-TOKEN')) return;
+  if (csrfPromise) return csrfPromise;
+
+  const rootUrl = getSanctumRootUrl(getApiUrl());
+  csrfPromise = fetch(`${rootUrl}/sanctum/csrf-cookie`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: { 'Accept': 'application/json' },
+  })
+    .then(() => undefined)
+    .catch(() => undefined)
+    .finally(() => {
+      csrfPromise = null;
+    });
+
+  return csrfPromise;
+}
+
+function buildApiHeaders(options: RequestInit = {}): Record<string, string> {
+  const token = getAuthToken();
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
   const headers: Record<string, string> = {
@@ -152,7 +182,14 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // Inject active organization/tenant context and persistent device installation ID
+  const method = (options.method || 'GET').toUpperCase();
+  if (typeof window !== 'undefined' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const xsrf = getCookieValue('XSRF-TOKEN');
+    if (xsrf && !headers['X-XSRF-TOKEN']) {
+      headers['X-XSRF-TOKEN'] = xsrf;
+    }
+  }
+
   if (typeof window !== 'undefined') {
     try {
       let deviceInstallId = localStorage.getItem('cb_device_install_id');
@@ -198,6 +235,41 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     }
   }
 
+  return headers;
+}
+
+export async function apiFetchRaw(endpoint: string, options: RequestInit = {}): Promise<Response> {
+  const baseUrl = getApiUrl();
+  const headers = buildApiHeaders(options);
+
+  let response = await fetch(`${baseUrl}${endpoint}`, {
+    credentials: 'include',
+    ...options,
+    headers,
+  });
+
+  if (response.status === 419 && typeof window !== 'undefined') {
+    await ensureCsrfCookie(true);
+    const freshXsrf = getCookieValue('XSRF-TOKEN');
+    if (freshXsrf) {
+      headers['X-XSRF-TOKEN'] = freshXsrf;
+    }
+    response = await fetch(`${baseUrl}${endpoint}`, {
+      credentials: 'include',
+      ...options,
+      headers,
+    });
+  }
+
+  return response;
+}
+
+export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
+  const token = getAuthToken();
+  const baseUrl = getApiUrl();
+  const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
+  const headers = buildApiHeaders(options);
+
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${endpoint}`, {
@@ -210,6 +282,29 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   }
 
   const data = await parseResponseData(response);
+
+  // Handle 419 CSRF token mismatch by refreshing Sanctum CSRF cookie once and retrying
+  if (response.status === 419 && typeof window !== 'undefined' && !(options as any)._csrfRetried) {
+    await ensureCsrfCookie(true);
+    const freshXsrf = getCookieValue('XSRF-TOKEN');
+    if (freshXsrf) {
+      headers['X-XSRF-TOKEN'] = freshXsrf;
+    }
+    const retryResponse = await fetch(`${baseUrl}${endpoint}`, {
+      credentials: 'include',
+      ...options,
+      headers,
+    });
+    const retryData = await parseResponseData(retryResponse);
+    if (retryResponse.ok) {
+      return retryData;
+    }
+    const retryErr: any = new Error(retryData?.message || retryData?.error || 'CSRF verification failed. Please refresh and try again.');
+    retryErr.status = retryResponse.status;
+    retryErr.code = retryData?.code;
+    retryErr.payload = retryData;
+    throw retryErr;
+  }
 
   if (!response.ok) {
     if (
@@ -242,7 +337,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
               if (newToken) {
                 try {
                   headers['Authorization'] = `Bearer ${newToken}`;
-                  const retryRes = await fetch(`${baseUrl}${endpoint}`, { ...options, headers });
+                  const retryRes = await fetch(`${baseUrl}${endpoint}`, { credentials: 'include', ...options, headers });
                   const retryData = await parseResponseData(retryRes);
                   if (!retryRes.ok) {
                     const errMsg = retryData?.message || retryData?.error || `Request failed with status ${retryRes.status}`;
@@ -264,6 +359,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
         try {
           const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
             method: 'POST',
+            credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
@@ -291,7 +387,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
 
             // Transparently retry original request with the fresh token
             headers['Authorization'] = `Bearer ${newAuthToken}`;
-            const retryRes = await fetch(`${baseUrl}${endpoint}`, { ...options, headers });
+            const retryRes = await fetch(`${baseUrl}${endpoint}`, { credentials: 'include', ...options, headers });
             const retryData = await parseResponseData(retryRes);
             if (!retryRes.ok) {
               const errMsg = retryData?.message || retryData?.error || `Request failed with status ${retryRes.status}`;

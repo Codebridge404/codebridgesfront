@@ -7,6 +7,7 @@ import { useTranslation } from '@/components/common';
 interface PosOfflineBannerProps {
   isOnline: boolean;
   offlineQueueCount: number;
+  offlineFailedCount?: number;
   isSyncing: boolean;
   onSyncOffline: () => void;
 }
@@ -14,6 +15,7 @@ interface PosOfflineBannerProps {
 export function PosOfflineBanner({
   isOnline,
   offlineQueueCount,
+  offlineFailedCount = 0,
   isSyncing,
   onSyncOffline,
 }: PosOfflineBannerProps) {
@@ -31,7 +33,9 @@ export function PosOfflineBanner({
         <span>
           {!isOnline
             ? translateText('Operating in Offline Mode (Offline Queue Active)')
-            : `${offlineQueueCount} ${translateText('Offline Transactions Ready to Sync')}`}
+            : offlineFailedCount > 0
+              ? `${offlineQueueCount} ${translateText('Offline Transactions Pending')} (${offlineFailedCount} ${translateText('Failed')})`
+              : `${offlineQueueCount} ${translateText('Offline Transactions Ready to Sync')}`}
         </span>
       </div>
 

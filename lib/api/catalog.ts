@@ -1,4 +1,4 @@
-import { apiFetch, getApiUrl, getAuthToken } from './client';
+import { apiFetch, apiFetchRaw } from './client';
 
 export async function getProductsApi(
   outletId?: string | number,
@@ -35,14 +35,8 @@ export async function exportProductsCsvApi(filters?: {
   if (filters?.stockStatus && filters.stockStatus !== 'all') params.push(`stock_status=${filters.stockStatus}`);
 
   const queryStr = params.length > 0 ? `?${params.join('&')}` : '';
-  const token = getAuthToken();
-  const activeOrg = typeof window !== 'undefined' ? localStorage.getItem('active_org') : null;
-
-  const res = await fetch(`${getApiUrl()}/products/export${queryStr}`, {
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(activeOrg ? { 'X-Tenant-Id': activeOrg } : {}),
-    },
+  const res = await apiFetchRaw(`/products/export${queryStr}`, {
+    headers: { Accept: 'text/csv' },
   });
 
   if (!res.ok) {
@@ -91,25 +85,13 @@ export async function deleteProductApi(id: number) {
 }
 
 export async function uploadProductImageApi(id: number | string, file: File | Blob) {
-  const token = getAuthToken();
-  const activeOrg = typeof window !== 'undefined' ? localStorage.getItem('active_org') : null;
   const formData = new FormData();
   formData.append('image', file);
 
-  const res = await fetch(`${getApiUrl()}/products/${id}/image`, {
+  return await apiFetch(`/products/${id}/image`, {
     method: 'POST',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(activeOrg ? { 'X-Tenant-Id': activeOrg } : {}),
-    },
     body: formData,
   });
-
-  const data = await res.json();
-  if (!res.ok || data.status === 'error') {
-    throw new Error(data.message || 'Failed to upload product image');
-  }
-  return data;
 }
 
 // Categories & Sub Categories

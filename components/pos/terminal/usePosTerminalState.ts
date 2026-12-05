@@ -34,6 +34,10 @@ import {
   getCachedCategories,
   enqueueOfflineSale,
   getPendingOfflineSales,
+  getOfflineSyncStats,
+  markOfflineSaleSyncing,
+  markOfflineSaleSynced,
+  markOfflineSaleFailed,
   clearSyncedOfflineSales,
   removeOfflineSale,
   getOfflineQueueCount,
@@ -71,6 +75,7 @@ export function usePosTerminalState() {
   const [defaultTender, setDefaultTender] = useState<'cash' | 'khqr' | 'card' | 'store_credit'>('cash');
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [offlineQueueCount, setOfflineQueueCount] = useState<number>(0);
+  const [offlineFailedCount, setOfflineFailedCount] = useState<number>(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [saleToast, setSaleToast] = useState<string | null>(null);
   const [activeOutletId, setActiveOutletId] = useState<string | null>(null);
@@ -143,10 +148,15 @@ export function usePosTerminalState() {
     const pendingSales = await getPendingOfflineSales();
     if (pendingSales.length === 0) {
       setOfflineQueueCount(0);
+      setOfflineFailedCount(0);
       return;
     }
     try {
       setIsSyncing(true);
+      for (const s of pendingSales) {
+        await markOfflineSaleSyncing(s.offline_id);
+      }
+
       const txPayload = pendingSales.map((s) => ({
         offline_id: s.offline_id,
         receipt_number: s.receipt_number,
@@ -164,23 +174,48 @@ export function usePosTerminalState() {
       }));
 
       const syncRes: any = await syncOfflineSalesApi(txPayload);
-      if (syncRes && (syncRes.status === 'success' || syncRes.results)) {
+      const results: any[] = Array.isArray(syncRes?.results) ? syncRes.results : [];
+
+      if (results.length > 0) {
+        let syncedCount = 0;
+        for (const r of results) {
+          const id = r?.offline_id;
+          if (!id) continue;
+          if (r.status === 'synced' || r.status === 'duplicate' || r.status === 'success') {
+            await markOfflineSaleSynced(id);
+            await removeOfflineSale(id);
+            syncedCount++;
+          } else {
+            await markOfflineSaleFailed(id, r?.message || r?.error || 'Sync rejected by server');
+          }
+        }
         await clearSyncedOfflineSales();
-        // Fallback cleanup of synced items
+        if (syncedCount > 0) {
+          posAudio.playCheckoutChime();
+          setSaleToast(`Synced ${syncedCount} offline transaction(s) to cloud`);
+          setTimeout(() => setSaleToast(null), 3500);
+        }
+      } else if (syncRes && syncRes.status === 'success') {
         for (const s of pendingSales) {
+          await markOfflineSaleSynced(s.offline_id);
           await removeOfflineSale(s.offline_id);
         }
-        setOfflineQueueCount(0);
+        await clearSyncedOfflineSales();
         posAudio.playCheckoutChime();
         setSaleToast(`Synced ${pendingSales.length} offline transactions to cloud`);
         setTimeout(() => setSaleToast(null), 3500);
       }
-    } catch (syncErr) {
+    } catch (syncErr: any) {
+      const errMsg = syncErr?.message || 'Network or server error during sync';
+      for (const s of pendingSales) {
+        await markOfflineSaleFailed(s.offline_id, errMsg);
+      }
       console.warn('Offline auto-sync deferred until stable connection:', syncErr);
     } finally {
       setIsSyncing(false);
-      const remaining = await getOfflineQueueCount();
-      setOfflineQueueCount(remaining);
+      const stats = await getOfflineSyncStats();
+      setOfflineQueueCount(stats.totalUnsynced);
+      setOfflineFailedCount(stats.failed);
     }
   };
 
@@ -533,11 +568,13 @@ export function usePosTerminalState() {
     if (!isOnline) {
       const offlineId = `off-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const receiptNum = `OFF-${Date.now()}`;
-      await enqueueOfflineSale({
+      const enqueueResult = await enqueueOfflineSale({
         offline_id: offlineId,
         receipt_number: receiptNum,
         outlet_id: salePayload.outlet_id,
         register_id: salePayload.register_id,
+        grand_total: grandTotal,
+        sync_status: 'pending',
         items: cartState.cart.map((i) => ({
           id: i.product_id || i.product?.id || `item-${Date.now()}`,
           name: i.name,
@@ -552,8 +589,13 @@ export function usePosTerminalState() {
         ],
         created_at: new Date().toISOString(),
       });
-      const remainingCount = await getOfflineQueueCount();
-      setOfflineQueueCount(remainingCount);
+      if (!enqueueResult.ok) {
+        setSaleToast(enqueueResult.error || 'Failed to save offline sale locally');
+        return;
+      }
+      const stats = await getOfflineSyncStats();
+      setOfflineQueueCount(stats.totalUnsynced);
+      setOfflineFailedCount(stats.failed);
       posAudio.playCheckoutChime();
       if (tenderType === 'cash') {
         kickCashDrawer().catch(() => {});
@@ -691,6 +733,7 @@ export function usePosTerminalState() {
     defaultTender,
     isOnline,
     offlineQueueCount,
+    offlineFailedCount,
     isSyncing,
     saleToast,
     activeOutletId,

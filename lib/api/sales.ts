@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiFetch, apiFetchRaw } from './client';
 
 // POS Sales & Checkout
 export async function getSalesListApi(params?: { outlet_id?: string | number; search?: string; status?: string }) {
@@ -268,13 +268,8 @@ export async function getTaxReportApi(startDate?: string, endDate?: string) {
 }
 
 export async function downloadReportCsvApi(type: 'sales' | 'shifts' | 'tax' = 'sales') {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-  const res = await fetch(`${baseUrl}/reports/export?type=${type}`, {
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      Accept: 'text/csv',
-    },
+  const res = await apiFetchRaw(`/reports/export?type=${type}`, {
+    headers: { Accept: 'text/csv' },
   });
   if (!res.ok) throw new Error('Failed to download server report');
   const blob = await res.blob();
