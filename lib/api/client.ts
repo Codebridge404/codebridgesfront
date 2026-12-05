@@ -4,6 +4,8 @@
  * Task: BD-0161 - Preserve HTTP status, error code, and structured payload on API errors
  */
 
+import { clearOfflineNonQueueData } from '../offlineStore';
+
 export function getApiUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
@@ -117,7 +119,30 @@ function onRefreshed(token: string | null) {
 
 let isRedirectingToLogin = false;
 
-const PUBLIC_ROUTES = ['/', '/launchpad', '/login', '/register', '/register-tenant', '/shop'];
+const PUBLIC_ROUTES = ['/', '/launchpad', '/login', '/register', '/register-tenant', '/shop', '/access-blocked'];
+
+const IP_WAF_BLOCK_CODES = new Set(['IP_RULE_BLOCKED', 'IP_AUTO_BANNED']);
+let isRedirectingToBlocked = false;
+
+function handleIpOrWafBlocked(data: any) {
+  if (typeof window === 'undefined' || isRedirectingToBlocked) return;
+  removeAuthToken();
+  clearOfflineNonQueueData().catch(() => {});
+  try {
+    sessionStorage.setItem(
+      'cb_access_blocked_info',
+      JSON.stringify({
+        code: data?.code || 'IP_RULE_BLOCKED',
+        message: data?.message || 'Access Denied: Your IP address or network is blocked by platform security rules.',
+        expires_at: data?.data?.expires_at || null,
+      })
+    );
+  } catch {}
+  if (window.location.pathname !== '/access-blocked') {
+    isRedirectingToBlocked = true;
+    window.location.href = '/access-blocked';
+  }
+}
 
 function handleSessionExpired() {
   if (isRedirectingToLogin) return;
@@ -352,6 +377,13 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   }
 
   if (!response.ok) {
+    if (
+      response.status === 403 &&
+      IP_WAF_BLOCK_CODES.has(String(data?.code || ''))
+    ) {
+      handleIpOrWafBlocked(data);
+    }
+
     if (
       response.status === 503 &&
       data?.code === 'MAINTENANCE_MODE' &&
