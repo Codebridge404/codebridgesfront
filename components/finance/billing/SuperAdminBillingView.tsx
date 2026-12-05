@@ -37,7 +37,7 @@ import {
   updateSubscriptionPlanApi,
 } from '@/lib/api';
 import { ConfirmDialog, useTranslation } from '@/components/common';
-import { ClientTierItem, SubscriptionPlan, SubscriptionPlansSummary } from './types';
+import { AvailableModuleItem, ClientTierItem, SubscriptionPlan, SubscriptionPlansSummary } from './types';
 import { SubscriptionPlanCard } from './SubscriptionPlanCard';
 import { PlanEditorModal } from './PlanEditorModal';
 import { TierEditorModal } from './TierEditorModal';
@@ -48,6 +48,7 @@ export function SuperAdminBillingView() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [tiers, setTiers] = useState<ClientTierItem[]>([]);
   const [currencies, setCurrencies] = useState<string[]>(['USD', 'KHR', 'EUR', 'SGD']);
+  const [availableModules, setAvailableModules] = useState<AvailableModuleItem[]>([]);
   const [summary, setSummary] = useState<SubscriptionPlansSummary | null>(null);
   const [tenants, setTenants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +87,9 @@ export function SuperAdminBillingView() {
       }
       if (Array.isArray(plansRes?.currencies) && plansRes.currencies.length > 0) {
         setCurrencies(plansRes.currencies);
+      }
+      if (Array.isArray(plansRes?.available_modules)) {
+        setAvailableModules(plansRes.available_modules);
       }
       if (tiersRes?.success && Array.isArray(tiersRes.data)) {
         setTiers(tiersRes.data);
@@ -208,6 +212,8 @@ export function SuperAdminBillingView() {
       max_registers: number;
       max_users: number;
       expires_at: string;
+      module_keys?: string[];
+      sync_modules?: boolean;
       notes?: string;
     }
   ) => {
@@ -594,6 +600,7 @@ export function SuperAdminBillingView() {
         editingPlan={editingPlan}
         tiers={tiers}
         currencies={currencies}
+        availableModules={availableModules}
         onClose={() => {
           setEditorOpen(false);
           setEditingPlan(null);
@@ -616,6 +623,7 @@ export function SuperAdminBillingView() {
       <AssignTenantPlanModal
         tenant={assignTarget}
         plans={plans}
+        availableModules={availableModules}
         onClose={() => setAssignTarget(null)}
         onAssign={handleAssignTenantPlan}
         saving={saving}

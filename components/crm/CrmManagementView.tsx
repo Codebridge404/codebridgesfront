@@ -4,17 +4,19 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CrmTabPanels } from './dashboard';
-import { useTranslation } from '@/components/common';
-import { UserPlus, Sparkles, Plus } from 'lucide-react';
-import { getCustomersApi, getUsersApi, getCrmKpisApi } from '@/lib/api';
+import { ConfirmDialog, useToast, useTranslation } from '@/components/common';
+import { UserPlus, Sparkles, Plus, Clock } from 'lucide-react';
+import { getCustomersApi, getUsersApi, getCrmKpisApi, processStoreCreditExpirationsApi } from '@/lib/api';
 
 function CrmManagementViewContent() {
   const { translateText } = useTranslation();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get('tab') || 'overview';
   const [contacts, setContacts] = useState<any[]>([]);
   const [loadingContacts, setLoadingContacts] = useState(true);
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [expireConfirmOpen, setExpireConfirmOpen] = useState(false);
 
   const [b2bCount, setB2bCount] = useState(0);
   const [pipelineRevenue, setPipelineRevenue] = useState(0);
@@ -93,7 +95,15 @@ function CrmManagementViewContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
+          <button
+            type="button"
+            onClick={() => setExpireConfirmOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Clock className="w-4 h-4" />
+            <span>{translateText('Process Expired Credits')}</span>
+          </button>
           <Link
             href="/super-admin/crm/customers"
             className="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-brand-subtle transition-colors flex items-center gap-2"
@@ -121,6 +131,24 @@ function CrmManagementViewContent() {
         rolesCount={rolesCount}
         settingsSaved={settingsSaved}
         setSettingsSaved={setSettingsSaved}
+      />
+
+      <ConfirmDialog
+        isOpen={expireConfirmOpen}
+        onClose={() => setExpireConfirmOpen(false)}
+        onConfirm={async () => {
+          try {
+            const res = await processStoreCreditExpirationsApi();
+            toast.success(res?.message || translateText('Store credit expiration sweep executed.'));
+          } catch (err: any) {
+            toast.error(err?.message || translateText('Operation failed.'));
+          } finally {
+            setExpireConfirmOpen(false);
+          }
+        }}
+        title={translateText('Process Expired Store Credits')}
+        description={translateText('Run expiration sweep on all overdue customer store credits?')}
+        confirmText={translateText('Run Sweep')}
       />
     </div>
   );

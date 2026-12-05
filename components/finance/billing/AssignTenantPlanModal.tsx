@@ -10,11 +10,12 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common';
-import { SubscriptionPlan } from './types';
+import { AvailableModuleItem, SubscriptionPlan } from './types';
 
 interface AssignTenantPlanModalProps {
   tenant: any | null;
   plans: SubscriptionPlan[];
+  availableModules: AvailableModuleItem[];
   onClose: () => void;
   onAssign: (
     tenantId: string | number,
@@ -28,6 +29,8 @@ interface AssignTenantPlanModalProps {
       max_registers: number;
       max_users: number;
       expires_at: string;
+      module_keys?: string[];
+      sync_modules?: boolean;
       notes?: string;
     }
   ) => Promise<void>;
@@ -37,6 +40,7 @@ interface AssignTenantPlanModalProps {
 export function AssignTenantPlanModal({
   tenant,
   plans,
+  availableModules,
   onClose,
   onAssign,
   saving,
@@ -47,6 +51,8 @@ export function AssignTenantPlanModal({
   const [price, setPrice] = useState('0');
   const [expiresAt, setExpiresAt] = useState('');
   const [notes, setNotes] = useState('');
+  const [syncModules, setSyncModules] = useState(true);
+  const [selectedModuleKeys, setSelectedModuleKeys] = useState<string[]>([]);
 
   useEffect(() => {
     if (!tenant) return;
@@ -54,11 +60,19 @@ export function AssignTenantPlanModal({
     if (matched) {
       setSelectedPlanId(String(matched.id));
       setPrice(String(matched.priceMonthly));
+      const initialModules =
+        matched.module_keys && matched.module_keys.length > 0
+          ? matched.module_keys
+          : Array.isArray(tenant.enabled_modules)
+            ? tenant.enabled_modules
+            : [];
+      setSelectedModuleKeys(initialModules);
     }
     const d = new Date();
     d.setMonth(d.getMonth() + 1);
     setExpiresAt(d.toISOString().slice(0, 10));
     setNotes('');
+    setSyncModules(true);
   }, [tenant, plans]);
 
   if (!tenant) return null;
@@ -70,6 +84,9 @@ export function AssignTenantPlanModal({
     const found = plans.find((p) => String(p.id) === planId);
     if (found) {
       setPrice(String(billingCycle === 'monthly' ? found.priceMonthly : found.priceAnnual));
+      if (found.module_keys && found.module_keys.length > 0) {
+        setSelectedModuleKeys(found.module_keys);
+      }
     }
   };
 
@@ -100,6 +117,8 @@ export function AssignTenantPlanModal({
       max_registers: selectedPlan.maxRegisters,
       max_users: selectedPlan.maxStaff,
       expires_at: expiresAt,
+      sync_modules: syncModules,
+      module_keys: syncModules ? selectedModuleKeys : undefined,
       notes: notes.trim() || undefined,
     });
   };
@@ -166,6 +185,46 @@ export function AssignTenantPlanModal({
               <label className="block font-bold text-slate-700 mb-1">{translateText('Notes')}</label>
               <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={translateText('Invoice ref / upgrade note')} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
             </div>
+
+            {availableModules.length > 0 && (
+              <div className="space-y-2 pt-1">
+                <label className="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={syncModules}
+                    onChange={(e) => setSyncModules(e.target.checked)}
+                  />
+                  <span>{translateText('Sync plan modules to organization')}</span>
+                </label>
+                {syncModules && (
+                  <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto p-2 rounded-xl border border-slate-200 bg-slate-50/50">
+                    {availableModules.map((mod) => {
+                      const checked = selectedModuleKeys.includes(mod.module_key) || mod.is_core;
+                      return (
+                        <label
+                          key={mod.module_key}
+                          className="flex items-center gap-2 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer hover:bg-white"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={mod.is_core}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedModuleKeys((prev) => Array.from(new Set([...prev, mod.module_key])));
+                              } else {
+                                setSelectedModuleKeys((prev) => prev.filter((k) => k !== mod.module_key));
+                              }
+                            }}
+                          />
+                          <span className="truncate">{translateText(mod.name)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 cursor-pointer">

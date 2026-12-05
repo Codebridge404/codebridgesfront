@@ -128,3 +128,10 @@ export async function createCrmActivityApi(data: {
 export async function getCrmKpisApi(): Promise<{ status: string; data: CrmKpiData }> {
   return await apiFetch('/crm/kpis');
 }
+
+// Store Credit Expirations
+export async function processStoreCreditExpirationsApi() {
+  return await apiFetch('/customers/credit/process-expirations', {
+    method: 'POST',
+  });
+}

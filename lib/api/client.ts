@@ -50,6 +50,7 @@ export function removeAuthToken() {
     localStorage.removeItem('cb_active_org_logo');
     localStorage.removeItem('cb_impersonation');
     localStorage.removeItem('active_tenant_id');
+    localStorage.removeItem('cb_target_tenant_id');
 
     // Purge cached tenant module keys so they never bleed into other accounts
     try {
@@ -170,6 +171,11 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     const tenantId = user?.tenant_id || user?.tenant?.id || localStorage.getItem('active_tenant_id');
     if (tenantId) {
       headers['X-Tenant-Id'] = tenantId;
+    }
+
+    const targetTenantId = localStorage.getItem('cb_target_tenant_id');
+    if (targetTenantId && String(user?.role || '').toLowerCase() === 'super_admin') {
+      headers['X-Target-Tenant-ID'] = targetTenantId;
     }
 
     const activeOrg = localStorage.getItem('active_org');

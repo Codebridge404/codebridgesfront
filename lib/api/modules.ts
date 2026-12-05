@@ -93,3 +93,22 @@ export async function deletePlatformModuleApi(
   }
   return res;
 }
+
+export interface ModuleDiagnosticsData {
+  module_id: string;
+  name: string;
+  category: string;
+  is_active: boolean;
+  is_core: boolean;
+  active_tenants: number;
+  errors_24h: number;
+  requests_24h: number;
+  service_status: 'healthy' | 'disabled';
+  prerequisites: string[];
+}
+
+export async function getPlatformModuleDiagnosticsApi(
+  id: string
+): Promise<{ success: boolean; data: ModuleDiagnosticsData }> {
+  return await apiFetch(`/super-admin/platform-modules/${id}/diagnostics`);
+}

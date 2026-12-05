@@ -100,6 +100,18 @@ export function SubscriptionPlanCard({
           <p className="font-black text-slate-900 uppercase text-[10px] tracking-wider">
             {translateText('Included Services')}
           </p>
+          {plan.module_keys && plan.module_keys.length > 0 && (
+            <div className="flex flex-wrap gap-1 pb-1">
+              {plan.module_keys.map((key) => (
+                <span
+                  key={key}
+                  className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand text-[10px] font-bold"
+                >
+                  {key}
+                </span>
+              ))}
+            </div>
+          )}
           {plan.modulesIncluded.map((mod) => (
             <div key={mod} className="flex items-start gap-2 text-slate-700">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />

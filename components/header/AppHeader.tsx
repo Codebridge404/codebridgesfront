@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
-import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName } from '@/lib/api';
+import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName, getSuperAdminTenantsApi } from '@/lib/api';
 import { getMeetingNotificationsApi } from '@/lib/api/meetings';
 import { GlobalNotificationsDrawer } from './GlobalNotificationsDrawer';
 import { isSuperAdmin as checkSuperAdmin, isOrgAdmin, isEmployee } from '@/lib/rbac';
@@ -55,6 +55,8 @@ export function AppHeader({
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showCreateOrgModal, setShowCreateOrgModal] = useState(false);
   const [impersonating, setImpersonating] = useState<any>(null);
+  const [scopeTenants, setScopeTenants] = useState<Array<{ id: number | string; name: string }>>([]);
+  const [targetTenantId, setTargetTenantId] = useState<string>('');
 
   // Live Notification Drawer state matching ModuleSuiteHeader
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -171,6 +173,27 @@ export function AppHeader({
   };
 
   const isSuperAdmin = checkSuperAdmin(user);
+
+  useEffect(() => {
+    if (!isSuperAdmin || typeof window === 'undefined') return;
+    setTargetTenantId(localStorage.getItem('cb_target_tenant_id') || '');
+    getSuperAdminTenantsApi()
+      .then((res) => {
+        const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+        setScopeTenants(list.map((t: any) => ({ id: t.id, name: t.name })));
+      })
+      .catch(() => {});
+  }, [isSuperAdmin]);
+
+  const handleTargetTenantChange = (nextId: string) => {
+    setTargetTenantId(nextId);
+    if (typeof window !== 'undefined') {
+      if (nextId) localStorage.setItem('cb_target_tenant_id', nextId);
+      else localStorage.removeItem('cb_target_tenant_id');
+      window.dispatchEvent(new CustomEvent('cb-target-tenant-change', { detail: nextId }));
+    }
+    router.refresh();
+  };
   const isEmp = isEmployee(user);
   const hasOrganization = Boolean(
     user?.tenant_id &&
@@ -282,6 +305,24 @@ export function AppHeader({
 
         {/* Right: Switcher + Notifications Bell + User Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          {isSuperAdmin && scopeTenants.length > 0 && (
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/90 text-xs shadow-2xs">
+              <Building2 className="w-3.5 h-3.5 text-brand shrink-0" />
+              <select
+                aria-label="Global Tenant Scope"
+                value={targetTenantId}
+                onChange={(e) => handleTargetTenantChange(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate-700 outline-hidden cursor-pointer max-w-[150px] truncate"
+              >
+                <option value="">All Platform</option>
+                {scopeTenants.map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <LanguageToggle compact />
           {!user ? (
             /* ================= GUEST / SIGNED OUT STATE ================= */

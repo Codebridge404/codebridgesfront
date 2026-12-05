@@ -21,6 +21,7 @@ import { InventoryModals } from './InventoryModals';
 import { InventorySummaryCards } from './InventorySummaryCards';
 import { InventoryFilterBar } from './InventoryFilterBar';
 import { InventoryHeaderBar } from './InventoryHeaderBar';
+import { CrossOutletStockModal } from './CrossOutletStockModal';
 
 function InventoryViewContent() {
   const { translateText } = useTranslation();
@@ -28,6 +29,7 @@ function InventoryViewContent() {
   const [balances, setBalances] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [crossOutletOpen, setCrossOutletOpen] = useState(false);
   const [outletId, setOutletId] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
   const [search, setSearch] = useState('');
@@ -202,6 +204,7 @@ function InventoryViewContent() {
         statusFilter={statusFilter}
         onOpenAdjustModal={() => handleOpenAdjustModal()}
         onOpenReceiveModal={handleOpenReceiveModal}
+        onOpenCrossOutletModal={() => setCrossOutletOpen(true)}
       />
 
       {/* Summary Cards */}
@@ -286,6 +289,11 @@ function InventoryViewContent() {
         selectedProductForAdjust={selectedProductForAdjust}
         products={products}
         saving={saving}
+      />
+
+      <CrossOutletStockModal
+        isOpen={crossOutletOpen}
+        onClose={() => setCrossOutletOpen(false)}
       />
     </div>
   );

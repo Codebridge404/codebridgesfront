@@ -10,13 +10,14 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common';
-import { ClientTierItem, SubscriptionPlan } from './types';
+import { AvailableModuleItem, ClientTierItem, SubscriptionPlan } from './types';
 
 interface PlanEditorModalProps {
   isOpen: boolean;
   editingPlan: SubscriptionPlan | null;
   tiers: ClientTierItem[];
   currencies: string[];
+  availableModules: AvailableModuleItem[];
   onClose: () => void;
   onSave: (payload: Record<string, any>, editingPlan: SubscriptionPlan | null) => Promise<void>;
   saving: boolean;
@@ -27,6 +28,7 @@ export function PlanEditorModal({
   editingPlan,
   tiers,
   currencies,
+  availableModules,
   onClose,
   onSave,
   saving,
@@ -41,6 +43,7 @@ export function PlanEditorModal({
   const [maxRegisters, setMaxRegisters] = useState('2');
   const [maxStaff, setMaxStaff] = useState('5');
   const [modulesText, setModulesText] = useState('');
+  const [selectedModuleKeys, setSelectedModuleKeys] = useState<string[]>([]);
   const [popular, setPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
 
@@ -59,6 +62,7 @@ export function PlanEditorModal({
       setMaxRegisters(String(editingPlan.maxRegisters));
       setMaxStaff(String(editingPlan.maxStaff));
       setModulesText((editingPlan.modulesIncluded || []).join(', '));
+      setSelectedModuleKeys(editingPlan.module_keys || []);
       setPopular(Boolean(editingPlan.popular));
       setIsActive(editingPlan.is_active !== false);
     } else {
@@ -72,10 +76,11 @@ export function PlanEditorModal({
       setMaxRegisters(String(firstTier?.default_max_registers ?? 2));
       setMaxStaff(String(firstTier?.default_max_users ?? 5));
       setModulesText('');
+      setSelectedModuleKeys(availableModules.filter((m) => m.is_core).map((m) => m.module_key));
       setPopular(false);
       setIsActive(true);
     }
-  }, [isOpen, editingPlan, tiers, currencies]);
+  }, [isOpen, editingPlan, tiers, currencies, availableModules]);
 
   if (!isOpen) return null;
 
@@ -109,6 +114,7 @@ export function PlanEditorModal({
         maxRegisters: Math.max(1, parseInt(maxRegisters, 10) || 1),
         maxStaff: Math.max(1, parseInt(maxStaff, 10) || 1),
         modulesIncluded,
+        module_keys: selectedModuleKeys,
         popular,
         is_active: isActive,
       },
@@ -200,6 +206,65 @@ export function PlanEditorModal({
               <label className="block font-bold text-slate-700 mb-1">{translateText('Included Features (comma-separated)')}</label>
               <textarea rows={2} value={modulesText} onChange={(e) => setModulesText(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
             </div>
+
+            {availableModules.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block font-bold text-slate-700">{translateText('Bundled Platform Modules')}</label>
+                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedModuleKeys(availableModules.map((m) => m.module_key))}
+                      className="text-brand hover:underline cursor-pointer"
+                    >
+                      {translateText('Select All')}
+                    </button>
+                    <span className="text-slate-300">|</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedModuleKeys(availableModules.filter((m) => m.is_core).map((m) => m.module_key))
+                      }
+                      className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      {translateText('Clear')}
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-xl border border-slate-200 bg-slate-50/50">
+                  {availableModules.map((mod) => {
+                    const checked = selectedModuleKeys.includes(mod.module_key) || mod.is_core;
+                    return (
+                      <label
+                        key={mod.module_key}
+                        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                          checked ? 'bg-white border border-brand/25 text-slate-900' : 'text-slate-600 hover:bg-white'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={mod.is_core}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedModuleKeys((prev) => Array.from(new Set([...prev, mod.module_key])));
+                            } else {
+                              setSelectedModuleKeys((prev) => prev.filter((k) => k !== mod.module_key));
+                            }
+                          }}
+                        />
+                        <span className="truncate">{translateText(mod.name)}</span>
+                        {mod.is_core && (
+                          <span className="ml-auto px-1.5 py-0.5 rounded bg-brand-subtle text-brand text-[9px] font-black uppercase">
+                            {translateText('Core')}
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center gap-5 pt-1">
               <label className="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">

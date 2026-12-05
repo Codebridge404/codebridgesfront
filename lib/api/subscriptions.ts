@@ -310,6 +310,10 @@ export async function rollbackImportBatchApi(batchUuid: string) {
   return await apiFetch(`/subscriptions/import/${batchUuid}/rollback`, { method: 'POST' });
 }
 
+export async function getSubscriptionLedgerSyncsApi() {
+  return await apiFetch('/subscriptions/ledger-syncs');
+}
+
 export async function getExchangeRatesApi() {
   return await apiFetch('/subscriptions/exchange-rates');
 }

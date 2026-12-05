@@ -17,6 +17,13 @@ export interface ClientTierItem {
   sort_order: number;
 }
 
+export interface AvailableModuleItem {
+  module_key: string;
+  name: string;
+  category: string;
+  is_core: boolean;
+}
+
 export interface SubscriptionPlan {
   id: string | number;
   uuid?: string;
@@ -32,6 +39,7 @@ export interface SubscriptionPlan {
   maxRegisters: number;
   maxStaff: number;
   modulesIncluded: string[];
+  module_keys?: string[];
   activeTenantsCount: number;
 }
 

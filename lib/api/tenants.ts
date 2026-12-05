@@ -60,6 +60,8 @@ export async function assignTenantSubscriptionApi(
     max_registers?: number;
     max_users?: number;
     expires_at?: string;
+    module_keys?: string[];
+    sync_modules?: boolean;
     notes?: string;
   }
 ) {

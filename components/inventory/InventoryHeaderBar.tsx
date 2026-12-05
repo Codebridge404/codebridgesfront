@@ -2,19 +2,21 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Boxes, Plus, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Boxes, Plus, RefreshCw, AlertTriangle, Store } from 'lucide-react';
 import { useTranslation } from '@/components/common';
 
 interface InventoryHeaderBarProps {
   statusFilter: string;
   onOpenAdjustModal: () => void;
   onOpenReceiveModal: () => void;
+  onOpenCrossOutletModal?: () => void;
 }
 
 export const InventoryHeaderBar: React.FC<InventoryHeaderBarProps> = ({
   statusFilter,
   onOpenAdjustModal,
   onOpenReceiveModal,
+  onOpenCrossOutletModal,
 }) => {
   const { translateText } = useTranslation();
   return (
@@ -44,7 +46,19 @@ export const InventoryHeaderBar: React.FC<InventoryHeaderBarProps> = ({
         </p>
       </div>
 
-      <div className="flex items-center gap-2.5 self-start sm:self-auto">
+      <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        {onOpenCrossOutletModal && (
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onOpenCrossOutletModal}
+            className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <Store className="w-4 h-4 text-brand" />
+            {translateText('Nearby Outlets')}
+          </motion.button>
+        )}
+
         <motion.button
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}

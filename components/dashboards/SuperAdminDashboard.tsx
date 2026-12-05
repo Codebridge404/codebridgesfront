@@ -5,6 +5,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { getAuthUser } from '@/lib/api';
+import {
+  forceLogoutAllApi,
+  getSuperAdminMaintenanceApi,
+  sendEmergencyBroadcastApi,
+  toggleFreezeCheckoutsApi,
+} from '@/lib/api/maintenance';
 import { PlatformKpiCards } from './PlatformKpiCards';
 import { MicroserviceHealthMatrix } from './MicroserviceHealthMatrix';
 import { ModuleAdoptionCard } from './ModuleAdoptionCard';
@@ -21,16 +27,25 @@ import {
   Loader2,
   RefreshCw,
   AlertCircle,
+  ShieldAlert,
+  LogOut,
+  Lock,
+  Megaphone,
 } from 'lucide-react';
-import { useTranslation } from '@/components/common';
+import { ConfirmDialog, useToast, useTranslation } from '@/components/common';
 
 function SuperAdminDashboardContent() {
   const { translateText } = useTranslation();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') || 'overview';
 
   const [user, setUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<string>(currentTab);
+  const [checkoutsFrozen, setCheckoutsFrozen] = useState(false);
+  const [broadcastText, setBroadcastText] = useState('');
+  const [lockdownBusy, setLockdownBusy] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'logout' | 'freeze' | null>(null);
 
   const {
     stats,
@@ -45,6 +60,13 @@ function SuperAdminDashboardContent() {
 
   useEffect(() => {
     setUser(getAuthUser());
+    getSuperAdminMaintenanceApi()
+      .then((res) => {
+        if (res?.data) {
+          setCheckoutsFrozen(Boolean(res.data.enabled && res.data.block_mutations));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -116,6 +138,124 @@ function SuperAdminDashboardContent() {
           </Link>
         </div>
       </div>
+
+      {/* System Command & Emergency Lockdown Bar */}
+      <div className="bg-white border border-rose-200/70 rounded-2xl p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+          <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{translateText('Emergency Lockdown & Command Bar')}</span>
+          {checkoutsFrozen && (
+            <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">
+              {translateText('Checkouts Frozen')}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!broadcastText.trim()) return;
+              try {
+                setLockdownBusy(true);
+                await sendEmergencyBroadcastApi(broadcastText.trim(), checkoutsFrozen);
+                toast.success(translateText('Emergency broadcast banner published.'));
+                setBroadcastText('');
+              } catch (err: any) {
+                toast.error(err?.message || translateText('Operation failed.'));
+              } finally {
+                setLockdownBusy(false);
+              }
+            }}
+            className="flex items-center gap-1.5"
+          >
+            <input
+              type="text"
+              value={broadcastText}
+              onChange={(e) => setBroadcastText(e.target.value)}
+              placeholder={translateText('Emergency banner message...')}
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48 sm:w-64"
+            />
+            <button
+              type="submit"
+              disabled={lockdownBusy || !broadcastText.trim()}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>{translateText('Broadcast')}</span>
+            </button>
+          </form>
+
+          <button
+            type="button"
+            disabled={lockdownBusy}
+            onClick={() => setConfirmAction('freeze')}
+            className={`px-3 py-1.5 rounded-xl font-bold inline-flex items-center gap-1 cursor-pointer border ${
+              checkoutsFrozen
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+            }`}
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>{checkoutsFrozen ? translateText('Resume Checkouts') : translateText('Freeze Checkouts')}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={lockdownBusy}
+            onClick={() => setConfirmAction('logout')}
+            className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{translateText('Force Logout All')}</span>
+          </button>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        isOpen={confirmAction !== null}
+        onClose={() => setConfirmAction(null)}
+        onConfirm={async () => {
+          if (!confirmAction) return;
+          try {
+            setLockdownBusy(true);
+            if (confirmAction === 'logout') {
+              await forceLogoutAllApi();
+              toast.success(translateText('All non-admin user sessions have been terminated.'));
+            } else {
+              const nextFreeze = !checkoutsFrozen;
+              await toggleFreezeCheckoutsApi(nextFreeze);
+              setCheckoutsFrozen(nextFreeze);
+              toast.success(
+                nextFreeze
+                  ? translateText('All platform checkouts & mutations are frozen.')
+                  : translateText('Platform checkouts resumed.')
+              );
+            }
+          } catch (err: any) {
+            toast.error(err?.message || translateText('Operation failed.'));
+          } finally {
+            setLockdownBusy(false);
+            setConfirmAction(null);
+          }
+        }}
+        variant="danger"
+        title={
+          confirmAction === 'logout'
+            ? translateText('Force Logout All Users')
+            : checkoutsFrozen
+              ? translateText('Resume Platform Checkouts')
+              : translateText('Freeze All Checkouts')
+        }
+        description={
+          confirmAction === 'logout'
+            ? translateText('Terminate active sessions and tokens for all non-super-admin users immediately?')
+            : checkoutsFrozen
+              ? translateText('Lift the emergency read-only lock and resume mutations?')
+              : translateText('Put the platform into read-only emergency freeze mode?')
+        }
+        confirmText={translateText('Confirm')}
+      />
 
       {/* Error Banner if API Fails */}
       {error && (

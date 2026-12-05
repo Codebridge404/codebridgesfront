@@ -3,20 +3,25 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Layers, Sliders, Plus, Edit3, Trash2, Building2, CheckCircle2,
-  Lock, Loader2, Search, AlertCircle
+  Lock, Loader2, Search, AlertCircle, Power, Activity, ShieldAlert, X
 } from 'lucide-react';
 import { ModuleCard } from '@/components/ui';
-import { useToast, useTranslation } from '@/components/common';
+import { ConfirmDialog, useToast, useTranslation } from '@/components/common';
 import { apiFetch } from '@/lib/api/client';
 import {
-  PlatformModuleRecord, getSuperAdminModulesApi, deletePlatformModuleApi
+  ModuleDiagnosticsData,
+  PlatformModuleRecord,
+  deletePlatformModuleApi,
+  getPlatformModuleDiagnosticsApi,
+  getSuperAdminModulesApi,
+  updatePlatformModuleApi,
 } from '@/lib/api/modules';
 import { PlatformModuleModal, ICON_MAP } from './PlatformModuleModal';
 
 export function SuperAdminModulesView() {
   const { translateText } = useTranslation();
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<'catalog' | 'licensing'>('catalog');
+  const [activeTab, setActiveTab] = useState<'catalog' | 'licensing' | 'matrix'>('catalog');
   const [modules, setModules] = useState<PlatformModuleRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -25,6 +30,10 @@ export function SuperAdminModulesView() {
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedModule, setSelectedModule] = useState<PlatformModuleRecord | null>(null);
+  const [killSwitchTarget, setKillSwitchTarget] = useState<PlatformModuleRecord | null>(null);
+  const [diagnosticsData, setDiagnosticsData] = useState<ModuleDiagnosticsData | null>(null);
+  const [loadingDiagnostics, setLoadingDiagnostics] = useState(false);
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
 
   // Tenant Entitlements State
   const [tenants, setTenants] = useState<any[]>([]);
@@ -183,6 +192,14 @@ export function SuperAdminModulesView() {
             <Sliders className={`w-3.5 h-3.5 ${activeTab === 'licensing' ? 'text-white' : 'text-brand'}`} />
             <span>{translateText('Tenant Licensing')}</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('matrix')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'matrix' ? 'bg-brand text-white shadow-xs font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
+          >
+            <ShieldAlert className={`w-3.5 h-3.5 ${activeTab === 'matrix' ? 'text-white' : 'text-brand'}`} />
+            <span>{translateText('Control Matrix')}</span>
+          </button>
         </div>
 
         {activeTab === 'catalog' ? (
@@ -228,6 +245,80 @@ export function SuperAdminModulesView() {
           <Loader2 className="w-6 h-6 animate-spin text-brand" />
           <span className="text-xs font-bold">{translateText('Loading modules from database...')}</span>
         </div>
+      ) : activeTab === 'matrix' ? (
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50/70 border-b border-slate-200 text-[10px] uppercase font-black text-slate-500">
+                  <th className="px-4 py-3">{translateText('Module')}</th>
+                  <th className="px-4 py-3">{translateText('Category')}</th>
+                  <th className="px-4 py-3">{translateText('Active Tenants')}</th>
+                  <th className="px-4 py-3">{translateText('Status')}</th>
+                  <th className="px-4 py-3 text-right">{translateText('Action')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {modules.map((mod) => (
+                  <tr key={mod.id} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <div className="font-extrabold text-slate-900">{translateText(mod.name)}</div>
+                      <code className="text-[10px] text-slate-500">{mod.id}</code>
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-slate-600">{mod.category}</td>
+                    <td className="px-4 py-3 font-bold text-slate-800">{mod.adoption_count ?? 0}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                          mod.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {mod.is_active ? translateText('Active') : translateText('Kill-Switch Off')}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setDiagnosticsOpen(true);
+                            setLoadingDiagnostics(true);
+                            try {
+                              const res = await getPlatformModuleDiagnosticsApi(mod.id);
+                              setDiagnosticsData(res?.data ?? null);
+                            } catch {
+                              setDiagnosticsData(null);
+                            } finally {
+                              setLoadingDiagnostics(false);
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Activity className="w-3.5 h-3.5 text-brand" />
+                          <span>{translateText('Diagnostics')}</span>
+                        </button>
+                        {!mod.is_core && (
+                          <button
+                            type="button"
+                            onClick={() => setKillSwitchTarget(mod)}
+                            className={`px-2.5 py-1.5 rounded-xl font-bold inline-flex items-center gap-1 cursor-pointer ${
+                              mod.is_active
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                            }`}
+                          >
+                            <Power className="w-3.5 h-3.5" />
+                            <span>{mod.is_active ? translateText('Kill-Switch') : translateText('Enable')}</span>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredModules.map((mod) => {
@@ -250,6 +341,40 @@ export function SuperAdminModulesView() {
                 actionSlot={
                   activeTab === 'catalog' ? (
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          setDiagnosticsOpen(true);
+                          setLoadingDiagnostics(true);
+                          try {
+                            const res = await getPlatformModuleDiagnosticsApi(mod.id);
+                            setDiagnosticsData(res?.data ?? null);
+                          } catch {
+                            setDiagnosticsData(null);
+                          } finally {
+                            setLoadingDiagnostics(false);
+                          }
+                        }}
+                        title={translateText('Module Diagnostics')}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                      >
+                        <Activity className="w-3.5 h-3.5" />
+                      </button>
+                      {!mod.is_core && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setKillSwitchTarget(mod); }}
+                          title={mod.is_active ? translateText('Emergency Kill-Switch') : translateText('Activate Module')}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer border border-transparent ${
+                            mod.is_active
+                              ? 'text-emerald-600 hover:text-rose-600 hover:bg-rose-50/80'
+                              : 'text-rose-600 hover:text-emerald-600 hover:bg-emerald-50/80'
+                          }`}
+                        >
+                          <Power className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setSelectedModule(mod); setModalOpen(true); }}
@@ -296,6 +421,94 @@ export function SuperAdminModulesView() {
         module={selectedModule}
         onSaved={loadModules}
       />
+
+      <ConfirmDialog
+        isOpen={Boolean(killSwitchTarget)}
+        onClose={() => setKillSwitchTarget(null)}
+        onConfirm={async () => {
+          if (!killSwitchTarget) return;
+          try {
+            const nextActive = !killSwitchTarget.is_active;
+            await updatePlatformModuleApi(killSwitchTarget.id, { is_active: nextActive });
+            toast.success(
+              nextActive
+                ? translateText('Module activated across platform.')
+                : translateText('Emergency kill-switch enabled for module.')
+            );
+            setKillSwitchTarget(null);
+            await loadModules();
+          } catch (err: any) {
+            toast.error(err?.message || translateText('Operation failed.'));
+            setKillSwitchTarget(null);
+          }
+        }}
+        variant={killSwitchTarget?.is_active ? 'danger' : 'info'}
+        title={killSwitchTarget?.is_active ? translateText('Activate Emergency Kill-Switch') : translateText('Re-enable Module')}
+        description={
+          killSwitchTarget
+            ? `${killSwitchTarget.name} (${killSwitchTarget.adoption_count ?? 0} active tenants)`
+            : ''
+        }
+        confirmText={killSwitchTarget?.is_active ? translateText('Disable Module') : translateText('Enable Module')}
+      />
+
+      {diagnosticsOpen && (
+        <div className="fixed inset-0 z-[9999] flex justify-end bg-slate-900/40 backdrop-blur-xs font-sans">
+          <div className="bg-white w-full max-w-md h-full p-6 shadow-2xl border-l border-slate-200 flex flex-col justify-between overflow-y-auto">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-brand" />
+                  <h3 className="text-base font-black text-slate-900">{translateText('Module Diagnostics')}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDiagnosticsOpen(false)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              {loadingDiagnostics ? (
+                <div className="py-16 flex justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-brand" />
+                </div>
+              ) : diagnosticsData ? (
+                <div className="space-y-3 text-xs">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div className="font-black text-sm text-slate-900">{diagnosticsData.name}</div>
+                    <div className="text-slate-500 font-semibold mt-0.5">
+                      {diagnosticsData.module_id} • {diagnosticsData.category}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3 rounded-2xl border border-slate-200">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">{translateText('Active Tenants')}</div>
+                      <div className="text-xl font-black text-slate-900 mt-1">{diagnosticsData.active_tenants}</div>
+                    </div>
+                    <div className="p-3 rounded-2xl border border-slate-200">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">{translateText('24h 5xx Errors')}</div>
+                      <div className="text-xl font-black text-rose-600 mt-1">{diagnosticsData.errors_24h}</div>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-2xl border border-slate-200 space-y-1.5">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">{translateText('Prerequisites')}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {diagnosticsData.prerequisites.map((p) => (
+                        <span key={p} className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand font-bold">
+                          {p}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-slate-400 font-semibold">{translateText('No diagnostics available.')}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

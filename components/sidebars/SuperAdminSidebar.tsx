@@ -76,6 +76,7 @@ export const platformNavGroups: NavGroup[] = [
       { name: 'Platform Settings', href: '/super-admin/settings', icon: Settings },
       { name: 'Dynamic Roles & RBAC', href: '/super-admin/security/roles', icon: Shield },
       { name: 'Security Events & Threat Defense', href: '/super-admin/security/events', icon: ShieldAlert, badge: 'WAF' },
+      { name: 'IP Rules & WAF', href: '/super-admin/security/ip-rules', icon: ShieldCheck, badge: 'ACL' },
       { name: 'Immutable Audit Trail', href: '/super-admin/security/audit-logs', icon: Lock },
       { name: 'Admin Profile', href: '/super-admin/security/profile', icon: UserCheck },
     ],

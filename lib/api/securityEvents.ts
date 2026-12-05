@@ -199,3 +199,38 @@ export async function updateThreatDefenseSettingsApi(data: Partial<ThreatDefense
   });
 }
 
+export interface PlatformIpRuleItem {
+  id: number;
+  uuid: string;
+  ip_or_cidr: string;
+  rule_type: 'allow' | 'block';
+  reason?: string | null;
+  is_active: boolean;
+  expires_at?: string | null;
+  created_at?: string | null;
+}
+
+export async function getIpRulesApi(ruleType?: 'allow' | 'block'): Promise<{ success?: boolean; data: PlatformIpRuleItem[] }> {
+  const qs = ruleType ? `?rule_type=${ruleType}` : '';
+  return await apiFetch(`/super-admin/security/ip-rules${qs}`);
+}
+
+export async function createIpRuleApi(payload: {
+  ip_or_cidr: string;
+  rule_type: 'allow' | 'block';
+  reason?: string;
+  is_active?: boolean;
+  expires_at?: string;
+}) {
+  return await apiFetch('/super-admin/security/ip-rules', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteIpRuleApi(idOrUuid: string | number) {
+  return await apiFetch(`/super-admin/security/ip-rules/${idOrUuid}`, {
+    method: 'DELETE',
+  });
+}
+
