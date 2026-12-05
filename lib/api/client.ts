@@ -146,23 +146,63 @@ function getSanctumRootUrl(baseUrl: string): string {
 }
 
 let csrfPromise: Promise<void> | null = null;
+let inMemoryCsrfToken: string | null = null;
+
+function applyCsrfHeaders(headers: Record<string, string>) {
+  const xsrf = getCookieValue('XSRF-TOKEN');
+  if (xsrf) {
+    headers['X-XSRF-TOKEN'] = xsrf;
+  }
+  if (inMemoryCsrfToken && !headers['X-CSRF-TOKEN']) {
+    headers['X-CSRF-TOKEN'] = inMemoryCsrfToken;
+  }
+}
 
 export async function ensureCsrfCookie(force = false): Promise<void> {
   if (typeof window === 'undefined') return;
-  if (!force && getCookieValue('XSRF-TOKEN')) return;
+  if (!force && (getCookieValue('XSRF-TOKEN') || inMemoryCsrfToken)) return;
   if (csrfPromise) return csrfPromise;
 
-  const rootUrl = getSanctumRootUrl(getApiUrl());
-  csrfPromise = fetch(`${rootUrl}/sanctum/csrf-cookie`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: { 'Accept': 'application/json' },
-  })
-    .then(() => undefined)
-    .catch(() => undefined)
-    .finally(() => {
-      csrfPromise = null;
-    });
+  const baseUrl = getApiUrl();
+  const rootUrl = getSanctumRootUrl(baseUrl);
+  const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
+
+  csrfPromise = (async () => {
+    try {
+      await fetch(`${rootUrl}/sanctum/csrf-cookie`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' },
+      });
+    } catch {
+      // Ignore network errors and fall back to /auth/csrf-token
+    }
+
+    // Cross-origin deployments (e.g. workers.dev -> servicefixit.me or localhost -> 127.0.0.1)
+    // cannot read XSRF-TOKEN from document.cookie, so fetch the session-bound token via JSON.
+    if (force || !getCookieValue('XSRF-TOKEN')) {
+      try {
+        const res = await fetch(`${baseUrl}/auth/csrf-token`, {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+            'X-App-Key': appKey,
+          },
+        });
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          if (json?.csrf_token) {
+            inMemoryCsrfToken = String(json.csrf_token);
+          }
+        }
+      } catch {
+        // Ignore if unreachable
+      }
+    }
+  })().finally(() => {
+    csrfPromise = null;
+  });
 
   return csrfPromise;
 }
@@ -184,10 +224,7 @@ function buildApiHeaders(options: RequestInit = {}): Record<string, string> {
 
   const method = (options.method || 'GET').toUpperCase();
   if (typeof window !== 'undefined' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    const xsrf = getCookieValue('XSRF-TOKEN');
-    if (xsrf && !headers['X-XSRF-TOKEN']) {
-      headers['X-XSRF-TOKEN'] = xsrf;
-    }
+    applyCsrfHeaders(headers);
   }
 
   if (typeof window !== 'undefined') {
@@ -240,6 +277,10 @@ function buildApiHeaders(options: RequestInit = {}): Record<string, string> {
 
 export async function apiFetchRaw(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const baseUrl = getApiUrl();
+  const method = (options.method || 'GET').toUpperCase();
+  if (typeof window !== 'undefined' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    await ensureCsrfCookie();
+  }
   const headers = buildApiHeaders(options);
 
   let response = await fetch(`${baseUrl}${endpoint}`, {
@@ -250,10 +291,7 @@ export async function apiFetchRaw(endpoint: string, options: RequestInit = {}): 
 
   if (response.status === 419 && typeof window !== 'undefined') {
     await ensureCsrfCookie(true);
-    const freshXsrf = getCookieValue('XSRF-TOKEN');
-    if (freshXsrf) {
-      headers['X-XSRF-TOKEN'] = freshXsrf;
-    }
+    applyCsrfHeaders(headers);
     response = await fetch(`${baseUrl}${endpoint}`, {
       credentials: 'include',
       ...options,
@@ -268,6 +306,10 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   const token = getAuthToken();
   const baseUrl = getApiUrl();
   const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
+  const method = (options.method || 'GET').toUpperCase();
+  if (typeof window !== 'undefined' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    await ensureCsrfCookie();
+  }
   const headers = buildApiHeaders(options);
 
   let response: Response;
@@ -282,20 +324,23 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   }
 
   const data = await parseResponseData(response);
+  if (data?.csrf_token) {
+    inMemoryCsrfToken = String(data.csrf_token);
+  }
 
-  // Handle 419 CSRF token mismatch by refreshing Sanctum CSRF cookie once and retrying
+  // Handle 419 CSRF token mismatch by refreshing Sanctum CSRF cookie/token once and retrying
   if (response.status === 419 && typeof window !== 'undefined' && !(options as any)._csrfRetried) {
     await ensureCsrfCookie(true);
-    const freshXsrf = getCookieValue('XSRF-TOKEN');
-    if (freshXsrf) {
-      headers['X-XSRF-TOKEN'] = freshXsrf;
-    }
+    applyCsrfHeaders(headers);
     const retryResponse = await fetch(`${baseUrl}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers,
     });
     const retryData = await parseResponseData(retryResponse);
+    if (retryData?.csrf_token) {
+      inMemoryCsrfToken = String(retryData.csrf_token);
+    }
     if (retryResponse.ok) {
       return retryData;
     }
