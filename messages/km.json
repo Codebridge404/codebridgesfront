@@ -5400,6 +5400,12 @@
     "Emergency broadcast banner published.": "បានផ្សព្វផ្សាយបដាជូនដំណឹងបន្ទាន់។",
     "All non-admin user sessions have been terminated.": "សម័យប្រើប្រាស់របស់អ្នកប្រើប្រាស់មិនមែនអភិបាលទាំងអស់ត្រូវបានបញ្ចប់។",
     "All platform checkouts & mutations are frozen.": "ការទូទាត់ និងការកែប្រែទាំងអស់ត្រូវបានបង្កក។",
-    "Platform checkouts resumed.": "ការទូទាត់វេទិកាត្រូវបានបើកដំណើរការឡើងវិញ។"
+    "Platform checkouts resumed.": "ការទូទាត់វេទិកាត្រូវបានបើកដំណើរការឡើងវិញ។",
+    "Mark as read": "សម្គាល់ថាបានអាន",
+    "Dismiss": "បិទចោល",
+    "Subscriptions": "ការជាវ",
+    "No notifications yet.": "មិនទាន់មានការជូនដំណឹងនៅឡើយទេ។",
+    "Subscription Alert": "ការជូនដំណឹងការជាវ",
+    "units available": "ឯកតាដែលមាន"
   }
 }

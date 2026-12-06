@@ -29,6 +29,7 @@ import {
   getMeetingMinutesApi,
   saveMeetingMinutesApi,
   getMeetingDetailsApi,
+  aiSummarizeMeetingApi,
   MeetingItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
@@ -52,7 +53,47 @@ export function MeetingMinutesView() {
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [summarizing, setSummarizing] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+
+  const handleAiSummarize = async () => {
+    if (!selectedMeetingId) return;
+    if (!content.trim() || content.trim().length < 10) {
+      toast.error(translateText('Please enter discussion notes (at least 10 characters) before summarizing.'));
+      return;
+    }
+    setSummarizing(true);
+    try {
+      const res = await aiSummarizeMeetingApi(selectedMeetingId, {
+        agenda,
+        content,
+      });
+      if (res?.status === 'success' && res?.data) {
+        if (res.data.key_decisions) {
+          setKeyDecisions((prev) =>
+            prev.trim() ? `${prev.trim()}\n\n${res.data.key_decisions}` : res.data.key_decisions
+          );
+        }
+        if (Array.isArray(res.data.action_items) && res.data.action_items.length > 0) {
+          const extracted = res.data.action_items.map((item: any, idx: number) => ({
+            id: `ai-${Date.now()}-${idx}`,
+            title: item.title || '',
+            assignee_name: item.assignee_name || '',
+            due_date: item.due_date || '',
+            status: 'pending',
+          }));
+          setActionItems((prev) => [...prev, ...extracted]);
+        }
+        toast.success(
+          `${translateText('AI extracted')} ${res.data.stats?.decisions_extracted ?? 0} ${translateText('decisions &')} ${res.data.stats?.action_items_extracted ?? 0} ${translateText('action items!')}`
+        );
+      }
+    } catch {
+      toast.error(translateText('Failed to summarize meeting minutes.'));
+    } finally {
+      setSummarizing(false);
+    }
+  };
 
   useEffect(() => {
     loadMeetings();
@@ -292,7 +333,17 @@ export function MeetingMinutesView() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={summarizing}
+                  onClick={handleAiSummarize}
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
+                  title={translateText('Extract key decisions & action items from discussion notes')}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{summarizing ? translateText('Summarizing...') : translateText('AI Summarize')}</span>
+                </button>
                 <span className="text-slate-400 font-bold text-[11px]">{translateText('Publication Status:')}</span>
                 <select
                   value={status}

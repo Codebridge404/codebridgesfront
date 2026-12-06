@@ -6,6 +6,7 @@ export * from './refreshTokens';
 export * from './telegramAlerts';
 export * from './securityEvents';
 export * from './apiClients';
+export * from './notifications';
 export * from './notificationProviders';
 export * from './posBff';
 export * from './requestLogs';

@@ -11,6 +11,15 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from '@/components/common/LanguageContext';
 import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import {
+  SIDEBAR_ACTIVE_PILL,
+  SIDEBAR_DIVIDER,
+  SIDEBAR_SECTION_TITLE,
+  SIDEBAR_SURFACE,
+  sidebarBadgeClass,
+  sidebarIconClass,
+  sidebarNavItemClass,
+} from '@/components/sidebars/sidebarStyles';
+import {
   CalendarClock,
   Calendar,
   DoorOpen,
@@ -132,7 +141,7 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
   return (
     <aside
       style={sidebarStyle}
-      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col justify-between p-2.5 select-none shrink-0 overflow-hidden ${
+      className={`${SIDEBAR_SURFACE} justify-between p-2.5 overflow-hidden ${
         isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
@@ -163,11 +172,11 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
         {/* Navigation Sections */}
         <div className={`space-y-1 w-full overflow-y-auto`}>
           {sidebarOpen ? (
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 py-1">
+            <p className={SIDEBAR_SECTION_TITLE}>
               {translateText('Conference Workspace')}
             </p>
           ) : (
-            <div className="h-px bg-slate-200/60 my-2 mx-1" />
+            <div className={SIDEBAR_DIVIDER} />
           )}
           {navLinks.map((link) => {
             const Icon = link.icon;
@@ -178,24 +187,15 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
                 key={link.href}
                 href={link.href}
                 title={!sidebarOpen ? translatedTitle : undefined}
-                className={`flex items-center ${
-                  sidebarOpen ? 'justify-between px-3' : 'justify-center px-0 w-11 h-10 mx-auto'
-                } py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                }`}
+                className={sidebarNavItemClass(isActive, sidebarOpen)}
               >
+                {isActive && sidebarOpen && <span className={SIDEBAR_ACTIVE_PILL} />}
                 <div className={`flex items-center ${sidebarOpen ? 'gap-2.5 min-w-0' : 'justify-center'}`}>
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <Icon className={sidebarIconClass(isActive)} />
                   {sidebarOpen && <span className="truncate">{translatedTitle}</span>}
                 </div>
                 {sidebarOpen && link.badge !== undefined && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] shrink-0 ${
-                      isActive ? 'bg-white/20 text-white' : link.badgeColor || 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
+                  <span className={sidebarBadgeClass(isActive, link.badgeColor)}>
                     {link.badge}
                   </span>
                 )}

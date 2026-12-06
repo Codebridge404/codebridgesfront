@@ -24,6 +24,7 @@ import {
   createMaterialApi,
   updateMaterialApi,
   deleteMaterialApi,
+  syncMaterialInventoryApi,
   MaterialItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
@@ -50,6 +51,22 @@ export function MeetingEquipmentView() {
     is_active: true,
   });
   const [saving, setSaving] = useState(false);
+  const [syncingId, setSyncingId] = useState<number | null>(null);
+
+  const handleSyncInventory = async (id: number) => {
+    setSyncingId(id);
+    try {
+      const res = await syncMaterialInventoryApi(id);
+      if (res?.status === 'success') {
+        toast.success(res.message || translateText('Inventory stock synchronized.'));
+        loadMaterials();
+      }
+    } catch {
+      toast.error(translateText('Failed to synchronize inventory stock.'));
+    } finally {
+      setSyncingId(null);
+    }
+  };
 
   const loadMaterials = async () => {
     setLoading(true);
@@ -281,7 +298,19 @@ export function MeetingEquipmentView() {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                  <span className="text-[11px] text-slate-400 font-medium">{translateText('Unit:')} {item.unit}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-slate-400 font-medium">{translateText('Unit:')} {item.unit}</span>
+                    <button
+                      type="button"
+                      disabled={syncingId === item.id}
+                      onClick={() => handleSyncInventory(item.id)}
+                      className="px-2 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 text-[10px] font-bold text-slate-600 hover:text-indigo-700 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      title={translateText('Reconcile with Live Inventory')}
+                    >
+                      <RefreshCw className={`w-3 h-3 ${syncingId === item.id ? 'animate-spin' : ''}`} />
+                      <span>{translateText('Sync Stock')}</span>
+                    </button>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"

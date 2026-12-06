@@ -314,6 +314,10 @@ export async function getSubscriptionLedgerSyncsApi() {
   return await apiFetch('/subscriptions/ledger-syncs');
 }
 
+export async function getSubscriptionAlertsApi() {
+  return await apiFetch('/subscriptions/alerts');
+}
+
 export async function getExchangeRatesApi() {
   return await apiFetch('/subscriptions/exchange-rates');
 }

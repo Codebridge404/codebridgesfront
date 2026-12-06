@@ -4,6 +4,15 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/components/common/LanguageContext';
 import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
+import {
+  SIDEBAR_ACTIVE_PILL,
+  SIDEBAR_DIVIDER,
+  SIDEBAR_FOOTER,
+  SIDEBAR_SURFACE,
+  sidebarBadgeClass,
+  sidebarIconClass,
+  sidebarNavItemClass,
+} from './sidebarStyles';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { appleSpring } from '@/lib/animations';
@@ -125,7 +134,7 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
   return (
     <aside
       style={sidebarStyle}
-      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 ${
+      className={`${SIDEBAR_SURFACE} ${
         isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
@@ -206,27 +215,19 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
                           key={item.href}
                           href={item.href}
                           title={!sidebarOpen ? translatedName : undefined}
-                          className={`group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs active:scale-[0.97] transition-transform duration-100 ${
-                            active
-                              ? 'text-white font-black'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-bold'
-                          } ${!sidebarOpen ? 'justify-center px-0 w-11 h-10 mx-auto' : ''}`}
+                          className={sidebarNavItemClass(active, sidebarOpen)}
                         >
-                          {active && (
-                            <motion.div
-                              layoutId="activeAdminNavIndicator"
-                              className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand to-brand-hover shadow-sm shadow-brand/25 -z-0"
-                              transition={appleSpring}
-                            />
-                          )}
-                          <Icon className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 relative z-10 ${active ? 'text-white' : 'text-slate-400 group-hover:text-brand'}`} />
-                          {sidebarOpen && <span className="truncate tracking-tight flex-1 relative z-10">{translatedName}</span>}
+                          {active && sidebarOpen && <span className={SIDEBAR_ACTIVE_PILL} />}
+                          <div className={`flex items-center ${sidebarOpen ? 'gap-2.5 min-w-0' : 'justify-center'}`}>
+                            <Icon className={sidebarIconClass(active)} />
+                            {sidebarOpen && <span className="truncate">{translatedName}</span>}
+                          </div>
                           {sidebarOpen && item.badge && (
-                            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ml-auto shrink-0 relative z-10 ${active ? 'bg-white/25 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                            <span className={sidebarBadgeClass(active)}>
                               {translateText(item.badge)}
                             </span>
                           )}
-                          {sidebarOpen && item.isExternal && <ExternalLink className="w-3 h-3 text-slate-400 opacity-70 ml-auto shrink-0 relative z-10" />}
+                          {sidebarOpen && item.isExternal && <ExternalLink className="w-3 h-3 text-slate-400 opacity-70 ml-auto shrink-0" />}
                         </Link>
                       );
                     })}

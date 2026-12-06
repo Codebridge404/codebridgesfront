@@ -7,6 +7,7 @@ import { getActiveShiftApi } from '@/lib/api';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 
 import { SidebarNavList } from './SidebarNavList';
+import { SIDEBAR_SURFACE } from './sidebarStyles';
 import { useTranslation, useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 
 export interface POSSidebarProps {
@@ -90,7 +91,7 @@ export function POSSidebar({ sidebarOpen = true }: POSSidebarProps) {
   return (
     <aside
       style={sidebarStyle}
-      className={`relative h-full bg-transparent border-r border-slate-200/80 flex flex-col shrink-0 select-none z-20 overflow-hidden ${
+      className={`${SIDEBAR_SURFACE} overflow-hidden ${
         isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >

@@ -10,6 +10,8 @@ import {
   RefreshCw,
   DoorOpen,
   Users,
+  Globe,
+  Building2,
 } from 'lucide-react';
 import {
   getMeetingsApi,
@@ -36,6 +38,16 @@ export function MeetingScheduleGrid({ onSelectSlot }: MeetingScheduleGridProps) 
   const [rooms, setRooms] = useState<MeetingRoomItem[]>([]);
   const [meetings, setMeetings] = useState<MeetingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [branchFilter, setBranchFilter] = useState<string>('all');
+  const localTimezone =
+    typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC';
+  const branchOptions = Array.from(
+    new Set(rooms.map((r) => (r.outlet_id ? String(r.outlet_id) : 'hq')))
+  );
+  const visibleRooms =
+    branchFilter === 'all'
+      ? rooms
+      : rooms.filter((r) => (r.outlet_id ? String(r.outlet_id) : 'hq') === branchFilter);
 
   const fetchData = async () => {
     setLoading(true);
@@ -88,8 +100,33 @@ export function MeetingScheduleGrid({ onSelectSlot }: MeetingScheduleGridProps) 
           </p>
         </div>
 
-        {/* Date Navigator Controls */}
-        <div className="flex items-center gap-2">
+        {/* Date Navigator, Branch Filter & Timezone Indicator (#23) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[11px] font-bold"
+            title={translateText('Your Local Browser Timezone')}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>{localTimezone}</span>
+          </span>
+
+          <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            <Building2 className="w-3.5 h-3.5 text-indigo-600" />
+            <select
+              value={branchFilter}
+              onChange={(e) => setBranchFilter(e.target.value)}
+              className="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer"
+              aria-label={translateText('Branch Filter')}
+            >
+              <option value="all">{translateText('All Branches')}</option>
+              {branchOptions.map((b) => (
+                <option key={b} value={b}>
+                  {b === 'hq' ? translateText('Main HQ') : `${translateText('Branch')} #${b}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
             <button
               onClick={() => changeDate(-1)}
@@ -142,12 +179,15 @@ export function MeetingScheduleGrid({ onSelectSlot }: MeetingScheduleGridProps) 
                     <span>{translateText('Time')}</span>
                   </div>
                 </th>
-                {rooms.map((room) => (
+                {visibleRooms.map((room) => (
                   <th key={room.id} className="p-3 text-left border-r border-slate-200 last:border-r-0">
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <p className="text-xs font-black text-slate-900 truncate max-w-[160px]">{room.name}</p>
-                        <p className="text-[10px] text-slate-400 font-semibold">{room.floor || translateText('Level 1')}</p>
+                        <p className="text-[10px] text-slate-400 font-semibold">
+                          {room.floor || translateText('Level 1')}
+                          {room.timezone ? ` • ${room.timezone}` : ''}
+                        </p>
                       </div>
                       <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center gap-1 shrink-0">
                         <Users className="w-3 h-3 text-slate-400" />
@@ -167,7 +207,7 @@ export function MeetingScheduleGrid({ onSelectSlot }: MeetingScheduleGridProps) 
                   </td>
 
                   {/* Room Slots */}
-                  {rooms.map((room) => {
+                  {visibleRooms.map((room) => {
                     const meeting = getMeetingForSlot(room.id, hour);
                     return (
                       <td key={room.id} className="p-2 border-r border-slate-100 last:border-r-0 align-top">

@@ -22,6 +22,13 @@ export interface MeetingItem {
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'pending_approval' | 'rejected';
   meeting_type: 'internal' | 'client' | 'review' | 'training';
   meeting_link?: string;
+  video_provider?: 'none' | 'google_meet' | 'zoom' | 'ms_teams' | 'custom' | null;
+  catering_budget?: number;
+  catering_items_json?: string | CateringItem[] | null;
+  cost_center?: string | null;
+  expense_synced_at?: string | null;
+  outlet_id?: number | null;
+  timezone?: string | null;
   attendees_count?: number;
   has_minutes?: boolean;
   requires_approval?: boolean;
@@ -47,6 +54,7 @@ export interface MeetingRoomItem {
   id: number;
   tenant_id?: number;
   outlet_id?: number;
+  timezone?: string;
   name: string;
   code?: string;
   floor?: string;
@@ -86,6 +94,8 @@ export interface MaterialItem {
   category: string;
   total_quantity: number;
   available_quantity: number;
+  allocated_quantity?: number;
+  stock_status?: 'in_stock' | 'low_stock' | 'out_of_stock';
   unit: string;
   is_active: boolean | number;
 }
@@ -196,6 +206,8 @@ export async function createMeetingApi(data: Partial<MeetingItem> & {
   attendees?: any[];
   materials?: Array<{ material_id: number; quantity: number }>;
   support_staff?: Array<{ staff_id: number; role?: string }>;
+  catering_items?: CateringItem[];
+  auto_provision_video?: boolean;
 }) {
   return await apiFetch('/meetings', {
     method: 'POST',
@@ -659,4 +671,160 @@ export interface MeetingAttachmentItem {
   file_type?: string | null;
   file_size?: number | null;
   created_at?: string | null;
+}
+
+export interface CateringItem {
+  name: string;
+  quantity: number;
+  unit_price: number;
+}
+
+export interface MeetingFeedbackItem {
+  id: number;
+  meeting_id: number;
+  user_id?: number | null;
+  attendee_name?: string | null;
+  rating: number;
+  room_rating?: number | null;
+  av_rating?: number | null;
+  comments?: string | null;
+  created_at?: string;
+}
+
+export interface MeetingFeedbackSummary {
+  meeting_id: number;
+  total_responses: number;
+  average_rating: number;
+  average_room_rating: number;
+  average_av_rating: number;
+  my_feedback?: MeetingFeedbackItem | null;
+  entries: MeetingFeedbackItem[];
+}
+
+export async function getCateringBudgetSummaryApi(days = 30) {
+  return await apiFetch(`/meetings/analytics/catering?days=${days}`);
+}
+
+export async function provisionVideoLinkApi(
+  meetingId: number | string,
+  provider: 'google_meet' | 'zoom' | 'ms_teams'
+) {
+  return await apiFetch(`/meetings/${meetingId}/provision-video`, {
+    method: 'POST',
+    body: JSON.stringify({ provider }),
+  });
+}
+
+export async function getMeetingFeedbackApi(meetingId: number | string) {
+  return await apiFetch(`/meetings/${meetingId}/feedback`);
+}
+
+export async function submitMeetingFeedbackApi(
+  meetingId: number | string,
+  payload: {
+    rating: number;
+    room_rating?: number;
+    av_rating?: number;
+    comments?: string;
+  }
+) {
+  return await apiFetch(`/meetings/${meetingId}/feedback`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// -------------------------------------------------------------
+// Phase 3: Cross-Module ERP Integrations (HRM, Finance, Inventory)
+// -------------------------------------------------------------
+
+export interface HrmStaffAvailabilityItem {
+  staff_id: number;
+  name: string;
+  email?: string;
+  role?: string;
+  status: 'available' | 'on_leave' | 'off_shift' | 'busy';
+  is_available: boolean;
+  reason?: string | null;
+}
+
+export async function getMeetingHrmAvailabilityApi(params?: {
+  date?: string;
+  start_time?: string;
+  end_time?: string;
+}) {
+  const qs = new URLSearchParams();
+  if (params?.date) qs.set('date', params.date);
+  if (params?.start_time) qs.set('start_time', params.start_time);
+  if (params?.end_time) qs.set('end_time', params.end_time);
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return await apiFetch(`/meetings/hrm-availability${suffix}`);
+}
+
+export async function postMeetingExpenseApi(
+  meetingId: number | string,
+  payload?: { cost_center?: string; amount?: number; notes?: string }
+) {
+  return await apiFetch(`/meetings/${meetingId}/post-expense`, {
+    method: 'POST',
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function syncMaterialInventoryApi(materialId: number | string) {
+  return await apiFetch(`/meetings/materials/${materialId}/sync-inventory`, {
+    method: 'POST',
+  });
+}
+
+// -------------------------------------------------------------
+// Phase 4: External Visitor Passes, AI Minutes Summarizer & Multi-Branch
+// -------------------------------------------------------------
+
+export interface VisitorPassItem {
+  id: number;
+  meeting_id: number;
+  visitor_name: string;
+  visitor_email?: string | null;
+  visitor_company?: string | null;
+  visitor_phone?: string | null;
+  pass_code: string;
+  status: 'issued' | 'checked_in' | 'revoked';
+  checked_in_at?: string | null;
+  created_at?: string;
+}
+
+export async function getVisitorPassesApi(meetingId: number | string) {
+  return await apiFetch(`/meetings/${meetingId}/visitor-passes`);
+}
+
+export async function issueVisitorPassApi(
+  meetingId: number | string,
+  payload: {
+    visitor_name: string;
+    visitor_email?: string;
+    visitor_company?: string;
+    visitor_phone?: string;
+  }
+) {
+  return await apiFetch(`/meetings/${meetingId}/visitor-passes`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function checkInVisitorPassApi(passCode: string) {
+  return await apiFetch(`/meetings/visitor-passes/${encodeURIComponent(passCode)}/check-in`, {
+    method: 'POST',
+  });
+}
+
+export async function aiSummarizeMeetingApi(
+  meetingId: number | string,
+  payload: { agenda?: string; content: string }
+) {
+  return await apiFetch(`/meetings/${meetingId}/ai-summarize`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }

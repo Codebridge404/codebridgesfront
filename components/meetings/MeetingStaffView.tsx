@@ -25,7 +25,9 @@ import {
   createStaffApi,
   updateStaffApi,
   deleteStaffApi,
+  getMeetingHrmAvailabilityApi,
   StaffItem,
+  HrmStaffAvailabilityItem,
 } from '@/lib/api/meetings';
 import { cardStyles } from '@/lib/theme';
 import { useToast, useTranslation } from '@/components/common';
@@ -35,6 +37,7 @@ export function MeetingStaffView() {
   const toast = useToast();
   const { translateText } = useTranslation();
   const [staffList, setStaffList] = useState<StaffItem[]>([]);
+  const [hrmAvailability, setHrmAvailability] = useState<Record<number, HrmStaffAvailabilityItem>>({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -54,9 +57,19 @@ export function MeetingStaffView() {
   const loadStaff = async () => {
     setLoading(true);
     try {
-      const res = await getStaffApi();
-      if (res?.data) {
-        setStaffList(res.data);
+      const [res, hrmRes] = await Promise.allSettled([
+        getStaffApi(),
+        getMeetingHrmAvailabilityApi({ date: new Date().toISOString().split('T')[0] }),
+      ]);
+      if (res.status === 'fulfilled' && res.value?.data) {
+        setStaffList(res.value.data);
+      }
+      if (hrmRes.status === 'fulfilled' && hrmRes.value?.data?.staff) {
+        const map: Record<number, HrmStaffAvailabilityItem> = {};
+        (hrmRes.value.data.staff as HrmStaffAvailabilityItem[]).forEach((item) => {
+          map[item.staff_id] = item;
+        });
+        setHrmAvailability(map);
       }
     } catch {
       toast.error(translateText('Failed to load support staff roster.'));
@@ -231,6 +244,7 @@ export function MeetingStaffView() {
         ) : (
           filteredStaff.map((person) => {
             const isAvail = Boolean(person.is_available);
+            const hrm = hrmAvailability[person.id];
             return (
               <div
                 key={person.id}
@@ -241,13 +255,31 @@ export function MeetingStaffView() {
                     <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
                       {person.role}
                     </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                        isAvail ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
-                      }`}
-                    >
-                      {isAvail ? translateText('On-Duty') : translateText('Off-Duty')}
-                    </span>
+                    <div className="flex items-center gap-1">
+                      {hrm && !hrm.is_available && (
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            hrm.status === 'on_leave'
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                          title={hrm.reason || undefined}
+                        >
+                          {hrm.status === 'on_leave'
+                            ? translateText('On Leave')
+                            : hrm.status === 'busy'
+                            ? translateText('Busy')
+                            : translateText('Off Shift')}
+                        </span>
+                      )}
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          isAvail ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {isAvail ? translateText('On-Duty') : translateText('Off-Duty')}
+                      </span>
+                    </div>
                   </div>
 
                   <h3 className="text-sm font-black text-slate-900">{person.name}</h3>

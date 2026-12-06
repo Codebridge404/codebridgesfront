@@ -26,6 +26,10 @@ import {
   Check,
   X,
   Filter,
+  Star,
+  Sparkles,
+  Receipt,
+  QrCode,
 } from 'lucide-react';
 import {
   getMeetingsApi,
@@ -33,12 +37,17 @@ import {
   checkInMeetingApi,
   endEarlyMeetingApi,
   rsvpMeetingApi,
+  provisionVideoLinkApi,
+  postMeetingExpenseApi,
   MeetingItem,
 } from '@/lib/api/meetings';
 
 import { MeetingBookingModal } from './MeetingBookingModal';
 import { MeetingTourModal } from './MeetingTourModal';
+import { AttendeeRsvpAvatarStack } from './AttendeeRsvpAvatarStack';
 import { MeetingCancelModal } from './MeetingCancelModal';
+import { MeetingFeedbackModal } from './MeetingFeedbackModal';
+import { MeetingVisitorPassModal } from './MeetingVisitorPassModal';
 import { CalendarSyncDropdown } from './CalendarSyncDropdown';
 import { cardStyles } from '@/lib/theme';
 import { useToast, useTranslation } from '@/components/common';
@@ -60,8 +69,44 @@ export function MeetingDashboardView() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [tourModalOpen, setTourModalOpen] = useState(false);
 
-  // Cancel Modal State
+  // Cancel & Feedback Modal State
   const [cancelMeeting, setCancelMeeting] = useState<MeetingItem | null>(null);
+  const [feedbackMeeting, setFeedbackMeeting] = useState<MeetingItem | null>(null);
+  const [visitorMeeting, setVisitorMeeting] = useState<MeetingItem | null>(null);
+  const [provisioningId, setProvisioningId] = useState<number | null>(null);
+  const [postingExpenseId, setPostingExpenseId] = useState<number | null>(null);
+
+  const handlePostExpense = async (m: MeetingItem) => {
+    setPostingExpenseId(m.id);
+    try {
+      const res = await postMeetingExpenseApi(m.id, {
+        cost_center: m.cost_center || 'General Administration',
+      });
+      if (res?.status === 'success') {
+        toast.success(translateText('Expense synced to Financial Accounting!'));
+        loadData();
+      }
+    } catch {
+      toast.error(translateText('Failed to post meeting expense.'));
+    } finally {
+      setPostingExpenseId(null);
+    }
+  };
+
+  const handleProvisionVideo = async (meetingId: number) => {
+    setProvisioningId(meetingId);
+    try {
+      const res = await provisionVideoLinkApi(meetingId, 'google_meet');
+      if (res?.status === 'success') {
+        toast.success(translateText('Video bridge link provisioned!'));
+        loadData();
+      }
+    } catch {
+      toast.error(translateText('Failed to provision video link.'));
+    } finally {
+      setProvisioningId(null);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -309,9 +354,10 @@ export function MeetingDashboardView() {
                       {m.room_name || translateText('Room #1')} ({translateText('Floor')}: {m.room_floor || translateText('Main')})
                     </span>
                     {m.attendees_count !== undefined && (
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1.5">
                         <Users className="w-3.5 h-3.5 text-slate-400" />
-                        {m.attendees_count} {translateText('Attendees')}
+                        <span>{m.attendees_count} {translateText('Attendees')}</span>
+                        <AttendeeRsvpAvatarStack attendees={(m as any).attendees} />
                       </span>
                     )}
                   </div>
@@ -319,16 +365,92 @@ export function MeetingDashboardView() {
 
                 {/* Actions Bar */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {/* Virtual Link */}
-                  {m.meeting_link && (
+                  {/* Virtual Link (#16 1-Click Join Launcher or Auto-Provision) */}
+                  {m.meeting_link ? (
                     <a
                       href={m.meeting_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs flex items-center gap-1.5 shadow-2xs"
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors"
                     >
-                      <Video className="w-3.5 h-3.5 text-indigo-500" /> {translateText('Join')}
+                      <Video className="w-3.5 h-3.5" />
+                      <span>
+                        {m.video_provider === 'zoom'
+                          ? translateText('Join Zoom')
+                          : m.video_provider === 'ms_teams'
+                          ? translateText('Join Teams')
+                          : m.video_provider === 'google_meet'
+                          ? translateText('Join Meet')
+                          : translateText('Join')}
+                      </span>
                     </a>
+                  ) : (
+                    (m.status === 'scheduled' || m.status === 'in_progress') && (
+                      <button
+                        type="button"
+                        disabled={provisioningId === m.id}
+                        onClick={() => handleProvisionVideo(m.id)}
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                        title={translateText('Auto-Generate Video Bridge')}
+                      >
+                        <Sparkles className="w-3 h-3 text-indigo-500" />
+                        <span>{provisioningId === m.id ? '...' : translateText('Auto-Link')}</span>
+                      </button>
+                    )
+                  )}
+
+                  {/* Financial Cost-Center Sync (#19) */}
+                  {m.expense_synced_at ? (
+                    <span
+                      className="px-2 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px] inline-flex items-center gap-1"
+                      title={m.cost_center || translateText('Synced to Finance')}
+                    >
+                      <Receipt className="w-3 h-3" />
+                      <span>{translateText('Finance Synced')}</span>
+                    </span>
+                  ) : (
+                    Number(m.catering_budget || 0) > 0 && (
+                      <button
+                        type="button"
+                        disabled={postingExpenseId === m.id}
+                        onClick={() => handlePostExpense(m)}
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-300 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                        title={translateText('Post catering chargeback to Finance')}
+                      >
+                        <Receipt className="w-3 h-3 text-emerald-600" />
+                        <span>
+                          {postingExpenseId === m.id
+                            ? '...'
+                            : `${translateText('Post')} $${Number(m.catering_budget).toFixed(0)}`}
+                        </span>
+                      </button>
+                    )
+                  )}
+
+                  {/* External Visitor Pass & Lobby QR (#21) */}
+                  {(m.status === 'scheduled' || m.status === 'in_progress') && (
+                    <button
+                      type="button"
+                      onClick={() => setVisitorMeeting(m)}
+                      className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      title={translateText('Issue External Visitor Lobby QR Pass')}
+                    >
+                      <QrCode className="w-3 h-3 text-indigo-600" />
+                      <span>{translateText('Visitor Pass')}</span>
+                    </button>
+                  )}
+
+                  {/* Post-Meeting Feedback (#17) */}
+                  {(m.status === 'completed' || m.status === 'in_progress') && (
+                    <button
+                      type="button"
+                      onClick={() => setFeedbackMeeting(m)}
+                      className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
+                      title={translateText('Rate this meeting')}
+                    >
+                      <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
+                      <span>{translateText('Rate')}</span>
+                    </button>
                   )}
 
                   {/* Calendar Sync Dropdown */}
@@ -458,6 +580,28 @@ export function MeetingDashboardView() {
         meeting={cancelMeeting}
         onClose={() => setCancelMeeting(null)}
         onSuccess={loadData}
+      />
+
+      {/* Post-Meeting Attendee Feedback Modal (#17) */}
+      <MeetingFeedbackModal
+        isOpen={!!feedbackMeeting}
+        meetingId={feedbackMeeting?.id ?? null}
+        meetingTitle={feedbackMeeting?.title}
+        onClose={() => setFeedbackMeeting(null)}
+      />
+
+      {/* External Visitor Pass & Lobby QR Modal (#21) */}
+      <MeetingVisitorPassModal
+        isOpen={!!visitorMeeting}
+        meetingId={visitorMeeting?.id ?? null}
+        meetingTitle={visitorMeeting?.title}
+        meetingTime={
+          visitorMeeting
+            ? `${formatTime(visitorMeeting.start_time)} - ${formatTime(visitorMeeting.end_time)}`
+            : undefined
+        }
+        roomName={visitorMeeting?.room_name}
+        onClose={() => setVisitorMeeting(null)}
       />
     </div>
   );

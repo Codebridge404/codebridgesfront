@@ -25,6 +25,7 @@ import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
 import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName, getSuperAdminTenantsApi } from '@/lib/api';
 import { getMeetingNotificationsApi } from '@/lib/api/meetings';
+import { getUnreadNotificationsCountApi } from '@/lib/api/notifications';
 import { GlobalNotificationsDrawer } from './GlobalNotificationsDrawer';
 import { isSuperAdmin as checkSuperAdmin, isOrgAdmin, isEmployee } from '@/lib/rbac';
 import { CreateOrgModal } from '@/components/tenant/CreateOrgModal';
@@ -69,11 +70,16 @@ export function AppHeader({
       return;
     }
     try {
-      const res = await getMeetingNotificationsApi();
-      if (res?.data && Array.isArray(res.data)) {
-        const unread = res.data.filter((n: any) => n.status === 'unread').length;
-        setUnreadNotifCount(unread);
-      }
+      const [meetingRes, inboxRes] = await Promise.all([
+        getMeetingNotificationsApi().catch(() => null),
+        getUnreadNotificationsCountApi().catch(() => null),
+      ]);
+      const meetingUnread =
+        meetingRes?.data && Array.isArray(meetingRes.data)
+          ? meetingRes.data.filter((n: any) => n.status === 'unread').length
+          : 0;
+      const inboxUnread = Number(inboxRes?.unread_count ?? 0);
+      setUnreadNotifCount(meetingUnread + inboxUnread);
     } catch {
       // ignore
     }

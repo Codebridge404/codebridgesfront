@@ -26,6 +26,8 @@ import {
   Layers,
   Plus,
   Trash2,
+  UtensilsCrossed,
+  DollarSign,
 } from 'lucide-react';
 import {
   getMeetingRoomsApi,
@@ -34,10 +36,13 @@ import {
   getStaffApi,
   getMeetingSystemSettingsApi,
   previewRecurringApi,
+  getMeetingHrmAvailabilityApi,
   MeetingRoomItem,
   MaterialItem,
   StaffItem,
   RecurringPreviewItem,
+  CateringItem,
+  HrmStaffAvailabilityItem,
 } from '@/lib/api/meetings';
 import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
@@ -94,6 +99,7 @@ export function MeetingBookingModal({
     title: '',
     description: '',
     meeting_type: 'internal' as 'internal' | 'client' | 'review' | 'training',
+    video_provider: 'none' as 'none' | 'google_meet' | 'zoom' | 'ms_teams' | 'custom',
     meeting_link: '',
     date: initialDate || new Date().toISOString().split('T')[0],
     start_hour: initialStartTime || '09:00',
@@ -103,7 +109,19 @@ export function MeetingBookingModal({
     room_id: initialRoomId ? String(initialRoomId) : '',
     recurrence_type: 'none',
     occurrences_count: 4,
+    cost_center: 'General Administration',
   });
+
+  // HRM Availability Map (#18)
+  const [hrmAvailability, setHrmAvailability] = useState<Record<number, HrmStaffAvailabilityItem>>({});
+
+  // Catering Budget Tracker (#14)
+  const [cateringItems, setCateringItems] = useState<CateringItem[]>([]);
+  const [newCatering, setNewCatering] = useState({ name: '', quantity: 10, unit_price: 5 });
+  const totalCateringBudget = cateringItems.reduce(
+    (sum, item) => sum + item.quantity * item.unit_price,
+    0
+  );
 
   // Allocations
   const [selectedMaterials, setSelectedMaterials] = useState<Record<number, number>>({});
@@ -170,6 +188,26 @@ export function MeetingBookingModal({
       setLoadingResources(false);
     }
   };
+
+  useEffect(() => {
+    if (!isOpen || currentStep !== 5 || !formData.date) return;
+    getMeetingHrmAvailabilityApi({
+      date: formData.date,
+      start_time: `${formData.date} ${formData.start_hour}:00`,
+      end_time: `${formData.date} ${formData.end_hour}:00`,
+    })
+      .then((res) => {
+        const list: HrmStaffAvailabilityItem[] = res?.data?.staff || [];
+        const map: Record<number, HrmStaffAvailabilityItem> = {};
+        list.forEach((item) => {
+          map[item.staff_id] = item;
+        });
+        setHrmAvailability(map);
+      })
+      .catch(() => {
+        // Non-blocking HRM check
+      });
+  }, [isOpen, currentStep, formData.date, formData.start_hour, formData.end_hour]);
 
   if (!isOpen) return null;
 
@@ -250,6 +288,23 @@ export function MeetingBookingModal({
     setAttendees(attendees.filter((_, i) => i !== index));
   };
 
+  const handleAddCateringItem = () => {
+    if (!newCatering.name.trim()) return;
+    setCateringItems([
+      ...cateringItems,
+      {
+        name: newCatering.name.trim(),
+        quantity: Math.max(1, Number(newCatering.quantity) || 1),
+        unit_price: Math.max(0, Number(newCatering.unit_price) || 0),
+      },
+    ]);
+    setNewCatering({ name: '', quantity: 10, unit_price: 5 });
+  };
+
+  const handleRemoveCateringItem = (index: number) => {
+    setCateringItems(cateringItems.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async () => {
     setConflictError(null);
     setSubmitting(true);
@@ -277,7 +332,13 @@ export function MeetingBookingModal({
         start_time: startDateTime,
         end_time: endDateTime,
         meeting_type: formData.meeting_type,
-        meeting_link: formData.meeting_link || undefined,
+        video_provider: formData.video_provider,
+        auto_provision_video: ['google_meet', 'zoom', 'ms_teams'].includes(formData.video_provider),
+        meeting_link:
+          formData.video_provider === 'custom' ? formData.meeting_link || undefined : undefined,
+        catering_budget: totalCateringBudget > 0 ? Number(totalCateringBudget.toFixed(2)) : undefined,
+        catering_items: cateringItems.length > 0 ? cateringItems : undefined,
+        cost_center: formData.cost_center || undefined,
         recurrence_type: formData.recurrence_type as any,
         occurrences_count: formData.recurrence_type !== 'none' ? formData.occurrences_count : undefined,
         attendees,
@@ -409,16 +470,49 @@ export function MeetingBookingModal({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-800">{translateText('Virtual Bridge Link (Optional)')}</label>
+                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Video className="w-3.5 h-3.5 text-indigo-600" />
+                    {translateText('Video Conference Bridge')}
+                  </label>
+                  <select
+                    value={formData.video_provider}
+                    onChange={(e) =>
+                      setFormData({ ...formData, video_provider: e.target.value as any })
+                    }
+                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden"
+                  >
+                    <option value="none">{translateText('In-Person Only (No Link)')}</option>
+                    <option value="google_meet">{translateText('Auto-Provision Google Meet')}</option>
+                    <option value="zoom">{translateText('Auto-Provision Zoom Bridge')}</option>
+                    <option value="ms_teams">{translateText('Auto-Provision MS Teams')}</option>
+                    <option value="custom">{translateText('Custom Virtual Link')}</option>
+                  </select>
+                </div>
+              </div>
+
+              {formData.video_provider === 'custom' && (
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-800">
+                    {translateText('Custom Virtual Bridge URL')}
+                  </label>
                   <input
                     type="url"
                     value={formData.meeting_link}
                     onChange={(e) => setFormData({ ...formData, meeting_link: e.target.value })}
-                    placeholder={translateText('https://zoom.us/j/... or Google Meet')}
+                    placeholder={translateText('https://zoom.us/j/... or https://meet.google.com/...')}
                     className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden"
                   />
                 </div>
-              </div>
+              )}
+
+              {['google_meet', 'zoom', 'ms_teams'].includes(formData.video_provider) && (
+                <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-[11px] text-indigo-800 flex items-center gap-2 font-semibold">
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>
+                    {translateText('A unique 1-click join link will be auto-generated upon booking confirmation.')}
+                  </span>
+                </div>
+              )}
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-800">{translateText('Agenda & Scope Objectives')}</label>
@@ -635,7 +729,24 @@ export function MeetingBookingModal({
                         className="p-3 rounded-2xl border border-slate-200/80 bg-white flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 truncate">{mat.name}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-bold text-slate-900 truncate">{mat.name}</p>
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase ${
+                                mat.available_quantity <= 0 || mat.stock_status === 'out_of_stock'
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : mat.stock_status === 'low_stock' || mat.available_quantity <= 2
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-emerald-100 text-emerald-700'
+                              }`}
+                            >
+                              {mat.available_quantity <= 0 || mat.stock_status === 'out_of_stock'
+                                ? translateText('Out of Stock')
+                                : mat.stock_status === 'low_stock' || mat.available_quantity <= 2
+                                ? translateText('Low Stock')
+                                : translateText('In Stock')}
+                            </span>
+                          </div>
                           <p className="text-[10px] text-slate-400">
                             SKU: {mat.sku} • {translateText('Stock:')} {mat.available_quantity} {mat.unit} {translateText('available')}
                           </p>
@@ -674,6 +785,105 @@ export function MeetingBookingModal({
                   })
                 )}
               </div>
+
+              {/* Catering & Refreshments Budget Preview Widget (#14) */}
+              <div className="pt-3 border-t border-slate-200 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <UtensilsCrossed className="w-4 h-4 text-amber-600" />
+                    <span className="text-xs font-bold text-slate-800">
+                      {translateText('Refreshments & Catering Budget')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={formData.cost_center}
+                      onChange={(e) => setFormData({ ...formData, cost_center: e.target.value })}
+                      className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 outline-hidden"
+                      title={translateText('Department Cost Center')}
+                    >
+                      <option value="General Administration">{translateText('General Administration')}</option>
+                      <option value="Executive">{translateText('Executive')}</option>
+                      <option value="Engineering">{translateText('Engineering')}</option>
+                      <option value="Sales & Client Success">{translateText('Sales & Client Success')}</option>
+                      <option value="Operations">{translateText('Operations')}</option>
+                      <option value="Human Resources">{translateText('Human Resources')}</option>
+                      <option value="Finance">{translateText('Finance')}</option>
+                      <option value="Marketing">{translateText('Marketing')}</option>
+                    </select>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-black">
+                      <DollarSign className="w-3 h-3" />
+                      {totalCateringBudget.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    value={newCatering.name}
+                    onChange={(e) => setNewCatering({ ...newCatering, name: e.target.value })}
+                    placeholder={translateText('Item (e.g. Coffee & Pastries)')}
+                    className="col-span-6 p-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    value={newCatering.quantity}
+                    onChange={(e) =>
+                      setNewCatering({ ...newCatering, quantity: Number(e.target.value) })
+                    }
+                    placeholder={translateText('Qty')}
+                    className="col-span-2 p-2 rounded-xl border border-slate-200 text-xs text-center"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.5"
+                    value={newCatering.unit_price}
+                    onChange={(e) =>
+                      setNewCatering({ ...newCatering, unit_price: Number(e.target.value) })
+                    }
+                    placeholder={translateText('Price')}
+                    className="col-span-2 p-2 rounded-xl border border-slate-200 text-xs text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCateringItem}
+                    className="col-span-2 px-2 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs flex items-center justify-center cursor-pointer"
+                    title={translateText('Add Catering Item')}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {cateringItems.length > 0 && (
+                  <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
+                    {cateringItems.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-amber-50/40 border border-amber-200/70 text-[11px]"
+                      >
+                        <span className="font-semibold text-slate-800 truncate">
+                          {item.name} ({item.quantity} × ${item.unit_price.toFixed(2)})
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-black text-amber-800">
+                            ${(item.quantity * item.unit_price).toFixed(2)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCateringItem(idx)}
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -694,6 +904,8 @@ export function MeetingBookingModal({
                 ) : (
                   staffList.map((st) => {
                     const isSelected = selectedStaff.includes(st.id);
+                    const hrmStatus = hrmAvailability[st.id];
+                    const hasHrmWarning = hrmStatus && !hrmStatus.is_available;
                     return (
                       <div
                         key={st.id}
@@ -707,11 +919,31 @@ export function MeetingBookingModal({
                         className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                           isSelected
                             ? 'bg-indigo-50/60 border-indigo-400 text-indigo-950 font-bold'
+                            : hasHrmWarning
+                            ? 'bg-amber-50/40 border-amber-200 text-slate-700 hover:border-amber-300'
                             : 'bg-white border-slate-200/80 text-slate-700 hover:border-slate-300'
                         }`}
                       >
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">{st.name}</p>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="text-xs font-bold text-slate-900">{st.name}</p>
+                            {hasHrmWarning && (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase ${
+                                  hrmStatus.status === 'on_leave'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-amber-100 text-amber-800'
+                                }`}
+                                title={hrmStatus.reason || undefined}
+                              >
+                                {hrmStatus.status === 'on_leave'
+                                  ? translateText('HRM: On Leave')
+                                  : hrmStatus.status === 'busy'
+                                  ? translateText('Shift Conflict')
+                                  : translateText('Off Shift')}
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[10px] text-slate-500">
                             {translateText('Role:')} {st.role} • {st.phone || st.email}
                           </p>
@@ -746,6 +978,12 @@ export function MeetingBookingModal({
                   <p><strong>{translateText('Date:')}</strong> {formData.date}</p>
                   <p><strong>{translateText('Time:')}</strong> {formData.start_hour} - {formData.end_hour}</p>
                   <p><strong>{translateText('Recurrence:')}</strong> {translateText(formData.recurrence_type.replace('_', ' '))}</p>
+                  {formData.video_provider !== 'none' && (
+                    <p><strong>{translateText('Video Bridge:')}</strong> {formData.video_provider.replace('_', ' ').toUpperCase()}</p>
+                  )}
+                  {totalCateringBudget > 0 && (
+                    <p><strong>{translateText('Catering Budget:')}</strong> ${totalCateringBudget.toFixed(2)} ({cateringItems.length} {translateText('items')})</p>
+                  )}
                 </div>
                 {requiresApproval && (
                   <div className="p-2.5 rounded-xl bg-amber-100/70 border border-amber-300 text-amber-900 flex items-center gap-2 text-[11px]">

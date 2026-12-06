@@ -19,6 +19,8 @@ import {
   Tablet,
   LayoutGrid,
   Map,
+  Globe,
+  Building2,
 } from 'lucide-react';
 import {
   getMeetingRoomsApi,
@@ -41,6 +43,27 @@ export function MeetingRoomsView() {
   const [editingRoom, setEditingRoom] = useState<MeetingRoomItem | null>(null);
   const [selectedRoomIdForBooking, setSelectedRoomIdForBooking] = useState<number | undefined>(undefined);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState<string>('all');
+
+  const branchOptions = Array.from(
+    new Set(rooms.map((r) => (r.outlet_id ? String(r.outlet_id) : 'hq')))
+  );
+  const filteredRooms =
+    branchFilter === 'all'
+      ? rooms
+      : rooms.filter((r) => (r.outlet_id ? String(r.outlet_id) : 'hq') === branchFilter);
+
+  const formatTimezoneNow = (tz?: string) => {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: tz || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  };
 
   const loadRooms = async () => {
     setLoading(true);
@@ -100,6 +123,24 @@ export function MeetingRoomsView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Multi-Branch Fleet Filter (#23) */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            <Building2 className="w-3.5 h-3.5 text-indigo-600" />
+            <select
+              value={branchFilter}
+              onChange={(e) => setBranchFilter(e.target.value)}
+              className="bg-transparent text-xs font-bold text-slate-700 outline-hidden cursor-pointer"
+              aria-label={translateText('Filter by Branch')}
+            >
+              <option value="all">{translateText('All Branches')}</option>
+              {branchOptions.map((branchKey) => (
+                <option key={branchKey} value={branchKey}>
+                  {branchKey === 'hq' ? translateText('Main HQ') : `${translateText('Branch')} #${branchKey}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Dual View Toggle: Grid vs Floor Plan */}
           <div className="flex bg-slate-100 p-1 rounded-xl">
             <button
@@ -166,7 +207,7 @@ export function MeetingRoomsView() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rooms.map((room) => (
+          {filteredRooms.map((room) => (
             <div
               key={room.id}
               className={`${cardStyles.base} p-5 space-y-4 hover:border-indigo-300 transition-all flex flex-col justify-between`}
@@ -191,7 +232,7 @@ export function MeetingRoomsView() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs text-slate-600 font-medium">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 font-medium">
                   <span className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
                     <Users className="w-3.5 h-3.5 text-slate-500" />
                     {translateText('Capacity')}: <strong>{room.capacity} {translateText('pax')}</strong>
@@ -199,6 +240,16 @@ export function MeetingRoomsView() {
                   <span className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
                     <Layers className="w-3.5 h-3.5 text-slate-500" />
                     {room.floor || translateText('Main Level')}
+                  </span>
+                  <span
+                    className="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg text-[10px] font-bold"
+                    title={translateText('Room Local Timezone')}
+                  >
+                    <Globe className="w-3 h-3" />
+                    <span>{room.timezone || 'UTC'}</span>
+                    {formatTimezoneNow(room.timezone) && (
+                      <span className="font-mono">({formatTimezoneNow(room.timezone)})</span>
+                    )}
                   </span>
                 </div>
 
