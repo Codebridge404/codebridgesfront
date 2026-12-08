@@ -1,12 +1,13 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-13
- * Task: BD-0159
+ * Date: 2026-12-08
+ * Task: Redesign Developer API Keys to compact OONE Enterprise Light Mode with pinned sections and table columns
  */
 
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import {
   Key,
   Plus,
@@ -49,6 +50,7 @@ import { ApiQuickstartSnippet } from './ApiQuickstartSnippet';
 import { CreateApiClientModal } from './CreateApiClientModal';
 import { RevealClientKeyModal } from './RevealClientKeyModal';
 import { useToast, useConfirm, useTranslation } from '@/components/common';
+import { StudioSubSidebar } from '@/components/common/StudioSubSidebar';
 
 export interface ApiKeyItem {
   id: string;
@@ -313,293 +315,259 @@ export function SuperAdminApiKeysView() {
   const baseApiUrl = typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1') : 'http://localhost:8080/api/v1';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto font-sans text-slate-800 pb-16">
-      {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-subtle text-brand border border-brand/20 flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3" />
-              <span>{translateText('Platform Cryptography')}</span>
-            </span>
+    <div className="flex flex-col gap-3 w-full font-sans text-slate-800 md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
+      {/* 1. Pinned Top Section: Compact OONE Command Header + KPI Strip */}
+      <div className="shrink-0 space-y-2.5">
+        <div className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-subtle text-brand border border-brand-border/60 flex items-center justify-center shrink-0">
+              <Key className="w-4.5 h-4.5 text-brand" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                  {translateText('Developer API Keys')}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold bg-brand-subtle text-brand border border-brand-border/60 inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-brand" />
+                  <span>{translateText('Platform Cryptography')}</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
+                {translateText('Register authorized client applications, issue public')} <code>X-App-Key</code> {translateText('gateway credentials, and manage personal merchant secret tokens.')}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-brand-subtle text-brand">
-              <Key className="w-5 h-5" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {translateText('Developer API Keys')}
-            </h1>
+          {/* Action Controls */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTab === 'clients') fetchClients();
+                if (activeTab === 'personal') fetchKeys();
+              }}
+              disabled={loadingClients || loadingKeys}
+              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+              title={translateText('Refresh API Credentials')}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingClients || loadingKeys ? 'animate-spin text-brand' : ''}`} />
+            </button>
+
+            {activeTab === 'clients' ? (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowCreateClientModal(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{translateText('Register Client App')}</span>
+              </motion.button>
+            ) : activeTab === 'personal' ? (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowCreateModal(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{translateText('Generate Secret Key')}</span>
+              </motion.button>
+            ) : null}
           </div>
-          <p className="text-xs text-slate-500 font-medium max-w-2xl">
-            {translateText('Register authorized client applications, issue public')} <code>X-App-Key</code> {translateText('gateway credentials, and manage personal merchant secret tokens.')}
-          </p>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              if (activeTab === 'clients') fetchClients();
-              if (activeTab === 'personal') fetchKeys();
-            }}
-            disabled={loadingClients || loadingKeys}
-            className="p-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 transition-all cursor-pointer shadow-2xs"
-            title={translateText('Refresh API Credentials')}
+        {/* 2. Pinned Compact 4-Column KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {/* Metric 1: Registered Client Apps */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="bg-white px-3 py-2 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-brand-border transition-colors flex items-center justify-between gap-2 select-none"
           >
-            <RefreshCw className={`w-4 h-4 ${loadingClients || loadingKeys ? 'animate-spin text-brand' : ''}`} />
-          </button>
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
+                {translateText('Registered Client Apps')}
+              </p>
+              <p className="font-black text-slate-900 tracking-tight text-lg leading-snug truncate">
+                {loadingClients ? '...' : clients.length}{' '}
+                <span className="text-xs font-semibold text-slate-400">{translateText('Apps')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-brand-subtle border border-brand-border/60 text-brand flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+          </motion.div>
 
-          {activeTab === 'clients' ? (
-            <button
-              type="button"
-              onClick={() => setShowCreateClientModal(true)}
-              className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{translateText('Register Client App')}</span>
-            </button>
-          ) : activeTab === 'personal' ? (
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{translateText('Generate Secret Key')}</span>
-            </button>
-          ) : null}
+          {/* Metric 2: Active Apps */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="bg-white px-3 py-2 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
+                {translateText('Active Authorized Apps')}
+              </p>
+              <p className="font-black text-slate-900 tracking-tight text-lg leading-snug truncate">
+                {loadingClients ? '...' : activeClientsCount}{' '}
+                <span className="text-xs font-semibold text-emerald-600">{translateText('Online')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center shrink-0">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Metric 3: Connected Sessions */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="bg-white px-3 py-2 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-sky-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
+                {translateText('Active Device Sessions')}
+              </p>
+              <p className="font-black text-slate-900 tracking-tight text-lg leading-snug truncate">
+                {loadingClients ? '...' : totalConnectedSessions}{' '}
+                <span className="text-xs font-semibold text-slate-400">{translateText('Devices')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          {/* Metric 4: Gateway Security Scheme */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="bg-white px-3 py-2 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-violet-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
+                {translateText('Gateway Validation')}
+              </p>
+              <p className="font-black text-slate-900 tracking-tight text-lg leading-snug truncate">
+                SHA-256{' '}
+                <span className="text-xs font-semibold text-emerald-600">{translateText('Enforced')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-violet-50 border border-violet-200/70 text-violet-600 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* 2. Key Metrics Stats Ribbon (for Client Apps) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Registered Client Apps */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Registered Client Apps')}</span>
-            <Layers className="w-4 h-4 text-brand" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingClients ? '...' : clients.length}
-            </span>
-            <span className="text-[11px] font-bold text-slate-400">{translateText('Applications')}</span>
-          </div>
+      {/* 3. Pinned Sub-Sidebar + Independently Scrollable Tab Content */}
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-3.5 items-stretch md:overflow-hidden">
+        <div className="shrink-0 md:overflow-y-auto custom-scrollbar">
+          <StudioSubSidebar
+            title="API Keys Studio"
+            subtitle="Credentials & Request Telemetry"
+            activeId={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                id: 'clients',
+                label: 'Platform Client Apps',
+                description: 'Public X-App-Key gateway apps',
+                icon: Layers,
+                badge: clients.length,
+              },
+              {
+                id: 'personal',
+                label: 'Personal Secret Keys',
+                description: 'Merchant & developer API tokens',
+                icon: Key,
+                badge: keys.length,
+              },
+              {
+                id: 'telemetry',
+                label: 'API Traffic & Telemetry',
+                description: 'Latency & gateway traffic logs',
+                icon: Activity,
+                badge: translateText('Live'),
+              },
+            ]}
+          />
         </div>
 
-        {/* Metric 2: Active Apps */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Active Authorized Apps')}</span>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingClients ? '...' : activeClientsCount}
-            </span>
-            <span className="text-[11px] font-bold text-emerald-600">{translateText('Online')}</span>
-          </div>
-        </div>
-
-        {/* Metric 3: Connected Sessions */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Active Device Sessions')}</span>
-            <Users className="w-4 h-4 text-blue-500" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingClients ? '...' : totalConnectedSessions}
-            </span>
-            <span className="text-[11px] font-bold text-slate-400">{translateText('Live Devices')}</span>
-          </div>
-        </div>
-
-        {/* Metric 4: Gateway Security Scheme */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Gateway Validation')}</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-base sm:text-lg font-black text-slate-900">SHA-256</span>
-            <span className="text-[11px] font-bold text-emerald-600">{translateText('Enforced')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Studio Navigation Tabs */}
-      <div className="flex items-center gap-2 bg-transparent p-1.5 rounded-2xl border border-slate-300/80 w-fit">
-        <button
-          type="button"
-          onClick={() => setActiveTab('clients')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'clients'
-              ? 'bg-brand text-white shadow-xs font-black'
-              : 'text-slate-600 hover:bg-slate-200/60'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>{translateText('Platform Client Apps')} (`X-App-Key`)</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand text-white">
-            {clients.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('personal')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'personal'
-              ? 'bg-brand text-white shadow-xs font-black'
-              : 'text-slate-600 hover:bg-slate-200/60'
-          }`}
-        >
-          <Key className="w-4 h-4" />
-          <span>{translateText('Developer Personal Secret Keys')}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 text-slate-700">
-            {keys.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('telemetry')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'telemetry'
-              ? 'bg-brand text-white shadow-xs font-black'
-              : 'text-slate-600 hover:bg-slate-200/60'
-          }`}
-        >
-          <Activity className="w-4 h-4" />
-          <span>{translateText('API Traffic & Telemetry')}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-100 text-sky-700">
-            {translateText('Live')}
-          </span>
-        </button>
-      </div>
+        <div className="flex-1 min-w-0 min-h-0 w-full md:overflow-y-auto custom-scrollbar md:pr-1 pb-4 space-y-4">
 
       {/* 4. Tab 1: Platform Client Apps Directory */}
       {activeTab === 'clients' && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">
                 {translateText('Registered Application Clients')}
               </h2>
-              <p className="text-[11px] text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium truncate">
                 {translateText('Each client application receives a unique 64-character SHA-256 client key verified at the Nginx Gateway layer.')}
               </p>
             </div>
             <button
               onClick={fetchClients}
-              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 transition-colors cursor-pointer shrink-0"
               title={translateText('Refresh Client Apps')}
             >
-              <RefreshCw className={`w-4 h-4 ${loadingClients ? 'animate-spin text-brand' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingClients ? 'animate-spin text-brand' : ''}`} />
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-extrabold uppercase text-[10px] tracking-wider">
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full min-w-[1040px] text-left text-xs border-collapse">
+              <thead className="bg-slate-50 border-b border-slate-200/80 text-slate-400 font-black uppercase text-[0.6875rem] tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-6">{translateText('Application Name')}</th>
-                  <th className="py-3.5 px-4">{translateText('Architecture Type')}</th>
-                  <th className="py-3.5 px-4">{translateText('Public App Key')} (`X-App-Key`)</th>
-                  <th className="py-3.5 px-4">{translateText('Active Sessions')}</th>
-                  <th className="py-3.5 px-4">{translateText('Status')}</th>
-                  <th className="py-3.5 px-6 text-right">{translateText('Actions')}</th>
+                  <th className="sticky left-0 z-30 bg-slate-50 w-[280px] min-w-[280px] max-w-[280px] py-2.5 px-4 whitespace-nowrap border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.04)]">
+                    {translateText('Application Name')}
+                  </th>
+                  <th className="sticky left-[280px] z-30 bg-slate-50 w-[160px] min-w-[160px] max-w-[160px] py-2.5 px-4 text-center whitespace-nowrap border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.06)]">
+                    {translateText('Actions')}
+                  </th>
+                  <th className="py-2.5 px-4 min-w-[155px] whitespace-nowrap">{translateText('Architecture Type')}</th>
+                  <th className="py-2.5 px-4 min-w-[240px] whitespace-nowrap">{translateText('Public App Key')} (X-App-Key)</th>
+                  <th className="py-2.5 px-4 min-w-[130px] whitespace-nowrap">{translateText('Active Sessions')}</th>
+                  <th className="py-2.5 px-4 min-w-[115px] whitespace-nowrap">{translateText('Status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loadingClients ? (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-slate-400 font-bold">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand mb-2" />
+                    <td colSpan={6} className="py-12 text-center text-slate-400 font-bold">
+                      <RefreshCw className="w-5 h-5 animate-spin mx-auto text-brand mb-2" />
                       {translateText('Loading authorized client applications...')}
                     </td>
                   </tr>
                 ) : clients.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
-                        <Layers className="w-6 h-6" />
+                    <td colSpan={6} className="py-12 text-center space-y-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
+                        <Layers className="w-5 h-5" />
                       </div>
                       <p className="text-xs font-bold text-slate-700">{translateText('No Client Applications Registered Yet')}</p>
-                      <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                      <p className="text-xs text-slate-400 max-w-sm mx-auto">
                         {translateText('Click "+ Register Client App" to issue public credentials for Flutter POS registers, mobile apps, or headless webhooks.')}
                       </p>
                     </td>
                   </tr>
                 ) : (
                   clients.map((client) => (
-                    <tr key={client.id} className="hover:bg-slate-50/70 transition-colors">
-                      {/* Name & UUID */}
-                      <td className="py-3.5 px-6">
-                        <div className="space-y-0.5">
-                          <p className="font-extrabold text-slate-900 text-xs">{client.name}</p>
-                          <p className="font-mono text-[10px] text-slate-400">UUID: {client.uuid}</p>
+                    <tr key={client.id} className="group hover:bg-slate-50/80 transition-colors">
+                      {/* PINNED LEFT 1: Name & UUID */}
+                      <td className="sticky left-0 z-20 bg-white group-hover:bg-slate-50 w-[280px] min-w-[280px] max-w-[280px] py-2.5 px-4 whitespace-nowrap border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.04)] transition-colors">
+                        <div className="space-y-0.5 min-w-0">
+                          <p className="font-extrabold text-slate-900 text-xs truncate" title={client.name}>{client.name}</p>
+                          <p className="font-mono text-[0.6875rem] text-slate-400 truncate" title={client.uuid}>UUID: {client.uuid}</p>
                         </div>
                       </td>
 
-                      {/* Architecture Type */}
-                      <td className="py-3.5 px-4">
-                        {getClientTypeBadge(client.client_type)}
-                      </td>
-
-                      {/* Public Client Key */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                          <span className="bg-slate-100 px-2 py-1 rounded-md text-slate-800 font-bold max-w-[200px] truncate" title={client.client_key}>
-                            {client.client_key.length > 24 ? `${client.client_key.substring(0, 20)}...` : client.client_key}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyText(client.client_key, `client-${client.id}`)}
-                            className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
-                            title="Copy App Key"
-                          >
-                            {copiedKeyId === `client-${client.id}` ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-
-                      {/* Active Sessions */}
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 font-mono text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg">
-                          <Users className="w-3 h-3 text-slate-400" />
-                          <span>{client.user_sessions_count ?? 0}</span>
-                        </span>
-                      </td>
-
-                      {/* Status */}
-                      <td className="py-3.5 px-4">
-                        {client.is_active ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black uppercase">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            <span>Active</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-black uppercase">
-                            <span>Suspended</span>
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-3.5 px-6 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      {/* PINNED LEFT 2: Actions */}
+                      <td className="sticky left-[280px] z-20 bg-white group-hover:bg-slate-50 w-[160px] min-w-[160px] max-w-[160px] py-2.5 px-4 text-center whitespace-nowrap border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.06)] transition-colors">
+                        <div className="flex items-center justify-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setRevealedClient(client)}
@@ -632,12 +600,60 @@ export function SuperAdminApiKeysView() {
                           <button
                             type="button"
                             onClick={() => handleDeleteClient(client)}
-                            className="p-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-all cursor-pointer"
+                            className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-all cursor-pointer"
                             title="Delete Client Application"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                      </td>
+
+                      {/* Architecture Type */}
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        {getClientTypeBadge(client.client_type)}
+                      </td>
+
+                      {/* Public Client Key */}
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 font-mono text-xs">
+                          <span className="bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-lg text-slate-800 font-bold" title={client.client_key}>
+                            {client.client_key.length > 24 ? `${client.client_key.substring(0, 20)}...` : client.client_key}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText(client.client_key, `client-${client.id}`)}
+                            className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                            title="Copy App Key"
+                          >
+                            {copiedKeyId === `client-${client.id}` ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+
+                      {/* Active Sessions */}
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 font-mono text-xs font-extrabold text-slate-700 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-lg">
+                          <Users className="w-3 h-3 text-slate-400" />
+                          <span>{client.user_sessions_count ?? 0}</span>
+                        </span>
+                      </td>
+
+                      {/* Status */}
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        {client.is_active ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6875rem] font-extrabold uppercase">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            <span>Active</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[0.6875rem] font-extrabold uppercase">
+                            <span>Suspended</span>
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -650,92 +666,98 @@ export function SuperAdminApiKeysView() {
 
       {/* 5. Tab 2: Personal Secret API Keys Table Card */}
       {activeTab === 'personal' && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">{translateText('Active Secret API Keys')}</h2>
-                <p className="text-[11px] text-slate-400 font-medium">{translateText('Keep your keys private and never expose them in client-side public code.')}</p>
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">{translateText('Active Secret API Keys')}</h2>
+                <p className="text-xs text-slate-500 font-medium truncate">{translateText('Keep your keys private and never expose them in client-side public code.')}</p>
               </div>
               <button
                 onClick={fetchKeys}
-                className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 transition-colors cursor-pointer shrink-0"
                 title={translateText('Refresh')}
               >
-                <RefreshCw className={`w-4 h-4 ${loadingKeys ? 'animate-spin text-brand' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingKeys ? 'animate-spin text-brand' : ''}`} />
               </button>
             </div>
 
             {loadingKeys ? (
-              <div className="p-12 text-center text-xs text-slate-400 font-bold">{translateText('Loading Merchant API Keys...')}</div>
+              <div className="p-10 text-center text-xs text-slate-400 font-bold">{translateText('Loading Merchant API Keys...')}</div>
             ) : keys.length === 0 ? (
-              <div className="p-12 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
-                  <Key className="w-6 h-6" />
+              <div className="p-10 text-center space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
+                  <Key className="w-5 h-5" />
                 </div>
                 <p className="text-xs font-bold text-slate-700">{translateText('No Merchant API Keys Generated Yet')}</p>
-                <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">
                   {translateText('Create an API key to securely connect external webhooks, headless e-commerce storefronts, or backend inventory scripts.')}
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-black uppercase text-[10px] tracking-wider">
+              <div className="overflow-x-auto custom-scrollbar">
+                <table className="w-full min-w-[960px] text-left text-xs border-collapse">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-slate-400 font-black uppercase text-[0.6875rem] tracking-wider">
                     <tr>
-                      <th className="p-4 pl-6">{translateText('Key Name')}</th>
-                      <th className="p-4">{translateText('Key Token Prefix')}</th>
-                      <th className="p-4">{translateText('Permission Scopes')}</th>
-                      <th className="p-4">{translateText('Last Used')}</th>
-                      <th className="p-4">{translateText('Expires')}</th>
-                      <th className="p-4">{translateText('Status')}</th>
-                      <th className="p-4 pr-6 text-right">{translateText('Actions')}</th>
+                      <th className="sticky left-0 z-30 bg-slate-50 min-w-[210px] py-2.5 px-4 whitespace-nowrap border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.06)]">
+                        {translateText('Key Name')}
+                      </th>
+                      <th className="py-2.5 px-4 min-w-[160px] whitespace-nowrap">{translateText('Key Token Prefix')}</th>
+                      <th className="py-2.5 px-4 min-w-[210px] whitespace-nowrap">{translateText('Permission Scopes')}</th>
+                      <th className="py-2.5 px-4 min-w-[120px] whitespace-nowrap">{translateText('Last Used')}</th>
+                      <th className="py-2.5 px-4 min-w-[120px] whitespace-nowrap">{translateText('Expires')}</th>
+                      <th className="py-2.5 px-4 min-w-[100px] whitespace-nowrap">{translateText('Status')}</th>
+                      <th className="sticky right-0 z-30 bg-slate-50 min-w-[110px] py-2.5 px-4 text-right whitespace-nowrap border-l border-slate-200 shadow-[-4px_0_10px_-3px_rgba(0,0,0,0.06)]">
+                        {translateText('Actions')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {keys.map((k) => (
-                      <tr key={k.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="p-4 pl-6 font-bold text-slate-900">{k.name}</td>
-                        <td className="p-4 font-mono font-bold text-slate-600 bg-slate-50/50">
-                          <code>{k.key_prefix}</code>
+                      <tr key={k.id} className="group hover:bg-slate-50/80 transition-colors">
+                        <td className="sticky left-0 z-20 bg-white group-hover:bg-slate-50 min-w-[210px] py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap border-r border-slate-200/80 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.06)] transition-colors">
+                          {k.name}
                         </td>
-                        <td className="p-4">
+                        <td className="py-2.5 px-4 font-mono font-bold text-slate-600 whitespace-nowrap">
+                          <code className="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200/80">{k.key_prefix}</code>
+                        </td>
+                        <td className="py-2.5 px-4 whitespace-nowrap">
                           <div className="flex flex-wrap gap-1">
                             {Array.isArray(k.permissions) && k.permissions.includes('*') ? (
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6875rem] font-extrabold">
                                 Full Admin Access (*)
                               </span>
                             ) : (
                               k.permissions?.map((p: string) => (
-                                <span key={p} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                                <span key={p} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[0.6875rem] font-bold">
                                   {p}
                                 </span>
                               ))
                             )}
                           </div>
                         </td>
-                        <td className="p-4 text-slate-500 font-medium">
+                        <td className="py-2.5 px-4 text-slate-500 font-medium whitespace-nowrap">
                           {k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : 'Never'}
                         </td>
-                        <td className="p-4 text-slate-500 font-medium">
+                        <td className="py-2.5 px-4 text-slate-500 font-medium whitespace-nowrap">
                           {k.expires_at ? new Date(k.expires_at).toLocaleDateString() : 'Never'}
                         </td>
-                        <td className="p-4">
+                        <td className="py-2.5 px-4 whitespace-nowrap">
                           {k.is_active ? (
-                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[0.6875rem] font-extrabold uppercase">
                               Active
                             </span>
                           ) : (
-                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-black">
+                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[0.6875rem] font-extrabold uppercase">
                               Disabled
                             </span>
                           )}
                         </td>
-                        <td className="p-4 pr-6 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                        <td className="sticky right-0 z-20 bg-white group-hover:bg-slate-50 min-w-[110px] py-2.5 px-4 text-right whitespace-nowrap border-l border-slate-200/80 shadow-[-4px_0_10px_-3px_rgba(0,0,0,0.06)] transition-colors">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleToggleKey(k.id)}
-                              className={`p-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              className={`p-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                 k.is_active ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-50 text-emerald-700'
                               }`}
                               title={k.is_active ? 'Disable API Key' : 'Enable API Key'}
@@ -744,7 +766,7 @@ export function SuperAdminApiKeysView() {
                             </button>
                             <button
                               onClick={() => handleDeleteKey(k.id, k.name)}
-                              className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-all cursor-pointer"
+                              className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-all cursor-pointer"
                               title="Revoke &amp; Delete API Key"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -772,6 +794,8 @@ export function SuperAdminApiKeysView() {
       {activeTab === 'telemetry' && (
         <ApiRequestLogsStudioView />
       )}
+        </div>
+      </div>
 
       {/* Modals for Client Apps */}
       <CreateApiClientModal

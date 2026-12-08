@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0141
+ * Date: 2026-12-08
+ * Task: Pin User Management header/KPIs/filters with scrollable table viewport and fix root/inactive filters
  */
 'use client';
 
@@ -143,16 +143,16 @@ export function SuperAdminUsersView() {
         }
       }
 
-      // Filter by Status (active vs suspended)
+      // Filter by Status (active vs suspended/inactive)
       if (selectedStatus !== 'all') {
         const isActive = u.is_active === 1 || u.is_active === true;
         if (selectedStatus === 'active' && !isActive) return false;
-        if (selectedStatus === 'suspended' && isActive) return false;
+        if ((selectedStatus === 'suspended' || selectedStatus === 'inactive') && isActive) return false;
       }
 
       // Filter by Organization / Tenant
       if (selectedTenant !== 'all') {
-        if (selectedTenant === 'platform') {
+        if (selectedTenant === 'platform' || selectedTenant === 'root') {
           if (u.tenant_id) return false;
         } else {
           if (String(u.tenant_id) !== String(selectedTenant)) return false;
@@ -411,61 +411,64 @@ export function SuperAdminUsersView() {
   };
 
   return (
-    <div className="space-y-4 w-full pb-8 font-sans">
-      {/* User Statistics & Header Actions */}
-      <UserStatsHeader
-        totalUsers={totalUsers}
-        activeUsersCount={activeUsersCount}
-        superAdminsCount={superAdminsCount}
-        onOpenCreateModal={() => {
-          setEditingUser(null);
-          setFormData(INITIAL_FORM);
-          setShowCreateModal(true);
-        }}
-      />
+    <div className="flex flex-col gap-3 w-full font-sans md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
+      {/* Pinned Top Section: Header, Compact KPI Strip & Filter Toolbar */}
+      <div className="shrink-0 space-y-2.5">
+        <UserStatsHeader
+          totalUsers={totalUsers}
+          activeUsersCount={activeUsersCount}
+          superAdminsCount={superAdminsCount}
+          onOpenCreateModal={() => {
+            setEditingUser(null);
+            setFormData(INITIAL_FORM);
+            setShowCreateModal(true);
+          }}
+        />
 
-      {/* Filter and Search Toolbar */}
-      <UserFilterToolbar
-        search={search}
-        onSearchChange={setSearch}
-        onSearchSubmit={(e) => {
-          e.preventDefault();
-          fetchData(true);
-        }}
-        selectedRole={selectedRole}
-        onRoleChange={setSelectedRole}
-        selectedStatus={selectedStatus}
-        onStatusChange={setSelectedStatus}
-        selectedTenant={selectedTenant}
-        onTenantChange={setSelectedTenant}
-        dynamicRoles={roles}
-        tenants={tenants}
-        onRefresh={() => fetchData(true)}
-        isRefreshing={isRefreshing}
-      />
+        <UserFilterToolbar
+          search={search}
+          onSearchChange={setSearch}
+          onSearchSubmit={(e) => {
+            e.preventDefault();
+            fetchData(true);
+          }}
+          selectedRole={selectedRole}
+          onRoleChange={setSelectedRole}
+          selectedStatus={selectedStatus}
+          onStatusChange={setSelectedStatus}
+          selectedTenant={selectedTenant}
+          onTenantChange={setSelectedTenant}
+          dynamicRoles={roles}
+          tenants={tenants}
+          onRefresh={() => fetchData(true)}
+          isRefreshing={isRefreshing}
+        />
+      </div>
 
-      {/* Data Table with Checkbox Multi-Select and Horizontal Scroll */}
-      <UserTable
-        users={filteredUsers}
-        loading={loading}
-        selectedUserIds={selectedUserIds}
-        onToggleSelectUser={handleToggleSelectUser}
-        onSelectAll={handleSelectAll}
-        onClearSelection={handleClearSelection}
-        onBulkActivate={handleBulkActivate}
-        onBulkDeactivate={handleBulkDeactivate}
-        onBulkDelete={handleBulkDelete}
-        onViewUser={handleViewUser}
-        onEditUser={handleEditUser}
-        onResetPassword={(u) => {
-          setSelectedUserForReset(u);
-          setNewPassword('');
-        }}
-        onToggleStatus={handleToggleStatus}
-        onDeleteUser={handleDeleteUser}
-        tenantMap={tenantMap}
-        currentUserId={currentUserId}
-      />
+      {/* Scrollable Data Table Viewport */}
+      <div className="flex-1 min-h-0 md:overflow-y-auto custom-scrollbar pb-2">
+        <UserTable
+          users={filteredUsers}
+          loading={loading}
+          selectedUserIds={selectedUserIds}
+          onToggleSelectUser={handleToggleSelectUser}
+          onSelectAll={handleSelectAll}
+          onClearSelection={handleClearSelection}
+          onBulkActivate={handleBulkActivate}
+          onBulkDeactivate={handleBulkDeactivate}
+          onBulkDelete={handleBulkDelete}
+          onViewUser={handleViewUser}
+          onEditUser={handleEditUser}
+          onResetPassword={(u) => {
+            setSelectedUserForReset(u);
+            setNewPassword('');
+          }}
+          onToggleStatus={handleToggleStatus}
+          onDeleteUser={handleDeleteUser}
+          tenantMap={tenantMap}
+          currentUserId={currentUserId}
+        />
+      </div>
 
       {/* Create / Edit User Modal */}
       <UserFormModal

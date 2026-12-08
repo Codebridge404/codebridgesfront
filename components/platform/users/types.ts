@@ -1,21 +1,28 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0141
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Cross-Tenant Users full profile fields
  */
 
 export interface CrossTenantUser {
   id: string | number;
+  uuid?: string;
   name: string;
   email: string;
   phone?: string;
   role: string;
+  role_name?: string;
   tenant_name?: string;
   tenant_id?: string;
   outlet_name?: string;
+  outlet_uuid?: string;
   is_active: boolean | number;
+  is_email_verified?: boolean;
+  two_factor_enabled?: boolean;
+  preferred_language?: string;
   last_login?: string;
   created_at: string;
+  updated_at?: string;
   avatar_url?: string;
   avatar?: string;
   photo_url?: string;

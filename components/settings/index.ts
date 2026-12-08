@@ -1,13 +1,12 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: Super Admin Dynamic Platform Settings Suite (BD-0151)
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Remove duplicate TierQuotasSettingsTab export
  */
 
 export * from './GeneralSettingsTab';
 export * from './GeneralMaintenanceSettingsTab';
 export * from './CurrencyTaxSettingsTab';
-export * from './TierQuotasSettingsTab';
 export * from './EmailSmtpSettingsTab';
 export * from './AlertsWebhooksSettingsTab';
 export * from './DataRetentionSettingsTab';

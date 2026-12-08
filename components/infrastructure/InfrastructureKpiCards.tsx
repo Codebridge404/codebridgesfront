@@ -1,6 +1,13 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-08
+ * Task: Redesign Infrastructure KPI Cards to compact OONE Enterprise Light Mode (docs/unique.md)
+ */
+
 'use client';
 
 import React from 'react';
+import { motion } from 'framer-motion';
 import { CheckCircle2, ShieldCheck, Zap, Server, Database } from 'lucide-react';
 import { ServiceStatus } from './types';
 import { TelemetryData } from '@/lib/api';
@@ -24,105 +31,92 @@ export function InfrastructureKpiCards({
   const authDb = telemetry?.authDb;
   const opsDb = telemetry?.operationsDb;
 
-  const totalDbSize = telemetry?.dbSizeMb ?? (
-    Number(((authDb?.sizeMb ?? 2.92) + (opsDb?.sizeMb ?? 1.98)).toFixed(2))
-  );
-  const totalTables = (authDb?.tables?.length ?? 30) + (opsDb?.tables?.length ?? 30);
-  const totalThreads = (authDb?.threadsConnected ?? 2) + (opsDb?.threadsConnected ?? 18);
+  const totalDbSize = telemetry?.dbSizeMb ?? Number(((authDb?.sizeMb ?? 0) + (opsDb?.sizeMb ?? 0)).toFixed(2));
+  const totalTables = (authDb?.tables?.length ?? 0) + (opsDb?.tables?.length ?? 0);
+  const totalThreads = (authDb?.threadsConnected ?? 0) + (opsDb?.threadsConnected ?? 0);
+
+  const cards = [
+    {
+      label: 'Cluster Node Health',
+      value: `${totalHealthy}`,
+      unit: `/ ${services.length} ${translateText('Nodes')}`,
+      sub: `${healthPct}% ${translateText('operational')}`,
+      subIcon: CheckCircle2,
+      subClass: 'text-emerald-600',
+      icon: ShieldCheck,
+      badgeClass: 'bg-emerald-50 text-emerald-600 border-emerald-200/70',
+      hoverBorder: 'hover:border-emerald-300',
+    },
+    {
+      label: 'Avg Cluster Latency',
+      value: `${avgLatency}`,
+      unit: translateText('ms round-trip'),
+      sub: translateText('Auth & Ops micro-tier'),
+      subIcon: Zap,
+      subClass: 'text-brand',
+      icon: Zap,
+      badgeClass: 'bg-brand-subtle text-brand border-brand-border/60',
+      hoverBorder: 'hover:border-brand-border',
+    },
+    {
+      label: 'Container Mesh Fleet',
+      value: `${services.length}`,
+      unit: translateText('Services Active'),
+      sub: translateText('Dual Engines & Caches'),
+      subIcon: CheckCircle2,
+      subClass: 'text-violet-600',
+      icon: Server,
+      badgeClass: 'bg-violet-50 text-violet-600 border-violet-200/70',
+      hoverBorder: 'hover:border-violet-300',
+    },
+    {
+      label: 'Dual MySQL Storage',
+      value: `${totalDbSize}`,
+      unit: `MB · ${totalTables} ${translateText('tables')}`,
+      sub: `${totalThreads} ${translateText('active threads')}`,
+      subIcon: Database,
+      subClass: 'text-sky-600',
+      icon: Database,
+      badgeClass: 'bg-sky-50 text-sky-600 border-sky-200/70',
+      hoverBorder: 'hover:border-sky-300',
+    },
+  ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-      {/* Card 1: Cluster Health */}
-      <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-emerald-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
-        <div className="space-y-0.5 min-w-0 pr-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            {translateText('Cluster Node Health')}
-          </p>
-          <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {totalHealthy}{' '}
-            <span className="text-xs font-semibold text-slate-400">
-              / {services.length} {translateText('Nodes')}
-            </span>
-          </p>
-          <p className="text-[11px] font-bold text-emerald-600 truncate flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-            <span>
-              {healthPct}% {translateText('nodes operational')}
-            </span>
-          </p>
-        </div>
-        <div className="w-9 h-9 rounded-xl bg-emerald-50/70 border border-emerald-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-emerald-600 group-hover:scale-105 transition-all shadow-2xs">
-          <ShieldCheck className="w-4.5 h-4.5" />
-        </div>
-      </div>
-
-      {/* Card 2: Cluster Average Latency */}
-      <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
-        <div className="space-y-0.5 min-w-0 pr-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            {translateText('Avg Cluster Latency')}
-          </p>
-          <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {avgLatency}{' '}
-            <span className="text-xs font-semibold text-slate-400">
-              {translateText('ms round-trip')}
-            </span>
-          </p>
-          <p className="text-[11px] font-bold text-indigo-600 truncate flex items-center gap-1">
-            <Zap className="w-3 h-3 text-indigo-500 shrink-0" />
-            <span>{translateText('Auth & Ops micro-tier')}</span>
-          </p>
-        </div>
-        <div className="w-9 h-9 rounded-xl bg-brand-subtle border border-brand/20 backdrop-blur-md flex items-center justify-center shrink-0 text-brand group-hover:scale-105 transition-all shadow-2xs">
-          <Zap className="w-4.5 h-4.5" />
-        </div>
-      </div>
-
-      {/* Card 3: Host Footprint & Container Fleet */}
-      <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-teal-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
-        <div className="space-y-0.5 min-w-0 pr-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            {translateText('Container Mesh Fleet')}
-          </p>
-          <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {services.length}{' '}
-            <span className="text-xs font-semibold text-slate-400">
-              {translateText('Services Active')}
-            </span>
-          </p>
-          <p className="text-[11px] font-bold text-teal-600 truncate flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-teal-500 shrink-0" />
-            <span>{translateText('Dual Engines & Caches')}</span>
-          </p>
-        </div>
-        <div className="w-9 h-9 rounded-xl bg-teal-50/70 border border-teal-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-teal-600 group-hover:scale-105 transition-all shadow-2xs">
-          <Server className="w-4.5 h-4.5" />
-        </div>
-      </div>
-
-      {/* Card 4: Dual MySQL Databases */}
-      <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-blue-300 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
-        <div className="space-y-0.5 min-w-0 pr-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            {translateText('Dual MySQL Storage')}
-          </p>
-          <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
-            {totalDbSize}{' '}
-            <span className="text-xs font-semibold text-slate-400">
-              MB · {totalTables} {translateText('tables')}
-            </span>
-          </p>
-          <p className="text-[11px] font-bold text-blue-600 truncate flex items-center gap-1">
-            <Database className="w-3 h-3 text-blue-500 shrink-0" />
-            <span>
-              {totalThreads} {translateText('combined connection threads')}
-            </span>
-          </p>
-        </div>
-        <div className="w-9 h-9 rounded-xl bg-blue-50/70 border border-blue-100/80 backdrop-blur-md flex items-center justify-center shrink-0 text-blue-600 group-hover:scale-105 transition-all shadow-2xs">
-          <Database className="w-4.5 h-4.5" />
-        </div>
-      </div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      {cards.map((card, idx) => {
+        const Icon = card.icon;
+        const SubIcon = card.subIcon;
+        return (
+          <motion.div
+            key={card.label}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, delay: idx * 0.04 }}
+            whileHover={{ y: -2 }}
+            className={`bg-white px-3 py-2 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] ${card.hoverBorder} transition-colors flex items-center justify-between gap-2 select-none`}
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
+                {translateText(card.label)}
+              </p>
+              <p className="font-black text-slate-900 tracking-tight text-lg leading-snug truncate">
+                {card.value}{' '}
+                <span className="text-xs font-semibold text-slate-400">{card.unit}</span>
+              </p>
+              <p className={`text-[0.6875rem] font-semibold truncate flex items-center gap-1 ${card.subClass}`}>
+                <SubIcon className="w-3 h-3 shrink-0" />
+                <span className="truncate">{card.sub}</span>
+              </p>
+            </div>
+            <div
+              className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${card.badgeClass}`}
+            >
+              <Icon className="w-4 h-4" />
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

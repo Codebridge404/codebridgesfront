@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-02
- * Task: Dynamic Plan Create & Edit Modal (DB-driven Client Tiers & Currencies)
+ * Date: 2026-12-08
+ * Task: Dynamic Plan Create & Edit Modal — Add empty-state warning when no active Client Tiers exist
  */
 
 'use client';
@@ -152,15 +152,25 @@ export function PlanEditorModal({
                 <select
                   value={tierCode}
                   required
+                  disabled={activeTiers.length === 0}
                   onChange={(e) => handleTierChange(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold disabled:bg-slate-50 disabled:text-slate-400"
                 >
-                  {activeTiers.map((t) => (
-                    <option key={t.code} value={t.code}>
-                      {t.name} ({t.code})
-                    </option>
-                  ))}
+                  {activeTiers.length === 0 ? (
+                    <option value="">{translateText('No active client tiers available')}</option>
+                  ) : (
+                    activeTiers.map((t) => (
+                      <option key={t.code} value={t.code}>
+                        {t.name} ({t.code})
+                      </option>
+                    ))
+                  )}
                 </select>
+                {activeTiers.length === 0 && (
+                  <p className="mt-1 text-[0.6875rem] font-semibold text-amber-700">
+                    {translateText('Create at least one active tier in the Client Tiers tab first to enable plan creation.')}
+                  </p>
+                )}
               </div>
             </div>
 

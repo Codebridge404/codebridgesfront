@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-26
- * Task: BD-0174 - Cross-Service Queue, Cron & Failed Jobs Monitor UI
+ * Date: 2026-12-08
+ * Task: Redesign QueueMonitorView cards to compact OONE Enterprise Light Mode (docs/unique.md)
  */
 'use client';
 
@@ -116,8 +116,8 @@ export function QueueMonitorView() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl px-4 py-3">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3 bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] rounded-2xl px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
           <Layers className="w-4 h-4 text-brand" />
           <span>{translateText('Cross-Service Queue Workers, Scheduler Heartbeats & Failed Jobs')}</span>
@@ -126,7 +126,7 @@ export function QueueMonitorView() {
           type="button"
           onClick={() => fetchOverview(true)}
           disabled={refreshing}
-          className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           <span>
@@ -138,24 +138,24 @@ export function QueueMonitorView() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {services.map((svc) => (
           <div
             key={svc.name}
-            className="bg-white/65 backdrop-blur-2xl border border-white/85 rounded-3xl p-5 shadow-[0_6px_24px_rgba(31,38,135,0.04)] space-y-4"
+            className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-black text-slate-900">{svc.name}</h3>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                    className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-extrabold border ${
                       svc.reachable
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -166,7 +166,7 @@ export function QueueMonitorView() {
                       : translateText('Unreachable')}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
                   {translateText('Connection')}:{' '}
                   <span className="font-bold text-slate-700">{svc.queue.connection}</span>
                   {svc.message ? ` — ${svc.message}` : ''}
@@ -174,7 +174,7 @@ export function QueueMonitorView() {
               </div>
               <div className="flex flex-col items-end gap-1">
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
+                  className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
                     svc.queue.worker_status
                   )}`}
                 >
@@ -182,7 +182,7 @@ export function QueueMonitorView() {
                   {translateText('Worker')}: {translateText(svc.queue.worker_status)}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
+                  className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-bold border inline-flex items-center gap-1 ${statusBadgeClasses(
                     svc.scheduler.status
                   )}`}
                 >
@@ -192,32 +192,32 @@ export function QueueMonitorView() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[0.6875rem] font-bold text-slate-400">
                   {translateText('Pending Jobs')}
                 </p>
-                <p className="text-lg font-black text-slate-900 mt-0.5">
+                <p className="text-base font-black text-slate-900 mt-0.5">
                   {svc.queue.pending_jobs === null ? '—' : svc.queue.pending_jobs}
                 </p>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[0.6875rem] font-bold text-slate-400">
                   {translateText('Failed Jobs')}
                 </p>
                 <p
-                  className={`text-lg font-black mt-0.5 ${
+                  className={`text-base font-black mt-0.5 ${
                     (svc.queue.failed_jobs ?? 0) > 0 ? 'text-rose-600' : 'text-slate-900'
                   }`}
                 >
                   {svc.queue.failed_jobs === null ? '—' : svc.queue.failed_jobs}
                 </p>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-200/70">
+                <p className="text-[0.6875rem] font-bold text-slate-400">
                   {translateText('Last Heartbeat')}
                 </p>
-                <p className="text-[11px] font-bold text-slate-700 mt-1 truncate">
+                <p className="text-xs font-bold text-slate-700 mt-1 truncate">
                   {svc.scheduler.last_heartbeat_at
                     ? new Date(svc.scheduler.last_heartbeat_at).toLocaleTimeString()
                     : translateText('Not reported')}

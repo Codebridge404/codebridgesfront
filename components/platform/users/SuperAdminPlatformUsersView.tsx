@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0146
+ * Date: 2026-12-08
+ * Task: Redesign Cross-Tenant Users to compact OONE Enterprise Light Mode pinned layout and rem typography
  */
 
 'use client';
@@ -110,19 +110,27 @@ export function SuperAdminPlatformUsersView() {
           : usersRes.value.data || [];
 
         const formatted: CrossTenantUser[] = rawUsers.map((u: any) => ({
+          ...u,
           id: u.id,
+          uuid: u.uuid,
           name: u.name || 'Staff User',
           email: u.email,
           phone: u.phone,
           role: u.role || 'user',
+          role_name: u.role_name,
           tenant_id: u.tenant_id ? String(u.tenant_id) : undefined,
           tenant_name:
             u.tenant_name ||
             (u.tenant_id ? tenantMap.get(String(u.tenant_id)) : undefined) ||
             'CodeBridges Platform',
           outlet_name: u.outlet_name,
+          outlet_uuid: u.outlet_uuid,
           is_active: u.is_active === 1 || u.is_active === true,
-          created_at: u.created_at ? u.created_at.slice(0, 10) : '2026-08-01',
+          is_email_verified: Boolean(u.is_email_verified || u.email_verified_at),
+          two_factor_enabled: Boolean(u.two_factor_enabled),
+          preferred_language: u.preferred_language,
+          created_at: u.created_at ? String(u.created_at).slice(0, 10) : '—',
+          updated_at: u.updated_at ? String(u.updated_at).slice(0, 10) : undefined,
           avatar_url: resolveMediaUrl(u.avatar_url || u.avatar || u.photo_url || u.logo_url) || undefined,
         }));
 
@@ -373,7 +381,7 @@ export function SuperAdminPlatformUsersView() {
   }, [users]);
 
   return (
-    <div className="space-y-4 w-full font-sans pb-10">
+    <div className="flex flex-col gap-3 w-full font-sans md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
       <AnimatePresence>
         {toastMessage && (
           <motion.div
@@ -388,178 +396,190 @@ export function SuperAdminPlatformUsersView() {
         )}
       </AnimatePresence>
 
-      {/* Top Header Card */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-brand-subtle border border-brand-border/60 shadow-2xs flex items-center justify-center">
-            <Users className="w-6 h-6 text-brand" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                {translateText('Cross-Tenant Users')}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold border border-emerald-200 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>{translateText('Live auth_db API')}</span>
-              </span>
+      {/* Pinned Top Section: Compact OONE Header + KPI Strip + Filter Bar */}
+      <div className="shrink-0 space-y-2.5">
+        {/* Top Header Card */}
+        <div className="bg-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-subtle border border-brand-border/60 flex items-center justify-center shrink-0">
+              <Users className="w-4.5 h-4.5 text-brand" />
             </div>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              {translateText('Real-time user accounts and staff memberships across all subscribed client organizations.')}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                  {translateText('Cross-Tenant Users')}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[0.6875rem] font-extrabold border border-emerald-200 inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{translateText('Live auth_db API')}</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
+                {translateText('Real-time user accounts and staff memberships across all subscribed client organizations.')}
+              </p>
+            </div>
+          </div>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              setRefreshing(true);
+              loadRealUsers();
+            }}
+            disabled={refreshing || loading}
+            className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loading ? 'animate-spin' : ''}`} />
+            <span>{refreshing || loading ? translateText('Querying API...') : translateText('Refresh Users')}</span>
+          </motion.button>
+        </div>
+
+        {/* 4 Compact Summary Metric Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-brand-border transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Total Users')}</p>
+              <p className="text-lg font-black text-slate-900 leading-snug">{users.length}</p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-brand-subtle border border-brand-border/60 text-brand flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Active Accounts')}</p>
+              <p className="text-lg font-black text-emerald-600 leading-snug">{activeCount}</p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Suspended')}</p>
+              <p className="text-lg font-black text-rose-600 leading-snug">{suspendedCount}</p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+              <Ban className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-violet-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Tenants Represented')}</p>
+              <p className="text-lg font-black text-violet-600 leading-snug">{uniqueTenantsCount}</p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-violet-50 border border-violet-200/70 text-violet-600 flex items-center justify-center shrink-0">
+              <Building2 className="w-4 h-4" />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Compact Search, Sort & Multi-Filter Control Hub */}
+        <div className="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            {/* Live Search */}
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={translateText('Search by name, email, organization, or store outlet...')}
+                className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Role Filter */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
+              >
+                <option value="all">{translateText('All Roles')}</option>
+                <option value="super_admin">{translateText('Super Admin')}</option>
+                <option value="organization">{translateText('Organization Owner')}</option>
+                <option value="admin">{translateText('Admin')}</option>
+                <option value="outlet_manager">{translateText('Store Manager')}</option>
+                <option value="cashier">{translateText('POS Cashier')}</option>
+                <option value="inventory_clerk">{translateText('Stock Clerk')}</option>
+                <option value="accountant">{translateText('Accountant')}</option>
+                <option value="employee">{translateText('Employee')}</option>
+              </select>
+
+              {/* Status Filter */}
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as any)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
+              >
+                <option value="all">{translateText('All Statuses')}</option>
+                <option value="active">{translateText('Active Only')}</option>
+                <option value="suspended">{translateText('Suspended Only')}</option>
+              </select>
+
+              {/* Tenant Filter */}
+              <select
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer max-w-[180px] truncate"
+              >
+                <option value="all">{translateText('All Tenants')}</option>
+                {tenantsList.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Results Info & Active Filters Pill */}
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
+            <p>
+              {translateText('Showing')} <span className="font-black text-slate-800">{processedUsers.length}</span> {translateText('of')} {users.length} {translateText('users')}
             </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setRefreshing(true);
-            loadRealUsers();
-          }}
-          disabled={refreshing || loading}
-          className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover-hover text-white font-extrabold text-xs shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loading ? 'animate-spin' : ''}`} />
-          <span>{refreshing || loading ? translateText('Querying API...') : translateText('Refresh Users')}</span>
-        </button>
-      </div>
-
-      {/* 4 Summary Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Total Users')}</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">{users.length}</p>
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('All platform accounts')}</p>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center">
-            <Users className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Active Accounts')}</p>
-            <p className="text-2xl font-black text-emerald-600 mt-0.5">{activeCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Full workspace access')}</p>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Suspended')}</p>
-            <p className="text-2xl font-black text-rose-600 mt-0.5">{suspendedCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Locked accounts')}</p>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-            <Ban className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{translateText('Tenants Represented')}</p>
-            <p className="text-2xl font-black text-indigo-600 mt-0.5">{uniqueTenantsCount}</p>
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Client organizations')}</p>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <Building2 className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
-
-      {/* Search, Sort & Multi-Filter Control Hub */}
-      <div className="bg-white p-4 rounded-3xl border border-slate-200/90 shadow-sm space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Live Search */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={translateText('Search by name, email, organization, or store outlet...')}
-              className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
-            />
-            {searchTerm && (
+            {(searchTerm || roleFilter !== 'all' || statusFilter !== 'all' || tenantFilter !== 'all') && (
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Role Filter */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-slate-400 shrink-0" />
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
-            >
-              <option value="all">{translateText('All Roles')}</option>
-              <option value="super_admin">{translateText('Super Admin')}</option>
-              <option value="organization">{translateText('Organization Owner')}</option>
-              <option value="admin">{translateText('Admin')}</option>
-              <option value="outlet_manager">{translateText('Store Manager')}</option>
-              <option value="cashier">{translateText('POS Cashier')}</option>
-              <option value="inventory_clerk">{translateText('Stock Clerk')}</option>
-              <option value="accountant">{translateText('Accountant')}</option>
-              <option value="employee">{translateText('Employee')}</option>
-            </select>
-
-            {/* Status Filter */}
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
-            >
-              <option value="all">{translateText('All Statuses')}</option>
-              <option value="active">{translateText('Active Only')}</option>
-              <option value="suspended">{translateText('Suspended Only')}</option>
-            </select>
-
-            {/* Tenant Filter */}
-            <select
-              value={tenantFilter}
-              onChange={(e) => setTenantFilter(e.target.value)}
-              className="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer max-w-[180px] truncate"
-            >
-              <option value="all">{translateText('All Tenants')}</option>
-              {tenantsList.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Results Info & Active Filters Pill */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-          <p>
-            {translateText('Showing')} <span className="font-black text-slate-800">{processedUsers.length}</span> {translateText('of')} {users.length} {translateText('users')}
-          </p>
-          {(searchTerm || roleFilter !== 'all' || statusFilter !== 'all' || tenantFilter !== 'all') && (
-            <button
-              type="button"
-              onClick={() => {
+                onClick={() => {
                 setSearchTerm('');
                 setRoleFilter('all');
                 setStatusFilter('all');
                 setTenantFilter('all');
               }}
-              className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
-            >
-              {translateText('Reset All Filters')}
-            </button>
-          )}
+                className="text-xs font-bold text-brand hover:underline cursor-pointer"
+              >
+                {translateText('Reset All Filters')}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -632,23 +652,25 @@ export function SuperAdminPlatformUsersView() {
         )}
       </AnimatePresence>
 
-      {/* Users Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <CrossTenantUsersTable
-          loading={loading}
-          users={processedUsers}
-          sortField={sortField}
-          sortOrder={sortOrder}
-          onSort={handleSort}
-          selectedIds={selectedUserIds}
-          onToggleSelect={handleToggleSelect}
-          onToggleSelectAll={handleToggleSelectAll}
-          onResetPassword={handleResetPassword}
-          onToggleActive={handleToggleActive}
-          onDeleteUser={handleDeleteUser}
-          onViewUser={(u) => setViewingUser(u)}
-          currentUserId={currentUserId}
-        />
+      {/* Scrollable Users Table Viewport */}
+      <div className="flex-1 min-h-0 md:overflow-y-auto custom-scrollbar pb-2">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
+          <CrossTenantUsersTable
+            loading={loading}
+            users={processedUsers}
+            sortField={sortField}
+            sortOrder={sortOrder}
+            onSort={handleSort}
+            selectedIds={selectedUserIds}
+            onToggleSelect={handleToggleSelect}
+            onToggleSelectAll={handleToggleSelectAll}
+            onResetPassword={handleResetPassword}
+            onToggleActive={handleToggleActive}
+            onDeleteUser={handleDeleteUser}
+            onViewUser={(u) => setViewingUser(u)}
+            currentUserId={currentUserId}
+          />
+        </div>
       </div>
 
       {/* User Profile Modal */}

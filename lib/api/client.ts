@@ -8,7 +8,25 @@ import { clearOfflineNonQueueData } from '../offlineStore';
 
 export function getApiUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+    const configured = process.env.NEXT_PUBLIC_API_URL;
+    // Keep loopback hostnames same-site (localhost <-> 127.0.0.1) so Sanctum SameSite=Lax cookies are sent on POST
+    if (typeof window !== 'undefined') {
+      const pageHost = window.location.hostname;
+      const isPageLoopback = pageHost === 'localhost' || pageHost === '127.0.0.1';
+      if (isPageLoopback) {
+        try {
+          const parsed = new URL(configured);
+          const isApiLoopback = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+          if (isApiLoopback && parsed.hostname !== pageHost) {
+            parsed.hostname = pageHost;
+            return parsed.toString().replace(/\/$/, '');
+          }
+        } catch {
+          // Keep configured URL if not a full URL
+        }
+      }
+    }
+    return configured;
   }
   if (typeof window !== 'undefined') {
     return `http://${window.location.hostname}:8080/api/v1`;
@@ -173,13 +191,24 @@ function getSanctumRootUrl(baseUrl: string): string {
 let csrfPromise: Promise<void> | null = null;
 let inMemoryCsrfToken: string | null = null;
 
-function applyCsrfHeaders(headers: Record<string, string>) {
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-07
+ * Task: Fix 419 CSRF retry overwriting stale X-CSRF-TOKEN header and resetting inMemoryCsrfToken on force refresh
+ */
+
+function applyCsrfHeaders(headers: Record<string, string>, overwrite = false) {
   const xsrf = getCookieValue('XSRF-TOKEN');
   if (xsrf) {
     headers['X-XSRF-TOKEN'] = xsrf;
+  } else if (overwrite) {
+    delete headers['X-XSRF-TOKEN'];
   }
-  if (inMemoryCsrfToken && !headers['X-CSRF-TOKEN']) {
+
+  if (inMemoryCsrfToken && (overwrite || !headers['X-CSRF-TOKEN'])) {
     headers['X-CSRF-TOKEN'] = inMemoryCsrfToken;
+  } else if (overwrite && !inMemoryCsrfToken) {
+    delete headers['X-CSRF-TOKEN'];
   }
 }
 
@@ -187,6 +216,10 @@ export async function ensureCsrfCookie(force = false): Promise<void> {
   if (typeof window === 'undefined') return;
   if (!force && (getCookieValue('XSRF-TOKEN') || inMemoryCsrfToken)) return;
   if (csrfPromise) return csrfPromise;
+
+  if (force) {
+    inMemoryCsrfToken = null;
+  }
 
   const baseUrl = getApiUrl();
   const rootUrl = getSanctumRootUrl(baseUrl);
@@ -316,7 +349,7 @@ export async function apiFetchRaw(endpoint: string, options: RequestInit = {}): 
 
   if (response.status === 419 && typeof window !== 'undefined') {
     await ensureCsrfCookie(true);
-    applyCsrfHeaders(headers);
+    applyCsrfHeaders(headers, true);
     response = await fetch(`${baseUrl}${endpoint}`, {
       credentials: 'include',
       ...options,
@@ -356,7 +389,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
   // Handle 419 CSRF token mismatch by refreshing Sanctum CSRF cookie/token once and retrying
   if (response.status === 419 && typeof window !== 'undefined' && !(options as any)._csrfRetried) {
     await ensureCsrfCookie(true);
-    applyCsrfHeaders(headers);
+    applyCsrfHeaders(headers, true);
     const retryResponse = await fetch(`${baseUrl}${endpoint}`, {
       credentials: 'include',
       ...options,

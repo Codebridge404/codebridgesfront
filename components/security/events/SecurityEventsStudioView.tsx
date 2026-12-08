@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-13
- * Task: BD-0155
+ * Date: 2026-12-08
+ * Task: Redesign Security Events & Threat Defense to compact OONE Enterprise Light Mode pinned layout and rem typography
  */
 
 'use client';
@@ -281,184 +281,201 @@ export function SecurityEventsStudioView() {
   };
 
   return (
-    <div className="w-full space-y-6 font-sans pb-16">
-      {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-              <ShieldAlert className="w-3 h-3 text-rose-600" />
-              <span>{translateText('Perimeter WAF & Forensics')}</span>
-            </span>
+    <div className="flex flex-col gap-3 w-full font-sans md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
+      {/* 1. Pinned Top Section: Compact OONE Header + KPI Strip + Studio Tabs */}
+      <div className="shrink-0 space-y-2.5">
+        <div className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/70 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                  {translateText('Security Events & Threat Defense')}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold bg-rose-50 text-rose-700 border border-rose-200/80 inline-flex items-center gap-1">
+                  <ShieldAlert className="w-3 h-3 text-rose-600" />
+                  <span>{translateText('Perimeter WAF & Forensics')}</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
+                {translateText('Real-time forensic audit trail of intrusion attempts, brute-force probes, automated WAF blocks, and IP threat defense.')}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-brand-subtle text-brand">
-              <ShieldAlert className="w-5 h-5" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {translateText('Security Events & Threat Defense')}
-            </h1>
-          </div>
-          <p className="text-xs text-slate-500 font-medium max-w-2xl">
-            {translateText('Real-time forensic audit trail of intrusion attempts, brute-force probes, automated WAF blocks, and IP threat defense.')}
-          </p>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              fetchStats();
-              if (activeTab === 'incidents') fetchEvents();
-              if (activeTab === 'banned') fetchBannedIps();
-              if (activeTab === 'settings') fetchSettings();
-            }}
-            disabled={loadingEvents || loadingBanned || loadingSettings}
-            className="p-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 transition-all cursor-pointer shadow-2xs"
-            title={translateText('Refresh Security Telemetry')}
-          >
-            <RefreshCw className={`w-4 h-4 ${loadingEvents || loadingBanned ? 'animate-spin text-brand' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenBanModal()}
-            className="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
-          >
-            <ShieldX className="w-4 h-4" />
-            <span>{translateText('Manually Ban IP')}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Key Metrics Stats Ribbon */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Total Incidents */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Total Forensic Events')}</span>
-            <Terminal className="w-4 h-4 text-slate-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingStats ? '...' : stats?.total_events ?? 0}
-            </span>
-            <span className="text-[11px] font-bold text-slate-400">{translateText('Recorded')}</span>
-          </div>
-        </div>
-
-        {/* Metric 2: Recent 24h Alerts */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('24h Threat Velocity')}</span>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingStats ? '...' : stats?.recent_24h_count ?? 0}
-            </span>
-            <span className="text-[11px] font-bold text-rose-600">{translateText('Last 24 Hours')}</span>
-          </div>
-        </div>
-
-        {/* Metric 3: Blocked Probes */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Blocked Probes')}</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loadingStats ? '...' : stats?.by_outcome?.blocked ?? 0}
-            </span>
-            <span className="text-[11px] font-bold text-emerald-600">{translateText('Neutralized')}</span>
-          </div>
-        </div>
-
-        {/* Metric 4: Active Banned IPs */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">{translateText('Active Banned IPs')}</span>
-            <ShieldX className="w-4 h-4 text-rose-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900">
-              {bannedIps.length}
-            </span>
-            <span className="text-[11px] font-bold text-rose-600">{translateText('Blocked')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Navigation Studio Tabs */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-transparent p-3 sm:p-4 rounded-2xl border border-slate-300/80">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('incidents')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === 'incidents'
-                ? 'bg-brand text-white shadow-xs font-black'
-                : 'text-slate-600 hover:bg-slate-200/60'
-            }`}
-          >
-            <ShieldAlert className="w-4 h-4" />
-            <span>{translateText('Incidents & Forensics')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('banned')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === 'banned'
-                ? 'bg-brand text-white shadow-xs font-black'
-                : 'text-slate-600 hover:bg-slate-200/60'
-            }`}
-          >
-            <ShieldX className="w-4 h-4" />
-            <span>{translateText('Banned Attacker IPs')}</span>
-            {bannedIps.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white">
-                {bannedIps.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-brand text-white shadow-xs font-black'
-                : 'text-slate-600 hover:bg-slate-200/60'
-            }`}
-          >
-            <Sliders className="w-4 h-4" />
-            <span>{translateText('Automated Defense Rules')}</span>
-          </button>
-        </div>
-
-        {activeTab === 'incidents' && (
-          <div className="relative min-w-[260px]">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-            <input
-              type="text"
-              placeholder={translateText('Search by IP, route, rule code...')}
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setPage(1);
+          {/* Action Controls */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                fetchStats();
+                if (activeTab === 'incidents') fetchEvents();
+                if (activeTab === 'banned') fetchBannedIps();
+                if (activeTab === 'settings') fetchSettings();
               }}
-              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-300/80 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand font-medium"
-            />
+              disabled={loadingEvents || loadingBanned || loadingSettings}
+              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+              title={translateText('Refresh Security Telemetry')}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingEvents || loadingBanned ? 'animate-spin text-brand' : ''}`} />
+            </button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleOpenBanModal()}
+              className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+            >
+              <ShieldX className="w-3.5 h-3.5" />
+              <span>{translateText('Manually Ban IP')}</span>
+            </motion.button>
           </div>
-        )}
+        </div>
+
+        {/* 2. Compact 4-Column KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {/* Metric 1: Total Incidents */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Total Forensic Events')}</p>
+              <p className="text-lg font-black text-slate-900 leading-snug">
+                {loadingStats ? '...' : stats?.total_events ?? 0}{' '}
+                <span className="text-xs font-semibold text-slate-400">{translateText('Logged')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-500 flex items-center justify-center shrink-0">
+              <Terminal className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          {/* Metric 2: Recent 24h Alerts */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('24h Threat Velocity')}</p>
+              <p className="text-lg font-black text-slate-900 leading-snug">
+                {loadingStats ? '...' : stats?.recent_24h_count ?? 0}{' '}
+                <span className="text-xs font-semibold text-rose-600">{translateText('24h')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200/70 flex items-center justify-center shrink-0">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Metric 3: Blocked Probes */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Blocked Probes')}</p>
+              <p className="text-lg font-black text-slate-900 leading-snug">
+                {loadingStats ? '...' : stats?.by_outcome?.blocked ?? 0}{' '}
+                <span className="text-xs font-semibold text-emerald-600">{translateText('Blocked')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+          </motion.div>
+
+          {/* Metric 4: Active Banned IPs */}
+          <motion.div
+            whileHover={{ y: -2 }}
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Active Banned IPs')}</p>
+              <p className="text-lg font-black text-slate-900 leading-snug">
+                {bannedIps.length}{' '}
+                <span className="text-xs font-semibold text-rose-600">{translateText('Active')}</span>
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+              <ShieldX className="w-4 h-4" />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* 3. Navigation Studio Tabs */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('incidents')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'incidents'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+              }`}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>{translateText('Incidents & Forensics')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('banned')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'banned'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+              }`}
+            >
+              <ShieldX className="w-3.5 h-3.5" />
+              <span>{translateText('Banned Attacker IPs')}</span>
+              {bannedIps.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] font-mono font-bold bg-rose-500 text-white">
+                  {bannedIps.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>{translateText('Automated Defense Rules')}</span>
+            </button>
+          </div>
+
+          {activeTab === 'incidents' && (
+            <div className="relative min-w-[240px]">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+              <input
+                type="text"
+                placeholder={translateText('Search by IP, route, rule code...')}
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white font-medium"
+              />
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* 4. Scrollable Content Viewport */}
+      <div className="flex-1 min-h-0 md:overflow-y-auto custom-scrollbar md:pr-1 pb-4 space-y-3.5">
 
       {/* 4. Tab Content: Incidents Log */}
       {activeTab === 'incidents' && (
@@ -517,30 +534,36 @@ export function SecurityEventsStudioView() {
           </div>
 
           {/* Incidents Forensic Table */}
-          <div className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+          <div className="w-full bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
+            <div className="overflow-x-auto custom-scrollbar">
+              <table className="w-full min-w-[1620px] text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-extrabold uppercase tracking-wider text-[10px]">
-                    <th className="py-3.5 px-4">{translateText('Severity & Event Type')}</th>
-                    <th className="py-3.5 px-4">{translateText('Target Route & Rule Code')}</th>
-                    <th className="py-3.5 px-4">{translateText('Attacker IP & Network')}</th>
-                    <th className="py-3.5 px-4">{translateText('Defense Outcome')}</th>
-                    <th className="py-3.5 px-4">{translateText('Occurred At')}</th>
-                    <th className="py-3.5 px-4 text-right">{translateText('Actions')}</th>
+                  <tr className="border-b border-slate-200/80 bg-slate-50 text-slate-400 font-black uppercase tracking-wider text-[0.6875rem]">
+                    <th className="sticky left-0 z-30 bg-slate-50 w-[240px] min-w-[240px] max-w-[240px] py-3.5 px-4 whitespace-nowrap border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)]">
+                      {translateText('Severity & Event Type')}
+                    </th>
+                    <th className="py-3.5 px-4 min-w-[250px] whitespace-nowrap">{translateText('Target Route & Rule Code')}</th>
+                    <th className="py-3.5 px-4 min-w-[230px] whitespace-nowrap">{translateText('Attacker IP & Network')}</th>
+                    <th className="py-3.5 px-4 min-w-[200px] whitespace-nowrap">{translateText('Actor & Organization')}</th>
+                    <th className="py-3.5 px-4 min-w-[190px] whitespace-nowrap">{translateText('Service & Trace')}</th>
+                    <th className="py-3.5 px-4 min-w-[155px] whitespace-nowrap">{translateText('Defense Outcome')}</th>
+                    <th className="py-3.5 px-4 min-w-[170px] whitespace-nowrap">{translateText('Occurred At')}</th>
+                    <th className="sticky right-0 z-30 bg-slate-50 w-[135px] min-w-[135px] py-3.5 px-4 text-right whitespace-nowrap border-l border-slate-200 shadow-[-4px_0_10px_-3px_rgba(0,0,0,0.08)]">
+                      {translateText('Actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loadingEvents ? (
                     <tr>
-                      <td colSpan={6} className="py-16 text-center text-slate-400">
+                      <td colSpan={8} className="py-16 text-center text-slate-400">
                         <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand mb-2" />
                         <p className="font-bold text-xs">{translateText('Querying forensic security telemetry...')}</p>
                       </td>
                     </tr>
                   ) : events.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-16 text-center text-slate-400">
+                      <td colSpan={8} className="py-16 text-center text-slate-400">
                         <ShieldCheck className="w-10 h-10 mx-auto text-emerald-500 mb-2" />
                         <p className="font-bold text-sm text-slate-700">{translateText('Zero Security Incidents Detected')}</p>
                         <p className="text-xs text-slate-400 mt-0.5">{translateText('No attack probes match current filter criteria.')}</p>
@@ -549,9 +572,9 @@ export function SecurityEventsStudioView() {
                   ) : (
                     events.map((event) => {
                       return (
-                        <tr key={event.id} className="hover:bg-slate-50/60 transition-colors">
-                          {/* Severity & Event Type */}
-                          <td className="py-3.5 px-4">
+                        <tr key={event.id} className="group hover:bg-slate-50/80 transition-colors">
+                          {/* PINNED LEFT: Severity & Event Type */}
+                          <td className="sticky left-0 z-20 bg-white group-hover:bg-slate-50 w-[240px] min-w-[240px] max-w-[240px] py-3.5 px-4 border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)] transition-colors">
                             <div className="space-y-1">
                               <span
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
@@ -567,23 +590,23 @@ export function SecurityEventsStudioView() {
                                 {event.severity === 'critical' && <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping" />}
                                 <span>{event.severity}</span>
                               </span>
-                              <p className="font-extrabold text-slate-900 text-xs">
+                              <p className="font-extrabold text-slate-900 text-xs truncate">
                                 {event.event_type.replace(/_/g, ' ')}
                               </p>
-                              <p className="text-[11px] text-slate-500 line-clamp-1 max-w-[200px]" title={event.summary}>
+                              <p className="text-[11px] text-slate-500 line-clamp-2" title={event.summary}>
                                 {event.summary}
                               </p>
                             </div>
                           </td>
 
                           {/* Route & Rule Code */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-0.5 font-mono">
                               <div className="flex items-center gap-1.5">
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
                                   {event.method || 'GET'}
                                 </span>
-                                <span className="text-xs font-bold text-slate-900 truncate max-w-[180px]" title={event.route_template || 'N/A'}>
+                                <span className="text-xs font-bold text-slate-900" title={event.route_template || 'N/A'}>
                                   {event.route_template || 'N/A'}
                                 </span>
                               </div>
@@ -594,7 +617,7 @@ export function SecurityEventsStudioView() {
                           </td>
 
                           {/* Attacker IP */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-1">
                               <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-slate-900">
                                 <span>{event.ip_address}</span>
@@ -611,14 +634,53 @@ export function SecurityEventsStudioView() {
                                   )}
                                 </button>
                               </div>
-                              <p className="text-[10px] text-slate-400 truncate max-w-[180px]" title={event.user_agent}>
-                                {event.user_agent}
+                              <p className="text-[10px] text-slate-400 max-w-[260px] truncate" title={event.user_agent}>
+                                {event.user_agent || '—'}
                               </p>
                             </div>
                           </td>
 
+                          {/* Actor & Organization */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="space-y-0.5">
+                              <p className="font-bold text-slate-900 text-xs">
+                                {event.user_name || (event.user_id ? `User #${event.user_id}` : 'Anonymous / Unauthenticated')}
+                              </p>
+                              {event.user_email && (
+                                <p className="text-[10px] text-slate-500 font-mono">{event.user_email}</p>
+                              )}
+                              {event.tenant_name && (
+                                <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-semibold bg-slate-100 px-2 py-0.5 rounded-md mt-0.5">
+                                  <Building2 className="w-3 h-3 text-slate-400" />
+                                  <span>{event.tenant_name}</span>
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Service & Trace */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="space-y-0.5 font-mono text-[11px]">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-slate-800">{event.service_name || 'auth-service'}</span>
+                                {event.environment && (
+                                  <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] uppercase font-bold">
+                                    {event.environment}
+                                  </span>
+                                )}
+                              </div>
+                              {(event.request_id || event.trace_id) ? (
+                                <p className="text-[10px] text-slate-400" title={event.request_id || event.trace_id || ''}>
+                                  ID: {(event.request_id || event.trace_id || '').slice(0, 14)}...
+                                </p>
+                              ) : (
+                                <p className="text-[10px] text-slate-400">Event #{event.id}</p>
+                              )}
+                            </div>
+                          </td>
+
                           {/* Defense Outcome */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-1">
                               <span
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
@@ -630,26 +692,25 @@ export function SecurityEventsStudioView() {
                                 {event.outcome === 'blocked' ? <ShieldCheck className="w-3 h-3 text-emerald-600" /> : <AlertTriangle className="w-3 h-3 text-amber-600" />}
                                 <span>{event.outcome}</span>
                               </span>
-                              {event.status_code && (
-                                <p className="text-[10px] font-mono text-slate-400 font-bold">
-                                  HTTP {event.status_code}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 font-bold">
+                                {event.status_code && <span>HTTP {event.status_code}</span>}
+                                {event.confidence && <span>· {event.confidence}</span>}
+                              </div>
                             </div>
                           </td>
 
                           {/* Occurred At */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-0.5 text-xs text-slate-600">
                               <p className="font-bold text-slate-900">{formatRelativeTime(event.occurred_at)}</p>
                               <p className="text-[10px] text-slate-400 font-mono">
-                                {new Date(event.occurred_at).toLocaleTimeString()}
+                                {new Date(event.occurred_at).toLocaleString()}
                               </p>
                             </div>
                           </td>
 
-                          {/* Actions */}
-                          <td className="py-3.5 px-4 text-right">
+                          {/* PINNED RIGHT: Actions */}
+                          <td className="sticky right-0 z-20 bg-white group-hover:bg-slate-50 w-[135px] min-w-[135px] py-3.5 px-4 text-right whitespace-nowrap border-l border-slate-200 shadow-[-4px_0_10px_-3px_rgba(0,0,0,0.08)] transition-colors">
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
@@ -1092,6 +1153,7 @@ export function SecurityEventsStudioView() {
           </div>
         )}
       </AnimatePresence></Portal>
+      </div>
     </div>
   );
 }

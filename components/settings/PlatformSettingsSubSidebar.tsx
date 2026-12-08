@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: Super Admin Dynamic Platform Settings Suite (BD-0151)
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Remove duplicate Tier Blueprints tab from Platform Settings
  */
 
 'use client';
@@ -11,7 +11,6 @@ import { useTranslation } from '@/components/common/LanguageContext';
 import {
   Power,
   Coins,
-  Layers,
   Key,
   Mail,
   ShieldCheck,
@@ -25,7 +24,6 @@ import {
 export type PlatformSettingsTab =
   | 'general'
   | 'currency-tax'
-  | 'tier-quotas'
   | 'integrations'
   | 'email-smtp'
   | 'notification-providers'
@@ -52,12 +50,6 @@ const PLATFORM_SECTIONS = [
     label: 'Currency, FX & Tax',
     description: 'NBC exchange rates & VAT standards',
     icon: Coins,
-  },
-  {
-    id: 'tier-quotas' as PlatformSettingsTab,
-    label: 'Tier Blueprints',
-    description: 'Default quotas & trial periods',
-    icon: Layers,
   },
   {
     id: 'integrations' as PlatformSettingsTab,

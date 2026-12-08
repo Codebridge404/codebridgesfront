@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0146
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Pin only User Account and Master Actions in UserTable (unpin Email Address)
  */
 
 'use client';
@@ -172,10 +172,10 @@ export function UserTable({
           <table className="w-full text-left text-xs border-collapse min-w-[1420px]">
             <thead className="bg-slate-50 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-200/90 select-none">
               <tr>
-                {/* 0. PINNED COLUMN 0: Selection Checkbox */}
+                {/* 0. Selection Checkbox (Scrollable) */}
                 <th
                   scope="col"
-                  className="sticky left-0 z-30 bg-slate-50 w-[48px] min-w-[48px] max-w-[48px] px-3.5 py-3.5 text-center border-r border-slate-200/80"
+                  className="bg-slate-50 w-[48px] min-w-[48px] max-w-[48px] px-3.5 py-3.5 text-center border-r border-slate-200/80"
                 >
                   <input
                     ref={headerCheckboxRef}
@@ -187,28 +187,28 @@ export function UserTable({
                   />
                 </th>
 
-                {/* 1. PINNED COLUMN 1: User Name */}
+                {/* 1. PINNED COLUMN 1: User Account & Identity */}
                 <th
                   scope="col"
-                  className="sticky left-[48px] z-30 bg-slate-50 w-[200px] min-w-[200px] max-w-[200px] px-4 py-3.5 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]"
+                  className="sticky left-0 z-30 bg-slate-50 w-[210px] min-w-[210px] max-w-[210px] px-4 py-3.5 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]"
                 >
                   {translateText('User Account & Identity')}
                 </th>
 
-                {/* 2. PINNED COLUMN 2: Email Address */}
+                {/* 2. PINNED COLUMN 2: Master Actions */}
                 <th
                   scope="col"
-                  className="sticky left-[248px] z-30 bg-slate-50 w-[220px] min-w-[220px] max-w-[220px] px-4 py-3.5 border-r border-slate-200/80"
-                >
-                  {translateText('Email Address')}
-                </th>
-
-                {/* 3. PINNED COLUMN 3: Master Actions */}
-                <th
-                  scope="col"
-                  className="sticky left-[468px] z-30 bg-slate-50 w-[160px] min-w-[160px] max-w-[160px] px-3.5 py-3.5 text-center border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)]"
+                  className="sticky left-[210px] z-30 bg-slate-50 w-[160px] min-w-[160px] max-w-[160px] px-3.5 py-3.5 text-center border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)]"
                 >
                   {translateText('Master Actions')}
+                </th>
+
+                {/* 3. SCROLLABLE: Email Address */}
+                <th
+                  scope="col"
+                  className="px-4 py-3.5 min-w-[220px]"
+                >
+                  {translateText('Email Address')}
                 </th>
 
                 {/* 4. SCROLLABLE: Phone */}
@@ -270,9 +270,9 @@ export function UserTable({
                     }`}
                     onClick={() => onViewUser(user)}
                   >
-                    {/* 0. PINNED COLUMN 0: Selection Checkbox */}
+                    {/* 0. Selection Checkbox (Scrollable) */}
                     <td
-                      className={`sticky left-0 z-20 w-[48px] min-w-[48px] max-w-[48px] px-3.5 py-3.5 text-center border-r border-slate-200/80 transition-colors ${
+                      className={`w-[48px] min-w-[48px] max-w-[48px] px-3.5 py-3.5 text-center border-r border-slate-200/80 transition-colors ${
                         isSelected ? 'bg-brand-subtle/30 group-hover:bg-brand-subtle/40' : 'bg-white group-hover:bg-slate-50'
                       }`}
                       onClick={(e) => e.stopPropagation()}
@@ -285,9 +285,9 @@ export function UserTable({
                       />
                     </td>
 
-                    {/* 1. PINNED COLUMN 1: User Name */}
+                    {/* 1. PINNED COLUMN 1: User Account & Identity */}
                     <td
-                      className={`sticky left-[48px] z-20 w-[200px] min-w-[200px] max-w-[200px] px-4 py-3.5 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] transition-colors ${
+                      className={`sticky left-0 z-20 w-[210px] min-w-[210px] max-w-[210px] px-4 py-3.5 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] transition-colors ${
                         isSelected ? 'bg-brand-subtle/30 group-hover:bg-brand-subtle/40' : 'bg-white group-hover:bg-slate-50'
                       }`}
                     >
@@ -323,36 +323,9 @@ export function UserTable({
                       </div>
                     </td>
 
-                    {/* 2. PINNED COLUMN 2: Email Address */}
+                    {/* 2. PINNED COLUMN 2: Master Actions */}
                     <td
-                      className={`sticky left-[248px] z-20 w-[220px] min-w-[220px] max-w-[220px] px-4 py-3.5 border-r border-slate-200/80 transition-colors ${
-                        isSelected ? 'bg-brand-subtle/30 group-hover:bg-brand-subtle/40' : 'bg-white group-hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="font-mono text-[11px] text-slate-600 truncate">
-                          {user.email || '—'}
-                        </span>
-                        {user.email && (
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopyEmail(user.email, e)}
-                            className="p-1 rounded-md text-slate-400 hover:text-brand hover:bg-slate-100 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer shrink-0"
-                            title="Copy email address"
-                          >
-                            {copiedEmail === user.email ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* 3. PINNED COLUMN 3: Master Actions */}
-                    <td
-                      className={`sticky left-[468px] z-20 w-[160px] min-w-[160px] max-w-[160px] px-3.5 py-3.5 text-center border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)] transition-colors ${
+                      className={`sticky left-[210px] z-20 w-[160px] min-w-[160px] max-w-[160px] px-3.5 py-3.5 text-center border-r border-slate-200 shadow-[4px_0_10px_-3px_rgba(0,0,0,0.08)] transition-colors ${
                         isSelected ? 'bg-brand-subtle/30 group-hover:bg-brand-subtle/40' : 'bg-white group-hover:bg-slate-50'
                       }`}
                       onClick={(e) => e.stopPropagation()}
@@ -404,6 +377,29 @@ export function UserTable({
                             title={translateText('Permanently Delete User Account')}
                           >
                             <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* 3. SCROLLABLE: Email Address */}
+                    <td className="px-4 py-3.5 min-w-[220px]">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-mono text-[11px] text-slate-600 whitespace-nowrap">
+                          {user.email || '—'}
+                        </span>
+                        {user.email && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleCopyEmail(user.email, e)}
+                            className="p-1 rounded-md text-slate-400 hover:text-brand hover:bg-slate-100 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer shrink-0"
+                            title="Copy email address"
+                          >
+                            {copiedEmail === user.email ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
                           </button>
                         )}
                       </div>

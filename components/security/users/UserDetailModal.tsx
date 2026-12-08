@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-19
- * Task: Super Admin Profile Modal Theme & Self-Delete Guard
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Improve User Profile Modal avatar rendering and profile details
  */
 
 'use client';
@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { resolveMediaUrl } from '@/lib/mediaUtils';
+import { resolveMediaUrl, getUserInitials } from '@/lib/mediaUtils';
 import { getAuthUser } from '@/lib/api';
 import { useTranslation } from '@/components/common';
 import {
@@ -59,14 +59,25 @@ export function UserDetailModal({
   currentUserId,
 }: UserDetailModalProps) {
   const { translateText } = useTranslation();
-  const [mounted, setMounted] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  const avatarUrl = user
+    ? resolveMediaUrl(
+        user.avatar_url ||
+        user.avatar ||
+        user.photo_url ||
+        user.logo_url ||
+        user.image ||
+        null
+      )
+    : null;
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    setAvatarFailed(false);
+  }, [avatarUrl, user?.id]);
 
-  if (!user || !mounted) return null;
+  if (!user || typeof document === 'undefined') return null;
 
   const activeUserId = currentUserId !== undefined ? currentUserId : getAuthUser()?.id;
   const isSelf = activeUserId != null && String(user.id) === String(activeUserId);
@@ -81,15 +92,6 @@ export function UserDetailModal({
     user.name ||
     [user.first_name, user.last_name].filter(Boolean).join(' ') ||
     'Unnamed User';
-
-  const avatarUrl = resolveMediaUrl(
-    user.avatar_url ||
-    user.avatar ||
-    user.photo_url ||
-    user.logo_url ||
-    user.image ||
-    null
-  );
 
   const orgTitle =
     tenantName ||
@@ -137,17 +139,15 @@ export function UserDetailModal({
 
           <div className="flex items-center gap-4">
             <div className="relative w-16 h-16 rounded-2xl bg-brand-subtle border border-brand-border text-brand font-black text-xl flex items-center justify-center shadow-xs uppercase overflow-hidden shrink-0 select-none">
-              <span>{displayName.slice(0, 2).toUpperCase()}</span>
-              {avatarUrl && (
+              {avatarUrl && !avatarFailed ? (
                 <img
                   src={avatarUrl}
                   alt={displayName}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  onError={(e) => {
-                    // Fallback to initials if image fails to load
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
+                  className="w-full h-full object-cover"
+                  onError={() => setAvatarFailed(true)}
                 />
+              ) : (
+                <span>{getUserInitials(displayName)}</span>
               )}
             </div>
 

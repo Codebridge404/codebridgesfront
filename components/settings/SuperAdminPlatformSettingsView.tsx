@@ -1,10 +1,10 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: Super Admin Dynamic Platform Settings Suite (BD-0151)
+ * Date: 2026-12-07
+ * Task: Super Admin QA Fixes — Remove duplicate Tier Quotas tab from Platform Settings
  *
  * Central Dynamic Governance & Configuration Cockpit.
- * Eliminates static code constants across Tier Quotas, NBC Currency/FX,
+ * Eliminates static code constants across NBC Currency/FX,
  * Cash Rounding Rules, Platform VAT, Maintenance Mode, SMTP, and Alerting.
  */
 
@@ -34,7 +34,6 @@ import {
 import { PlatformSettingsSubSidebar, PlatformSettingsTab } from './PlatformSettingsSubSidebar';
 import { GeneralMaintenanceSettingsTab } from './GeneralMaintenanceSettingsTab';
 import { CurrencyTaxSettingsTab } from './CurrencyTaxSettingsTab';
-import { TierQuotasSettingsTab } from './TierQuotasSettingsTab';
 import { IntegrationsSettingsTab } from './IntegrationsSettingsTab';
 import { EmailSmtpSettingsTab } from './EmailSmtpSettingsTab';
 import { SecuritySettingsTab } from './SecuritySettingsTab';
@@ -46,7 +45,6 @@ import { useTranslation } from '@/components/common';
 const VALID_TABS: PlatformSettingsTab[] = [
   'general',
   'currency-tax',
-  'tier-quotas',
   'integrations',
   'email-smtp',
   'notification-providers',
@@ -222,7 +220,7 @@ function SuperAdminPlatformSettingsContent() {
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            {translateText('Dynamic control over NBC currency pegs, cash rounding, tier quotas, master gateways, SMTP, and maintenance mode')}
+            {translateText('Dynamic control over NBC currency pegs, cash rounding, master gateways, SMTP, and maintenance mode')}
           </p>
         </div>
 
@@ -253,16 +251,6 @@ function SuperAdminPlatformSettingsContent() {
 
           {activeTab === 'currency-tax' && (
             <CurrencyTaxSettingsTab
-              settings={settings}
-              onChange={handleFieldChange}
-              saving={saving}
-              saved={saved}
-              onSave={handleSave}
-            />
-          )}
-
-          {activeTab === 'tier-quotas' && (
-            <TierQuotasSettingsTab
               settings={settings}
               onChange={handleFieldChange}
               saving={saving}

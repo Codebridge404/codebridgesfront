@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-08
+ * Task: Compact OONE Enterprise Light Mode filter toolbar for User Management
+ */
+
 'use client';
 
 import React from 'react';
@@ -38,7 +44,7 @@ export function UserFilterToolbar({
   const { translateText } = useTranslation();
 
   return (
-    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 font-sans">
+    <div className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 font-sans">
       {/* Search Input Bar */}
       <form onSubmit={onSearchSubmit} className="relative flex-1 min-w-[240px]">
         <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
