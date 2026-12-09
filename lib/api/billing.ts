@@ -1,0 +1,364 @@
+/**
+ * Platform Billing, Super Admin Omni-Search, Renewal Radar, Promo Codes,
+ * and Delivery Log & Replay API client.
+ */
+
+import { apiFetch } from './client';
+
+export interface PlatformSubscriptionRecord {
+  id: number;
+  uuid: string;
+  tenant_id: number;
+  plan_id: number | null;
+  promo_code_id?: number | null;
+  plan_name: string | null;
+  status: string;
+  agreed_price: string | number;
+  discount_amount?: string | number;
+  currency: string;
+  billing_cycle: string;
+  starts_at: string | null;
+  expires_at: string | null;
+  grace_period_ends_at?: string | null;
+}
+
+export interface PlatformPaymentRecord {
+  id: number;
+  uuid: string;
+  tenant_subscription_id: number;
+  provider_account_id: number;
+  merchant_reference: string;
+  tran_id?: string | null;
+  expected_amount: string | number;
+  expected_currency: string;
+  paid_amount?: string | number | null;
+  paid_currency?: string | null;
+  status: string;
+  paid_at?: string | null;
+  verified_at?: string | null;
+  applied_at?: string | null;
+  expires_at?: string | null;
+}
+
+export interface PlatformPaymentProvider {
+  id: number;
+  uuid: string;
+  name: string;
+  provider: string;
+  merchant_id: string;
+  environment: 'sandbox' | 'production';
+  api_base_url: string;
+  is_active: boolean;
+}
+
+export interface OmniSearchResponse {
+  success: boolean;
+  data: {
+    tenants: Array<{ id: string; numeric_id: number; name: string; slug: string; status: string; client_tier: string }>;
+    users: Array<{ id: string; numeric_id: number; name: string; email: string; tenant_id: number | null; is_active: boolean }>;
+    outlets: Array<{ id: string; numeric_id: number; name: string; code: string; tenant_name: string | null; is_active: boolean }>;
+    invoices: Array<{ id: string; numeric_id: number; invoice_number: string; amount: number; status: string; tenant_id: number | null; source?: string }>;
+    api_clients: Array<{ id: string; numeric_id: number; name: string; client_type: string; is_active: boolean }>;
+  };
+  meta: {
+    query: string;
+    limit_per_type: number;
+  };
+}
+
+export interface ExpiringSubscriptionItem {
+  subscription_id: string;
+  numeric_subscription_id: number;
+  tenant_id: string;
+  numeric_tenant_id: number;
+  tenant_name: string;
+  plan: string;
+  status: string;
+  expires_at: string;
+  days_remaining: number;
+  payment_status: string;
+  grace_period_ends_at: string | null;
+  last_reminder_sent_at: string | null;
+  last_reminder_type: string | null;
+}
+
+export interface PlatformPromoCodeItem {
+  id: number;
+  uuid: string;
+  code: string;
+  name: string;
+  description: string | null;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: string | number;
+  currency: string;
+  eligible_plan_ids: number[] | null;
+  starts_at: string | null;
+  expires_at: string | null;
+  max_total_uses: number | null;
+  max_uses_per_tenant: number;
+  times_used: number;
+  applies_to_renewals: boolean;
+  is_active: boolean;
+}
+
+export interface PlatformDeliveryLogItem {
+  id: number | string;
+  uuid?: string;
+  source_service?: string;
+  tenant_id: number | null;
+  direction: 'inbound' | 'outbound';
+  provider: string;
+  event_type: string;
+  status: string;
+  attempts: number;
+  latency_ms?: number | null;
+  http_status?: number | null;
+  destination_masked?: string | null;
+  sanitized_payload?: Record<string, any> | null;
+  last_error?: string | null;
+  idempotency_key?: string | null;
+  request_id?: string | null;
+  trace_id?: string | null;
+  replayed_at?: string | null;
+  created_at?: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// 1. Tenant Platform Billing & Checkout
+// ---------------------------------------------------------------------------
+
+export async function getPlatformBillingSubscriptionApi(): Promise<{
+  success: boolean;
+  data: {
+    subscription: PlatformSubscriptionRecord | null;
+    payments: PlatformPaymentRecord[];
+    billing_events: Array<Record<string, any>>;
+  };
+}> {
+  return await apiFetch('/billing/subscription');
+}
+
+export async function initiatePlatformCheckoutApi(payload: {
+  plan_id: number;
+  provider_account_id: number;
+  promo_code?: string;
+}): Promise<{
+  success: boolean;
+  message?: string;
+  data: {
+    tenant_subscription_id: number;
+    payment: PlatformPaymentRecord;
+  };
+}> {
+  return await apiFetch('/billing/checkout', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getPlatformBillingPaymentsApi(): Promise<{
+  success: boolean;
+  data: PlatformPaymentRecord[];
+}> {
+  return await apiFetch('/billing/payments');
+}
+
+// ---------------------------------------------------------------------------
+// 2. Super Admin Billing Providers & Manual Payment Overrides
+// ---------------------------------------------------------------------------
+
+export async function getPlatformPaymentProvidersApi(): Promise<{
+  success: boolean;
+  data: PlatformPaymentProvider[];
+}> {
+  return await apiFetch('/super-admin/billing/providers');
+}
+
+export async function createPlatformPaymentProviderApi(payload: {
+  name: string;
+  provider: string;
+  merchant_id: string;
+  environment: 'sandbox' | 'production';
+  api_base_url: string;
+  api_key: string;
+  grant_token?: string;
+}) {
+  const headers: Record<string, string> = {};
+  if (payload.grant_token) {
+    headers['X-Grant-Token'] = payload.grant_token;
+  }
+  return await apiFetch('/super-admin/billing/providers', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function overridePlatformPaymentApi(
+  paymentUuid: string,
+  payload: {
+    status: 'paid' | 'failed' | 'expired' | 'refunded' | 'reversed';
+    reason: string;
+    grant_token?: string;
+  }
+) {
+  const headers: Record<string, string> = {};
+  if (payload.grant_token) {
+    headers['X-Grant-Token'] = payload.grant_token;
+  }
+  return await apiFetch(`/super-admin/billing/payments/${encodeURIComponent(paymentUuid)}/override`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 3. Super Admin Global Omni-Search
+// ---------------------------------------------------------------------------
+
+export async function superAdminOmniSearchApi(q: string, limit = 5): Promise<OmniSearchResponse> {
+  const qs = new URLSearchParams({ q, limit: String(limit) });
+  return await apiFetch(`/super-admin/search?${qs.toString()}`);
+}
+
+// ---------------------------------------------------------------------------
+// 4. Super Admin Renewal Radar & Grace Period
+// ---------------------------------------------------------------------------
+
+export async function getExpiringSubscriptionsApi(
+  withinDays: 7 | 14 | 30 = 30,
+  includeOverdue = true
+): Promise<{
+  success: boolean;
+  data: ExpiringSubscriptionItem[];
+  overdue: ExpiringSubscriptionItem[];
+  meta: { within_days: number; expiring_count: number; overdue_count: number };
+}> {
+  const qs = new URLSearchParams({
+    within_days: String(withinDays),
+    include_overdue: includeOverdue ? '1' : '0',
+  });
+  return await apiFetch(`/super-admin/subscriptions/expiring?${qs.toString()}`);
+}
+
+export async function extendSubscriptionGracePeriodApi(
+  subscriptionIdOrUuid: string | number,
+  payload: {
+    days?: number;
+    grace_period_ends_at?: string;
+    reason: string;
+  }
+) {
+  return await apiFetch(`/super-admin/subscriptions/${encodeURIComponent(String(subscriptionIdOrUuid))}/extend-grace-period`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 5. Super Admin Platform Promo Codes
+// ---------------------------------------------------------------------------
+
+export async function getPlatformPromoCodesApi(params: {
+  q?: string;
+  is_active?: boolean;
+  per_page?: number;
+} = {}): Promise<{
+  success: boolean;
+  data: PlatformPromoCodeItem[];
+  meta: { current_page: number; total: number };
+}> {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set('q', params.q);
+  if (params.is_active !== undefined) qs.set('is_active', params.is_active ? '1' : '0');
+  if (params.per_page !== undefined) qs.set('per_page', String(params.per_page));
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return await apiFetch(`/super-admin/promo-codes${suffix}`);
+}
+
+export async function createPlatformPromoCodeApi(payload: {
+  code: string;
+  name: string;
+  description?: string;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  currency?: string;
+  eligible_plan_ids?: number[];
+  starts_at?: string;
+  expires_at?: string;
+  max_total_uses?: number;
+  max_uses_per_tenant?: number;
+  applies_to_renewals?: boolean;
+  is_active?: boolean;
+}) {
+  return await apiFetch('/super-admin/promo-codes', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getPlatformPromoCodeApi(idOrUuid: string | number): Promise<{
+  success: boolean;
+  data: PlatformPromoCodeItem;
+}> {
+  return await apiFetch(`/super-admin/promo-codes/${encodeURIComponent(String(idOrUuid))}`);
+}
+
+export async function updatePlatformPromoCodeApi(
+  idOrUuid: string | number,
+  payload: Partial<Omit<PlatformPromoCodeItem, 'id' | 'uuid' | 'times_used'>>
+) {
+  return await apiFetch(`/super-admin/promo-codes/${encodeURIComponent(String(idOrUuid))}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deletePlatformPromoCodeApi(idOrUuid: string | number) {
+  return await apiFetch(`/super-admin/promo-codes/${encodeURIComponent(String(idOrUuid))}`, {
+    method: 'DELETE',
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 6. Super Admin Webhook & Notification Delivery Log & Replay
+// ---------------------------------------------------------------------------
+
+export async function getPlatformDeliveriesApi(params: {
+  provider?: string;
+  direction?: 'inbound' | 'outbound';
+  status?: string;
+  event_type?: string;
+  tenant_id?: number;
+  from?: string;
+  to?: string;
+  per_page?: number;
+} = {}): Promise<{
+  success: boolean;
+  data: PlatformDeliveryLogItem[];
+  operations_deliveries?: PlatformDeliveryLogItem[];
+  meta: { current_page: number; per_page: number; total: number; operations_total?: number };
+}> {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      qs.set(key, String(val));
+    }
+  });
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return await apiFetch(`/super-admin/deliveries${suffix}`);
+}
+
+export async function getPlatformDeliveryDetailApi(idOrUuid: string | number): Promise<{
+  success: boolean;
+  data: PlatformDeliveryLogItem;
+}> {
+  return await apiFetch(`/super-admin/deliveries/${encodeURIComponent(String(idOrUuid))}`);
+}
+
+export async function replayPlatformDeliveryApi(idOrUuid: string | number) {
+  return await apiFetch(`/super-admin/deliveries/${encodeURIComponent(String(idOrUuid))}/replay`, {
+    method: 'POST',
+  });
+}

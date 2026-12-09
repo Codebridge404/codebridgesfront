@@ -17,6 +17,7 @@ export * from './payments';
 export * from './sales';
 export * from './tenants';
 export * from './subscriptions';
+export * from './billing';
 export * from './crm';
 export * from './hrm';
 export * from './meetings';
