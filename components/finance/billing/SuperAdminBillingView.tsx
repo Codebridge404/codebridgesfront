@@ -42,6 +42,7 @@ import { SubscriptionPlanCard } from './SubscriptionPlanCard';
 import { PlanEditorModal } from './PlanEditorModal';
 import { TierEditorModal } from './TierEditorModal';
 import { AssignTenantPlanModal } from './AssignTenantPlanModal';
+import { RenewalRadarAndPromoPanel } from './RenewalRadarAndPromoPanel';
 
 export function SuperAdminBillingView() {
   const { translateText } = useTranslation();
@@ -52,7 +53,7 @@ export function SuperAdminBillingView() {
   const [summary, setSummary] = useState<SubscriptionPlansSummary | null>(null);
   const [tenants, setTenants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'plans' | 'subscribers' | 'tiers'>('plans');
+  const [tab, setTab] = useState<'plans' | 'subscribers' | 'tiers' | 'radar' | 'promos' | 'providers'>('plans');
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [tenantSearch, setTenantSearch] = useState('');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -381,6 +382,27 @@ export function SuperAdminBillingView() {
           >
             {translateText('Client Tiers')} ({tiers.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('radar')}
+            className={`px-4 py-2 rounded-xl cursor-pointer transition-all ${tab === 'radar' ? 'bg-brand text-white shadow-sm shadow-brand/25' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            {translateText('Renewal Radar')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('promos')}
+            className={`px-4 py-2 rounded-xl cursor-pointer transition-all ${tab === 'promos' ? 'bg-brand text-white shadow-sm shadow-brand/25' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            {translateText('Promo Codes')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('providers')}
+            className={`px-4 py-2 rounded-xl cursor-pointer transition-all ${tab === 'providers' ? 'bg-brand text-white shadow-sm shadow-brand/25' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            {translateText('Providers & Overrides')}
+          </button>
         </div>
 
         {tab === 'plans' && (
@@ -403,7 +425,9 @@ export function SuperAdminBillingView() {
         )}
       </div>
 
-      {tab === 'plans' ? (
+      {tab === 'radar' || tab === 'promos' || tab === 'providers' ? (
+        <RenewalRadarAndPromoPanel mode={tab} onNotify={showToast} />
+      ) : tab === 'plans' ? (
         loading ? (
           <div className="py-20 text-center bg-white rounded-3xl border border-slate-200/90 text-xs font-bold text-slate-400">
             {translateText('Loading subscription plans...')}

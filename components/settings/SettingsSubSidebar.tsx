@@ -8,12 +8,14 @@ import {
   QrCode,
   Smartphone,
   Bell,
+  CreditCard,
+  ShieldCheck,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
 
-export type GlobalSettingsTab = 'profile' | 'regional' | 'payments' | 'sms' | 'notifications';
+export type GlobalSettingsTab = 'profile' | 'regional' | 'payments' | 'sms' | 'notifications' | 'billing' | 'audit';
 
 export interface SettingsSubSidebarProps {
   activeTab: GlobalSettingsTab;
@@ -52,6 +54,18 @@ const GLOBAL_SECTIONS = [
     label: 'Notification Providers',
     description: 'Telegram bots, SMTP, webhooks & SMS relays',
     icon: Bell,
+  },
+  {
+    id: 'billing' as GlobalSettingsTab,
+    label: 'Plan & Platform Billing',
+    description: 'Active plan, quotas, promo checkout & payments',
+    icon: CreditCard,
+  },
+  {
+    id: 'audit' as GlobalSettingsTab,
+    label: 'Workspace Audit Trail',
+    description: 'Immutable tenant security & activity history',
+    icon: ShieldCheck,
   },
 ];
 

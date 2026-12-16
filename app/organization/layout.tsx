@@ -1,8 +1,15 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P0
+ */
+
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuthUser, logoutApi } from '@/lib/api';
+import { getAuthToken, getAuthUser, logoutApi } from '@/lib/api';
+import { isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { AppHeader } from '@/components/header/AppHeader';
 import { OrganizationSidebar } from '@/components/sidebars/OrganizationSidebar';
 import { ImpersonationBanner, PlatformAnnouncementBanner } from '@/components/ui';
@@ -16,20 +23,28 @@ export default function OrganizationLayout({ children }: { children: React.React
 
   useEffect(() => {
     const currentUser = getAuthUser();
-    if (!currentUser) {
-      router.push('/login?redirect=/organization/dashboard');
+    const token = getAuthToken();
+    if (!currentUser || !token) {
+      const redirectPath = typeof window !== 'undefined' ? window.location.pathname : '/organization/dashboard';
+      router.replace(`/login?redirect=${encodeURIComponent(redirectPath)}`);
       return;
     }
 
     // Cashiers without workspace privileges go straight to POS Terminal
     if (currentUser.role === 'cashier') {
-      router.push('/cashier/pos-terminal');
+      router.replace('/cashier/pos-terminal');
+      return;
+    }
+
+    // Strictly restrict Organization Admin console to Org Admins and Super Admins
+    if (!isOrgAdmin(currentUser) && !isSuperAdmin(currentUser)) {
+      router.replace('/launchpad');
       return;
     }
 
     // Users without an active tenant organization cannot access organization workspace
-    if (!currentUser.tenant_id && currentUser.role !== 'super_admin') {
-      router.push('/launchpad');
+    if (!currentUser.tenant_id && !isSuperAdmin(currentUser)) {
+      router.replace('/launchpad');
       return;
     }
 

@@ -67,6 +67,9 @@ export function PosSuiteHeader({
   const userRole = (user?.role || '').toLowerCase();
   const isManagerial = [
     'super_admin',
+    'organization',
+    'organization_owner',
+    'tenant_admin',
     'admin',
     'administrator',
     'owner',
@@ -79,7 +82,7 @@ export function PosSuiteHeader({
   const [cfdEnabled, setCfdEnabled] = useState<boolean>(false);
 
   const navLinks = [
-    ...(isManagerial ? [{ label: 'POS Dashboard', href: '/pos', icon: LayoutDashboard }] : []),
+    ...(isManagerial ? [{ label: 'POS Dashboard', href: '/pos/dashboard', icon: LayoutDashboard }] : []),
     { label: 'Orders & Receipts', href: isManagerial ? '/pos/orders' : '/cashier/orders', icon: Receipt },
     { label: 'Shifts & Till Float', href: isManagerial ? '/pos/shifts' : '/cashier/shifts', icon: Clock },
     ...(mounted && cfdEnabled ? [{ label: 'Customer CFD', href: '/pos/customer-display', icon: Tv, target: '_blank', isExternal: true }] : []),

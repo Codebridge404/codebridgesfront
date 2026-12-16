@@ -1,10 +1,18 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P2
+ */
+
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuthUser, logoutApi } from '@/lib/api';
+import { getAuthUser, logoutApi, getAuthToken } from '@/lib/api';
+import { isSuperAdmin } from '@/lib/rbac';
 import { AppHeader } from '@/components/header/AppHeader';
 import { SuperAdminSidebar } from '@/components/sidebars/SuperAdminSidebar';
+import { SuperAdminCommandPalette } from '@/components/super-admin/SuperAdminCommandPalette';
 import { ImpersonationBanner, PlatformAnnouncementBanner } from '@/components/ui';
 import { Loader2 } from 'lucide-react';
 
@@ -16,17 +24,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     const currentUser = getAuthUser();
-    if (!currentUser) {
-      router.push('/login?redirect=/super-admin/dashboard');
+    const token = getAuthToken();
+    if (!currentUser || !token) {
+      router.replace('/login?redirect=/super-admin/dashboard');
       return;
     }
 
     // Enforce strict platform isolation: Only super_admin can access /super-admin/*
-    if (currentUser.role !== 'super_admin') {
+    if (!isSuperAdmin(currentUser)) {
       if (currentUser.role === 'cashier') {
-        router.push('/cashier/pos-terminal');
+        router.replace('/cashier/pos-terminal');
       } else {
-        router.push('/launchpad');
+        router.replace('/launchpad');
       }
       return;
     }
@@ -62,6 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="h-screen w-screen overflow-hidden bg-canvas text-slate-800 flex flex-col font-sans">
       <ImpersonationBanner />
       <PlatformAnnouncementBanner />
+      <SuperAdminCommandPalette />
 
       <AppHeader
         sidebarOpen={sidebarOpen}

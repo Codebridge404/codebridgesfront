@@ -18,3 +18,5 @@ export * from './SettingsSubSidebar';
 export * from './PlatformSettingsSubSidebar';
 export * from './notifications';
 export * from './tabs';
+export * from './WorkspaceBillingTab';
+export * from './WorkspaceAuditTrailTab';

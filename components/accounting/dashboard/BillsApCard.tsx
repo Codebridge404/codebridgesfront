@@ -85,7 +85,7 @@ export function BillsApCard() {
                   ${parseFloat(b.total_cost || b.amount || '0').toFixed(2)}
                 </span>
                 <Link
-                  href="/super-admin/inventory/purchase-orders"
+                  href="/inventory/purchase-orders"
                   className="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-colors flex items-center gap-1"
                 >
                   <CreditCard className="w-3 h-3" />

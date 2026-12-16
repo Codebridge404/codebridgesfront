@@ -34,14 +34,14 @@ export function AccountingDashboard() {
 
         <div className="flex items-center gap-3 relative z-10">
           <Link
-            href="/super-admin/finance/expenses"
+            href="/financial/bills"
             className="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-emerald-50 transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-brand" />
             <span>{translateText('Record Expense')}</span>
           </Link>
           <Link
-            href="/super-admin/finance/income"
+            href="/financial/invoices"
             className="px-4 py-2.5 rounded-xl bg-emerald-600/60 hover:bg-emerald-600 border border-emerald-400 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />

@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P1
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -8,13 +14,20 @@ import { getEmployeesApi, getOutletsApi, getShiftReportApi } from '@/lib/api';
 export function HrmKpiCards() {
   const { translateText } = useTranslation();
   const [loading, setLoading] = useState(true);
-  const [metrics, setMetrics] = useState({
+  const [metrics, setMetrics] = useState<{
+    totalHeadcount: number;
+    outletsCount: number;
+    monthlyPayroll: number;
+    attendanceRate: number | null;
+    clockedInCount: number;
+    pendingLeaves: number | null;
+  }>({
     totalHeadcount: 0,
     outletsCount: 0,
     monthlyPayroll: 0,
-    attendanceRate: 100,
+    attendanceRate: null,
     clockedInCount: 0,
-    pendingLeaves: 0,
+    pendingLeaves: null,
   });
 
   useEffect(() => {
@@ -49,12 +62,14 @@ export function HrmKpiCards() {
         }
 
         let clockedInCount = 0;
-        let attendanceRate = 100;
+        let attendanceRate: number | null = null;
         if (shiftRes.status === 'fulfilled' && shiftRes.value?.data) {
-          const openShifts = shiftRes.value.data.open_shifts_count || shiftRes.value.data.active_shifts || 0;
-          clockedInCount = parseInt(openShifts, 10) || 0;
-          if (totalHeadcount > 0 && clockedInCount > 0) {
-            attendanceRate = Math.min(100, Math.round((clockedInCount / totalHeadcount) * 100));
+          const openShifts = shiftRes.value.data.open_shifts_count ?? shiftRes.value.data.active_shifts;
+          if (openShifts !== undefined && openShifts !== null) {
+            clockedInCount = parseInt(String(openShifts), 10) || 0;
+            attendanceRate = totalHeadcount > 0
+              ? Math.min(100, Math.round((clockedInCount / totalHeadcount) * 100))
+              : 0;
           }
         }
 
@@ -64,7 +79,7 @@ export function HrmKpiCards() {
           monthlyPayroll,
           attendanceRate,
           clockedInCount,
-          pendingLeaves: 0,
+          pendingLeaves: null,
         });
       } catch (err) {
         console.error('Failed to load HRM KPI cards:', err);
@@ -88,18 +103,18 @@ export function HrmKpiCards() {
     },
     {
       title: translateText("Today's Attendance Rate"),
-      value: loading ? '...' : `${metrics.totalHeadcount > 0 ? metrics.attendanceRate : 0}%`,
+      value: loading ? '...' : metrics.attendanceRate !== null ? `${metrics.attendanceRate}%` : '—',
       subtitle: `${metrics.clockedInCount} ${translateText(metrics.clockedInCount === 1 ? 'Active Shift Register' : 'Active Shift Registers')}`,
-      change: translateText('Biometric & POS PIN verified'),
+      change: metrics.attendanceRate !== null ? translateText('Derived from active shift telemetry') : translateText('Awaiting live attendance feed'),
       icon: Clock,
       color: 'text-semantic-emerald',
       bg: 'bg-icon-bg-teal',
     },
     {
       title: translateText('Pending Leave Approvals'),
-      value: loading ? '...' : `${metrics.pendingLeaves} ${translateText('Requests')}`,
+      value: loading ? '...' : metrics.pendingLeaves !== null ? `${metrics.pendingLeaves} ${translateText('Requests')}` : '—',
       subtitle: translateText('Annual & Sick Leave'),
-      change: translateText('All schedules reviewed'),
+      change: translateText('Leave workflow API not yet connected'),
       icon: Calendar,
       color: 'text-amber-600',
       bg: 'bg-amber-50',

@@ -88,7 +88,7 @@ export function LowStockAlertsTable() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/super-admin/inventory/purchase-orders"
+            href="/inventory/purchase-orders"
             className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
@@ -146,7 +146,7 @@ export function LowStockAlertsTable() {
                   <td className="px-4 py-3 text-slate-600 font-medium">{item.supplier}</td>
                   <td className="px-4 py-3 text-right">
                     <Link
-                      href="/super-admin/inventory/purchase-orders"
+                      href="/inventory/purchase-orders"
                       className="px-2.5 py-1 rounded-lg bg-brand-subtle text-brand font-extrabold text-[11px] hover:bg-brand/20 transition-colors inline-flex items-center gap-1"
                     >
                       <span>PO +{item.suggestedPo}</span>

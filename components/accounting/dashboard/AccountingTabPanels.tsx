@@ -70,7 +70,7 @@ export function AccountingTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('Double-entry ledger chart of accounts structure')}</p>
           </div>
           <Link
-            href="/super-admin/finance/bank-accounts"
+            href="/financial/bank"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -155,7 +155,7 @@ export function AccountingTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('Bakong KHQR, ABA PayWay, and commercial bank statement matching')}</p>
           </div>
           <Link
-            href="/super-admin/finance/reconciliation"
+            href="/financial/bank"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -196,7 +196,7 @@ export function AccountingTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('Manual debit/credit adjustments and fiscal closing entries')}</p>
           </div>
           <Link
-            href="/super-admin/finance/expenses"
+            href="/financial/bills"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -225,7 +225,7 @@ export function AccountingTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('Profit & Loss statements, EBITDA margins, and Balance Sheet ledger')}</p>
           </div>
           <Link
-            href="/super-admin/finance/reports"
+            href="/financial/reports"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <span>{translateText('Full Financial Reports Studio')}</span>

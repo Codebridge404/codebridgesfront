@@ -7,13 +7,14 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive, Layers } from 'lucide-react';
+import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive, Layers, Webhook } from 'lucide-react';
 import { INITIAL_SERVICES, ServiceStatus } from './types';
 import { InfrastructureKpiCards } from './InfrastructureKpiCards';
 import { InfrastructureServicesTable } from './InfrastructureServicesTable';
 import { DatabaseTelemetryView } from './DatabaseTelemetryView';
 import { MinioStorageGovernanceView } from './MinioStorageGovernanceView';
 import { QueueMonitorView } from './QueueMonitorView';
+import { PlatformDeliveriesView } from './PlatformDeliveriesView';
 import { getInfrastructureTelemetryApi, TelemetryData } from '@/lib/api';
 import { useToast, useTranslation } from '@/components/common';
 import { StudioSubSidebar } from '@/components/common/StudioSubSidebar';
@@ -25,7 +26,7 @@ export function SuperAdminInfrastructureView() {
   const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage' | 'queues'>('microservices');
+  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage' | 'queues' | 'deliveries'>('microservices');
 
   const fetchTelemetry = useCallback(async (isManual = false) => {
     try {
@@ -158,6 +159,12 @@ export function SuperAdminInfrastructureView() {
                 description: 'Horizon workers & scheduled jobs',
                 icon: Layers,
               },
+              {
+                id: 'deliveries',
+                label: 'Delivery Logs & Replay',
+                description: 'Webhooks, alerts & 1-click replay',
+                icon: Webhook,
+              },
             ]}
             footer={
               <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -179,8 +186,10 @@ export function SuperAdminInfrastructureView() {
             />
           ) : activeTab === 'storage' ? (
             <MinioStorageGovernanceView />
-          ) : (
+          ) : activeTab === 'queues' ? (
             <QueueMonitorView />
+          ) : (
+            <PlatformDeliveriesView />
           )}
         </div>
       </div>

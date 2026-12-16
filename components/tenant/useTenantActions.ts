@@ -69,7 +69,7 @@ export function useTenantActions({
       window.dispatchEvent(new Event('cb_impersonation_changed'));
       window.dispatchEvent(new Event('cb_org_changed'));
 
-      router.push('/pos');
+      router.push('/pos/dashboard');
     } catch (err: any) {
       alert(err?.message || 'Impersonation failed.');
     }

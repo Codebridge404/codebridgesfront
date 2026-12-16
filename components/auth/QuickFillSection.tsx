@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P2
+ */
+
 'use client';
 
 import React from 'react';
@@ -11,7 +17,9 @@ interface QuickFillSectionProps {
 
 export function QuickFillSection({ onQuickFill }: QuickFillSectionProps) {
   const { translateText } = useTranslation();
-  if (process.env.NODE_ENV !== 'development') return null;
+  const devEmail = process.env.NEXT_PUBLIC_DEV_ADMIN_EMAIL || '';
+  const devPassword = process.env.NEXT_PUBLIC_DEV_ADMIN_PASSWORD || '';
+  if (process.env.NODE_ENV !== 'development' || !devEmail || !devPassword) return null;
 
   return (
     <div className="pt-4 border-t border-slate-100 space-y-2">
@@ -26,7 +34,7 @@ export function QuickFillSection({ onQuickFill }: QuickFillSectionProps) {
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.98 }}
           type="button"
-          onClick={() => onQuickFill('codebridge2026@gmail.com', 'Code@2026')}
+          onClick={() => onQuickFill(devEmail, devPassword)}
           className="w-full px-3 py-2 text-xs font-bold rounded-xl bg-brand-subtle hover:bg-brand-border/40 text-brand border border-brand/20 transition-colors text-center shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
         >
           <ShieldCheck className="w-4 h-4 text-brand" />

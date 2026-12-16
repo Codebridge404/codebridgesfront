@@ -50,7 +50,7 @@ export function FifoValuationCard() {
           </p>
         </div>
         <Link
-          href="/super-admin/inventory/ledger"
+          href="/inventory/stock-warehouses"
           className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs transition-colors flex items-center gap-1.5"
         >
           <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />

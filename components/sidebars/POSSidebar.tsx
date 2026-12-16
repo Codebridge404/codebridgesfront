@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Building2 } from 'lucide-react';
-import { getActiveShiftApi } from '@/lib/api';
+import { RefreshCw, Building2, LayoutGrid } from 'lucide-react';
+import { getActiveShiftApi, getAuthUser } from '@/lib/api';
+import { isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 
 import { SidebarNavList } from './SidebarNavList';
@@ -22,6 +23,12 @@ export type PosSidebarProps = POSSidebarProps;
 function SidebarNavContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
   const { translateText } = useTranslation();
   const [activeShift, setActiveShift] = useState<any>(null);
+  const [canViewWorkspace, setCanViewWorkspace] = useState<boolean>(false);
+
+  useEffect(() => {
+    const authUser = getAuthUser();
+    setCanViewWorkspace(isOrgAdmin(authUser) || isSuperAdmin(authUser));
+  }, []);
 
   useEffect(() => {
     async function loadDynamicStatus() {
@@ -63,21 +70,21 @@ function SidebarNavContent({ sidebarOpen = true }: { sidebarOpen?: boolean }) {
               </span>
             </div>
             <Link
-              href="/organization/dashboard"
+              href={canViewWorkspace ? '/organization/dashboard' : '/launchpad'}
               className="text-[11px] font-bold text-slate-500 hover:text-brand flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
-              title={translateText('Return to Organization Dashboard')}
+              title={translateText(canViewWorkspace ? 'Return to Organization Dashboard' : 'Return to Launchpad')}
             >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>{translateText('Workspace')}</span>
+              {canViewWorkspace ? <Building2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
+              <span>{translateText(canViewWorkspace ? 'Workspace' : 'Launchpad')}</span>
             </Link>
           </>
         ) : (
           <Link
-            href="/organization/dashboard"
+            href={canViewWorkspace ? '/organization/dashboard' : '/launchpad'}
             className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-brand hover:bg-slate-100 transition-colors mx-auto"
-            title={translateText('Return to Organization Dashboard')}
+            title={translateText(canViewWorkspace ? 'Return to Organization Dashboard' : 'Return to Launchpad')}
           >
-            <Building2 className="w-4 h-4" />
+            {canViewWorkspace ? <Building2 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
           </Link>
         )}
       </div>

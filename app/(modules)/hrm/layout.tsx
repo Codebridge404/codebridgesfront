@@ -5,6 +5,7 @@ import {
   Briefcase,
   LayoutDashboard,
   Users,
+  Building2,
   Clock,
   Calendar,
   DollarSign,
@@ -49,6 +50,7 @@ export default function HrmLayout({ children }: { children: React.ReactNode }) {
             ? { badge: String(employeeCount), badgeColor: 'bg-purple-100 text-purple-700 font-bold' }
             : {}),
         },
+        { label: 'Departments', href: '/hrm/departments', icon: Building2 },
         { label: 'Attendance & Clock-In', href: '/hrm/attendance', icon: Clock },
         { label: 'Leave Management', href: '/hrm/leaves', icon: Calendar },
         { label: 'Payroll Studio', href: '/hrm/payroll', icon: DollarSign },

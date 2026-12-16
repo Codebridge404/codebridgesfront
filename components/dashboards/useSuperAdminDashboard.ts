@@ -127,14 +127,10 @@ export function useSuperAdminDashboard() {
           if (created.getMonth() === currentMonth && created.getFullYear() === currentYear) monthCount++;
         }
 
-        if (t.status === 'active' || t.status === 'trial') {
-          const subPrice = Number(t.subscription?.price);
+        if (t.status === 'active') {
+          const subPrice = Number(t.subscription?.agreed_price ?? t.subscription?.price);
           if (!isNaN(subPrice) && subPrice > 0) {
             calculatedMrr += subPrice;
-          } else if (t.client_tier === 'enterprise_org') {
-            calculatedMrr += 199;
-          } else if (t.client_tier === 'business_runner') {
-            calculatedMrr += 49;
           }
         }
       });
@@ -185,11 +181,9 @@ export function useSuperAdminDashboard() {
 
         let monthMrr = 0;
         cumulativeTenants.forEach((t: any) => {
-          if (t.status === 'active' || t.status === 'trial') {
-            const price = Number(t.subscription?.price);
+          if (t.status === 'active') {
+            const price = Number(t.subscription?.agreed_price ?? t.subscription?.price);
             if (!isNaN(price) && price > 0) monthMrr += price;
-            else if (t.client_tier === 'enterprise_org') monthMrr += 199;
-            else if (t.client_tier === 'business_runner') monthMrr += 49;
           }
         });
 
@@ -254,17 +248,38 @@ export function useSuperAdminDashboard() {
 
       // 5. Dynamic Infrastructure Latency Telemetry
       const pingStart = performance.now();
+      let gatewayHealthy = false;
       try {
         const gatewayUrl = getApiUrl().replace(/\/api\/v1\/?$/, '');
-        await fetch(`${gatewayUrl}/health`, { cache: 'no-store' });
+        const res = await fetch(`${gatewayUrl}/health`, { cache: 'no-store' });
+        gatewayHealthy = res.ok;
       } catch {
-        // Fallback
+        gatewayHealthy = false;
       }
       const measuredLatency = Math.max(1, Math.round(performance.now() - pingStart));
+      const serviceStatus: 'healthy' | 'degraded' | 'down' = !gatewayHealthy
+        ? 'down'
+        : measuredLatency > 800
+          ? 'degraded'
+          : 'healthy';
 
       setHealthTelemetry([
-        { name: 'auth-service', domain: 'Auth, RBAC, CRM, Outlets', port: 8001, latencyMs: measuredLatency, status: 'healthy', lastChecked: 'Just now' },
-        { name: 'operations-service', domain: 'Operations, Catalog, Shifts, Commerce', port: 8003, latencyMs: Math.max(1, measuredLatency + 2), status: 'healthy', lastChecked: 'Just now' },
+        {
+          name: 'auth-service',
+          domain: 'Auth, RBAC, CRM, Outlets',
+          port: 8001,
+          latencyMs: gatewayHealthy ? measuredLatency : 0,
+          status: serviceStatus,
+          lastChecked: 'Just now',
+        },
+        {
+          name: 'operations-service',
+          domain: 'Operations, Catalog, Shifts, Commerce',
+          port: 8002,
+          latencyMs: gatewayHealthy ? measuredLatency : 0,
+          status: serviceStatus,
+          lastChecked: 'Just now',
+        },
       ]);
     } catch (err: any) {
       console.error('[SuperAdminDashboard Hook Error]:', err);

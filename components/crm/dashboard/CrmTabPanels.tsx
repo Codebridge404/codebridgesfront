@@ -85,7 +85,7 @@ export function CrmTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('All verified customer and prospect profiles')}</p>
           </div>
           <Link
-            href="/super-admin/crm/customers"
+            href="/crm?tab=customers"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export function CrmTabPanels({
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href="/super-admin/crm/customers" className="text-brand font-extrabold hover:underline">
+                      <Link href="/crm?tab=customers" className="text-brand font-extrabold hover:underline">
                         {translateText('View Profile')}
                       </Link>
                     </td>
@@ -156,7 +156,7 @@ export function CrmTabPanels({
             <p className="text-xs text-slate-500 font-medium">{translateText('Corporate wholesale accounts, billing terms, and credit lines')}</p>
           </div>
           <Link
-            href="/super-admin/crm/customers"
+            href="/crm?tab=customers"
             className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover active:bg-brand-active text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />

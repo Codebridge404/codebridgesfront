@@ -1,7 +1,14 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: SuperAdmin-FE-35 & SuperAdmin-FE-36
+ */
+
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from '@/components/common/LanguageContext';
 import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import {
@@ -20,7 +27,7 @@ import {
   LayoutDashboard, Building2, Layers, CreditCard, Users, BarChart3, LifeBuoy,
   ShieldCheck, Sliders, DollarSign, Key, Lock, Server, Receipt, UserCheck, Shield,
   ChevronDown, ChevronRight, ExternalLink, Sparkles, LucideIcon, Settings,
-  MonitorSmartphone, ShieldAlert,
+  MonitorSmartphone, ShieldAlert, Megaphone, ShoppingBag, Search,
 } from 'lucide-react';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 
@@ -69,6 +76,15 @@ export const platformNavGroups: NavGroup[] = [
     ],
   },
   {
+    id: 'customer-ops',
+    title: 'Customer Ops & Support',
+    items: [
+      { name: 'Broadcast & Announcements', href: '/super-admin/communications', icon: Megaphone },
+      { name: 'Support Tickets Desk', href: '/super-admin/security/support', icon: LifeBuoy },
+      { name: 'Platform Orders Queue', href: '/super-admin/platform/orders', icon: ShoppingBag },
+    ],
+  },
+  {
     id: 'infrastructure',
     title: 'Cloud Infrastructure & Telemetry',
     items: [
@@ -100,9 +116,53 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
     'platform-overview': true,
     'multi-tenant': true,
     'saas-monetization': true,
+    'customer-ops': true,
     'infrastructure': true,
     'security-governance': true,
   });
+  const [opsBadges, setOpsBadges] = useState<{ tickets?: number; announcements?: number }>({});
+
+  useEffect(() => {
+    let active = true;
+    async function loadOpsCounts() {
+      const [ticketsRes, annRes] = await Promise.allSettled([
+        apiFetch('/super-admin/support/tickets?status=open'),
+        apiFetch('/super-admin/support/announcements'),
+      ]);
+      if (!active) return;
+      const openTickets =
+        ticketsRes.status === 'fulfilled' && Array.isArray(ticketsRes.value?.data)
+          ? ticketsRes.value.data.filter((t: any) => t.status === 'open' || t.status === 'in_progress').length
+          : undefined;
+      const activeAnnouncements =
+        annRes.status === 'fulfilled' && Array.isArray(annRes.value?.data)
+          ? annRes.value.data.filter((a: any) => a.is_active).length
+          : undefined;
+      setOpsBadges({ tickets: openTickets, announcements: activeAnnouncements });
+    }
+    loadOpsCounts();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dynamicNavGroups = useMemo(() => {
+    return platformNavGroups.map((group) => {
+      if (group.id !== 'customer-ops') return group;
+      return {
+        ...group,
+        items: group.items.map((item) => {
+          if (item.href === '/super-admin/security/support' && opsBadges.tickets && opsBadges.tickets > 0) {
+            return { ...item, badge: String(opsBadges.tickets) };
+          }
+          if (item.href === '/super-admin/communications' && opsBadges.announcements && opsBadges.announcements > 0) {
+            return { ...item, badge: String(opsBadges.announcements) };
+          }
+          return item;
+        }),
+      };
+    });
+  }, [opsBadges]);
 
   useEffect(() => {
     const currentGroup = platformNavGroups.find((g) =>
@@ -138,27 +198,47 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
         isDragging ? 'transition-none' : 'transition-all duration-300'
       }`}
     >
-      {/* Top Context Pill */}
-      <div className="px-3 pt-3 pb-2">
+      {/* Top Context Pill + Omni-Search Trigger */}
+      <div className="px-3 pt-3 pb-2 space-y-2">
         {sidebarOpen ? (
-          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-brand-subtle/50 border border-brand-border/60 text-brand text-[11px] font-black tracking-wide shadow-2xs">
-            <div className="flex items-center gap-2 truncate">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="truncate uppercase text-[10px] font-extrabold tracking-wider text-slate-700">
-                Platform Core Engine
-              </span>
+          <>
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-brand-subtle/50 border border-brand-border/60 text-brand text-[11px] font-black tracking-wide shadow-2xs">
+              <div className="flex items-center gap-2 truncate">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span className="truncate uppercase text-[10px] font-extrabold tracking-wider text-slate-700">
+                  Platform Core Engine
+                </span>
+              </div>
+              <Sparkles className="w-3.5 h-3.5 text-brand shrink-0 opacity-80" />
             </div>
-            <Sparkles className="w-3.5 h-3.5 text-brand shrink-0 opacity-80" />
-          </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('cb_open_command_palette'))}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-500 text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Search className="w-3.5 h-3.5 text-slate-400" />
+                <span className="truncate">{translateText('Quick search...')}</span>
+              </span>
+              <kbd className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/80">
+                Ctrl+K
+              </kbd>
+            </button>
+          </>
         ) : (
-          <div className="flex justify-center" title="Platform Cloud Ops - Active">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('cb_open_command_palette'))}
+            className="flex justify-center w-full cursor-pointer"
+            title="Omni-Search (Ctrl+K)"
+          >
             <div className="w-9 h-9 rounded-xl bg-brand-subtle border border-brand-border/60 flex items-center justify-center text-brand">
-              <Shield className="w-4 h-4" />
+              <Search className="w-4 h-4" />
             </div>
-          </div>
+          </button>
         )}
       </div>
 
@@ -166,7 +246,7 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
 
       {/* Scrollable Navigation List */}
       <nav className="flex-1 px-2.5 py-2 space-y-4 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-slate-200 hover:scrollbar-thumb-slate-300">
-        {platformNavGroups.map((group) => {
+        {dynamicNavGroups.map((group) => {
           const isCollapsible = group.collapsible !== false;
           const isExpanded = !isCollapsible ? true : (expandedGroups[group.id] ?? true);
 

@@ -1,9 +1,15 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P0
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, ShieldAlert } from 'lucide-react';
+import { Loader2, Lock, ShieldAlert } from 'lucide-react';
 import { ModuleSuiteHeader } from './ModuleSuiteHeader';
 import { UniversalModuleSidebar, NavSection } from './UniversalModuleSidebar';
 import { ImpersonationBanner, PlatformAnnouncementBanner, CreateOrgCalloutBanner } from '@/components/ui';
@@ -44,8 +50,9 @@ export function UniversalModuleLayout({
   const { translateText } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeOrg, setActiveOrg] = useState<string>('');
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
   const [isEnabled, setIsEnabled] = useState<boolean>(true);
-  const [isAuthorized, setIsAuthorized] = useState<boolean>(true);
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [showPosProfileModal, setShowPosProfileModal] = useState<boolean>(false);
   const router = useRouter();
@@ -83,12 +90,14 @@ export function UniversalModuleLayout({
       return;
     }
 
-    // Role-Based Module Access Check for Employees
-    if (isEmployee(user) && !canUserAccessModule(user, currentModuleId)) {
+    // Role-Based Module Access Check for all non-privileged roles (employees, meeting_organizer, customer, etc.)
+    if (!canUserAccessModule(user, currentModuleId)) {
       setIsAuthorized(false);
+      setAuthChecked(true);
       return;
     }
     setIsAuthorized(true);
+    setAuthChecked(true);
 
     const org =
       typeof window !== 'undefined'
@@ -123,6 +132,17 @@ export function UniversalModuleLayout({
       window.removeEventListener('cb_modules_changed', handleModulesChange);
     };
   }, [router, currentModuleId]);
+
+  if (!authChecked) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-canvas font-sans text-slate-700">
+        <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
+          <span>{translateText('Verifying workspace permissions...')}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-canvas flex flex-col font-sans text-slate-800">
@@ -175,7 +195,7 @@ export function UniversalModuleLayout({
                 <div className="pt-2 flex items-center justify-center">
                   <Link
                     href="/launchpad"
-                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover-hover text-white font-bold text-xs transition-colors text-center cursor-pointer shadow-sm"
+                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors text-center cursor-pointer shadow-sm"
                   >
                     {translateText('Return to Launchpad')}
                   </Link>

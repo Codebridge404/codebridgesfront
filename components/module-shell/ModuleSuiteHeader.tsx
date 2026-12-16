@@ -10,7 +10,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { User, Menu, Building2, Settings, Shield, LogOut } from 'lucide-react';
-import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName } from '@/lib/api';
+import { getAuthUser, getAuthToken, clearAuthToken, logoutApi, getRoleDisplayName } from '@/lib/api';
+import { isOrgAdmin, isSuperAdmin as checkSuperAdmin } from '@/lib/rbac';
 import { getMeetingNotificationsApi } from '@/lib/api/meetings';
 import { getUnreadNotificationsCountApi } from '@/lib/api/notifications';
 import { GlobalNotificationsDrawer } from '@/components/header/GlobalNotificationsDrawer';
@@ -113,11 +114,12 @@ export function ModuleSuiteHeader({
     } catch {
       // Ignore
     }
-    localStorage.clear();
+    // Preserve unsynced offline POS sales queues and local device preferences
+    clearAuthToken();
     router.push('/launchpad');
   };
 
-  const isSuperAdmin = user?.role === 'super_admin';
+  const isSuperAdmin = checkSuperAdmin(user);
   const hasOrganization = Boolean(
     (activeOrg &&
       activeOrg !== 'CodeBridges' &&
@@ -127,7 +129,7 @@ export function ModuleSuiteHeader({
   );
   const profileRoute = isSuperAdmin
     ? '/super-admin/security/profile'
-    : hasOrganization
+    : hasOrganization && isOrgAdmin(user)
     ? '/organization/profile'
     : '/profile';
   const roleTitle = user ? getRoleDisplayName(user, activeOrg) : '';

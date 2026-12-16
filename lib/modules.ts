@@ -115,12 +115,12 @@ export const MODULE_ALIASES: Record<string, string> = {
   // Platform Telemetry
   'telemetry-hub': 'telemetry-hub',
 
-  // Meeting Management Systems (MMS)
-  'meetings': 'meeting-management',
-  'meeting': 'meeting-management',
-  'meeting-management': 'meeting-management',
-  'mms': 'meeting-management',
-  'meeting-systems': 'meeting-management',
+  // Meeting Management Systems (MMS) — aligned with lib/rbac.ts canonical key ('meetings')
+  'meetings': 'meetings',
+  'meeting': 'meetings',
+  'meeting-management': 'meetings',
+  'mms': 'meetings',
+  'meeting-systems': 'meetings',
 };
 
 export function canonicalModuleId(id: string): string {

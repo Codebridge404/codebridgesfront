@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P1
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -41,26 +47,39 @@ export function CashFlowTrajectoryCard() {
           );
         }
 
-        // Build live monthly timeline based on current real financial data
+        // Group real expense records by YYYY-MM and pair with live sales report period
         const now = new Date();
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const currentMonthIdx = now.getMonth();
+        const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const monthlyExpenseMap = new Map<string, number>();
 
-        const timeline: MonthMetric[] = [];
-        for (let i = 4; i >= 0; i--) {
-          const mIdx = (currentMonthIdx - i + 12) % 12;
-          const isCurrent = i === 0;
-          const rev = isCurrent ? currentRevenue : 0;
-          const exp = isCurrent ? currentExpenses : 0;
-          timeline.push({
+        if (expRes.status === 'fulfilled') {
+          const expList = Array.isArray(expRes.value) ? expRes.value : expRes.value?.data || [];
+          expList.forEach((item: any) => {
+            const d = item.expense_date || item.date || item.created_at;
+            const parsed = d ? new Date(d) : now;
+            if (!isNaN(parsed.getTime())) {
+              const key = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+              monthlyExpenseMap.set(key, (monthlyExpenseMap.get(key) || 0) + (parseFloat(item.amount || '0') || 0));
+            }
+          });
+        }
+
+        const keys = Array.from(new Set([currentKey, ...monthlyExpenseMap.keys()])).sort().slice(-5);
+        const timeline: MonthMetric[] = keys.map((key) => {
+          const [, mStr] = key.split('-');
+          const mIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
+          const rev = key === currentKey ? currentRevenue : 0;
+          const exp = monthlyExpenseMap.get(key) ?? (key === currentKey ? currentExpenses : 0);
+          return {
             month: monthNames[mIdx],
             revenue: rev,
             expense: exp,
             net: rev - exp,
-          });
-        }
+          };
+        });
 
-        setMonthsData(timeline);
+        setMonthsData(timeline.some((m) => m.revenue > 0 || m.expense > 0) ? timeline : []);
       } catch (err) {
         console.error('Failed to load cash flow trajectory:', err);
       } finally {

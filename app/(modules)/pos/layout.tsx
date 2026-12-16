@@ -1,29 +1,23 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P1
+ */
+
 'use client';
 
-import React from 'react';
-import { Monitor } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Loader2, Monitor } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UniversalModuleLayout } from '@/components/module-shell';
-import { getAuthUser } from '@/lib/api';
+import { getAuthToken, getAuthUser, isModuleEnabledForOrg } from '@/lib/api';
+import { canUserAccessModule, isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { POSSidebar } from '@/components/sidebars/POSSidebar';
 
 export default function PosLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-
-  // Cashiers are restricted exclusively to the frontline Cashier Terminal and Customer Display
-  React.useEffect(() => {
-    const authUser = getAuthUser();
-    const isAllowedForCashier =
-      pathname === '/pos/pos-terminal' ||
-      pathname.startsWith('/pos/pos-terminal/') ||
-      pathname === '/pos/customer-display' ||
-      pathname.startsWith('/pos/customer-display/');
-
-    if (authUser?.role === 'cashier' && !isAllowedForCashier) {
-      router.replace('/cashier/pos-terminal');
-    }
-  }, [pathname, router]);
+  const [standaloneChecked, setStandaloneChecked] = useState(false);
 
   // Dedicated operational displays (POS Terminal, Customer Display CFD, Kitchen Display KDS)
   // are standalone full-screen interfaces without the outer suite header or module sidebar.
@@ -35,7 +29,58 @@ export default function PosLayout({ children }: { children: React.ReactNode }) {
     pathname === '/pos/kitchen-display' ||
     pathname.startsWith('/pos/kitchen-display/');
 
+  useEffect(() => {
+    const authUser = getAuthUser();
+    const token = getAuthToken();
+
+    if (!authUser || !token) {
+      router.replace(`/login?redirect=${encodeURIComponent(pathname || '/pos/dashboard')}`);
+      return;
+    }
+
+    const isAllowedForCashier =
+      pathname === '/pos/pos-terminal' ||
+      pathname.startsWith('/pos/pos-terminal/') ||
+      pathname === '/pos/customer-display' ||
+      pathname.startsWith('/pos/customer-display/');
+
+    if (authUser?.role === 'cashier' && !isAllowedForCashier) {
+      router.replace('/cashier/pos-terminal');
+      return;
+    }
+
+    if (isStandalone) {
+      const hasPosAccess = isSuperAdmin(authUser) || isOrgAdmin(authUser) || canUserAccessModule(authUser, 'pos');
+      if (!hasPosAccess) {
+        router.replace('/launchpad');
+        return;
+      }
+
+      const activeOrg =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('active_org') || authUser?.tenant_name || authUser?.company_name || ''
+          : authUser?.tenant_name || '';
+
+      if (activeOrg && !isSuperAdmin(authUser) && !isModuleEnabledForOrg(activeOrg, 'pos')) {
+        router.replace('/pos/dashboard');
+        return;
+      }
+
+      setStandaloneChecked(true);
+    }
+  }, [pathname, router, isStandalone]);
+
   if (isStandalone) {
+    if (!standaloneChecked) {
+      return (
+        <div className="h-screen w-screen flex items-center justify-center bg-canvas font-sans text-slate-700">
+          <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
+            <span>Verifying POS Terminal Access...</span>
+          </div>
+        </div>
+      );
+    }
     return <>{children}</>;
   }
 

@@ -105,14 +105,14 @@ function CrmManagementViewContent() {
             <span>{translateText('Process Expired Credits')}</span>
           </button>
           <Link
-            href="/super-admin/crm/customers"
+            href="/crm?tab=customers"
             className="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs shadow-sm hover:bg-brand-subtle transition-colors flex items-center gap-2"
           >
             <UserPlus className="w-4 h-4 text-brand" />
             <span>{translateText('New Customer')}</span>
           </Link>
           <Link
-            href="/super-admin/crm/gift-cards"
+            href="/crm?tab=gift-cards"
             className="px-4 py-2.5 rounded-xl bg-purple-600/60 hover:bg-purple-600 border border-purple-400 text-white font-extrabold text-xs shadow-sm transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />

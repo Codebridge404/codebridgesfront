@@ -37,7 +37,7 @@ export function PosTopSellersCard({ items = [] }: PosTopSellersCardProps) {
         </div>
 
         <Link
-          href="/super-admin/catalog/products"
+          href="/pos/products"
           className="text-xs font-extrabold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors"
         >
           <span>{translateText('Catalog')}</span>

@@ -37,6 +37,14 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+  const safeRedirectUrl =
+    redirectUrl &&
+    redirectUrl.startsWith('/') &&
+    !redirectUrl.startsWith('//') &&
+    redirectUrl !== '/login'
+      ? redirectUrl
+      : '/launchpad';
+  const [forgotNotice, setForgotNotice] = useState(false);
 
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
   const [identifier, setIdentifier] = useState('');
@@ -78,8 +86,7 @@ export function LoginForm() {
         setError(null);
         return;
       }
-      // Deterministically route to launchpad on login success per task requirement
-      router.push('/launchpad');
+      router.push(safeRedirectUrl);
     } catch (err: any) {
       const challengeId =
         err?.payload?.challenge_id ||
@@ -115,7 +122,7 @@ export function LoginForm() {
 
     try {
       await verify2faChallengeApi(twoFactorChallengeId, twoFactorCode.trim());
-      router.push('/launchpad');
+      router.push(safeRedirectUrl);
     } catch (err: any) {
       setError(err?.message || 'Invalid or expired two-factor code. Please try again.');
     } finally {
@@ -140,7 +147,7 @@ export function LoginForm() {
         response: assertion.response,
       });
 
-      router.push('/launchpad');
+      router.push(safeRedirectUrl);
     } catch (err: any) {
       console.error('Passkey Login Error:', err);
       setError(err?.message || 'Passkey sign-in failed or was cancelled.');
@@ -311,10 +318,19 @@ export function LoginForm() {
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
                   {t('auth.password')}
                 </label>
-                <span className="text-[11px] text-brand font-bold hover:underline cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => setForgotNotice((v) => !v)}
+                  className="text-[11px] text-brand font-bold hover:underline cursor-pointer"
+                >
                   {t('auth.forgotPassword')}
-                </span>
+                </button>
               </div>
+              {forgotNotice && (
+                <p className="mb-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium">
+                  Contact your Organization Admin or Platform Super Admin to issue a secure password reset link.
+                </p>
+              )}
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}

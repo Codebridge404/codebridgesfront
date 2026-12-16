@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P0
+ */
+
 'use client';
 
 import React from 'react';
@@ -25,12 +31,12 @@ const ACCOUNTING_SIDEBAR_SECTIONS = [
   {
     title: 'Ledgers & Cash Flow',
     items: [
-      { label: 'General Ledger', href: '/financial/general-ledger', icon: BookOpen },
-      { label: 'Chart of Accounts', href: '/financial/chart-of-accounts', icon: FileSpreadsheet },
+      { label: 'General Ledger', href: '/financial/journals', icon: BookOpen },
+      { label: 'Chart of Accounts', href: '/financial/coa', icon: FileSpreadsheet },
       { label: 'Invoices & Billing', href: '/financial/invoices', icon: Receipt },
-      { label: 'Expenses & Claims', href: '/financial/expenses', icon: PieChart },
-      { label: 'Cash & Bank Accounts', href: '/financial/bank-accounts', icon: Landmark },
-      { label: 'Fiscal Tax Reports', href: '/financial/tax-reports', icon: FileText },
+      { label: 'Expenses & Bills', href: '/financial/bills', icon: PieChart },
+      { label: 'Cash & Bank Accounts', href: '/financial/bank', icon: Landmark },
+      { label: 'Fiscal Tax Reports', href: '/financial/reports?tab=tax', icon: FileText },
     ],
   },
   {

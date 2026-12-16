@@ -1,10 +1,14 @@
 /**
+ * Author: Antigravity Team
+ * Date: 2026-12-16
+ * Task: QA-FE-P0
+ *
  * CodeBridges Role-Based Access Control (RBAC) & Scope Matrix
  *
  * Supports the 3 parent roles:
  *  1. 'super_admin'  - Global platform owners
  *  2. 'organization' - Workspace/store owners
- *  3. 'employee'     - Frontline staff (cashier, inventory_clerk, accountant, dynamic staff roles)
+ *  3. 'employee'     - Frontline staff (cashier, inventory_clerk, accountant, meeting_organizer, dynamic staff roles)
  */
 
 export interface UserAuthProfile {
@@ -102,7 +106,7 @@ export function isOrgAdmin(user?: UserAuthProfile | null): boolean {
   const parent = user.parent_role?.toLowerCase();
   const slug = (user.role_slug || user.role || '').toLowerCase();
   if (parent === 'organization') return true;
-  return ['organization', 'admin', 'administrator', 'owner'].includes(slug);
+  return ['organization', 'organization_owner', 'tenant_admin', 'admin', 'administrator', 'owner'].includes(slug);
 }
 
 /**
@@ -121,6 +125,7 @@ export function isEmployee(user?: UserAuthProfile | null): boolean {
     'accountant',
     'outlet_manager',
     'supervisor',
+    'meeting_organizer',
     'staff',
     'clerk',
     'finance',

@@ -33,6 +33,8 @@ import {
   UserCheck,
   Calendar,
   Settings,
+  CreditCard,
+  ShoppingBag,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -115,6 +117,12 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
       suiteItems.push({ name: 'Financial Accounting', href: '/financial/dashboard', icon: DollarSign });
     }
     if (isModEnabled('crm')) suiteItems.push({ name: 'CRM & Customer Loyalty', href: '/crm', icon: UserCheck });
+    if (isModEnabled('bill-subscription')) {
+      suiteItems.push({ name: 'SaaS Subscriptions', href: '/subscription', icon: CreditCard });
+    }
+    if (isModEnabled('shop')) {
+      suiteItems.push({ name: 'Online Storefront', href: '/shop', icon: ShoppingBag });
+    }
 
     const groups: OrgNavGroup[] = [
       {

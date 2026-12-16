@@ -117,7 +117,7 @@ export function PurchaseOrdersQueueCard() {
               <div className="flex items-center gap-3 shrink-0">
                 <span className="font-black text-xs text-slate-900 font-mono">{po.totalAmount}</span>
                 <Link
-                  href="/super-admin/inventory/purchase-orders"
+                  href="/inventory/purchase-orders"
                   className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-subtle hover:text-brand font-bold text-xs transition-colors"
                   title={translateText('Inspect 3-Way Match & Receive Goods')}
                 >

@@ -10,6 +10,7 @@ import {
   Receipt,
   Package,
   BarChart3,
+  ShieldCheck,
   Settings,
   UtensilsCrossed,
   Tags,
@@ -117,6 +118,11 @@ export function getSidebarNavSections(activeShift: any, businessType?: PosBusine
           label: 'POS Analytics & Reports',
           href: '/pos/reports',
           icon: BarChart3,
+        },
+        {
+          label: 'POS Access & Security',
+          href: '/pos/security',
+          icon: ShieldCheck,
         },
         {
           label: 'Setting',

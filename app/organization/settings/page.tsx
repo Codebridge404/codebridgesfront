@@ -16,9 +16,11 @@ import {
   PaymentsSettingsTab,
   SmsSettingsTab,
   NotificationProvidersStudioTab,
+  WorkspaceBillingTab,
+  WorkspaceAuditTrailTab,
 } from '@/components/settings';
 
-const VALID_GLOBAL_TABS: GlobalSettingsTab[] = ['profile', 'regional', 'payments', 'sms', 'notifications'];
+const VALID_GLOBAL_TABS: GlobalSettingsTab[] = ['profile', 'regional', 'payments', 'sms', 'notifications', 'billing', 'audit'];
 
 function GlobalOrganizationSettingsContent() {
   const searchParams = useSearchParams();
@@ -368,6 +370,10 @@ function GlobalOrganizationSettingsContent() {
           {activeTab === 'sms' && <SmsSettingsTab />}
 
           {activeTab === 'notifications' && <NotificationProvidersStudioTab isSuperAdmin={false} />}
+
+          {activeTab === 'billing' && <WorkspaceBillingTab />}
+
+          {activeTab === 'audit' && <WorkspaceAuditTrailTab />}
         </main>
       </div>
     </div>

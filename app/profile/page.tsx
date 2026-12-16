@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0138
+ * Date: 2026-12-16
+ * Task: QA-FE-P1
  */
 
 'use client';
@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAuthUser, logoutApi } from '@/lib/api';
+import { isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { AppHeader } from '@/components/header/AppHeader';
 import { UserProfileView } from '@/components/profile/UserProfileView';
 import { Loader2 } from 'lucide-react';
@@ -25,7 +26,7 @@ export default function ProfilePage() {
       return;
     }
 
-    if (currentUser.role === 'super_admin') {
+    if (isSuperAdmin(currentUser)) {
       router.replace('/super-admin/security/profile');
       return;
     }
@@ -37,7 +38,7 @@ export default function ProfilePage() {
       (typeof window !== 'undefined' && localStorage.getItem('active_org'))
     );
 
-    if (hasOrg) {
+    if (hasOrg && isOrgAdmin(currentUser)) {
       router.replace('/organization/profile');
       return;
     }

@@ -194,6 +194,29 @@ export async function createPlatformPaymentProviderApi(payload: {
   });
 }
 
+export async function updatePlatformPaymentProviderApi(
+  providerUuid: string,
+  payload: {
+    name?: string;
+    merchant_id?: string;
+    environment?: 'sandbox' | 'production';
+    api_base_url?: string;
+    api_key?: string;
+    is_active?: boolean;
+    grant_token?: string;
+  }
+) {
+  const headers: Record<string, string> = {};
+  if (payload.grant_token) {
+    headers['X-Grant-Token'] = payload.grant_token;
+  }
+  return await apiFetch(`/super-admin/billing/providers/${encodeURIComponent(providerUuid)}`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function overridePlatformPaymentApi(
   paymentUuid: string,
   payload: {

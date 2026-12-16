@@ -240,7 +240,7 @@ export function WorkspaceStaffModal({
               <ShieldCheck className="w-4 h-4 text-brand" />
               {translateText('HR & Workforce Suite is enabled for this workspace.')}
             </span>
-            <Link href="/hrm" onClick={onClose} className="inline-flex items-center gap-1 font-bold underline hover:text-brand-dark">
+            <Link href="/hrm/dashboard" onClick={onClose} className="inline-flex items-center gap-1 font-bold underline hover:text-brand-dark">
               {translateText('Payroll & Leaves')} <ExternalLink className="w-3 h-3" />
             </Link>
           </div>

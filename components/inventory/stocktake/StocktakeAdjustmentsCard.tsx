@@ -53,7 +53,7 @@ export function StocktakeAdjustmentsCard() {
           </p>
         </div>
         <Link
-          href="/super-admin/inventory/stocktake"
+          href="/inventory/stock-warehouses"
           className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />

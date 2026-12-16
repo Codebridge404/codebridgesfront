@@ -136,17 +136,20 @@ export function CodeBridgesOnboardingLaunchpad() {
       refreshEnabledModules(name);
     };
 
+    const handleModulesChanged = (e: any) => {
+      if (e.detail?.updated) setEnabledModules(e.detail.updated);
+    };
+
     window.addEventListener('cb_org_changed', handleOrgChange);
     window.addEventListener('cb_user_updated', syncUserState);
     window.addEventListener('cb_modules_catalog_changed', loadCatalog);
-    window.addEventListener('cb_modules_changed', (e: any) => {
-      if (e.detail?.updated) setEnabledModules(e.detail.updated);
-    });
+    window.addEventListener('cb_modules_changed', handleModulesChanged);
 
     return () => {
       window.removeEventListener('cb_org_changed', handleOrgChange);
       window.removeEventListener('cb_user_updated', syncUserState);
       window.removeEventListener('cb_modules_catalog_changed', loadCatalog);
+      window.removeEventListener('cb_modules_changed', handleModulesChanged);
     };
   }, [loadCatalog]);
 
