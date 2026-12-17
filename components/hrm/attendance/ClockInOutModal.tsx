@@ -7,7 +7,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Clock, LogIn, LogOut, Loader2, CheckCircle2 } from 'lucide-react';
+import { X, Clock, LogIn, LogOut, Loader2, CheckCircle2, QrCode, MapPin } from 'lucide-react';
 import { clockInApi, clockOutApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common';
@@ -25,7 +25,17 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
   const isClockedIn = Boolean(activeRecord);
   const [action, setAction] = useState<'clock_in' | 'clock_out'>(isClockedIn ? 'clock_out' : 'clock_in');
   const [notes, setNotes] = useState('');
+  const [qrToken, setQrToken] = useState('');
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const captureGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setCoords({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      () => alert('Unable to access GPS location. Please enable location permissions.')
+    );
+  };
 
   if (!isOpen) return null;
 
@@ -38,6 +48,9 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
           user_id: user?.id,
           outlet_id: user?.outlet_id,
           notes: notes.trim() || 'Frontline Shift Started',
+          qr_token: qrToken.trim() || undefined,
+          latitude: coords?.latitude,
+          longitude: coords?.longitude,
         });
       } else {
         await clockOutApi({
@@ -119,6 +132,33 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
               {new Date().toLocaleDateString('en-US', { dateStyle: 'full' })}
             </p>
           </div>
+
+          {action === 'clock_in' && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <QrCode className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={qrToken}
+                    onChange={(e) => setQrToken(e.target.value)}
+                    placeholder={translateText('Branch QR token (optional)')}
+                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={captureGps}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                    coords ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  {coords ? 'GPS OK' : 'GPS'}
+                </button>
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">{translateText('Shift Memo / Station Notes')}</label>

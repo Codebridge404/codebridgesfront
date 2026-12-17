@@ -12,6 +12,7 @@ import {
   FileText,
   BarChart3,
   ShieldCheck,
+  UserCheck,
   Settings,
 } from 'lucide-react';
 import { UniversalModuleLayout } from '@/components/module-shell';
@@ -37,6 +38,7 @@ export default function HrmLayout({ children }: { children: React.ReactNode }) {
     {
       items: [
         { label: 'HR Dashboard', href: '/hrm/dashboard', icon: LayoutDashboard },
+        { label: 'My Portal (ESS)', href: '/hrm/my-portal', icon: UserCheck },
       ],
     },
     {

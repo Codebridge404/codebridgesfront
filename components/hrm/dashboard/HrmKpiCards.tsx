@@ -10,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { Users, Clock, Calendar, DollarSign, ArrowUpRight, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/components/common';
 import { getEmployeesApi, getOutletsApi, getShiftReportApi } from '@/lib/api';
+import { getHrmLeavesApi } from '@/lib/api/hrm';
 
 export function HrmKpiCards() {
   const { translateText } = useTranslation();
@@ -34,10 +35,11 @@ export function HrmKpiCards() {
     async function loadHrmKpis() {
       try {
         setLoading(true);
-        const [empRes, outletRes, shiftRes] = await Promise.allSettled([
+        const [empRes, outletRes, shiftRes, leaveRes] = await Promise.allSettled([
           getEmployeesApi(),
           getOutletsApi(),
           getShiftReportApi(),
+          getHrmLeavesApi({ status: 'pending' }),
         ]);
 
         let totalHeadcount = 0;
@@ -73,13 +75,18 @@ export function HrmKpiCards() {
           }
         }
 
+        const pendingLeaves =
+          leaveRes.status === 'fulfilled' && Array.isArray(leaveRes.value?.data)
+            ? leaveRes.value.data.length
+            : null;
+
         setMetrics({
           totalHeadcount,
           outletsCount,
           monthlyPayroll,
           attendanceRate,
           clockedInCount,
-          pendingLeaves: null,
+          pendingLeaves,
         });
       } catch (err) {
         console.error('Failed to load HRM KPI cards:', err);
@@ -114,7 +121,7 @@ export function HrmKpiCards() {
       title: translateText('Pending Leave Approvals'),
       value: loading ? '...' : metrics.pendingLeaves !== null ? `${metrics.pendingLeaves} ${translateText('Requests')}` : '—',
       subtitle: translateText('Annual & Sick Leave'),
-      change: translateText('Leave workflow API not yet connected'),
+      change: metrics.pendingLeaves === 0 ? translateText('All leave requests reviewed') : translateText('Awaiting manager approval'),
       icon: Calendar,
       color: 'text-amber-600',
       bg: 'bg-amber-50',

@@ -28,7 +28,7 @@ import {
 import { EmployeeModal } from './EmployeeModal';
 import { EmployeeMetricsCards } from './EmployeeMetricsCards';
 import { EmployeeCardGrid } from './EmployeeCardGrid';
-import { UserDetailModal } from '@/components/security/users/UserDetailModal';
+import { EmployeeLifecycleDrawer } from './EmployeeLifecycleDrawer';
 import { useTranslation } from '@/components/common';
 
 export const SuperAdminEmployeesView: React.FC = () => {
@@ -288,20 +288,15 @@ export const SuperAdminEmployeesView: React.FC = () => {
         onView={(emp) => setViewingEmployee(emp)}
       />
 
-      {/* Employee Profile Preview Modal */}
-      {viewingEmployee && (
-        <UserDetailModal
-          user={viewingEmployee}
-          onClose={() => setViewingEmployee(null)}
-          onEdit={(emp) => {
-            setViewingEmployee(null);
-            handleOpenEditModal(emp);
-          }}
-          onDelete={(emp) => {
-            handleDeleteEmployee(emp);
-          }}
-        />
-      )}
+      {/* Employee Lifecycle, Custody & Appraisals Drawer */}
+      <EmployeeLifecycleDrawer
+        employee={viewingEmployee}
+        onClose={() => setViewingEmployee(null)}
+        onUpdated={() => {
+          loadEmployees();
+          setViewingEmployee(null);
+        }}
+      />
 
       <EmployeeModal
         isOpen={isModalOpen}
