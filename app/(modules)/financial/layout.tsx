@@ -19,6 +19,7 @@ import {
   BarChart3,
   ShieldCheck,
   Settings,
+  Layers,
 } from 'lucide-react';
 import { UniversalModuleLayout } from '@/components/module-shell';
 
@@ -35,6 +36,7 @@ const ACCOUNTING_SIDEBAR_SECTIONS = [
       { label: 'Chart of Accounts', href: '/financial/coa', icon: FileSpreadsheet },
       { label: 'Invoices & Billing', href: '/financial/invoices', icon: Receipt },
       { label: 'Expenses & Bills', href: '/financial/bills', icon: PieChart },
+      { label: 'Cost Allocations', href: '/financial/expenses', icon: Layers },
       { label: 'Cash & Bank Accounts', href: '/financial/bank', icon: Landmark },
       { label: 'Fiscal Tax Reports', href: '/financial/reports?tab=tax', icon: FileText },
     ],
