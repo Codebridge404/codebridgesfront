@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-2 - Bilingual AR Customer Invoices & 30/60/90 Aging (#7)
  */
 
@@ -80,7 +80,7 @@ export function FinanceInvoicesView() {
         lines: [{ description: form.description, quantity: Number(form.quantity || 1), unit_price: Number(form.unit_price || 0) }],
       });
       setShowForm(false);
-      setForm({ ...form, customer_name: '', customer_email: '', description: '', unit_price: '' });
+      setForm({ ...form, customer_name: '', customer_email: '', description: '', quantity: '1', tax_rate: '10', unit_price: '' });
       setNotice(translateText('Invoice created and posted to AR.'));
       await loadData();
     } catch (err: unknown) {
@@ -90,11 +90,17 @@ export function FinanceInvoicesView() {
 
   const handlePay = async (inv: FinanceInvoice) => {
     const raw = window.prompt(`${translateText('Payment amount')} (${translateText('Balance Due')}: $${Number(inv.balance_due).toFixed(2)}):`, String(inv.balance_due));
-    if (!raw) return;
+    if (raw === null) return;
+    const trimmed = raw.trim();
+    const amount = Number(trimmed);
+    if (!trimmed || !Number.isFinite(amount) || amount <= 0) {
+      setError(translateText('Please enter a valid payment amount greater than 0.'));
+      return;
+    }
     setError(null);
     try {
       await recordFinanceInvoicePaymentApi(inv.id, {
-        amount: Number(raw),
+        amount,
         payment_date: new Date().toISOString().slice(0, 10),
       });
       setNotice(translateText('Payment recorded.'));
@@ -158,13 +164,15 @@ export function FinanceInvoicesView() {
         {notice && <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">{notice}</div>}
 
         {showForm && (
-          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-            <input required placeholder={translateText('Customer Name')} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
-            <input type="email" placeholder={translateText('Customer Email')} value={form.customer_email} onChange={(e) => setForm({ ...form, customer_email: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <input required placeholder={translateText('Customer Name')} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} className="md:col-span-2 px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+            <input type="email" placeholder={translateText('Customer Email')} value={form.customer_email} onChange={(e) => setForm({ ...form, customer_email: e.target.value })} className="md:col-span-2 px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
             <input required type="date" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
-            <input required type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="date" min={form.issue_date} value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
             <input required placeholder={translateText('Item Description')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="md:col-span-2 px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
-            <input required type="number" step="0.01" placeholder={translateText('Unit Price')} value={form.unit_price} onChange={(e) => setForm({ ...form, unit_price: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" step="0.01" min={0.01} placeholder={translateText('Quantity')} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" step="0.01" min={0} placeholder={translateText('Unit Price')} value={form.unit_price} onChange={(e) => setForm({ ...form, unit_price: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+            <input type="number" step="0.01" min={0} max={50} placeholder={translateText('Tax Rate (%)')} value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
             <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Issue Invoice')}</button>
           </form>
         )}
@@ -194,7 +202,7 @@ export function FinanceInvoicesView() {
                   <td className={`px-3 py-2 ${inv.is_overdue ? 'text-rose-600 font-bold' : 'text-slate-600'}`}>{inv.due_date}</td>
                   <td className="px-3 py-2 text-right font-mono">${Number(inv.grand_total).toFixed(2)}</td>
                   <td className="px-3 py-2 text-right font-mono font-bold">${Number(inv.balance_due).toFixed(2)}</td>
-                  <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{inv.status}</span></td>
+                  <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{translateText(inv.status)}</span></td>
                   <td className="px-3 py-2 text-right space-x-1">
                     {inv.status === 'draft' && (
                       <button type="button" onClick={() => handleMarkSent(inv.id)} className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold inline-flex items-center gap-1"><Send className="w-3 h-3" />{translateText('Send')}</button>

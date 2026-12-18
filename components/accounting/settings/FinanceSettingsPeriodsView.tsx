@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-1 - Bilingual Accounting Settings & Fiscal Period Locks (#12)
  */
 
@@ -22,6 +22,8 @@ import {
 export function FinanceSettingsPeriodsView() {
   const { translateText } = useTranslation();
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [yearDraft, setYearDraft] = useState(() => String(new Date().getFullYear()));
+  const isValidYear = (y: number) => Number.isInteger(y) && y >= 2020 && y <= 2040;
   const [settings, setSettings] = useState<FinanceSettings>({
     fiscal_year_start_month: 1,
     base_currency: 'USD',
@@ -67,6 +69,12 @@ export function FinanceSettingsPeriodsView() {
   };
 
   const toggleMonth = async (month: number, currentlyClosed: boolean) => {
+    const draftTrimmed = yearDraft.trim();
+    const draftParsed = Number(draftTrimmed);
+    if (!isValidYear(year) || !draftTrimmed || !isValidYear(draftParsed)) {
+      setError(translateText('Please enter a valid year between 2020 and 2040.'));
+      return;
+    }
     setError(null);
     setNotice(null);
     try {
@@ -104,19 +112,19 @@ export function FinanceSettingsPeriodsView() {
               </select>
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('FX Rate (KHR/USD)')}</span>
-              <input type="number" step="0.01" value={settings.exchange_rate_khr} onChange={(e) => setSettings({ ...settings, exchange_rate_khr: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
+              <input type="number" step="0.01" min={100} value={settings.exchange_rate_khr} onChange={(e) => setSettings({ ...settings, exchange_rate_khr: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('VAT Rate (%)')}</span>
-              <input type="number" step="0.01" value={settings.vat_rate} onChange={(e) => setSettings({ ...settings, vat_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
+              <input type="number" step="0.01" min={0} max={50} value={settings.vat_rate} onChange={(e) => setSettings({ ...settings, vat_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('PToI Rate (%)')}</span>
-              <input type="number" step="0.01" value={settings.ptoi_rate} onChange={(e) => setSettings({ ...settings, ptoi_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
+              <input type="number" step="0.01" min={0} max={30} value={settings.ptoi_rate} onChange={(e) => setSettings({ ...settings, ptoi_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('WHT Rate (%)')}</span>
-              <input type="number" step="0.01" value={settings.wht_rate} onChange={(e) => setSettings({ ...settings, wht_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
+              <input type="number" step="0.01" min={0} max={50} value={settings.wht_rate} onChange={(e) => setSettings({ ...settings, wht_rate: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('Approval Threshold (USD)')}</span>
-              <input type="number" step="0.01" value={settings.approval_threshold} onChange={(e) => setSettings({ ...settings, approval_threshold: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
+              <input type="number" step="0.01" min={0} value={settings.approval_threshold} onChange={(e) => setSettings({ ...settings, approval_threshold: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
             </label>
             <label className="space-y-1"><span className="font-bold text-slate-600">{translateText('Fiscal Start Month')}</span>
               <input type="number" min={1} max={12} value={settings.fiscal_year_start_month} onChange={(e) => setSettings({ ...settings, fiscal_year_start_month: Number(e.target.value) })} className="w-full px-2.5 py-1.5 border rounded-xl font-mono" />
@@ -128,7 +136,22 @@ export function FinanceSettingsPeriodsView() {
       <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-extrabold text-slate-900">{translateText('Fiscal Period Locks')}</h3>
-          <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-24 px-2.5 py-1 text-xs border rounded-xl font-mono" />
+          <input
+            type="number"
+            min={2020}
+            max={2040}
+            value={yearDraft}
+            onChange={(e) => {
+              const raw = e.target.value;
+              setYearDraft(raw);
+              const parsed = Number(raw);
+              if (raw.trim() !== '' && isValidYear(parsed)) {
+                setYear(parsed);
+              }
+            }}
+            onBlur={() => setYearDraft(String(year))}
+            className="w-24 px-2.5 py-1 text-xs border rounded-xl font-mono"
+          />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {

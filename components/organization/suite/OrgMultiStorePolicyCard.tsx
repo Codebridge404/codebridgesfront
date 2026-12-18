@@ -52,12 +52,18 @@ export function OrgMultiStorePolicyCard() {
     }
   };
 
-  if (loading || !policy) {
+  if (loading) {
     return (
       <div className="bg-white p-4 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-2 text-xs text-slate-400">
         <Loader2 className="w-4 h-4 animate-spin" />{translateText('Checking multi-store policy...')}
       </div>
     );
+  }
+
+  if (!policy) {
+    return error ? (
+      <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">{error}</div>
+    ) : null;
   }
 
   const compliant = policy.can_add_more_stores;
@@ -73,7 +79,7 @@ export function OrgMultiStorePolicyCard() {
           <p className="text-xs text-slate-600">
             {compliant
               ? translateText('Your workspace meets all prerequisites for multi-branch operations.')
-              : `${translateText('Adding a 2nd+ store requires active Inventory and HRM modules. Missing')}: ${policy.missing_modules.join(', ')}`}
+              : `${translateText('Adding a 2nd+ store requires active Inventory and HRM modules. Missing')}: ${policy.missing_modules.map((m) => translateText(m)).join(', ')}`}
           </p>
         </div>
         {!compliant && (

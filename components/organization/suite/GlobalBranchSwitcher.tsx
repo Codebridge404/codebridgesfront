@@ -10,9 +10,10 @@ import React, { useState, useEffect } from 'react';
 import { Store } from 'lucide-react';
 import { getOutletsApi, getAuthToken } from '@/lib/api';
 import { switchActiveOutletApi } from '@/lib/api/organizationSuite';
-import { useTranslation } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
 
 export function GlobalBranchSwitcher() {
+  const toast = useToast();
   const { translateText } = useTranslation();
   const [outlets, setOutlets] = useState<Array<{ id: number; name: string }>>([]);
   const [activeId, setActiveId] = useState<string>('');
@@ -52,8 +53,9 @@ export function GlobalBranchSwitcher() {
         localStorage.setItem('active_outlet_id', next);
         window.dispatchEvent(new CustomEvent('cb_outlet_changed', { detail: { outletId: Number(next) } }));
       }
-    } catch {
+    } catch (err: unknown) {
       // Keep prior selection on error
+      toast.error(err instanceof Error ? err.message : translateText('Failed to switch active branch.'));
     } finally {
       setSwitching(false);
     }

@@ -44,6 +44,7 @@ import {
   CateringItem,
   HrmStaffAvailabilityItem,
 } from '@/lib/api/meetings';
+import { getHrmAvailabilityApi } from '@/lib/api/hrm';
 import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
 
@@ -112,8 +113,10 @@ export function MeetingBookingModal({
     cost_center: 'General Administration',
   });
 
-  // HRM Availability Map (#18)
-  const [hrmAvailability, setHrmAvailability] = useState<Record<number, HrmStaffAvailabilityItem>>({});
+  // HRM Availability Map (#18 / FE #27)
+  const [hrmAvailability, setHrmAvailability] = useState<
+    Record<number, Omit<HrmStaffAvailabilityItem, 'status'> & { status: HrmStaffAvailabilityItem['status'] | 'rest_day' }>
+  >({});
 
   // Catering Budget Tracker (#14)
   const [cateringItems, setCateringItems] = useState<CateringItem[]>([]);
@@ -190,24 +193,121 @@ export function MeetingBookingModal({
   };
 
   useEffect(() => {
-    if (!isOpen || currentStep !== 5 || !formData.date) return;
-    getMeetingHrmAvailabilityApi({
-      date: formData.date,
-      start_time: `${formData.date} ${formData.start_hour}:00`,
-      end_time: `${formData.date} ${formData.end_hour}:00`,
-    })
-      .then((res) => {
-        const list: HrmStaffAvailabilityItem[] = res?.data?.staff || [];
-        const map: Record<number, HrmStaffAvailabilityItem> = {};
+    if (!isOpen || (currentStep !== 5 && currentStep !== 6) || !formData.date) return;
+    let cancelled = false;
+    Promise.allSettled([
+      getMeetingHrmAvailabilityApi({
+        date: formData.date,
+        start_time: `${formData.date} ${formData.start_hour}:00`,
+        end_time: `${formData.date} ${formData.end_hour}:00`,
+      }),
+      getHrmAvailabilityApi(formData.date),
+    ]).then(([meetingRes, hrmRes]) => {
+      if (cancelled) return;
+      const map: Record<
+        number,
+        Omit<HrmStaffAvailabilityItem, 'status'> & { status: HrmStaffAvailabilityItem['status'] | 'rest_day' }
+      > = {};
+
+      if (meetingRes.status === 'fulfilled') {
+        const list: HrmStaffAvailabilityItem[] = meetingRes.value?.data?.staff || [];
         list.forEach((item) => {
           map[item.staff_id] = item;
         });
-        setHrmAvailability(map);
-      })
-      .catch(() => {
-        // Non-blocking HRM check
-      });
-  }, [isOpen, currentStep, formData.date, formData.start_hour, formData.end_hour]);
+      }
+
+      if (hrmRes.status === 'fulfilled') {
+        const payload: any = hrmRes.value?.data || {};
+        if (Array.isArray(payload.staff)) {
+          (payload.staff as HrmStaffAvailabilityItem[]).forEach((item) => {
+            if (!map[item.staff_id] || !item.is_available) {
+              map[item.staff_id] = item;
+            }
+          });
+        }
+
+        const findMatchingStaff = (entry: any) => {
+          const entryUserId = entry?.user_id != null && entry.user_id !== '' ? String(entry.user_id) : '';
+          const entryEmployeeId = entry?.employee_id != null && entry.employee_id !== '' ? String(entry.employee_id) : '';
+          const entryEmail = String(entry?.email || '').trim().toLowerCase();
+          const entryName = String(entry?.name || '').trim().toLowerCase();
+
+          if (entryUserId || entryEmployeeId) {
+            const idMatches = staffList.filter((st) => {
+              const s = st as StaffItem & { user_id?: number | string; employee_id?: number | string };
+              const stUserId = s.user_id != null && s.user_id !== '' ? String(s.user_id) : '';
+              const stEmployeeId = s.employee_id != null && s.employee_id !== '' ? String(s.employee_id) : '';
+              return Boolean(
+                (entryUserId && stUserId && entryUserId === stUserId) ||
+                (entryEmployeeId && stEmployeeId && entryEmployeeId === stEmployeeId)
+              );
+            });
+            if (idMatches.length > 0) return idMatches;
+          }
+
+          if (entryEmail) {
+            const emailMatches = staffList.filter((st) => {
+              const stEmail = String(st.email || '').trim().toLowerCase();
+              return Boolean(stEmail && entryEmail === stEmail);
+            });
+            if (emailMatches.length > 0) return emailMatches;
+          }
+
+          if (!entryEmail && entryName) {
+            return staffList.filter((st) => {
+              const stEmail = String(st.email || '').trim().toLowerCase();
+              const stName = String(st.name || '').trim().toLowerCase();
+              return Boolean(!stEmail && stName && entryName === stName);
+            });
+          }
+
+          return [];
+        };
+
+        if (Array.isArray(payload.rest_day)) {
+          payload.rest_day.forEach((entry: any) => {
+            findMatchingStaff(entry).forEach((st) => {
+              if (!map[st.id] || map[st.id].is_available) {
+                map[st.id] = {
+                  staff_id: st.id,
+                  name: st.name,
+                  email: st.email,
+                  role: st.role,
+                  status: 'rest_day',
+                  is_available: false,
+                  reason: translateText('Scheduled HRM Rest Day'),
+                };
+              }
+            });
+          });
+        }
+
+        if (Array.isArray(payload.on_leave)) {
+          payload.on_leave.forEach((entry: any) => {
+            findMatchingStaff(entry).forEach((st) => {
+              map[st.id] = {
+                staff_id: st.id,
+                name: st.name,
+                email: st.email,
+                role: st.role,
+                status: 'on_leave',
+                is_available: false,
+                reason:
+                  entry?.start_date && entry?.end_date
+                    ? `${translateText('Approved Leave')}: ${entry.start_date} – ${entry.end_date}`
+                    : translateText('Approved HRM Leave'),
+              };
+            });
+          });
+        }
+      }
+
+      setHrmAvailability(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, currentStep, formData.date, formData.start_hour, formData.end_hour, staffList, translateText]);
 
   if (!isOpen) return null;
 
@@ -937,7 +1037,9 @@ export function MeetingBookingModal({
                                 title={hrmStatus.reason || undefined}
                               >
                                 {hrmStatus.status === 'on_leave'
-                                  ? translateText('HRM: On Leave')
+                                  ? translateText('HRM: Approved Leave')
+                                  : hrmStatus.status === 'rest_day'
+                                  ? translateText('HRM: Rest Day')
                                   : hrmStatus.status === 'busy'
                                   ? translateText('Shift Conflict')
                                   : translateText('Off Shift')}
@@ -991,6 +1093,30 @@ export function MeetingBookingModal({
                     <span>
                       {translateText('Room capacity')} ({selectedRoom?.capacity}) {translateText('meets or exceeds the threshold')} ({approvalThreshold}). {translateText('This session will require Boardroom approval.')}
                     </span>
+                  </div>
+                )}
+                {selectedStaff.some((id) => {
+                  const st = hrmAvailability[id];
+                  return st && (st.status === 'on_leave' || st.status === 'rest_day');
+                }) && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-2 text-[11px]">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">{translateText('HRM Staff Availability Warning')}</p>
+                      <p>
+                        {selectedStaff
+                          .filter((id) => {
+                            const st = hrmAvailability[id];
+                            return st && (st.status === 'on_leave' || st.status === 'rest_day');
+                          })
+                          .map((id) => {
+                            const st = hrmAvailability[id];
+                            const label = st.status === 'on_leave' ? translateText('Approved Leave') : translateText('Rest Day');
+                            return `${st.name} (${label})`;
+                          })
+                          .join(', ')}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

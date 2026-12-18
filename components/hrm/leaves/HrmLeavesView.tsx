@@ -51,18 +51,18 @@ export function HrmLeavesView() {
       if (tRes.status === 'fulfilled') {
         const list = Array.isArray(tRes.value?.data) ? tRes.value.data : [];
         setTypes(list);
-        if (list.length > 0 && !form.leave_type_id) setForm((f) => ({ ...f, leave_type_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.leave_type_id ? f : { ...f, leave_type_id: String(list[0].id) }));
       }
       if (eRes.status === 'fulfilled') {
         const list = Array.isArray(eRes.value?.data) ? eRes.value.data : eRes.value?.data?.data || [];
         setEmployees(list);
-        if (list.length > 0 && !form.employee_id) setForm((f) => ({ ...f, employee_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.employee_id ? f : { ...f, employee_id: String(list[0].id) }));
       }
       if (bRes.status === 'fulfilled') setBalances(Array.isArray(bRes.value?.data) ? bRes.value.data : []);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, form.employee_id, form.leave_type_id]);
+  }, [statusFilter]);
 
   useEffect(() => {
     loadData();

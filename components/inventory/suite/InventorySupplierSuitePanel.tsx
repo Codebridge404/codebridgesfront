@@ -72,8 +72,8 @@ export function InventorySupplierSuitePanel() {
             <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Add ASN')}</button>
           </form>
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">ASN</th><th className="px-3 py-2 text-left">PO</th><th className="px-3 py-2 text-left">{translateText('Tracking #')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
-            <tbody className="divide-y">{asns.map((a) => <tr key={a.id}><td className="px-3 py-1.5 font-mono font-bold">{a.asn_number}</td><td className="px-3 py-1.5 font-mono">#{a.purchase_order_id}</td><td className="px-3 py-1.5">{a.tracking_number || '-'}</td><td className="px-3 py-1.5">{a.status}</td></tr>)}</tbody>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('ASN')}</th><th className="px-3 py-2 text-left">{translateText('PO')}</th><th className="px-3 py-2 text-left">{translateText('Tracking #')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
+            <tbody className="divide-y">{asns.map((a) => <tr key={a.id}><td className="px-3 py-1.5 font-mono font-bold">{a.asn_number}</td><td className="px-3 py-1.5 font-mono">#{a.purchase_order_id}</td><td className="px-3 py-1.5">{a.tracking_number || '-'}</td><td className="px-3 py-1.5 capitalize">{a.status ? translateText(String(a.status).replace(/_/g, ' ')) : '—'}</td></tr>)}</tbody>
           </table>
         </div>
       )}
@@ -87,8 +87,8 @@ export function InventorySupplierSuitePanel() {
             <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Issue RTV')}</button>
           </form>
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">RTV</th><th className="px-3 py-2 text-left">{translateText('Supplier')}</th><th className="px-3 py-2 text-right">{translateText('Amount')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
-            <tbody className="divide-y">{rtvs.map((r) => <tr key={r.id}><td className="px-3 py-1.5 font-mono font-bold">{r.rtv_number}</td><td className="px-3 py-1.5">{r.supplier_name}</td><td className="px-3 py-1.5 text-right font-mono">${Number(r.total_amount).toFixed(2)}</td><td className="px-3 py-1.5">{r.status}</td></tr>)}</tbody>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('RTV')}</th><th className="px-3 py-2 text-left">{translateText('Supplier')}</th><th className="px-3 py-2 text-right">{translateText('Amount')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
+            <tbody className="divide-y">{rtvs.map((r) => <tr key={r.id}><td className="px-3 py-1.5 font-mono font-bold">{r.rtv_number}</td><td className="px-3 py-1.5">{r.supplier_name}</td><td className="px-3 py-1.5 text-right font-mono">${Number(r.total_amount).toFixed(2)}</td><td className="px-3 py-1.5 capitalize">{r.status ? translateText(String(r.status).replace(/_/g, ' ')) : '—'}</td></tr>)}</tbody>
           </table>
         </div>
       )}

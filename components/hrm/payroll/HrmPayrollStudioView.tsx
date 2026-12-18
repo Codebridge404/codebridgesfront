@@ -22,6 +22,7 @@ import {
   postHrmPayrollLedgerApi,
   runHrmPayrollApi,
   updateHrmAdvanceStatusApi,
+  updateHrmPayrollSlipAdjustmentApi,
   updateHrmReimbursementStatusApi,
 } from '@/lib/api/hrm';
 import { useToast, useTranslation } from '@/components/common';
@@ -46,6 +47,9 @@ export function HrmPayrollStudioView() {
   });
   const [advForm, setAdvForm] = useState({ employee_id: '', amount: '', installments: '1', reason: '' });
   const [reimbForm, setReimbForm] = useState({ employee_id: '', title: '', amount: '' });
+  const [adjustSlip, setAdjustSlip] = useState<any | null>(null);
+  const [adjustForm, setAdjustForm] = useState({ commissions: '0', allowances: '0', other_deductions: '0', adjustment_notes: '' });
+  const [adjustSaving, setAdjustSaving] = useState(false);
 
   const loadData = useCallback(async () => {
     const [rRes, aRes, rmRes, eRes] = await Promise.allSettled([
@@ -57,19 +61,20 @@ export function HrmPayrollStudioView() {
     if (rRes.status === 'fulfilled') {
       const list = Array.isArray(rRes.value?.data) ? rRes.value.data : [];
       setRuns(list);
-      if (list.length > 0 && !selectedRunId) setSelectedRunId(Number(list[0].id));
+      if (list.length > 0) setSelectedRunId((prev) => prev ?? Number(list[0].id));
     }
     if (aRes.status === 'fulfilled') setAdvances(Array.isArray(aRes.value?.data) ? aRes.value.data : []);
     if (rmRes.status === 'fulfilled') setReimbursements(Array.isArray(rmRes.value?.data) ? rmRes.value.data : []);
     if (eRes.status === 'fulfilled') {
       const list = Array.isArray(eRes.value?.data) ? eRes.value.data : eRes.value?.data?.data || [];
       setEmployees(list);
-      if (list.length > 0 && !advForm.employee_id) {
-        setAdvForm((f) => ({ ...f, employee_id: String(list[0].id) }));
-        setReimbForm((f) => ({ ...f, employee_id: String(list[0].id) }));
+      if (list.length > 0) {
+        const defaultId = String(list[0].id);
+        setAdvForm((f) => (f.employee_id ? f : { ...f, employee_id: defaultId }));
+        setReimbForm((f) => (f.employee_id ? f : { ...f, employee_id: defaultId }));
       }
     }
-  }, [selectedRunId, advForm.employee_id]);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -92,6 +97,50 @@ export function HrmPayrollStudioView() {
       .then((res) => setCommissions(Array.isArray(res?.data) ? res.data : []))
       .catch((err) => setCommError(err?.message || 'Operations service unavailable.'));
   }, [subTab]);
+
+  const selectedRun = runs.find((r) => Number(r.id) === selectedRunId) || null;
+
+  const openAdjustModal = (slip: any) => {
+    setAdjustSlip(slip);
+    setAdjustForm({
+      commissions: String(Number(slip.commissions ?? 0)),
+      allowances: String(Number(slip.allowances ?? 0)),
+      other_deductions: String(Number(slip.other_deductions ?? 0)),
+      adjustment_notes: String(slip.adjustment_notes ?? ''),
+    });
+  };
+
+  const handleSaveAdjustment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adjustSlip) return;
+    const commissions = Number(adjustForm.commissions);
+    const allowances = Number(adjustForm.allowances);
+    const other_deductions = Number(adjustForm.other_deductions);
+    if (!Number.isFinite(commissions) || commissions < 0 || !Number.isFinite(allowances) || allowances < 0 || !Number.isFinite(other_deductions) || other_deductions < 0) {
+      toast.error(translateText('Adjustment amounts must be valid non-negative numbers.'));
+      return;
+    }
+    setAdjustSaving(true);
+    try {
+      await updateHrmPayrollSlipAdjustmentApi(Number(adjustSlip.id), {
+        commissions,
+        allowances,
+        other_deductions,
+        adjustment_notes: adjustForm.adjustment_notes.trim() || null,
+      });
+      toast.success(translateText('Payslip adjusted and taxes recalculated.'));
+      setAdjustSlip(null);
+      if (selectedRunId) {
+        const res = await getHrmPayrollSlipsApi(selectedRunId);
+        setSlips(Array.isArray(res?.data) ? res.data : []);
+      }
+      loadData();
+    } catch (err: any) {
+      toast.error(err?.message || translateText('Failed to adjust payslip.'));
+    } finally {
+      setAdjustSaving(false);
+    }
+  };
 
   const handleRunPayroll = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,9 +215,13 @@ export function HrmPayrollStudioView() {
                             <button
                               type="button"
                               onClick={async () => {
-                                await approveHrmPayrollRunApi(r.id);
-                                toast.success('Payroll approved & payslips published.');
-                                loadData();
+                                try {
+                                  await approveHrmPayrollRunApi(r.id);
+                                  toast.success(translateText('Payroll approved & payslips published.'));
+                                  loadData();
+                                } catch (err: any) {
+                                  toast.error(err?.message || translateText('Failed to approve payroll run.'));
+                                }
                               }}
                               className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
@@ -229,13 +282,24 @@ export function HrmPayrollStudioView() {
                         <td className="px-4 py-2 font-mono">${Number(s.salary_tax).toFixed(2)}</td>
                         <td className="px-4 py-2 font-mono font-extrabold text-emerald-700">${Number(s.net_pay).toFixed(2)}</td>
                         <td className="px-4 py-2 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openAuthenticatedBlobUrl(`/hrm/payroll/slips/${s.id}/html`).catch((e) => toast.error(e.message))}
-                            className="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Printer className="w-3 h-3" /> {translateText('View / Print')}
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            {selectedRun?.status === 'draft' && (
+                              <button
+                                type="button"
+                                onClick={() => openAdjustModal(s)}
+                                className="px-2 py-1 rounded-lg border border-brand/30 bg-brand-subtle/40 hover:bg-brand text-brand hover:text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                {translateText('Adjust')}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openAuthenticatedBlobUrl(`/hrm/payroll/slips/${s.id}/html`).catch((e) => toast.error(e.message))}
+                              className="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Printer className="w-3 h-3" /> {translateText('View / Print')}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -254,10 +318,14 @@ export function HrmPayrollStudioView() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                await createHrmAdvanceApi({ employee_id: Number(advForm.employee_id), amount: Number(advForm.amount), installments: Number(advForm.installments), reason: advForm.reason });
-                toast.success('Advance recorded.');
-                setAdvForm((f) => ({ ...f, amount: '', reason: '' }));
-                loadData();
+                try {
+                  await createHrmAdvanceApi({ employee_id: Number(advForm.employee_id), amount: Number(advForm.amount), installments: Number(advForm.installments), reason: advForm.reason });
+                  toast.success(translateText('Advance recorded.'));
+                  setAdvForm((f) => ({ ...f, amount: '', reason: '' }));
+                  loadData();
+                } catch (err: any) {
+                  toast.error(err?.message || translateText('Failed to record advance.'));
+                }
               }}
               className="flex flex-wrap gap-2"
             >
@@ -276,8 +344,20 @@ export function HrmPayrollStudioView() {
                     <div className="text-[11px] text-slate-500">Remaining: ${Number(a.remaining_amount).toFixed(2)} • {a.status}</div>
                   </div>
                   {a.status === 'pending' && (
-                    <button type="button" onClick={async () => { await updateHrmAdvanceStatusApi(a.id, 'approved'); loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold cursor-pointer">
-                      Approve
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await updateHrmAdvanceStatusApi(a.id, 'approved');
+                          toast.success(translateText('Advance approved.'));
+                          loadData();
+                        } catch (err: any) {
+                          toast.error(err?.message || translateText('Failed to approve advance.'));
+                        }
+                      }}
+                      className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold cursor-pointer"
+                    >
+                      {translateText('Approve')}
                     </button>
                   )}
                 </div>
@@ -290,10 +370,14 @@ export function HrmPayrollStudioView() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                await createHrmReimbursementApi({ employee_id: Number(reimbForm.employee_id), title: reimbForm.title, amount: Number(reimbForm.amount) });
-                toast.success('Reimbursement submitted.');
-                setReimbForm((f) => ({ ...f, title: '', amount: '' }));
-                loadData();
+                try {
+                  await createHrmReimbursementApi({ employee_id: Number(reimbForm.employee_id), title: reimbForm.title, amount: Number(reimbForm.amount) });
+                  toast.success(translateText('Reimbursement submitted.'));
+                  setReimbForm((f) => ({ ...f, title: '', amount: '' }));
+                  loadData();
+                } catch (err: any) {
+                  toast.error(err?.message || translateText('Failed to submit reimbursement.'));
+                }
               }}
               className="flex flex-wrap gap-2"
             >
@@ -312,8 +396,20 @@ export function HrmPayrollStudioView() {
                     <div className="text-[11px] text-slate-500">${Number(r.amount).toFixed(2)} • {r.status}</div>
                   </div>
                   {r.status === 'pending' && (
-                    <button type="button" onClick={async () => { await updateHrmReimbursementStatusApi(r.id, 'approved'); loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold cursor-pointer">
-                      Approve
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await updateHrmReimbursementStatusApi(r.id, 'approved');
+                          toast.success(translateText('Reimbursement approved.'));
+                          loadData();
+                        } catch (err: any) {
+                          toast.error(err?.message || translateText('Failed to approve reimbursement.'));
+                        }
+                      }}
+                      className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold cursor-pointer"
+                    >
+                      {translateText('Approve')}
                     </button>
                   )}
                 </div>
@@ -343,12 +439,45 @@ export function HrmPayrollStudioView() {
         </div>
       )}
 
+      {adjustSlip && (
+        <div className="fixed inset-0 z-[80] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <form onSubmit={handleSaveAdjustment} className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-slate-900">{translateText('Adjust Draft Payslip')} — {adjustSlip.employee_name}</h3>
+              <button type="button" onClick={() => setAdjustSlip(null)} aria-label={translateText('Close modal')} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">{translateText('Commissions')}</label>
+                <input required type="number" min={0} step="0.01" value={adjustForm.commissions} onChange={(e) => setAdjustForm((f) => ({ ...f, commissions: e.target.value }))} className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 font-mono" />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">{translateText('Allowances')}</label>
+                <input required type="number" min={0} step="0.01" value={adjustForm.allowances} onChange={(e) => setAdjustForm((f) => ({ ...f, allowances: e.target.value }))} className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 font-mono" />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">{translateText('Other Deductions')}</label>
+                <input required type="number" min={0} step="0.01" value={adjustForm.other_deductions} onChange={(e) => setAdjustForm((f) => ({ ...f, other_deductions: e.target.value }))} className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 font-mono" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">{translateText('Notes')}</label>
+              <input value={adjustForm.adjustment_notes} onChange={(e) => setAdjustForm((f) => ({ ...f, adjustment_notes: e.target.value }))} placeholder={translateText('Optional reason for adjustment')} className="w-full px-3 py-1.5 rounded-xl border border-slate-200" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setAdjustSlip(null)} className="px-3.5 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 cursor-pointer">{translateText('Cancel')}</button>
+              <button type="submit" disabled={adjustSaving} className="px-4 py-2 rounded-xl bg-brand text-white font-extrabold cursor-pointer disabled:opacity-60">{adjustSaving ? translateText('Saving...') : translateText('Save Adjustment')}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {runModalOpen && (
         <div className="fixed inset-0 z-[80] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <form onSubmit={handleRunPayroll} className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black text-slate-900">{translateText('Run Monthly Payroll Batch')}</h3>
-              <button type="button" onClick={() => setRunModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setRunModalOpen(false)} aria-label={translateText('Close modal')} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <input required value={runForm.label} onChange={(e) => setRunForm((f) => ({ ...f, label: e.target.value }))} className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
             <div className="grid grid-cols-2 gap-3">

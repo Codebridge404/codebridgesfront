@@ -1,111 +1,61 @@
-# 💻 CodeBridges Web Client — Frontend Application
+<!--
+Author: CodeBridges
+Date: 2026-12-18
+Task: Public README Sanitization
+-->
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Bakong KHQR](https://img.shields.io/badge/Payment-Bakong_KHQR-E02424?style=for-the-badge)](https://bakong.nbc.gov.kh/)
-[![CI](https://github.com/Codebridge404/codebridgesfront/actions/workflows/nextjs.yml/badge.svg)](https://github.com/Codebridge404/codebridgesfront/actions/workflows/nextjs.yml)
+# CodeBridges Web Client
 
-The modern, ultra-responsive web frontend and Point-of-Sale (POS) management suite for **CodeBridges Multi-Tenant SaaS**.
-
----
-
-## ✨ Features & Modules
-
-- **🛒 Point of Sale (POS) Suite**:
-  - Real-time product selection, variant support, discounts, and barcode scanning.
-  - **KDS (Kitchen Display System)**: Dedicated sub-terminal for kitchen order status tracking.
-  - **CFD (Customer-Facing Display)**: Live bill projection and QR payment display for shoppers.
-  - **Shift & Register Control**: Cash drawer reconciliation and shift tracking.
-- **💳 Unified Payment Gateway (Bakong KHQR)**:
-  - Centralized tenant-wide Bakong KHQR payment credentials in Organization Settings.
-  - Auto-fallback profile synchronization across all POS registers in the organization.
-  - Real-time MD5 verification, dynamic USD/KHR QR generation, and sound feedback.
-- **🏢 Organization & Outlet Administration**:
-  - Transparent glassmorphic settings sub-navigation (`Profile`, `Regional & Currency`, `Payment Gateway`, `SMS Notifications`, `Hardware`).
-  - Modular enablement/disablement of features per tenant.
-  - Multi-outlet and cashier assignment management.
+The modern, responsive web application and Point-of-Sale (POS) interface for **CodeBridges**, a multi-tenant Enterprise Resource Planning (ERP) and operations management platform.
 
 ---
 
-## 🛠️ Technology Stack
+## Overview
 
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
-- **UI Library**: [React 19](https://react.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) + Custom Glassmorphic Design System
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Animations & Physics Engine**: [Framer Motion](https://www.framer.com/motion/) + Apple Fluid Spring Physics (`appleSpring`, `momentumSpring`, `rubberband()`)
-- **QR & Payment Processing**: `bakong-khqr`, `qrcode`
+CodeBridges Web Client delivers a unified workspace for business owners, managers, accountants, HR teams, warehouse staff, and cashiers—with full **English and Khmer (`EN` / `KM`)** language support and a fast, touch-friendly interface.
 
 ---
 
-## 🎨 Apple Fluid Design System Architecture
+## Key Modules & Features
 
-CodeBridges adopts Apple's fluid interface design principles (*WWDC Designing Fluid Interfaces*):
-- **Critically Damped Springs ($\zeta = 1.0$)**: Eliminates linear easing curves. Found in [`lib/animations.ts`](lib/animations.ts) with `stiffness: 380, damping: 38`. Used for modals, sheets, and view transitions.
-- **Underdamped Momentum Springs ($\zeta \approx 0.8$)**: Natural bounce for interactive micro-actions (`whileTap={{ scale: 0.96 }}`).
-- **Translucent Materials**: Multi-layer frosted glass chrome (`backdrop-filter: blur(24px) saturate(190%)`) with light-catching edge borders.
-- **Direct 1:1 Touch Manipulation**: Continuous finger tracking and boundary rubber-banding via [`lib/motion/gesturePhysics.ts`](lib/motion/gesturePhysics.ts).
-- **Zero Mock Data Standard**: 100% dynamic integration with live backend microservices and MySQL 8.4 database engines; multi-tenant scoping (`tenant_id`) enforced across all queries.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js >= 20.x
-- npm >= 10.x
-
-### 1. Installation
-```bash
-git clone https://github.com/Codebridge404/codebridgesfront.git
-cd codebridgesfront
-
-npm install
-```
-
-### 2. Environment Configuration
-Create a `.env.local` file in the root directory:
-```env
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8080/api/v1
-```
-
-### 3. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### 4. Build & Verification
-```bash
-# Type check and lint
-npx tsc --noEmit
-npm run lint
-
-# Production build test
-npm run build
-```
+- **Point of Sale (POS) & Cashier**
+  - Fast touch POS terminal with barcode scanning, product variants, discounts, and split tenders.
+  - Dedicated **Kitchen Display System (KDS)** and **Customer-Facing Display (CFD)**.
+  - Shift management, register control, and dual-currency (USD / KHR) cash drawer reconciliation.
+- **Unified Payments (Bakong KHQR)**
+  - Organization-wide payment gateway configuration with real-time dynamic USD/KHR QR generation and payment verification.
+- **Inventory & Supply Chain**
+  - Multi-warehouse stock tracking, stocktake audits, transfers, fulfillment, purchase orders, supplier profiles, and expiry alerts.
+- **Human Resource Management (HRM)**
+  - Employee directory, department hierarchies, shift rosters, attendance tracking, leave approvals, payroll processing, document vault, and self-service portal.
+- **Financial & Accounting**
+  - Chart of accounts, double-entry journal vouchers, customer invoices, vendor bills, bank reconciliation, budgets, fixed assets, and financial reports.
+- **CRM & Loyalty**
+  - Customer profiles, loyalty tracking, gift cards, store credit, and transaction history.
+- **Meetings & Boardrooms**
+  - Room scheduling, equipment reservations, agendas, meeting minutes, and approval workflows.
+- **Organization & Subscription Management**
+  - Multi-branch administration, role-based access control, custom domain management, modular feature toggles, and subscription billing oversight.
 
 ---
 
-## 🌿 GitFlow & Branching Guidelines
+## Design & User Experience
 
-- **`master` (Production)**: Protected. Releases managed by Admin [@VibolSen](https://github.com/VibolSen).
-- **`demo` (Staging / Integration)**: Protected. Integration branch for upcoming features.
-- **`feature/*` / `fix/*`**: All developers branch off `demo` and open Pull Requests targeting `demo`.
-
-```bash
-git checkout demo
-git pull origin demo
-git checkout -b feature/your-feature-name
-
-# Work, commit, and push
-git push -u origin feature/your-feature-name
-```
+- **Fluid, Responsive Interface**: Clean, touch-ready layouts designed for both desktop workstations and POS tablets.
+- **Bilingual Experience**: Seamless switching between English and Khmer across navigation, forms, and reports.
+- **Role-Aware Navigation**: Adaptive workspaces and launchpad views showing only the modules and actions available to each user.
+- **Real-Time Live Data**: Powered directly by the CodeBridges backend platform with strict multi-tenant isolation.
 
 ---
 
-## 👥 Organization
-- **Owner**: [@VibolSen](https://github.com/VibolSen)
-- **Team**: [@Codebridge404/developers](https://github.com/orgs/Codebridge404/teams/developers)
+## Documentation & Support
+
+For user guides, module documentation, and release notes, please refer to the official CodeBridges documentation.
+
+Internal setup, branching workflows, and developer details are maintained separately and are not published in this repository.
+
+---
+
+## License
+
+Copyright © CodeBridges. All rights reserved unless otherwise specified in the repository license.

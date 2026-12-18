@@ -72,10 +72,10 @@ export function removeAuthToken() {
     localStorage.removeItem('active_tenant_id');
     localStorage.removeItem('cb_target_tenant_id');
 
-    // Purge cached tenant module keys so they never bleed into other accounts
+    // Purge cached tenant module keys and offline scan queues so they never bleed into other accounts
     try {
       Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('cb_enabled_modules_')) {
+        if (key.startsWith('cb_enabled_modules_') || key.startsWith('inventory_offline_scan_queue')) {
           localStorage.removeItem(key);
         }
       });

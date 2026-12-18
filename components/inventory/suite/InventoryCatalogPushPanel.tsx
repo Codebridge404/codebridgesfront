@@ -34,8 +34,11 @@ export function InventoryCatalogPushPanel() {
   const handlePush = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const ids = form.outlet_ids.split(',').map((s) => Number(s.trim())).filter((n) => n > 0);
-    if (ids.length === 0) return;
+    const ids = form.outlet_ids.split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0);
+    if (ids.length === 0) {
+      setError(translateText('Please enter at least one valid integer outlet ID.'));
+      return;
+    }
     try {
       await pushCatalogBranchesApi({
         product_id: Number(form.product_id),
@@ -62,7 +65,7 @@ export function InventoryCatalogPushPanel() {
       </form>
       <table className="w-full text-xs">
         <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Product ID')}</th><th className="px-3 py-2 text-left">{translateText('Outlets')}</th><th className="px-3 py-2 text-right">{translateText('Price Override')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
-        <tbody className="divide-y">{pushes.map((p) => <tr key={p.id}><td className="px-3 py-1.5 font-mono">#{p.product_id}</td><td className="px-3 py-1.5 font-mono">{String(p.outlet_ids)}</td><td className="px-3 py-1.5 text-right font-mono">{p.price_override != null ? `$${Number(p.price_override).toFixed(2)}` : '-'}</td><td className="px-3 py-1.5">{p.status}</td></tr>)}</tbody>
+        <tbody className="divide-y">{pushes.map((p) => { let parsed = String(p.outlet_ids); try { const arr = JSON.parse(String(p.outlet_ids)); if (Array.isArray(arr)) parsed = arr.join(', '); } catch {} return <tr key={p.id}><td className="px-3 py-1.5 font-mono">#{p.product_id}</td><td className="px-3 py-1.5 font-mono">{parsed}</td><td className="px-3 py-1.5 text-right font-mono">{p.price_override != null ? `$${Number(p.price_override).toFixed(2)}` : '-'}</td><td className="px-3 py-1.5 capitalize">{translateText(String(p.status).replace(/_/g, ' '))}</td></tr>; })}</tbody>
       </table>
     </div>
   );

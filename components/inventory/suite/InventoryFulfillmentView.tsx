@@ -8,7 +8,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { ClipboardList, ShieldAlert, Layers, ScanBarcode, Check, X, Loader2 } from 'lucide-react';
-import { useTranslation } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
+import { getAuthUser } from '@/lib/api/client';
 import {
   getPickingWavesApi,
   createPickingWaveApi,
@@ -22,7 +23,21 @@ import {
   submitInventoryOfflineSyncApi,
 } from '@/lib/api/inventorySuite';
 
+const OFFLINE_SCAN_QUEUE_PREFIX = 'inventory_offline_scan_queue';
+
+function getOfflineScanQueueKey(): string {
+  if (typeof window === 'undefined') return `${OFFLINE_SCAN_QUEUE_PREFIX}_anon`;
+  try {
+    const user = getAuthUser();
+    const tenantId = user?.tenant_id || user?.tenant?.id || window.localStorage.getItem('active_tenant_id');
+    return `${OFFLINE_SCAN_QUEUE_PREFIX}_${tenantId || 'anon'}`;
+  } catch {
+    return `${OFFLINE_SCAN_QUEUE_PREFIX}_anon`;
+  }
+}
+
 export function InventoryFulfillmentView() {
+  const toast = useToast();
   const { translateText } = useTranslation();
   const [tab, setTab] = useState<'waves' | 'qc' | 'bom' | 'scanner'>('waves');
   const [waves, setWaves] = useState<Array<{ id: number; wave_number: string; wave_type: string; warehouse_id: number; status: string }>>([]);
@@ -37,6 +52,7 @@ export function InventoryFulfillmentView() {
   const [bForm, setBForm] = useState({ product_id: '', name: '', component_product_id: '', quantity_required: '1' });
   const [scanCode, setScanCode] = useState('');
   const [offlineQueue, setOfflineQueue] = useState<Array<{ idempotency_key: string; action: string; payload: { barcode: string } }>>([]);
+  const [syncing, setSyncing] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -57,22 +73,67 @@ export function InventoryFulfillmentView() {
     void loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(getOfflineScanQueueKey());
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setOfflineQueue(parsed);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
+  const persistOfflineQueue = (
+    next: Array<{ idempotency_key: string; action: string; payload: { barcode: string } }>
+  ) => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(getOfflineScanQueueKey(), JSON.stringify(next));
+    } catch {
+      // Ignore storage write errors
+    }
+  };
+
   const handleQueueScan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!scanCode.trim()) return;
-    setOfflineQueue((prev) => [...prev, { idempotency_key: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, action: 'scan', payload: { barcode: scanCode.trim() } }]);
+    setOfflineQueue((prev) => {
+      const next = [
+        ...prev,
+        {
+          idempotency_key: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          action: 'scan',
+          payload: { barcode: scanCode.trim() },
+        },
+      ];
+      persistOfflineQueue(next);
+      return next;
+    });
     setScanCode('');
   };
 
   const handleSyncOffline = async () => {
-    if (offlineQueue.length === 0) return;
+    if (syncing || offlineQueue.length === 0) return;
+    const batch = offlineQueue;
+    const syncedKeys = new Set(batch.map((item) => item.idempotency_key));
+    setSyncing(true);
     setError(null);
     try {
-      await submitInventoryOfflineSyncApi(offlineQueue);
-      setNotice(`${translateText('Synced offline scan events')}: ${offlineQueue.length}`);
-      setOfflineQueue([]);
+      await submitInventoryOfflineSyncApi(batch);
+      setNotice(`${translateText('Synced offline scan events')}: ${batch.length}`);
+      setOfflineQueue((prev) => {
+        const next = prev.filter((item) => !syncedKeys.has(item.idempotency_key));
+        persistOfflineQueue(next);
+        return next;
+      });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : translateText('Offline sync failed.'));
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -102,7 +163,7 @@ export function InventoryFulfillmentView() {
             <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Wave')}</th><th className="px-3 py-2 text-left">{translateText('Type')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
             <tbody className="divide-y">
               {waves.map((w) => (
-                <tr key={w.id}><td className="px-3 py-2 font-mono font-bold">{w.wave_number}</td><td className="px-3 py-2 uppercase">{w.wave_type}</td><td className="px-3 py-2">{w.status}</td><td className="px-3 py-2 text-right">{w.status !== 'completed' && <button type="button" onClick={async () => { await updatePutAwayApi(w.id, 'completed'); await loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">{translateText('Complete')}</button>}</td></tr>
+                <tr key={w.id}><td className="px-3 py-2 font-mono font-bold">{w.wave_number}</td><td className="px-3 py-2 uppercase">{w.wave_type ? translateText(w.wave_type === 'put_away' ? 'Put-Away' : w.wave_type === 'pick' ? 'Pick' : String(w.wave_type).replace(/_/g, ' ')) : '—'}</td><td className="px-3 py-2 capitalize">{w.status ? translateText(String(w.status).replace(/_/g, ' ')) : '—'}</td><td className="px-3 py-2 text-right">{w.status !== 'completed' && w.status !== 'cancelled' && <button type="button" onClick={async () => { setError(null); try { await updatePutAwayApi(w.id, 'completed'); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to complete wave.')); } }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">{translateText('Complete')}</button>}</td></tr>
               ))}
             </tbody>
           </table>
@@ -121,7 +182,7 @@ export function InventoryFulfillmentView() {
             <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Product ID')}</th><th className="px-3 py-2 text-right">{translateText('Qty')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
             <tbody className="divide-y">
               {qcs.map((q) => (
-                <tr key={q.id}><td className="px-3 py-2 font-mono font-bold">#{q.product_id}</td><td className="px-3 py-2 text-right font-mono">{q.quantity}</td><td className="px-3 py-2">{q.status}</td><td className="px-3 py-2 text-right space-x-1">{q.status === 'pending_qc' && (<><button type="button" onClick={async () => { await decideQcInspectionApi(q.id, { status: 'passed' }); await loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold inline-flex items-center gap-1"><Check className="w-3 h-3" />{translateText('Release')}</button><button type="button" onClick={async () => { await decideQcInspectionApi(q.id, { status: 'quarantined' }); await loadData(); }} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold inline-flex items-center gap-1"><X className="w-3 h-3" />{translateText('Quarantine')}</button></>)}</td></tr>
+                <tr key={q.id}><td className="px-3 py-2 font-mono font-bold">#{q.product_id}</td><td className="px-3 py-2 text-right font-mono">{q.quantity}</td><td className="px-3 py-2 capitalize">{q.status ? translateText(String(q.status).replace(/_/g, ' ')) : '—'}</td><td className="px-3 py-2 text-right space-x-1">{q.status === 'pending_qc' && (<><button type="button" onClick={async () => { setError(null); try { await decideQcInspectionApi(q.id, { status: 'passed' }); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to update QC inspection.')); } }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold inline-flex items-center gap-1"><Check className="w-3 h-3" />{translateText('Release')}</button><button type="button" onClick={async () => { setError(null); try { await decideQcInspectionApi(q.id, { status: 'quarantined' }); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to update QC inspection.')); } }} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold inline-flex items-center gap-1"><X className="w-3 h-3" />{translateText('Quarantine')}</button></>)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -141,7 +202,7 @@ export function InventoryFulfillmentView() {
             <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Kit Name')}</th><th className="px-3 py-2 text-left">{translateText('Product ID')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
             <tbody className="divide-y">
               {boms.map((b) => (
-                <tr key={b.id}><td className="px-3 py-2 font-semibold">{b.name}</td><td className="px-3 py-2 font-mono">#{b.product_id}</td><td className="px-3 py-2 text-right"><button type="button" onClick={async () => { const raw = window.prompt(translateText('Outlet ID to assemble in:'), '1'); const qRaw = window.prompt(translateText('Quantity to assemble:'), '1'); if (!raw || !qRaw) return; try { await assembleInventoryBomApi(b.id, { outlet_id: Number(raw), quantity: Number(qRaw) }); setNotice(translateText('Kit assembled.')); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Assembly failed.')); } }} className="px-2.5 py-1 rounded-lg bg-brand text-white font-bold">{translateText('Assemble')}</button></td></tr>
+                <tr key={b.id}><td className="px-3 py-2 font-semibold">{b.name}</td><td className="px-3 py-2 font-mono">#{b.product_id}</td><td className="px-3 py-2 text-right"><button type="button" onClick={async () => { const raw = window.prompt(translateText('Outlet ID to assemble in:'), '1'); if (raw === null) return; const outletId = Number(raw.trim()); if (!Number.isInteger(outletId) || outletId < 1) { toast.error(translateText('Please enter a valid outlet ID (integer >= 1).')); return; } const qRaw = window.prompt(translateText('Quantity to assemble:'), '1'); if (qRaw === null) return; const qty = Number(qRaw.trim()); if (!Number.isFinite(qty) || qty <= 0) { toast.error(translateText('Please enter a valid quantity greater than 0.')); return; } setError(null); try { await assembleInventoryBomApi(b.id, { outlet_id: outletId, quantity: qty }); setNotice(translateText('Kit assembled.')); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Assembly failed.')); } }} className="px-2.5 py-1 rounded-lg bg-brand text-white font-bold">{translateText('Assemble')}</button></td></tr>
               ))}
             </tbody>
           </table>
@@ -153,7 +214,7 @@ export function InventoryFulfillmentView() {
           <form onSubmit={handleQueueScan} className="flex gap-2">
             <input placeholder={translateText('Scan or enter barcode...')} value={scanCode} onChange={(e) => setScanCode(e.target.value)} className="flex-1 px-3 py-1.5 text-xs font-mono border rounded-xl" />
             <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">{translateText('Queue Scan')}</button>
-            <button type="button" disabled={offlineQueue.length === 0} onClick={handleSyncOffline} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white disabled:opacity-40">{translateText('Sync')} ({offlineQueue.length})</button>
+            <button type="button" disabled={syncing || offlineQueue.length === 0} onClick={handleSyncOffline} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white disabled:opacity-40">{syncing ? translateText('Syncing...') : translateText('Sync')} ({offlineQueue.length})</button>
           </form>
           <ul className="text-xs font-mono space-y-1">
             {offlineQueue.map((q) => <li key={q.idempotency_key} className="px-3 py-1.5 rounded-xl bg-slate-50 border">{q.payload.barcode}</li>)}

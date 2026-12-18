@@ -118,10 +118,10 @@ export function InventoryProcurementSuitePanel() {
           </form>
           {loading ? <div className="py-6 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div> : (
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">PO</th><th className="px-3 py-2 text-right">{translateText('PO Qty')}</th><th className="px-3 py-2 text-right">{translateText('GRN Qty')}</th><th className="px-3 py-2 text-right">{translateText('Variance')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
+              <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('PO')}</th><th className="px-3 py-2 text-right">{translateText('PO Qty')}</th><th className="px-3 py-2 text-right">{translateText('GRN Qty')}</th><th className="px-3 py-2 text-right">{translateText('Variance')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
               <tbody className="divide-y">
                 {matches.map((m) => (
-                  <tr key={m.id}><td className="px-3 py-2 font-mono font-bold">#{m.purchase_order_id}</td><td className="px-3 py-2 text-right font-mono">{m.po_qty}</td><td className="px-3 py-2 text-right font-mono">{m.grn_qty}</td><td className="px-3 py-2 text-right font-mono">${Number(m.variance_amount).toFixed(2)}</td><td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${m.status === 'matched' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{translateText(m.status === 'matched' ? 'Matched' : 'Variance')}</span></td></tr>
+                  <tr key={m.id}><td className="px-3 py-2 font-mono font-bold">#{m.purchase_order_id}</td><td className="px-3 py-2 text-right font-mono">{m.po_qty}</td><td className="px-3 py-2 text-right font-mono">{m.grn_qty}</td><td className="px-3 py-2 text-right font-mono">${Number(m.variance_amount).toFixed(2)}</td><td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${m.status === 'matched' ? 'bg-emerald-100 text-emerald-700' : m.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>{translateText(m.status === 'matched' ? 'Matched' : m.status === 'rejected' ? 'Rejected' : 'Variance')}</span></td></tr>
                 ))}
               </tbody>
             </table>
@@ -140,10 +140,10 @@ export function InventoryProcurementSuitePanel() {
             <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Allocate')}</button>
           </form>
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">PO</th><th className="px-3 py-2 text-right">{translateText('Freight')}</th><th className="px-3 py-2 text-right">{translateText('Customs')}</th><th className="px-3 py-2 text-right">{translateText('Total Landed')}</th><th className="px-3 py-2 text-left">{translateText('Method')}</th></tr></thead>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('PO')}</th><th className="px-3 py-2 text-right">{translateText('Freight')}</th><th className="px-3 py-2 text-right">{translateText('Customs')}</th><th className="px-3 py-2 text-right">{translateText('Total Landed')}</th><th className="px-3 py-2 text-left">{translateText('Method')}</th></tr></thead>
             <tbody className="divide-y">
               {landed.map((l) => (
-                <tr key={l.id}><td className="px-3 py-2 font-mono font-bold">#{l.purchase_order_id}</td><td className="px-3 py-2 text-right font-mono">${Number(l.freight_amount).toFixed(2)}</td><td className="px-3 py-2 text-right font-mono">${Number(l.customs_amount).toFixed(2)}</td><td className="px-3 py-2 text-right font-mono font-bold">${Number(l.total_landed_cost).toFixed(2)}</td><td className="px-3 py-2 capitalize">{l.allocation_method}</td></tr>
+                <tr key={l.id}><td className="px-3 py-2 font-mono font-bold">#{l.purchase_order_id}</td><td className="px-3 py-2 text-right font-mono">${Number(l.freight_amount).toFixed(2)}</td><td className="px-3 py-2 text-right font-mono">${Number(l.customs_amount).toFixed(2)}</td><td className="px-3 py-2 text-right font-mono font-bold">${Number(l.total_landed_cost).toFixed(2)}</td><td className="px-3 py-2 capitalize">{translateText(l.allocation_method === 'quantity' ? 'By Quantity' : l.allocation_method === 'value' ? 'By Value' : String(l.allocation_method).replace(/_/g, ' '))}</td></tr>
               ))}
             </tbody>
           </table>
@@ -159,7 +159,7 @@ export function InventoryProcurementSuitePanel() {
           </form>
           {fx.result && (
             <div className="p-3 rounded-2xl bg-slate-50 border text-xs font-mono space-y-1">
-              <p>NBC Rate: 1 USD = {fx.result.rate_khr.toLocaleString()} KHR</p>
+              <p>{translateText('NBC Rate')}: 1 USD = {fx.result.rate_khr.toLocaleString()} KHR</p>
               <p className="font-bold">USD: ${fx.result.amount_usd.toFixed(2)} | KHR: {fx.result.amount_khr.toLocaleString()} ៛</p>
             </div>
           )}

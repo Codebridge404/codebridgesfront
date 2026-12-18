@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-1-5 - Bilingual COA Hierarchy (#5) & Fixed Assets Register (#20)
  */
 
@@ -26,8 +26,10 @@ export function FinanceCoaAndAssetsView() {
   const [subTab, setSubTab] = useState<'coa' | 'assets'>('coa');
   const [accounts, setAccounts] = useState<FinanceAccount[]>([]);
   const [assets, setAssets] = useState<FinanceFixedAsset[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingAccounts, setLoadingAccounts] = useState(true);
+  const [loadingAssets, setLoadingAssets] = useState(true);
   const [q, setQ] = useState('');
+  const [debouncedQ, setDebouncedQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -47,26 +49,44 @@ export function FinanceCoaAndAssetsView() {
     useful_life_months: '36',
   });
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const loadAccounts = useCallback(async () => {
+    setLoadingAccounts(true);
     setError(null);
     try {
-      const [accRes, assetRes] = await Promise.all([
-        getFinanceAccountsApi({ type: typeFilter || undefined, q: q || undefined }),
-        getFinanceFixedAssetsApi(),
-      ]);
+      const accRes = await getFinanceAccountsApi({ type: typeFilter || undefined, q: debouncedQ || undefined });
       setAccounts(Array.isArray(accRes?.data) ? accRes.data : []);
-      setAssets(Array.isArray(assetRes?.data) ? assetRes.data : []);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : translateText('Failed to load accounting records.'));
     } finally {
-      setLoading(false);
+      setLoadingAccounts(false);
     }
-  }, [typeFilter, q, translateText]);
+  }, [typeFilter, debouncedQ, translateText]);
+
+  const loadAssets = useCallback(async () => {
+    setLoadingAssets(true);
+    setError(null);
+    try {
+      const assetRes = await getFinanceFixedAssetsApi();
+      setAssets(Array.isArray(assetRes?.data) ? assetRes.data : []);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : translateText('Failed to load fixed assets.'));
+    } finally {
+      setLoadingAssets(false);
+    }
+  }, [translateText]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    void loadAccounts();
+  }, [loadAccounts]);
+
+  useEffect(() => {
+    void loadAssets();
+  }, [loadAssets]);
 
   const handleImportGdt = async () => {
     setError(null);
@@ -74,7 +94,7 @@ export function FinanceCoaAndAssetsView() {
     try {
       const res = await importFinanceGdtPresetApi();
       setNotice(`${translateText('Imported GDT COA accounts')}: ${res?.inserted ?? 0}`);
-      await loadData();
+      await loadAccounts();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : translateText('Failed to import GDT preset.'));
     }
@@ -88,7 +108,7 @@ export function FinanceCoaAndAssetsView() {
       setAccForm({ code: '', name: '', name_km: '', type: 'expense' });
       setShowAccForm(false);
       setNotice(translateText('Account created successfully.'));
-      await loadData();
+      await loadAccounts();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Failed to create account.'));
     }
@@ -98,7 +118,7 @@ export function FinanceCoaAndAssetsView() {
     setError(null);
     try {
       await deleteFinanceAccountApi(id);
-      await loadData();
+      await loadAccounts();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Cannot delete this account.'));
     }
@@ -117,7 +137,7 @@ export function FinanceCoaAndAssetsView() {
       setShowAssetForm(false);
       setAssetForm({ asset_code: '', name: '', category: 'equipment', acquisition_date: new Date().toISOString().slice(0, 10), purchase_cost: '', salvage_value: '0', useful_life_months: '36' });
       setNotice(translateText('Fixed asset registered.'));
-      await loadData();
+      await loadAssets();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Failed to register asset.'));
     }
@@ -130,7 +150,7 @@ export function FinanceCoaAndAssetsView() {
       const res = await runFinanceDepreciationApi(depPeriod);
       const d = res?.data;
       setNotice(`${translateText('Depreciation run complete')}: ${d?.processed ?? 0} | $${Number(d?.total_depreciation ?? 0).toFixed(2)}`);
-      await loadData();
+      await loadAssets();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Failed to run depreciation.'));
     }
@@ -232,7 +252,7 @@ export function FinanceCoaAndAssetsView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {loading ? (
+                {loadingAccounts ? (
                   <tr><td colSpan={5} className="py-8 text-center text-slate-400"><Loader2 className="w-4 h-4 animate-spin mx-auto" /></td></tr>
                 ) : accounts.length === 0 ? (
                   <tr><td colSpan={5} className="py-8 text-center text-slate-400">{translateText('No accounts found. Click Import GDT Preset to start.')}</td></tr>
@@ -262,8 +282,8 @@ export function FinanceCoaAndAssetsView() {
               <input required placeholder={translateText('Asset Code')} value={assetForm.asset_code} onChange={(e) => setAssetForm({ ...assetForm, asset_code: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
               <input required placeholder={translateText('Asset Name')} value={assetForm.name} onChange={(e) => setAssetForm({ ...assetForm, name: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
               <input required type="date" value={assetForm.acquisition_date} onChange={(e) => setAssetForm({ ...assetForm, acquisition_date: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
-              <input required type="number" step="0.01" placeholder={translateText('Purchase Cost')} value={assetForm.purchase_cost} onChange={(e) => setAssetForm({ ...assetForm, purchase_cost: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
-              <input required type="number" placeholder={translateText('Life (Months)')} value={assetForm.useful_life_months} onChange={(e) => setAssetForm({ ...assetForm, useful_life_months: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+              <input required type="number" step="0.01" min={0.01} placeholder={translateText('Purchase Cost')} value={assetForm.purchase_cost} onChange={(e) => setAssetForm({ ...assetForm, purchase_cost: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
+              <input required type="number" min={1} max={600} placeholder={translateText('Life (Months)')} value={assetForm.useful_life_months} onChange={(e) => setAssetForm({ ...assetForm, useful_life_months: e.target.value })} className="px-2.5 py-1.5 text-xs border rounded-xl bg-white" />
               <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Save Asset')}</button>
             </form>
           )}
@@ -280,7 +300,9 @@ export function FinanceCoaAndAssetsView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {assets.length === 0 ? (
+                {loadingAssets ? (
+                  <tr><td colSpan={6} className="py-8 text-center text-slate-400"><Loader2 className="w-4 h-4 animate-spin mx-auto" /></td></tr>
+                ) : assets.length === 0 ? (
                   <tr><td colSpan={6} className="py-8 text-center text-slate-400">{translateText('No fixed assets registered yet.')}</td></tr>
                 ) : assets.map((a) => (
                   <tr key={a.id} className="hover:bg-slate-50">
@@ -289,7 +311,7 @@ export function FinanceCoaAndAssetsView() {
                     <td className="px-3 py-2 text-right font-mono">${Number(a.purchase_cost).toFixed(2)}</td>
                     <td className="px-3 py-2 text-right font-mono text-amber-700">${Number(a.accumulated_depreciation).toFixed(2)}</td>
                     <td className="px-3 py-2 text-right font-mono font-bold text-slate-900">${Number(a.net_book_value).toFixed(2)}</td>
-                    <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100">{a.status}</span></td>
+                    <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100">{translateText(a.status)}</span></td>
                   </tr>
                 ))}
               </tbody>

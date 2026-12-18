@@ -6,7 +6,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Clock, LogIn, LogOut, Loader2, CheckCircle2, QrCode, MapPin } from 'lucide-react';
 import { clockInApi, clockOutApi } from '@/lib/api';
 import { Portal } from '@/components/ui/Portal';
@@ -27,7 +27,20 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
   const [notes, setNotes] = useState('');
   const [qrToken, setQrToken] = useState('');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const activeRecordId = activeRecord?.id;
+
+  useEffect(() => {
+    setAction(isClockedIn ? 'clock_out' : 'clock_in');
+    setError(null);
+    if (!isOpen) {
+      setNotes('');
+      setQrToken('');
+      setCoords(null);
+    }
+  }, [isClockedIn, activeRecordId, isOpen]);
 
   const captureGps = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
@@ -43,9 +56,11 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
     e.preventDefault();
     try {
       setSaving(true);
+      setError(null);
       if (action === 'clock_in') {
         await clockInApi({
           user_id: user?.id,
+          employee_id: user?.employee_id || undefined,
           outlet_id: user?.outlet_id,
           notes: notes.trim() || 'Frontline Shift Started',
           qr_token: qrToken.trim() || undefined,
@@ -59,10 +74,15 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
         });
       }
       setNotes('');
+      setQrToken('');
+      setCoords(null);
+      setError(null);
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || (action === 'clock_in' ? translateText('Failed to clock in') : translateText('Failed to clock out')));
+      const msg =
+        err?.message || (action === 'clock_in' ? translateText('Failed to clock in') : translateText('Failed to clock out'));
+      setError(msg);
     } finally {
       setSaving(false);
     }
@@ -95,6 +115,11 @@ export function ClockInOutModal({ isOpen, onClose, onSuccess, user, activeRecord
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              {error}
+            </div>
+          )}
           {/* Action Tabs */}
           <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
             <button

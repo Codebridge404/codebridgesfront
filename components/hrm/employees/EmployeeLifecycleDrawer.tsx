@@ -206,10 +206,14 @@ export function EmployeeLifecycleDrawer({ employee, onClose, onUpdated }: Employ
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await createHrmReviewApi({ employee_id: Number(employee.id), ...reviewForm, overall_score: Number(reviewForm.overall_score) });
-                  toast.success('Performance review saved.');
-                  const res = await getHrmReviewsApi(Number(employee.id));
-                  setReviews(Array.isArray(res?.data) ? res.data : []);
+                  try {
+                    await createHrmReviewApi({ employee_id: Number(employee.id), ...reviewForm, overall_score: Number(reviewForm.overall_score) });
+                    toast.success(translateText('Performance review saved.'));
+                    const res = await getHrmReviewsApi(Number(employee.id));
+                    setReviews(Array.isArray(res?.data) ? res.data : []);
+                  } catch (err: any) {
+                    toast.error(err?.message || translateText('Failed to save performance review.'));
+                  }
                 }}
                 className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5"
               >

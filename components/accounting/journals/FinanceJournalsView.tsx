@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-1-4 - Bilingual Double-Entry Journals (#6) & POS-to-GL Auto-Poster (#13)
  */
 
@@ -121,8 +121,13 @@ export function FinanceJournalsView() {
   };
 
   const handleReverse = async (id: number) => {
-    const reason = window.prompt(translateText('Reason for reversing this journal entry:'));
-    if (!reason) return;
+    const raw = window.prompt(translateText('Reason for reversing this journal entry:'));
+    if (raw === null) return;
+    const reason = raw.trim();
+    if (!reason) {
+      setError(translateText('Please enter a reversal reason.'));
+      return;
+    }
     setError(null);
     try {
       await reverseFinanceJournalApi(id, reason);
@@ -240,7 +245,7 @@ export function FinanceJournalsView() {
                     <td className="px-3 py-2 text-right font-mono font-bold">${Number(j.total_debit).toFixed(2)}</td>
                     <td className="px-3 py-2">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${j.status === 'posted' ? 'bg-emerald-100 text-emerald-700' : j.status === 'reversed' ? 'bg-slate-200 text-slate-600' : 'bg-amber-100 text-amber-700'}`}>
-                        {j.status}
+                        {translateText(j.status)}
                       </span>
                     </td>
                     <td className="px-3 py-2 text-right space-x-1">
@@ -280,7 +285,7 @@ export function FinanceJournalsView() {
               ) : shifts.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-3 py-2 font-mono font-bold">#{s.id}</td>
-                  <td className="px-3 py-2">{s.status}</td>
+                  <td className="px-3 py-2">{translateText(s.status)}</td>
                   <td className="px-3 py-2 text-right">{s.order_count}</td>
                   <td className="px-3 py-2 text-right font-mono font-bold">${Number(s.grand_total).toFixed(2)}</td>
                   <td className="px-3 py-2 font-mono text-xs">{s.posted_voucher || '-'}</td>

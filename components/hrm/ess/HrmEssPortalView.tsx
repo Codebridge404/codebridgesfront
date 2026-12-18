@@ -53,12 +53,12 @@ export function HrmEssPortalView() {
       if (tRes.status === 'fulfilled') {
         const list = Array.isArray(tRes.value?.data) ? tRes.value.data : [];
         setTypes(list);
-        if (list.length > 0 && !form.leave_type_id) setForm((f) => ({ ...f, leave_type_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.leave_type_id ? f : { ...f, leave_type_id: String(list[0].id) }));
       }
     } finally {
       setLoading(false);
     }
-  }, [form.leave_type_id]);
+  }, []);
 
   useEffect(() => {
     loadAll();

@@ -59,17 +59,17 @@ export function HrmShiftRosterView() {
       if (eRes.status === 'fulfilled') {
         const list = Array.isArray(eRes.value?.data) ? eRes.value.data : eRes.value?.data?.data || [];
         setEmployees(list);
-        if (list.length > 0 && !form.employee_id) setForm((f) => ({ ...f, employee_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.employee_id ? f : { ...f, employee_id: String(list[0].id) }));
       }
       if (oRes.status === 'fulfilled') {
         const list = Array.isArray(oRes.value) ? oRes.value : oRes.value?.data || [];
         setOutlets(list);
-        if (list.length > 0 && !form.outlet_id) setForm((f) => ({ ...f, outlet_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.outlet_id ? f : { ...f, outlet_id: String(list[0].id) }));
       }
     } finally {
       setLoading(false);
     }
-  }, [weekStart, form.employee_id, form.outlet_id]);
+  }, [weekStart]);
 
   useEffect(() => {
     loadData();
@@ -179,9 +179,13 @@ export function HrmShiftRosterView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        await deleteHrmScheduleApi(s.id);
-                        toast.success('Shift removed.');
-                        loadData();
+                        try {
+                          await deleteHrmScheduleApi(s.id);
+                          toast.success(translateText('Shift removed.'));
+                          loadData();
+                        } catch (err: any) {
+                          toast.error(err?.message || translateText('Failed to remove shift.'));
+                        }
                       }}
                       className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
@@ -247,7 +251,13 @@ export function HrmShiftRosterView() {
               <button type="button" onClick={() => setQrModal(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             {qrModal.qr_svg && (
-              <div className="inline-block p-3 rounded-2xl border border-slate-200 bg-white" dangerouslySetInnerHTML={{ __html: qrModal.qr_svg }} />
+              <div className="inline-block p-3 rounded-2xl border border-slate-200 bg-white">
+                <img
+                  src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrModal.qr_svg)}`}
+                  alt={translateText('Attendance QR Code')}
+                  className="w-48 h-48 mx-auto"
+                />
+              </div>
             )}
             <div className="text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2 break-all text-slate-700 select-all">
               {qrModal.token}

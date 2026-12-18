@@ -40,12 +40,12 @@ export function HrmDocumentsVaultView() {
       if (eRes.status === 'fulfilled') {
         const list = Array.isArray(eRes.value?.data) ? eRes.value.data : eRes.value?.data?.data || [];
         setEmployees(list);
-        if (list.length > 0 && !form.employee_id) setForm((f) => ({ ...f, employee_id: String(list[0].id) }));
+        if (list.length > 0) setForm((f) => (f.employee_id ? f : { ...f, employee_id: String(list[0].id) }));
       }
     } finally {
       setLoading(false);
     }
-  }, [category, form.employee_id]);
+  }, [category]);
 
   useEffect(() => {
     loadData();
@@ -145,9 +145,13 @@ export function HrmDocumentsVaultView() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await deleteHrmDocumentApi(d.id);
-                          toast.success('Document deleted.');
-                          loadData();
+                          try {
+                            await deleteHrmDocumentApi(d.id);
+                            toast.success(translateText('Document deleted.'));
+                            loadData();
+                          } catch (err: any) {
+                            toast.error(err?.message || translateText('Failed to delete document.'));
+                          }
                         }}
                         className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 cursor-pointer"
                         title="Delete"

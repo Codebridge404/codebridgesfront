@@ -73,10 +73,10 @@ export function InventoryAnalyticsSuitePanel() {
       {!loading && tab === 'abc' && (
         <div className="overflow-x-auto max-h-80">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">SKU</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('90d Revenue')}</th><th className="px-3 py-2 text-center">{translateText('Class')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('SKU')}</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('90d Revenue')}</th><th className="px-3 py-2 text-center">{translateText('Class')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
             <tbody className="divide-y">
               {abc.slice(0, 50).map((r) => (
-                <tr key={r.id}><td className="px-3 py-1.5 font-mono">{r.sku}</td><td className="px-3 py-1.5 font-medium">{r.name}</td><td className="px-3 py-1.5 text-right font-mono">${Number(r.revenue_90d).toFixed(2)}</td><td className="px-3 py-1.5 text-center font-bold">{r.abc_class}</td><td className="px-3 py-1.5">{r.is_dead_stock ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">{translateText('Dead Stock')}</span> : <span className="text-emerald-700 font-semibold">{translateText('Active')}</span>}</td></tr>
+                <tr key={r.id}><td className="px-3 py-1.5 font-mono">{r.sku}</td><td className="px-3 py-1.5 font-medium">{r.name}</td><td className="px-3 py-1.5 text-right font-mono">${Number(r.revenue_90d).toFixed(2)}</td><td className="px-3 py-1.5 text-center font-bold">{translateText(String(r.abc_class))}</td><td className="px-3 py-1.5">{r.is_dead_stock ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">{translateText('Dead Stock')}</span> : <span className="text-emerald-700 font-semibold">{translateText('Active')}</span>}</td></tr>
               ))}
             </tbody>
           </table>
@@ -86,7 +86,7 @@ export function InventoryAnalyticsSuitePanel() {
       {!loading && tab === 'forecast' && (
         <div className="overflow-x-auto max-h-80">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">SKU</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('Daily Velocity')}</th><th className="px-3 py-2 text-right">{translateText('Available')}</th><th className="px-3 py-2 text-right">{translateText('Days Left')}</th><th className="px-3 py-2 text-right">{translateText('Suggested Reorder')}</th></tr></thead>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('SKU')}</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('Daily Velocity')}</th><th className="px-3 py-2 text-right">{translateText('Available')}</th><th className="px-3 py-2 text-right">{translateText('Days Left')}</th><th className="px-3 py-2 text-right">{translateText('Suggested Reorder')}</th></tr></thead>
             <tbody className="divide-y">
               {forecast.slice(0, 50).map((r) => (
                 <tr key={r.id}><td className="px-3 py-1.5 font-mono">{r.sku}</td><td className="px-3 py-1.5 font-medium">{r.name}</td><td className="px-3 py-1.5 text-right font-mono">{r.daily_velocity}</td><td className="px-3 py-1.5 text-right font-mono">{r.available_stock}</td><td className="px-3 py-1.5 text-right font-mono">{r.days_until_stockout ?? '-'}</td><td className="px-3 py-1.5 text-right font-mono font-bold text-brand">{r.suggested_reorder_qty}</td></tr>
@@ -98,10 +98,10 @@ export function InventoryAnalyticsSuitePanel() {
 
       {!loading && tab === 'shrinkage' && (
         <table className="w-full text-xs">
-          <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Reason')}</th><th className="px-3 py-2 text-left">SKU</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('Units Lost')}</th><th className="px-3 py-2 text-right">{translateText('Value Lost')}</th></tr></thead>
+          <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Reason')}</th><th className="px-3 py-2 text-left">{translateText('SKU')}</th><th className="px-3 py-2 text-left">{translateText('Product')}</th><th className="px-3 py-2 text-right">{translateText('Units Lost')}</th><th className="px-3 py-2 text-right">{translateText('Value Lost')}</th></tr></thead>
           <tbody className="divide-y">
             {shrinkage.length === 0 ? <tr><td colSpan={5} className="py-6 text-center text-slate-400">{translateText('No shrinkage events recorded.')}</td></tr> : shrinkage.map((r, i) => (
-              <tr key={`${r.sku}-${r.reason}-${i}`}><td className="px-3 py-1.5 capitalize font-semibold">{r.reason}</td><td className="px-3 py-1.5 font-mono">{r.sku}</td><td className="px-3 py-1.5">{r.name}</td><td className="px-3 py-1.5 text-right font-mono">{r.units_lost}</td><td className="px-3 py-1.5 text-right font-mono text-rose-700 font-bold">${Number(r.value_lost).toFixed(2)}</td></tr>
+              <tr key={`${r.sku}-${r.reason}-${i}`}><td className="px-3 py-1.5 capitalize font-semibold">{r.reason ? translateText(String(r.reason).replace(/_/g, ' ')) : '—'}</td><td className="px-3 py-1.5 font-mono">{r.sku}</td><td className="px-3 py-1.5">{r.name}</td><td className="px-3 py-1.5 text-right font-mono">{r.units_lost}</td><td className="px-3 py-1.5 text-right font-mono text-rose-700 font-bold">${Number(r.value_lost).toFixed(2)}</td></tr>
             ))}
           </tbody>
         </table>

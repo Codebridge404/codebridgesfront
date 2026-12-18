@@ -111,8 +111,8 @@ export function SettingsSubSidebar({
           type="button"
           onClick={toggle}
           className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-          title={isExpanded ? 'Collapse Setting Menu' : 'Expand Setting Menu'}
-          aria-label={isExpanded ? 'Collapse Setting Menu' : 'Expand Setting Menu'}
+          title={isExpanded ? translateText('Collapse Setting Menu') : translateText('Expand Setting Menu')}
+          aria-label={isExpanded ? translateText('Collapse Setting Menu') : translateText('Expand Setting Menu')}
         >
           {isExpanded ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
         </button>
@@ -128,7 +128,7 @@ export function SettingsSubSidebar({
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              title={!isExpanded ? `${item.label} - ${item.description}` : undefined}
+              title={!isExpanded ? `${translateText(item.label)} - ${translateText(item.description)}` : undefined}
               className={`w-full transition-all cursor-pointer flex items-center group ${
                 isExpanded
                   ? `text-left px-3 py-2.5 rounded-2xl justify-between ${
@@ -164,7 +164,7 @@ export function SettingsSubSidebar({
                         {translateText(item.label)}
                       </div>
                       <div className="text-[10px] text-slate-400 truncate font-normal">
-                        {item.description}
+                        {translateText(item.description)}
                       </div>
                     </div>
                   </div>

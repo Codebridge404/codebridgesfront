@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: ISSUe-FE-57 - Inventory Layout Header & Outlet Badge Accuracy
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -63,7 +69,7 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
         ).length;
 
         setCounts({
-          outlets: Math.max(1, outletsList.length),
+          outlets: outletsList.length,
           activeTransfers,
           activePos,
         });

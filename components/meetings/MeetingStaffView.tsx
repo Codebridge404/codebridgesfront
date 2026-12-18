@@ -6,7 +6,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   UserCheck,
   Plus,
@@ -29,6 +29,7 @@ import {
   StaffItem,
   HrmStaffAvailabilityItem,
 } from '@/lib/api/meetings';
+import { getHrmAvailabilityApi } from '@/lib/api/hrm';
 import { cardStyles } from '@/lib/theme';
 import { useToast, useTranslation } from '@/components/common';
 import { Portal } from '@/components/ui/Portal';
@@ -37,7 +38,10 @@ export function MeetingStaffView() {
   const toast = useToast();
   const { translateText } = useTranslation();
   const [staffList, setStaffList] = useState<StaffItem[]>([]);
-  const [hrmAvailability, setHrmAvailability] = useState<Record<number, HrmStaffAvailabilityItem>>({});
+  const [availabilityDate, setAvailabilityDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [hrmAvailability, setHrmAvailability] = useState<
+    Record<number, Omit<HrmStaffAvailabilityItem, 'status'> & { status: HrmStaffAvailabilityItem['status'] | 'rest_day' }>
+  >({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -53,34 +57,138 @@ export function MeetingStaffView() {
     is_available: true,
   });
   const [saving, setSaving] = useState(false);
+  const loadSeqRef = useRef(0);
 
-  const loadStaff = async () => {
+  const loadStaff = async (targetDate: string = availabilityDate, isCancelled?: () => boolean) => {
+    const seq = ++loadSeqRef.current;
     setLoading(true);
     try {
-      const [res, hrmRes] = await Promise.allSettled([
+      const [res, meetingHrmRes, hrmRes] = await Promise.allSettled([
         getStaffApi(),
-        getMeetingHrmAvailabilityApi({ date: new Date().toISOString().split('T')[0] }),
+        targetDate ? getMeetingHrmAvailabilityApi({ date: targetDate }) : Promise.resolve(null),
+        targetDate ? getHrmAvailabilityApi(targetDate) : Promise.resolve(null),
       ]);
+      if (isCancelled?.() || seq !== loadSeqRef.current) return;
+      const loadedStaff: StaffItem[] =
+        res.status === 'fulfilled' && Array.isArray(res.value?.data) ? res.value.data : [];
       if (res.status === 'fulfilled' && res.value?.data) {
-        setStaffList(res.value.data);
+        setStaffList(loadedStaff);
       }
-      if (hrmRes.status === 'fulfilled' && hrmRes.value?.data?.staff) {
-        const map: Record<number, HrmStaffAvailabilityItem> = {};
-        (hrmRes.value.data.staff as HrmStaffAvailabilityItem[]).forEach((item) => {
+
+      const map: Record<
+        number,
+        Omit<HrmStaffAvailabilityItem, 'status'> & { status: HrmStaffAvailabilityItem['status'] | 'rest_day' }
+      > = {};
+      if (
+        targetDate &&
+        meetingHrmRes.status === 'fulfilled' &&
+        Array.isArray(meetingHrmRes.value?.data?.staff)
+      ) {
+        (meetingHrmRes.value.data.staff as HrmStaffAvailabilityItem[]).forEach((item) => {
           map[item.staff_id] = item;
         });
-        setHrmAvailability(map);
       }
+      if (targetDate && hrmRes.status === 'fulfilled' && hrmRes.value) {
+        const payload: any = hrmRes.value?.data || {};
+        if (Array.isArray(payload.staff)) {
+          (payload.staff as HrmStaffAvailabilityItem[]).forEach((item) => {
+            if (!map[item.staff_id] || !item.is_available) {
+              map[item.staff_id] = item;
+            }
+          });
+        }
+        const findMatchingStaff = (entry: any) => {
+          const entryUserId = entry?.user_id != null && entry.user_id !== '' ? String(entry.user_id) : '';
+          const entryEmployeeId = entry?.employee_id != null && entry.employee_id !== '' ? String(entry.employee_id) : '';
+          const entryEmail = String(entry?.email || '').trim().toLowerCase();
+          const entryName = String(entry?.name || '').trim().toLowerCase();
+
+          if (entryUserId || entryEmployeeId) {
+            const idMatches = loadedStaff.filter((st) => {
+              const s = st as StaffItem & { user_id?: number | string; employee_id?: number | string };
+              const stUserId = s.user_id != null && s.user_id !== '' ? String(s.user_id) : '';
+              const stEmployeeId = s.employee_id != null && s.employee_id !== '' ? String(s.employee_id) : '';
+              return Boolean(
+                (entryUserId && stUserId && entryUserId === stUserId) ||
+                (entryEmployeeId && stEmployeeId && entryEmployeeId === stEmployeeId)
+              );
+            });
+            if (idMatches.length > 0) return idMatches;
+          }
+
+          if (entryEmail) {
+            const emailMatches = loadedStaff.filter((st) => {
+              const stEmail = String(st.email || '').trim().toLowerCase();
+              return Boolean(stEmail && entryEmail === stEmail);
+            });
+            if (emailMatches.length > 0) return emailMatches;
+          }
+
+          if (!entryEmail && entryName) {
+            return loadedStaff.filter((st) => {
+              const stEmail = String(st.email || '').trim().toLowerCase();
+              const stName = String(st.name || '').trim().toLowerCase();
+              return Boolean(!stEmail && stName && entryName === stName);
+            });
+          }
+
+          return [];
+        };
+        if (Array.isArray(payload.rest_day)) {
+          payload.rest_day.forEach((entry: any) => {
+            findMatchingStaff(entry).forEach((st) => {
+              if (!map[st.id] || map[st.id].is_available) {
+                map[st.id] = {
+                  staff_id: st.id,
+                  name: st.name,
+                  email: st.email,
+                  role: st.role,
+                  status: 'rest_day',
+                  is_available: false,
+                  reason: translateText('Scheduled HRM Rest Day'),
+                };
+              }
+            });
+          });
+        }
+        if (Array.isArray(payload.on_leave)) {
+          payload.on_leave.forEach((entry: any) => {
+            findMatchingStaff(entry).forEach((st) => {
+              map[st.id] = {
+                staff_id: st.id,
+                name: st.name,
+                email: st.email,
+                role: st.role,
+                status: 'on_leave',
+                is_available: false,
+                reason:
+                  entry?.start_date && entry?.end_date
+                    ? `${translateText('Approved Leave')}: ${entry.start_date} – ${entry.end_date}`
+                    : translateText('Approved HRM Leave'),
+              };
+            });
+          });
+        }
+      }
+      if (isCancelled?.() || seq !== loadSeqRef.current) return;
+      setHrmAvailability(map);
     } catch {
+      if (isCancelled?.() || seq !== loadSeqRef.current) return;
       toast.error(translateText('Failed to load support staff roster.'));
     } finally {
-      setLoading(false);
+      if (!isCancelled?.() && seq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    loadStaff();
-  }, []);
+    let cancelled = false;
+    loadStaff(availabilityDate, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [availabilityDate]);
 
   const openCreateModal = () => {
     setEditingStaff(null);
@@ -180,9 +288,17 @@ export function MeetingStaffView() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <input
+            type="date"
+            value={availabilityDate}
+            onChange={(e) => setAvailabilityDate(e.target.value)}
+            aria-label={translateText('Availability Date')}
+            title={translateText('Check HRM availability for date')}
+            className="px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 outline-hidden focus:border-indigo-500"
+          />
           <button
             type="button"
-            onClick={loadStaff}
+            onClick={() => loadStaff(availabilityDate)}
             className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition-colors shadow-2xs cursor-pointer"
             title={translateText('Refresh')}
           >
@@ -266,7 +382,9 @@ export function MeetingStaffView() {
                           title={hrm.reason || undefined}
                         >
                           {hrm.status === 'on_leave'
-                            ? translateText('On Leave')
+                            ? translateText('Approved Leave')
+                            : hrm.status === 'rest_day'
+                            ? translateText('Rest Day')
                             : hrm.status === 'busy'
                             ? translateText('Busy')
                             : translateText('Off Shift')}

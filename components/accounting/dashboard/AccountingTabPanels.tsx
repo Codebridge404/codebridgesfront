@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phases-1-5 - Wire Full Bilingual Financial & Accounting Suite Views
  */
 
@@ -23,9 +23,20 @@ import { FinanceCostAllocationsView } from '../expenses/FinanceCostAllocationsVi
 import { FinanceApprovalsAuditView } from '../access/FinanceApprovalsAuditView';
 import { FinanceSettingsPeriodsView } from '../settings/FinanceSettingsPeriodsView';
 
+export interface AccountingBankAccount {
+  id: number;
+  bank_name?: string;
+  account_name?: string;
+  account_number?: string;
+  currency?: string;
+  balance?: number;
+  current_balance?: number;
+  status?: string;
+}
+
 interface AccountingTabPanelsProps {
   currentTab: string;
-  bankAccounts: any[];
+  bankAccounts: AccountingBankAccount[];
   loadingAccounts?: boolean;
   reconciliationStats?: { resolved: number; pending: number; discrepancy: number };
   loadingRecon?: boolean;
@@ -58,7 +69,7 @@ export function AccountingTabPanels({
   if (currentTab === 'invoices') return <FinanceInvoicesView />;
   if (currentTab === 'bills') return <FinanceBillsView />;
   if (currentTab === 'bank') return <FinanceBankReconView bankAccounts={bankAccounts || []} />;
-  if (currentTab === 'reports') return <FinanceReportsHubView />;
+  if (currentTab === 'reports') return <React.Suspense fallback={null}><FinanceReportsHubView /></React.Suspense>;
   if (currentTab === 'expenses') return <FinanceCostAllocationsView />;
   if (currentTab === 'access') return <FinanceApprovalsAuditView />;
   if (currentTab === 'settings') return <FinanceSettingsPeriodsView />;

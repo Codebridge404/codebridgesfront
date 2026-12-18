@@ -18,7 +18,9 @@ export function OrgStaffTransferPanel() {
   const [outlets, setOutlets] = useState<Array<{ id: number; name: string }>>([]);
   const [history, setHistory] = useState<Array<{ id: number; user_id: number; from_outlet_id?: number; to_outlet_id: number; effective_date: string }>>([]);
   const [form, setForm] = useState({ user_id: '', to_outlet_id: '', effective_date: new Date().toISOString().slice(0, 10), retain_role: true, notes: '' });
+  const [newRole, setNewRole] = useState('employee');
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -30,10 +32,13 @@ export function OrgStaffTransferPanel() {
       if (uRes.status === 'fulfilled') setStaff(Array.isArray(uRes.value?.data ?? uRes.value) ? (uRes.value?.data ?? uRes.value) : []);
       if (oRes.status === 'fulfilled') setOutlets(Array.isArray(oRes.value?.data ?? oRes.value) ? (oRes.value?.data ?? oRes.value) : []);
       if (hRes.status === 'fulfilled') setHistory(Array.isArray(hRes.value?.data) ? hRes.value.data : []);
+      if (uRes.status === 'rejected' || oRes.status === 'rejected' || hRes.status === 'rejected') {
+        setError(translateText('Failed to load some staff transfer data.'));
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [translateText]);
 
   useEffect(() => {
     void load();
@@ -41,13 +46,16 @@ export function OrgStaffTransferPanel() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
     setNotice(null);
+    setSubmitting(true);
     try {
       await transferStaffToOutletApi(Number(form.to_outlet_id), {
         user_id: Number(form.user_id),
         effective_date: form.effective_date,
         retain_role: form.retain_role,
+        new_role: !form.retain_role && newRole ? newRole : undefined,
         notes: form.notes || undefined,
       });
       setNotice(translateText('Staff member transferred successfully.'));
@@ -55,6 +63,8 @@ export function OrgStaffTransferPanel() {
       await load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Transfer failed.'));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -66,7 +76,7 @@ export function OrgStaffTransferPanel() {
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-5 gap-2 p-3 rounded-2xl bg-slate-50 border">
         <select required value={form.user_id} onChange={(e) => setForm({ ...form, user_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white">
           <option value="">{translateText('Select Staff')}</option>
-          {staff.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.role || 'staff'})</option>)}
+          {staff.map((u) => <option key={u.id} value={u.id}>{u.name} ({translateText(u.role || 'Staff')})</option>)}
         </select>
         <select required value={form.to_outlet_id} onChange={(e) => setForm({ ...form, to_outlet_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white">
           <option value="">{translateText('Target Branch')}</option>
@@ -74,7 +84,17 @@ export function OrgStaffTransferPanel() {
         </select>
         <input required type="date" value={form.effective_date} onChange={(e) => setForm({ ...form, effective_date: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
         <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2"><input type="checkbox" checked={form.retain_role} onChange={(e) => setForm({ ...form, retain_role: e.target.checked })} />{translateText('Retain Role')}</label>
-        <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Transfer Staff')}</button>
+        {!form.retain_role && (
+          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="px-2 py-1.5 text-xs border rounded-xl bg-white">
+            <option value="employee">{translateText('Employee')}</option>
+            <option value="cashier">{translateText('Cashier')}</option>
+            <option value="inventory_clerk">{translateText('Inventory Clerk')}</option>
+            <option value="accountant">{translateText('Accountant')}</option>
+            <option value="supervisor">{translateText('Supervisor')}</option>
+            <option value="meeting_organizer">{translateText('Meeting Organizer')}</option>
+          </select>
+        )}
+        <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white disabled:opacity-50">{translateText('Transfer Staff')}</button>
       </form>
       {loading ? <div className="py-4 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div> : (
         <table className="w-full text-xs">

@@ -81,7 +81,7 @@ export function InventoryParLevelPanel() {
       {suggestions.length > 0 && (
         <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1">
           <p className="font-bold text-amber-800">{translateText('Recommended Transfers')}:</p>
-          {suggestions.map((s, i) => <p key={i} className="font-mono">Outlet #{s.outlet_id} • Product #{s.product_id}: {s.current_qty} → +{s.recommended_transfer_qty}</p>)}
+          {suggestions.map((s, i) => <p key={i} className="font-mono">{translateText('Outlet')} #{s.outlet_id} • {translateText('Product')} #{s.product_id}: {s.current_qty} → +{s.recommended_transfer_qty}</p>)}
         </div>
       )}
     </div>

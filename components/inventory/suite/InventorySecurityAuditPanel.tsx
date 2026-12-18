@@ -18,11 +18,21 @@ export function InventorySecurityAuditPanel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     void getInventoryAuditLogsApi()
-      .then((res) => setLogs(Array.isArray(res?.data) ? res.data : []))
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Failed to load audit logs.'))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((res) => {
+        if (!cancelled) setLogs(Array.isArray(res?.data) ? res.data : []);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : translateText('Failed to load audit logs.'));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [translateText]);
 
   return (
     <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs space-y-3">
@@ -31,9 +41,9 @@ export function InventorySecurityAuditPanel() {
       {loading ? <div className="py-4 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div> : (
         <div className="overflow-x-auto max-h-72">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Timestamp')}</th><th className="px-3 py-2 text-left">{translateText('User')}</th><th className="px-3 py-2 text-left">IP</th><th className="px-3 py-2 text-left">{translateText('Action')}</th><th className="px-3 py-2 text-left">{translateText('Target')}</th></tr></thead>
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Timestamp')}</th><th className="px-3 py-2 text-left">{translateText('User')}</th><th className="px-3 py-2 text-left">{translateText('IP')}</th><th className="px-3 py-2 text-left">{translateText('Action')}</th><th className="px-3 py-2 text-left">{translateText('Target')}</th></tr></thead>
             <tbody className="divide-y">
-              {logs.map((l) => <tr key={l.id}><td className="px-3 py-1.5 font-mono text-slate-500">{String(l.created_at).slice(0, 19).replace('T', ' ')}</td><td className="px-3 py-1.5">{l.user_name || '-'}</td><td className="px-3 py-1.5 font-mono text-slate-500">{l.ip_address || '-'}</td><td className="px-3 py-1.5 font-mono">{l.action}</td><td className="px-3 py-1.5">{l.entity_type} #{l.entity_id}</td></tr>)}
+              {logs.map((l) => <tr key={l.id}><td className="px-3 py-1.5 font-mono text-slate-500">{String(l.created_at).slice(0, 19).replace('T', ' ')}</td><td className="px-3 py-1.5">{l.user_name || '-'}</td><td className="px-3 py-1.5 font-mono text-slate-500">{l.ip_address || '-'}</td><td className="px-3 py-1.5 font-mono">{translateText(String(l.action).replace(/_/g, ' '))}</td><td className="px-3 py-1.5">{translateText(String(l.entity_type).replace(/_/g, ' '))} #{l.entity_id}</td></tr>)}
               {logs.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-slate-400">{translateText('No audit revisions recorded yet.')}</td></tr>}
             </tbody>
           </table>

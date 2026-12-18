@@ -21,9 +21,11 @@ export default function OrganizationModulesPage() {
     setEnabledModules(active ? getEnabledModulesForOrg(active) : []);
 
     if (active) {
-      fetchAndSyncModulesForOrg(active).then((mods) => {
-        if (Array.isArray(mods)) setEnabledModules(mods);
-      });
+      fetchAndSyncModulesForOrg(active)
+        .then((mods) => {
+          if (Array.isArray(mods)) setEnabledModules(mods);
+        })
+        .catch(() => {});
     }
   }, []);
 

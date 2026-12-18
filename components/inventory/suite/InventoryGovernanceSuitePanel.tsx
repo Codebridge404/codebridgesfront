@@ -24,10 +24,12 @@ export function InventoryGovernanceSuitePanel() {
   const { translateText } = useTranslation();
   const [tab, setTab] = useState<'alerts' | 'periods' | 'webhooks'>('alerts');
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [yearDraft, setYearDraft] = useState(() => String(new Date().getFullYear()));
   const [rules, setRules] = useState({ telegram_chat_id: '', alert_email: '', low_stock_threshold: 10, expiry_warning_days: 14, is_enabled: true });
   const [periods, setPeriods] = useState<Array<{ month: number; status: string }>>([]);
   const [hooks, setHooks] = useState<Array<{ id: number; url: string; events: string }>>([]);
   const [hookUrl, setHookUrl] = useState('');
+  const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,15 +70,34 @@ export function InventoryGovernanceSuitePanel() {
         <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await updateInventoryAlertRulesApi(rules); setNotice(translateText('Alert rules saved.')); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to save alerts.')); } }} className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs max-w-2xl">
           <input placeholder={translateText('Telegram Chat ID')} value={rules.telegram_chat_id} onChange={(e) => setRules({ ...rules, telegram_chat_id: e.target.value })} className="px-2.5 py-1.5 border rounded-xl" />
           <input type="email" placeholder={translateText('Alert Email')} value={rules.alert_email} onChange={(e) => setRules({ ...rules, alert_email: e.target.value })} className="px-2.5 py-1.5 border rounded-xl" />
-          <input type="number" min={0} placeholder={translateText('Low Stock Threshold')} value={rules.low_stock_threshold} onChange={(e) => setRules({ ...rules, low_stock_threshold: Number(e.target.value) })} className="px-2.5 py-1.5 border rounded-xl" />
+          <input type="number" min={0} max={100000} placeholder={translateText('Low Stock Threshold')} value={rules.low_stock_threshold} onChange={(e) => setRules({ ...rules, low_stock_threshold: Number(e.target.value) })} className="px-2.5 py-1.5 border rounded-xl" />
           <input type="number" min={1} max={365} placeholder={translateText('Expiry Warning Days')} value={rules.expiry_warning_days} onChange={(e) => setRules({ ...rules, expiry_warning_days: Number(e.target.value) })} className="px-2.5 py-1.5 border rounded-xl" />
+          <label className="md:col-span-2 flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <input type="checkbox" checked={rules.is_enabled} onChange={(e) => setRules({ ...rules, is_enabled: e.target.checked })} />
+            {translateText('Enable Automated Alerts')}
+          </label>
           <button type="submit" className="md:col-span-2 px-4 py-2 rounded-xl bg-brand text-white font-bold">{translateText('Save Alert Settings')}</button>
         </form>
       )}
 
       {!loading && tab === 'periods' && (
         <div className="space-y-3">
-          <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-24 px-2.5 py-1 text-xs border rounded-xl font-mono" />
+          <input
+            type="number"
+            min={2020}
+            max={2040}
+            value={yearDraft}
+            onChange={(e) => {
+              const raw = e.target.value;
+              setYearDraft(raw);
+              const parsed = Number(raw);
+              if (raw.trim() !== '' && Number.isInteger(parsed) && parsed >= 2020 && parsed <= 2040) {
+                setYear(parsed);
+              }
+            }}
+            onBlur={() => setYearDraft(String(year))}
+            className="w-24 px-2.5 py-1 text-xs border rounded-xl font-mono"
+          />
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
               const closed = Boolean(closedMap.get(m));
@@ -94,13 +115,20 @@ export function InventoryGovernanceSuitePanel() {
 
       {!loading && tab === 'webhooks' && (
         <div className="space-y-3">
-          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await createInventoryWebhookApi({ url: hookUrl, events: ['stock.low', 'stock.adjusted', 'po.received', 'transfer.completed'] }); setHookUrl(''); setNotice(translateText('Webhook created.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to create webhook.')); } }} className="flex gap-2">
+          {revealedSecret && (
+            <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs space-y-1">
+              <p className="font-bold text-amber-900">{translateText('Copy this secret now — it will not be shown again:')}</p>
+              <p className="font-mono break-all bg-white px-2.5 py-1 rounded-xl border border-amber-200 select-all">{revealedSecret}</p>
+              <button type="button" onClick={() => setRevealedSecret(null)} className="text-[11px] font-bold text-amber-800 underline">{translateText('Dismiss')}</button>
+            </div>
+          )}
+          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { const r = await createInventoryWebhookApi({ url: hookUrl, events: ['stock.low', 'stock.adjusted', 'po.received', 'transfer.completed'] }); setHookUrl(''); if (r?.data?.signing_secret) setRevealedSecret(r.data.signing_secret); setNotice(translateText('Webhook created.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to create webhook.')); } }} className="flex gap-2">
             <input required type="url" placeholder="https://example.com/webhooks/inventory" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)} className="flex-1 px-2.5 py-1.5 text-xs border rounded-xl" />
             <button type="submit" className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Add Webhook')}</button>
           </form>
           <ul className="divide-y text-xs">
             {hooks.map((h) => (
-              <li key={h.id} className="py-2 flex items-center justify-between"><span className="font-mono">{h.url}</span><button type="button" onClick={async () => { await deleteInventoryWebhookApi(h.id); await loadData(); }} className="text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></li>
+              <li key={h.id} className="py-2 flex items-center justify-between"><span className="font-mono">{h.url}</span><button type="button" onClick={async () => { setError(null); try { await deleteInventoryWebhookApi(h.id); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to delete webhook.')); } }} className="text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></li>
             ))}
           </ul>
         </div>

@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-5 - Bilingual Maker-Checker Approvals & Audit Log (#22)
  */
 
@@ -85,10 +85,10 @@ export function FinanceApprovalsAuditView() {
                 <tr><td colSpan={5} className="py-6 text-center text-slate-400">{translateText('No approval requests in queue.')}</td></tr>
               ) : approvals.map((a) => (
                 <tr key={a.id}>
-                  <td className="px-3 py-2 font-mono font-bold uppercase">{a.entity_type} #{a.entity_id}</td>
+                  <td className="px-3 py-2 font-mono font-bold uppercase">{translateText(a.entity_type)} #{a.entity_id}</td>
                   <td className="px-3 py-2">{a.reason || '-'}</td>
                   <td className="px-3 py-2 text-right font-mono">${Number(a.amount).toFixed(2)}</td>
-                  <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{a.status}</span></td>
+                  <td className="px-3 py-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{translateText(a.status)}</span></td>
                   <td className="px-3 py-2 text-right space-x-1">
                     {a.status === 'pending' && (
                       <>
@@ -123,9 +123,9 @@ export function FinanceApprovalsAuditView() {
               {logs.map((l) => (
                 <tr key={l.id}>
                   <td className="px-3 py-1.5 text-slate-500 font-mono">{String(l.created_at).slice(0, 19).replace('T', ' ')}</td>
-                  <td className="px-3 py-1.5 font-medium">{l.user_name || (l.user_id ? `#${l.user_id}` : 'System')}</td>
+                  <td className="px-3 py-1.5 font-medium">{l.user_name || (l.user_id ? `#${l.user_id}` : translateText('System'))}</td>
                   <td className="px-3 py-1.5 font-mono text-slate-800">{l.action}</td>
-                  <td className="px-3 py-1.5 text-slate-500">{l.entity_type} #{l.entity_id}</td>
+                  <td className="px-3 py-1.5 text-slate-500">{l.entity_type ? translateText(l.entity_type) : '-'} #{l.entity_id}</td>
                 </tr>
               ))}
             </tbody>

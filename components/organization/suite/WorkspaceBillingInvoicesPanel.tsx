@@ -43,7 +43,7 @@ export function WorkspaceBillingInvoicesPanel() {
           <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Invoice')}</th><th className="px-3 py-2 text-left">{translateText('Plan')}</th><th className="px-3 py-2 text-left">{translateText('Method')}</th><th className="px-3 py-2 text-right">{translateText('Amount')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th></tr></thead>
           <tbody className="divide-y">
             {invoices.length === 0 ? <tr><td colSpan={5} className="py-6 text-center text-slate-400">{translateText('No billing invoices recorded yet.')}</td></tr> : invoices.map((inv) => (
-              <tr key={inv.id}><td className="px-3 py-1.5 font-mono font-bold">{inv.invoice_number}</td><td className="px-3 py-1.5">{inv.plan_name || '-'}</td><td className="px-3 py-1.5 uppercase">{inv.payment_method}</td><td className="px-3 py-1.5 text-right font-mono font-bold">{inv.currency} {Number(inv.amount).toFixed(2)}</td><td className="px-3 py-1.5"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{translateText(inv.status)}</span></td></tr>
+              <tr key={inv.id}><td className="px-3 py-1.5 font-mono font-bold">{inv.invoice_number}</td><td className="px-3 py-1.5">{inv.plan_name || '-'}</td><td className="px-3 py-1.5 uppercase">{translateText(inv.payment_method)}</td><td className="px-3 py-1.5 text-right font-mono font-bold">{inv.currency} {Number(inv.amount).toFixed(2)}</td><td className="px-3 py-1.5"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100">{translateText(inv.status)}</span></td></tr>
             ))}
           </tbody>
         </table>

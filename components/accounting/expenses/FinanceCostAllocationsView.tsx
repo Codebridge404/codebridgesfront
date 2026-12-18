@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-4 - Bilingual SaaS & Meeting Cost Allocations (#16, #17)
  */
 
@@ -86,7 +86,7 @@ export function FinanceCostAllocationsView() {
         </select>
         <input required placeholder={translateText('Department')} value={form.department_name} onChange={(e) => setForm({ ...form, department_name: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
         <input required placeholder={translateText('Description')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
-        <input required type="number" step="0.01" placeholder={translateText('Amount')} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+        <input required type="number" step="0.01" min={0.01} placeholder={translateText('Amount')} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
         <input required type="date" value={form.incurred_date} onChange={(e) => setForm({ ...form, incurred_date: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
         <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white flex items-center justify-center gap-1"><Plus className="w-3.5 h-3.5" />{translateText('Allocate')}</button>
       </form>
@@ -110,7 +110,7 @@ export function FinanceCostAllocationsView() {
             ) : rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-3 py-2 text-slate-600">{r.incurred_date}</td>
-                <td className="px-3 py-2 capitalize font-semibold">{r.source_module}</td>
+                <td className="px-3 py-2 capitalize font-semibold">{translateText(r.source_module)}</td>
                 <td className="px-3 py-2">{r.department_name}</td>
                 <td className="px-3 py-2">{r.description}</td>
                 <td className="px-3 py-2 text-right font-mono font-bold">${Number(r.amount).toFixed(2)}</td>

@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-16
+ * Date: 2026-12-18
  * Task: QA-FE-P1
  */
 
@@ -144,20 +144,20 @@ export function CashFlowTrajectoryCard() {
                   <div
                     className="w-3 sm:w-4 bg-emerald-500 rounded-t-md transition-all shadow-xs"
                     style={{ height: m.revenue > 0 ? `${revPct}%` : '4px' }}
-                    title={`Revenue: $${m.revenue.toLocaleString()}`}
+                    title={`${translateText('Revenue')}: $${m.revenue.toLocaleString()}`}
                   />
                   <div
                     className="w-3 sm:w-4 bg-rose-400 rounded-t-md transition-all shadow-xs"
                     style={{ height: m.expense > 0 ? `${expPct}%` : '4px' }}
-                    title={`Expenses: $${m.expense.toLocaleString()}`}
+                    title={`${translateText('Expenses')}: $${m.expense.toLocaleString()}`}
                   />
                   <div
                     className="w-3 sm:w-4 bg-purple-500 rounded-t-md transition-all shadow-xs"
                     style={{ height: m.net > 0 ? `${netPct}%` : '4px' }}
-                    title={`Net: $${m.net.toLocaleString()}`}
+                    title={`${translateText('Net Profit')}: $${m.net.toLocaleString()}`}
                   />
                 </div>
-                <span className="text-[11px] font-bold text-slate-600">{m.month}</span>
+                <span className="text-[11px] font-bold text-slate-600">{translateText(m.month)}</span>
               </div>
             );
           })}

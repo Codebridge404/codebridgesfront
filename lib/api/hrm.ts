@@ -4,7 +4,7 @@
  * Task: HRM-Phases-1-5 - Complete Typed HRM API Client
  */
 
-import { apiFetch, getApiUrl, getAuthToken } from './client';
+import { apiFetch, apiFetchRaw } from './client';
 
 export interface AttendanceRecord {
   id: string | number;
@@ -177,12 +177,7 @@ export async function deleteHrmDocumentApi(id: number) {
 }
 
 export async function openAuthenticatedBlobUrl(path: string, filename?: string) {
-  const token = getAuthToken();
-  const base = getApiUrl().replace(/\/$/, '');
-  const resp = await fetch(`${base}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    credentials: 'include',
-  });
+  const resp = await apiFetchRaw(path);
   if (!resp.ok) {
     throw new Error(`Request failed with status ${resp.status}`);
   }
@@ -262,7 +257,7 @@ export async function getHrmPayrollSlipsApi(payrollRunId?: number) {
 
 export async function updateHrmPayrollSlipAdjustmentApi(
   id: number,
-  payload: { commissions?: number; allowances?: number; other_deductions?: number; adjustment_notes?: string }
+  payload: { commissions?: number; allowances?: number; other_deductions?: number; adjustment_notes?: string | null }
 ) {
   return await apiFetch(`/hrm/payroll/slips/${id}/adjustment`, { method: 'PATCH', body: JSON.stringify(payload) });
 }

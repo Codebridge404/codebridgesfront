@@ -1,6 +1,6 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-17
+ * Date: 2026-12-18
  * Task: Financial-Phase-2-4 - Bilingual Bank Statement Import (#10) & Inter-Branch Transfers (#18)
  */
 
@@ -14,9 +14,11 @@ import {
   importBankStatementApi,
   matchBankStatementApi,
   getFinanceAccountsApi,
+  getFinanceJournalsApi,
   createInterbranchTransferApi,
   type BankStatementLine,
   type FinanceAccount,
+  type FinanceJournal,
 } from '@/lib/api/finance';
 
 export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ id: number; bank_name?: string; account_name?: string; account_number?: string }> }) {
@@ -24,6 +26,8 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
   const [selectedBankId, setSelectedBankId] = useState<number | ''>('');
   const [lines, setLines] = useState<BankStatementLine[]>([]);
   const [accounts, setAccounts] = useState<FinanceAccount[]>([]);
+  const [journals, setJournals] = useState<FinanceJournal[]>([]);
+  const [selectedJournalIds, setSelectedJournalIds] = useState<Record<number, string>>({});
   const [csvText, setCsvText] = useState('');
   const [showImport, setShowImport] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
@@ -46,10 +50,35 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
   }, [bankAccounts, selectedBankId]);
 
   useEffect(() => {
-    void getFinanceAccountsApi({ type: 'asset' })
-      .then((res) => setAccounts(Array.isArray(res?.data) ? res.data : []))
-      .catch(() => {});
-  }, []);
+    let active = true;
+    void Promise.allSettled([
+      getFinanceAccountsApi({ type: 'asset' }),
+      getFinanceJournalsApi({ status: 'posted' }),
+    ]).then(([accRes, jrnRes]) => {
+      if (!active) return;
+      if (accRes.status === 'fulfilled') {
+        setAccounts(Array.isArray(accRes.value?.data) ? accRes.value.data : []);
+      } else {
+        setError(
+          accRes.reason instanceof Error
+            ? accRes.reason.message
+            : translateText('Failed to load asset accounts.')
+        );
+      }
+      if (jrnRes.status === 'fulfilled') {
+        setJournals(Array.isArray(jrnRes.value?.data) ? jrnRes.value.data : []);
+      } else {
+        setError(
+          jrnRes.reason instanceof Error
+            ? jrnRes.reason.message
+            : translateText('Failed to load posted journals.')
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [translateText]);
 
   const loadStatements = useCallback(async () => {
     if (!selectedBankId) return;
@@ -87,7 +116,16 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
   const handleMatchToggle = async (line: BankStatementLine) => {
     setError(null);
     try {
-      await matchBankStatementApi(line.id, { status: line.status === 'matched' ? 'unmatched' : 'matched' });
+      if (line.status === 'matched') {
+        await matchBankStatementApi(line.id, { status: 'unmatched', journal_id: null });
+      } else {
+        const chosen = selectedJournalIds[line.id];
+        const journalId = chosen ? Number(chosen) : null;
+        await matchBankStatementApi(line.id, {
+          status: 'matched',
+          ...(journalId ? { journal_id: journalId } : {}),
+        });
+      }
       await loadStatements();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : translateText('Failed to update statement line.'));
@@ -119,7 +157,7 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
         <div className="flex items-center gap-2">
           <Landmark className="w-4 h-4 text-brand" />
           <h3 className="text-sm font-extrabold text-slate-900">{translateText('Bank Statement Reconciliation')}</h3>
-          <select value={selectedBankId} onChange={(e) => setSelectedBankId(Number(e.target.value))} className="ml-2 px-2.5 py-1 text-xs border rounded-xl bg-white">
+          <select value={selectedBankId} onChange={(e) => setSelectedBankId(e.target.value ? Number(e.target.value) : '')} className="ml-2 px-2.5 py-1 text-xs border rounded-xl bg-white">
             {bankAccounts.length === 0 && <option value="">{translateText('No bank accounts')}</option>}
             {bankAccounts.map((b) => (
               <option key={b.id} value={b.id}>{b.bank_name || b.account_name} ({b.account_number || b.id})</option>
@@ -151,7 +189,7 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
             <option value="">{translateText('To Account')}</option>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}
           </select>
-          <input required type="number" step="0.01" placeholder={translateText('Amount')} value={xfer.amount} onChange={(e) => setXfer({ ...xfer, amount: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+          <input required type="number" step="0.01" min={0.01} placeholder={translateText('Amount')} value={xfer.amount} onChange={(e) => setXfer({ ...xfer, amount: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
           <input required type="date" value={xfer.entry_date} onChange={(e) => setXfer({ ...xfer, entry_date: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
           <input required placeholder={translateText('Description')} value={xfer.description} onChange={(e) => setXfer({ ...xfer, description: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
           <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Post Transfer')}</button>
@@ -175,21 +213,53 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
               <th className="px-3 py-2 text-left font-bold text-slate-500 uppercase">{translateText('Reference')}</th>
               <th className="px-3 py-2 text-right font-bold text-slate-500 uppercase">{translateText('Amount')}</th>
               <th className="px-3 py-2 text-left font-bold text-slate-500 uppercase">{translateText('Status')}</th>
+              <th className="px-3 py-2 text-left font-bold text-slate-500 uppercase">{translateText('Journal')}</th>
               <th className="px-3 py-2 text-right font-bold text-slate-500 uppercase">{translateText('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr><td colSpan={6} className="py-8 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></td></tr>
+              <tr><td colSpan={7} className="py-8 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></td></tr>
             ) : lines.length === 0 ? (
-              <tr><td colSpan={6} className="py-8 text-center text-slate-400">{translateText('No bank statement lines imported yet.')}</td></tr>
-            ) : lines.map((l) => (
+              <tr><td colSpan={7} className="py-8 text-center text-slate-400">{translateText('No bank statement lines imported yet.')}</td></tr>
+            ) : lines.map((l) => {
+              const matchedJournal = l.matched_journal_id
+                ? journals.find((j) => j.id === l.matched_journal_id)
+                : undefined;
+              return (
               <tr key={l.id} className="hover:bg-slate-50">
                 <td className="px-3 py-2 text-slate-600">{l.transaction_date}</td>
                 <td className="px-3 py-2 font-medium">{l.description}</td>
                 <td className="px-3 py-2 font-mono text-slate-500">{l.reference || '-'}</td>
                 <td className={`px-3 py-2 text-right font-mono font-bold ${l.amount >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>${Number(l.amount).toFixed(2)}</td>
-                <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${l.status === 'matched' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{l.status}</span></td>
+                <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${l.status === 'matched' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{translateText(l.status)}</span></td>
+                <td className="px-3 py-2">
+                  {l.status === 'matched' ? (
+                    <span className="font-mono text-[11px] text-slate-600">
+                      {matchedJournal
+                        ? matchedJournal.voucher_number
+                        : l.matched_journal_id
+                          ? `#${l.matched_journal_id}`
+                          : '-'}
+                    </span>
+                  ) : (
+                    <select
+                      value={selectedJournalIds[l.id] ?? ''}
+                      onChange={(e) =>
+                        setSelectedJournalIds((prev) => ({ ...prev, [l.id]: e.target.value }))
+                      }
+                      className="max-w-[180px] px-2 py-1 text-[11px] border rounded-lg bg-white"
+                      aria-label={translateText('Select posted journal')}
+                    >
+                      <option value="">{translateText('No journal (optional)')}</option>
+                      {journals.map((j) => (
+                        <option key={j.id} value={j.id}>
+                          {j.voucher_number} ({j.entry_date} · ${Number(j.total_debit).toFixed(2)})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-right">
                   <button type="button" onClick={() => handleMatchToggle(l)} className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-[11px] inline-flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
@@ -197,7 +267,8 @@ export function FinanceBankReconView({ bankAccounts }: { bankAccounts: Array<{ i
                   </button>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
