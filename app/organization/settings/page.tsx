@@ -19,8 +19,11 @@ import {
   WorkspaceBillingTab,
   WorkspaceAuditTrailTab,
 } from '@/components/settings';
+import { WorkspaceBillingInvoicesPanel } from '@/components/organization/suite/WorkspaceBillingInvoicesPanel';
+import { WorkspaceDeveloperApiTab } from '@/components/organization/suite/WorkspaceDeveloperApiTab';
+import { WorkspaceDataExportTab } from '@/components/organization/suite/WorkspaceDataExportTab';
 
-const VALID_GLOBAL_TABS: GlobalSettingsTab[] = ['profile', 'regional', 'payments', 'sms', 'notifications', 'billing', 'audit'];
+const VALID_GLOBAL_TABS: GlobalSettingsTab[] = ['profile', 'regional', 'payments', 'sms', 'notifications', 'billing', 'developers', 'exports', 'audit'];
 
 function GlobalOrganizationSettingsContent() {
   const searchParams = useSearchParams();
@@ -371,7 +374,16 @@ function GlobalOrganizationSettingsContent() {
 
           {activeTab === 'notifications' && <NotificationProvidersStudioTab isSuperAdmin={false} />}
 
-          {activeTab === 'billing' && <WorkspaceBillingTab />}
+          {activeTab === 'billing' && (
+            <div className="space-y-6">
+              <WorkspaceBillingTab />
+              <WorkspaceBillingInvoicesPanel />
+            </div>
+          )}
+
+          {activeTab === 'developers' && <WorkspaceDeveloperApiTab />}
+
+          {activeTab === 'exports' && <WorkspaceDataExportTab />}
 
           {activeTab === 'audit' && <WorkspaceAuditTrailTab />}
         </main>

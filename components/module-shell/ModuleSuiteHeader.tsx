@@ -19,6 +19,7 @@ import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
 import { ProfileSettingsDrawer } from '@/components/settings/ProfileSettingsDrawer';
 import { LanguageToggle, useTranslation } from '@/components/common';
+import { GlobalBranchSwitcher } from '@/components/organization/suite/GlobalBranchSwitcher';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
 
 interface ModuleSuiteHeaderProps {
@@ -187,6 +188,7 @@ export function ModuleSuiteHeader({
 
         {/* Right: Quick Launchpad Switcher + Notification Bell + User Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          <GlobalBranchSwitcher />
           <LanguageToggle compact />
           {/* Quick 1-Click Return to Launchpad */}
           <Link

@@ -5,6 +5,7 @@ import { Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { getAuthUser } from '@/lib/api';
 import { getEnabledModulesForOrg, fetchAndSyncModulesForOrg } from '@/lib/modules';
 import { OrgModuleFleetCard } from '@/components/organization/dashboard/OrgModuleFleetCard';
+import { OrgMultiStorePolicyCard } from '@/components/organization/suite/OrgMultiStorePolicyCard';
 
 export default function OrganizationModulesPage() {
   const [orgName, setOrgName] = useState<string>('');
@@ -61,6 +62,9 @@ export default function OrganizationModulesPage() {
           </div>
         </div>
       </div>
+
+      {/* Multi-Store Enterprise Policy */}
+      <OrgMultiStorePolicyCard />
 
       {/* Module Fleet Card */}
       <OrgModuleFleetCard

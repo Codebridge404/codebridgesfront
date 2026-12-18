@@ -1,0 +1,110 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: Inventory-Phase-5 - Alerts (#31), Period Locks (#41) & Signed Webhooks (#43)
+ */
+
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { Bell, Lock, Unlock, Webhook, Trash2, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
+import {
+  getInventoryAlertRulesApi,
+  updateInventoryAlertRulesApi,
+  getInventoryPeriodsApi,
+  closeInventoryPeriodApi,
+  reopenInventoryPeriodApi,
+  getInventoryWebhooksApi,
+  createInventoryWebhookApi,
+  deleteInventoryWebhookApi,
+} from '@/lib/api/inventorySuite';
+
+export function InventoryGovernanceSuitePanel() {
+  const { translateText } = useTranslation();
+  const [tab, setTab] = useState<'alerts' | 'periods' | 'webhooks'>('alerts');
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [rules, setRules] = useState({ telegram_chat_id: '', alert_email: '', low_stock_threshold: 10, expiry_warning_days: 14, is_enabled: true });
+  const [periods, setPeriods] = useState<Array<{ month: number; status: string }>>([]);
+  const [hooks, setHooks] = useState<Array<{ id: number; url: string; events: string }>>([]);
+  const [hookUrl, setHookUrl] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [a, p, w] = await Promise.all([getInventoryAlertRulesApi(), getInventoryPeriodsApi(year), getInventoryWebhooksApi()]);
+      if (a?.data) setRules({ telegram_chat_id: a.data.telegram_chat_id || '', alert_email: a.data.alert_email || '', low_stock_threshold: a.data.low_stock_threshold ?? 10, expiry_warning_days: a.data.expiry_warning_days ?? 14, is_enabled: Boolean(a.data.is_enabled) });
+      setPeriods(Array.isArray(p?.data) ? p.data : []);
+      setHooks(Array.isArray(w?.data?.webhooks) ? w.data.webhooks : []);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : translateText('Failed to load governance settings.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [year, translateText]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const closedMap = new Map(periods.map((p) => [p.month, p.status === 'closed']));
+
+  return (
+    <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
+      <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
+        <button type="button" onClick={() => setTab('alerts')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'alerts' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Bell className="w-3.5 h-3.5" />{translateText('Telegram & Email Alerts')}</button>
+        <button type="button" onClick={() => setTab('periods')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'periods' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Lock className="w-3.5 h-3.5" />{translateText('Inventory Period Locks')}</button>
+        <button type="button" onClick={() => setTab('webhooks')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'webhooks' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Webhook className="w-3.5 h-3.5" />{translateText('Event Webhooks')}</button>
+      </div>
+      {error && <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">{error}</div>}
+      {notice && <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">{notice}</div>}
+      {loading && <div className="py-4 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div>}
+
+      {!loading && tab === 'alerts' && (
+        <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await updateInventoryAlertRulesApi(rules); setNotice(translateText('Alert rules saved.')); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to save alerts.')); } }} className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs max-w-2xl">
+          <input placeholder={translateText('Telegram Chat ID')} value={rules.telegram_chat_id} onChange={(e) => setRules({ ...rules, telegram_chat_id: e.target.value })} className="px-2.5 py-1.5 border rounded-xl" />
+          <input type="email" placeholder={translateText('Alert Email')} value={rules.alert_email} onChange={(e) => setRules({ ...rules, alert_email: e.target.value })} className="px-2.5 py-1.5 border rounded-xl" />
+          <input type="number" min={0} placeholder={translateText('Low Stock Threshold')} value={rules.low_stock_threshold} onChange={(e) => setRules({ ...rules, low_stock_threshold: Number(e.target.value) })} className="px-2.5 py-1.5 border rounded-xl" />
+          <input type="number" min={1} max={365} placeholder={translateText('Expiry Warning Days')} value={rules.expiry_warning_days} onChange={(e) => setRules({ ...rules, expiry_warning_days: Number(e.target.value) })} className="px-2.5 py-1.5 border rounded-xl" />
+          <button type="submit" className="md:col-span-2 px-4 py-2 rounded-xl bg-brand text-white font-bold">{translateText('Save Alert Settings')}</button>
+        </form>
+      )}
+
+      {!loading && tab === 'periods' && (
+        <div className="space-y-3">
+          <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-24 px-2.5 py-1 text-xs border rounded-xl font-mono" />
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+              const closed = Boolean(closedMap.get(m));
+              return (
+                <button key={m} type="button" onClick={async () => { setError(null); try { if (closed) await reopenInventoryPeriodApi(year, m); else await closeInventoryPeriodApi(year, m); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to toggle period.')); } }} className={`p-2.5 rounded-2xl border text-xs font-bold flex flex-col items-center gap-1 ${closed ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`}>
+                  {closed ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                  <span>{year}-{String(m).padStart(2, '0')}</span>
+                  <span className="text-[10px] uppercase">{translateText(closed ? 'Closed' : 'Open')}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {!loading && tab === 'webhooks' && (
+        <div className="space-y-3">
+          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await createInventoryWebhookApi({ url: hookUrl, events: ['stock.low', 'stock.adjusted', 'po.received', 'transfer.completed'] }); setHookUrl(''); setNotice(translateText('Webhook created.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to create webhook.')); } }} className="flex gap-2">
+            <input required type="url" placeholder="https://example.com/webhooks/inventory" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)} className="flex-1 px-2.5 py-1.5 text-xs border rounded-xl" />
+            <button type="submit" className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Add Webhook')}</button>
+          </form>
+          <ul className="divide-y text-xs">
+            {hooks.map((h) => (
+              <li key={h.id} className="py-2 flex items-center justify-between"><span className="font-mono">{h.url}</span><button type="button" onClick={async () => { await deleteInventoryWebhookApi(h.id); await loadData(); }} className="text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

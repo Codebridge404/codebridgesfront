@@ -15,6 +15,7 @@ import {
   Award,
   Building2,
   AlertOctagon,
+  ClipboardList,
 } from 'lucide-react';
 import { UniversalModuleLayout } from '@/components/module-shell';
 import { getOutletsApi, getTransfersApi, getPurchaseOrdersApi } from '@/lib/api';
@@ -91,6 +92,11 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
           href: '/inventory/stock-warehouses',
           icon: Warehouse,
           badge: `${counts.outlets} ${counts.outlets === 1 ? 'Hub' : 'Hubs'}`,
+        },
+        {
+          label: 'Fulfillment & QC',
+          href: '/inventory/fulfillment',
+          icon: ClipboardList,
         },
         {
           label: 'Inter-Warehouse Transfers',

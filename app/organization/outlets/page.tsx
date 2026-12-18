@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { SuperAdminStoresView } from '@/components/security/stores';
+import { OrgMultiStorePolicyCard } from '@/components/organization/suite/OrgMultiStorePolicyCard';
+import { OrgStaffTransferPanel } from '@/components/organization/suite/OrgStaffTransferPanel';
 
 export default function OrganizationOutletsPage() {
   return (
@@ -13,7 +15,9 @@ export default function OrganizationOutletsPage() {
         </p>
       </div>
 
+      <OrgMultiStorePolicyCard />
       <SuperAdminStoresView />
+      <OrgStaffTransferPanel />
     </div>
   );
 }

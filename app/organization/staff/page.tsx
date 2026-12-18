@@ -35,6 +35,7 @@ import { WorkspaceStaffDirectory } from '@/components/launchpad/staff/WorkspaceS
 import { WorkspaceStaffInviteSearch } from '@/components/launchpad/staff/WorkspaceStaffInviteSearch';
 import { WorkspaceStaffCreateForm, AVAILABLE_ROLES } from '@/components/launchpad/staff/WorkspaceStaffCreateForm';
 import { PendingInvitationsCard } from '@/components/organization/staff/PendingInvitationsCard';
+import { OrgStaffTransferPanel } from '@/components/organization/suite/OrgStaffTransferPanel';
 import { Portal } from '@/components/ui/Portal';
 
 export default function OrganizationStaffPage() {
@@ -490,6 +491,7 @@ export default function OrganizationStaffPage() {
       {/* 3. Direct Staff Directory Canvas (No redundant tabs) */}
       <div className="w-full space-y-6">
         <PendingInvitationsCard />
+        <OrgStaffTransferPanel />
         <WorkspaceStaffDirectory
           staff={staff}
           loading={loading}

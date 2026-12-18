@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { getAuthUser } from '@/lib/api';
 import { UserProfileView } from '@/components/profile/UserProfileView';
+import { OrgCustomDomainsPanel } from '@/components/organization/suite/OrgCustomDomainsPanel';
 import { Loader2 } from 'lucide-react';
 
 export default function OrganizationProfilePage() {
@@ -38,6 +39,7 @@ export default function OrganizationProfilePage() {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
       <UserProfileView user={user} />
+      <OrgCustomDomainsPanel />
     </div>
   );
 }

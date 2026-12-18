@@ -13,9 +13,11 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  KeyRound,
+  Archive,
 } from 'lucide-react';
 
-export type GlobalSettingsTab = 'profile' | 'regional' | 'payments' | 'sms' | 'notifications' | 'billing' | 'audit';
+export type GlobalSettingsTab = 'profile' | 'regional' | 'payments' | 'sms' | 'notifications' | 'billing' | 'developers' | 'exports' | 'audit';
 
 export interface SettingsSubSidebarProps {
   activeTab: GlobalSettingsTab;
@@ -60,6 +62,18 @@ const GLOBAL_SECTIONS = [
     label: 'Plan & Platform Billing',
     description: 'Active plan, quotas, promo checkout & payments',
     icon: CreditCard,
+  },
+  {
+    id: 'developers' as GlobalSettingsTab,
+    label: 'Developer API & Webhooks',
+    description: 'Scoped API keys & HTTPS webhook endpoints',
+    icon: KeyRound,
+  },
+  {
+    id: 'exports' as GlobalSettingsTab,
+    label: 'Data Export & Backup',
+    description: 'Full tenant JSON compliance archive downloads',
+    icon: Archive,
   },
   {
     id: 'audit' as GlobalSettingsTab,

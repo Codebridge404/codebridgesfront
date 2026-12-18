@@ -1,0 +1,165 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: Inventory-Phase-3-4 - Fulfillment Hub: Picking Waves (#36), QC Gate (#38), BOM (#26) & Offline Scanner (#29)
+ */
+
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { ClipboardList, ShieldAlert, Layers, ScanBarcode, Check, X, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/components/common';
+import {
+  getPickingWavesApi,
+  createPickingWaveApi,
+  updatePutAwayApi,
+  getQcInspectionsApi,
+  createQcInspectionApi,
+  decideQcInspectionApi,
+  getInventoryBomsApi,
+  createInventoryBomApi,
+  assembleInventoryBomApi,
+  submitInventoryOfflineSyncApi,
+} from '@/lib/api/inventorySuite';
+
+export function InventoryFulfillmentView() {
+  const { translateText } = useTranslation();
+  const [tab, setTab] = useState<'waves' | 'qc' | 'bom' | 'scanner'>('waves');
+  const [waves, setWaves] = useState<Array<{ id: number; wave_number: string; wave_type: string; warehouse_id: number; status: string }>>([]);
+  const [qcs, setQcs] = useState<Array<{ id: number; product_id: number; quantity: number; sample_size: number; defect_count: number; status: string }>>([]);
+  const [boms, setBoms] = useState<Array<{ id: number; product_id: number; name: string; items?: Array<{ component_product_id: number; quantity_required: number }> }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [wForm, setWForm] = useState({ warehouse_id: '1', wave_type: 'pick', product_id: '', target_qty: '1' });
+  const [qForm, setQForm] = useState({ product_id: '', quantity: '1', sample_size: '1' });
+  const [bForm, setBForm] = useState({ product_id: '', name: '', component_product_id: '', quantity_required: '1' });
+  const [scanCode, setScanCode] = useState('');
+  const [offlineQueue, setOfflineQueue] = useState<Array<{ idempotency_key: string; action: string; payload: { barcode: string } }>>([]);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [wRes, qRes, bRes] = await Promise.all([getPickingWavesApi(), getQcInspectionsApi(), getInventoryBomsApi()]);
+      setWaves(Array.isArray(wRes?.data) ? wRes.data : []);
+      setQcs(Array.isArray(qRes?.data) ? qRes.data : []);
+      setBoms(Array.isArray(bRes?.data) ? bRes.data : []);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : translateText('Failed to load fulfillment workspace.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [translateText]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleQueueScan = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scanCode.trim()) return;
+    setOfflineQueue((prev) => [...prev, { idempotency_key: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, action: 'scan', payload: { barcode: scanCode.trim() } }]);
+    setScanCode('');
+  };
+
+  const handleSyncOffline = async () => {
+    if (offlineQueue.length === 0) return;
+    setError(null);
+    try {
+      await submitInventoryOfflineSyncApi(offlineQueue);
+      setNotice(`${translateText('Synced offline scan events')}: ${offlineQueue.length}`);
+      setOfflineQueue([]);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : translateText('Offline sync failed.'));
+    }
+  };
+
+  return (
+    <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
+      <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
+        <button type="button" onClick={() => setTab('waves')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'waves' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><ClipboardList className="w-3.5 h-3.5" />{translateText('Picking & Put-Away Waves')}</button>
+        <button type="button" onClick={() => setTab('qc')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'qc' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><ShieldAlert className="w-3.5 h-3.5" />{translateText('QC Inspection Gate')}</button>
+        <button type="button" onClick={() => setTab('bom')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'bom' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Layers className="w-3.5 h-3.5" />{translateText('BOM & Kitting')}</button>
+        <button type="button" onClick={() => setTab('scanner')} className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${tab === 'scanner' ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><ScanBarcode className="w-3.5 h-3.5" />{translateText('Barcode Scanner & Sync')}</button>
+      </div>
+
+      {error && <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">{error}</div>}
+      {notice && <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">{notice}</div>}
+      {loading && <div className="py-6 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div>}
+
+      {!loading && tab === 'waves' && (
+        <div className="space-y-3">
+          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await createPickingWaveApi({ warehouse_id: Number(wForm.warehouse_id), wave_type: wForm.wave_type, items: [{ product_id: Number(wForm.product_id), target_qty: Number(wForm.target_qty) }] }); setNotice(translateText('Wave created.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to create wave.')); } }} className="grid grid-cols-2 md:grid-cols-5 gap-2 p-3 rounded-2xl bg-slate-50 border">
+            <input required type="number" min={1} placeholder={translateText('Warehouse ID')} value={wForm.warehouse_id} onChange={(e) => setWForm({ ...wForm, warehouse_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <select value={wForm.wave_type} onChange={(e) => setWForm({ ...wForm, wave_type: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white"><option value="pick">{translateText('Pick')}</option><option value="put_away">{translateText('Put-Away')}</option></select>
+            <input required type="number" min={1} placeholder={translateText('Product ID')} value={wForm.product_id} onChange={(e) => setWForm({ ...wForm, product_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" min={0.01} step="0.01" placeholder={translateText('Qty')} value={wForm.target_qty} onChange={(e) => setWForm({ ...wForm, target_qty: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Create Wave')}</button>
+          </form>
+          <table className="w-full text-xs">
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Wave')}</th><th className="px-3 py-2 text-left">{translateText('Type')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
+            <tbody className="divide-y">
+              {waves.map((w) => (
+                <tr key={w.id}><td className="px-3 py-2 font-mono font-bold">{w.wave_number}</td><td className="px-3 py-2 uppercase">{w.wave_type}</td><td className="px-3 py-2">{w.status}</td><td className="px-3 py-2 text-right">{w.status !== 'completed' && <button type="button" onClick={async () => { await updatePutAwayApi(w.id, 'completed'); await loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">{translateText('Complete')}</button>}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {!loading && tab === 'qc' && (
+        <div className="space-y-3">
+          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await createQcInspectionApi({ product_id: Number(qForm.product_id), quantity: Number(qForm.quantity), sample_size: Number(qForm.sample_size) }); setNotice(translateText('QC inspection created.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to create QC inspection.')); } }} className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3 rounded-2xl bg-slate-50 border">
+            <input required type="number" min={1} placeholder={translateText('Product ID')} value={qForm.product_id} onChange={(e) => setQForm({ ...qForm, product_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" min={0.01} step="0.01" placeholder={translateText('Qty')} value={qForm.quantity} onChange={(e) => setQForm({ ...qForm, quantity: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" min={1} placeholder={translateText('Sample Size')} value={qForm.sample_size} onChange={(e) => setQForm({ ...qForm, sample_size: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Hold for QC')}</button>
+          </form>
+          <table className="w-full text-xs">
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Product ID')}</th><th className="px-3 py-2 text-right">{translateText('Qty')}</th><th className="px-3 py-2 text-left">{translateText('Status')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
+            <tbody className="divide-y">
+              {qcs.map((q) => (
+                <tr key={q.id}><td className="px-3 py-2 font-mono font-bold">#{q.product_id}</td><td className="px-3 py-2 text-right font-mono">{q.quantity}</td><td className="px-3 py-2">{q.status}</td><td className="px-3 py-2 text-right space-x-1">{q.status === 'pending_qc' && (<><button type="button" onClick={async () => { await decideQcInspectionApi(q.id, { status: 'passed' }); await loadData(); }} className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold inline-flex items-center gap-1"><Check className="w-3 h-3" />{translateText('Release')}</button><button type="button" onClick={async () => { await decideQcInspectionApi(q.id, { status: 'quarantined' }); await loadData(); }} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold inline-flex items-center gap-1"><X className="w-3 h-3" />{translateText('Quarantine')}</button></>)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {!loading && tab === 'bom' && (
+        <div className="space-y-3">
+          <form onSubmit={async (e) => { e.preventDefault(); setError(null); try { await createInventoryBomApi({ product_id: Number(bForm.product_id), name: bForm.name, items: [{ component_product_id: Number(bForm.component_product_id), quantity_required: Number(bForm.quantity_required) }] }); setNotice(translateText('BOM recipe saved.')); await loadData(); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Failed to save BOM.')); } }} className="grid grid-cols-2 md:grid-cols-5 gap-2 p-3 rounded-2xl bg-slate-50 border">
+            <input required type="number" min={1} placeholder={translateText('Kit Product ID')} value={bForm.product_id} onChange={(e) => setBForm({ ...bForm, product_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required placeholder={translateText('Kit Name')} value={bForm.name} onChange={(e) => setBForm({ ...bForm, name: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" min={1} placeholder={translateText('Component ID')} value={bForm.component_product_id} onChange={(e) => setBForm({ ...bForm, component_product_id: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <input required type="number" min={0.01} step="0.01" placeholder={translateText('Qty Needed')} value={bForm.quantity_required} onChange={(e) => setBForm({ ...bForm, quantity_required: e.target.value })} className="px-2 py-1.5 text-xs border rounded-xl bg-white" />
+            <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white">{translateText('Save BOM')}</button>
+          </form>
+          <table className="w-full text-xs">
+            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Kit Name')}</th><th className="px-3 py-2 text-left">{translateText('Product ID')}</th><th className="px-3 py-2 text-right">{translateText('Actions')}</th></tr></thead>
+            <tbody className="divide-y">
+              {boms.map((b) => (
+                <tr key={b.id}><td className="px-3 py-2 font-semibold">{b.name}</td><td className="px-3 py-2 font-mono">#{b.product_id}</td><td className="px-3 py-2 text-right"><button type="button" onClick={async () => { const raw = window.prompt(translateText('Outlet ID to assemble in:'), '1'); const qRaw = window.prompt(translateText('Quantity to assemble:'), '1'); if (!raw || !qRaw) return; try { await assembleInventoryBomApi(b.id, { outlet_id: Number(raw), quantity: Number(qRaw) }); setNotice(translateText('Kit assembled.')); } catch (err: unknown) { setError(err instanceof Error ? err.message : translateText('Assembly failed.')); } }} className="px-2.5 py-1 rounded-lg bg-brand text-white font-bold">{translateText('Assemble')}</button></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === 'scanner' && (
+        <div className="space-y-3 max-w-xl">
+          <form onSubmit={handleQueueScan} className="flex gap-2">
+            <input placeholder={translateText('Scan or enter barcode...')} value={scanCode} onChange={(e) => setScanCode(e.target.value)} className="flex-1 px-3 py-1.5 text-xs font-mono border rounded-xl" />
+            <button type="submit" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">{translateText('Queue Scan')}</button>
+            <button type="button" disabled={offlineQueue.length === 0} onClick={handleSyncOffline} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white disabled:opacity-40">{translateText('Sync')} ({offlineQueue.length})</button>
+          </form>
+          <ul className="text-xs font-mono space-y-1">
+            {offlineQueue.map((q) => <li key={q.idempotency_key} className="px-3 py-1.5 rounded-xl bg-slate-50 border">{q.payload.barcode}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
