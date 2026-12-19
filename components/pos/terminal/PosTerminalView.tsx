@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0160 - POS Terminal & Current Order Dynamic Organization Receipt Template Integration
+ * Date: 2026-12-19
+ * Task: BD-0160 / POS Frontend Part A - Terminal Suite Integration (FE #26, #29, #30, #32, #33, #37, #42)
  */
 'use client';
 
@@ -31,7 +31,23 @@ import { PosTableSelectorModal } from './PosTableSelectorModal';
 import { PosSupervisorPinModal } from './PosSupervisorPinModal';
 import { PosCrossOutletStockModal } from './PosCrossOutletStockModal';
 import { VoucherRedeemModal } from '@/components/crm/customers/VoucherRedeemModal';
-import { Gift } from 'lucide-react';
+import {
+  Gift,
+  HandCoins,
+  Crown,
+  SlidersHorizontal,
+  Scale,
+  ShieldAlert,
+} from 'lucide-react';
+import {
+  PosPromotionsBanner,
+  PosTipModal,
+  PosGiftCardDrawer,
+  PosSupervisorOverrideModal,
+  PosLoyaltyCardModal,
+  PosModifiersModal,
+  PosScaleWeightModal,
+} from '@/components/pos/suite/terminalExports';
 import {
   getPosBusinessType,
   POS_BUSINESS_PROFILES,
@@ -47,6 +63,12 @@ function PosTerminalContent() {
   const [showTableModal, setShowTableModal] = useState(false);
   const [showStockLookupModal, setShowStockLookupModal] = useState(false);
   const [showVoucherModal, setShowVoucherModal] = useState(false);
+  const [showTipModal, setShowTipModal] = useState(false);
+  const [showGiftCardDrawer, setShowGiftCardDrawer] = useState(false);
+  const [showLoyaltyModal, setShowLoyaltyModal] = useState(false);
+  const [showModifiersModal, setShowModifiersModal] = useState(false);
+  const [showScaleModal, setShowScaleModal] = useState(false);
+  const [showSupervisorOverrideModal, setShowSupervisorOverrideModal] = useState(false);
   const [pendingSupervisorAction, setPendingSupervisorAction] = useState<{
     actionName: string;
     onExecute: () => void;
@@ -81,6 +103,15 @@ function PosTerminalContent() {
 
   const currentProfile = POS_BUSINESS_PROFILES[businessType] || POS_BUSINESS_PROFILES.retail_mart;
   const tablesEnabled = currentProfile.presets.tablesEnabled;
+  const cartSubtotal = t.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const numericOutletId =
+    t.activeOutletId && Number.isFinite(Number(t.activeOutletId)) && Number(t.activeOutletId) > 0
+      ? Number(t.activeOutletId)
+      : null;
+  const numericShiftId =
+    t.activeShift?.id && Number.isFinite(Number(t.activeShift.id)) && Number(t.activeShift.id) > 0
+      ? Number(t.activeShift.id)
+      : null;
 
   // Auto-switch to takeaway counter mode if business operating profile does not use dining tables
   useEffect(() => {
@@ -139,6 +170,62 @@ function PosTerminalContent() {
               isSyncing={t.isSyncing}
               onSyncOffline={t.autoSyncOfflineQueue}
             />
+          </div>
+
+          <div className="shrink-0">
+            <PosPromotionsBanner />
+          </div>
+
+          {/* Compact POS Suite Action Bar */}
+          <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
+            <button
+              type="button"
+              onClick={() => setShowTipModal(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <HandCoins className="w-3.5 h-3.5" />
+              <span>{translateText('Tips')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowGiftCardDrawer(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-purple-200 bg-purple-50/80 hover:bg-purple-100 text-purple-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Gift className="w-3.5 h-3.5" />
+              <span>{translateText('Gift Card')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLoyaltyModal(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-amber-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Crown className="w-3.5 h-3.5" />
+              <span>{translateText('Loyalty')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowModifiersModal(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{translateText('Modifiers')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowScaleModal(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-cyan-200 bg-cyan-50/80 hover:bg-cyan-100 text-cyan-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Scale className="w-3.5 h-3.5" />
+              <span>{translateText('Scale')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSupervisorOverrideModal(true)}
+              className="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 text-rose-800 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>{translateText('Supervisor PIN')}</span>
+            </button>
           </div>
 
           <div className="shrink-0 flex items-center gap-2">
@@ -360,6 +447,80 @@ function PosTerminalContent() {
           onClose={() => setShowStockLookupModal(false)}
         />
       )}
+
+      {/* POS Suite Part A Modals (FE #26, #30, #32, #33, #37, #42) */}
+      <PosTipModal
+        isOpen={showTipModal}
+        onClose={() => setShowTipModal(false)}
+        billAmount={cartSubtotal}
+        outletId={numericOutletId}
+        shiftId={numericShiftId}
+        defaultWaitstaffName={t.user?.name || ''}
+      />
+
+      <PosGiftCardDrawer
+        isOpen={showGiftCardDrawer}
+        onClose={() => setShowGiftCardDrawer(false)}
+      />
+
+      <PosLoyaltyCardModal
+        isOpen={showLoyaltyModal}
+        onClose={() => setShowLoyaltyModal(false)}
+        onSelectCustomer={(cust) => {
+          custTable.setSelectedCustomer({
+            id: cust.id,
+            name: cust.name,
+            phone: cust.phone || undefined,
+            email: cust.email || undefined,
+            loyalty_points: cust.points,
+            store_credit: cust.cash_value,
+          });
+        }}
+      />
+
+      <PosModifiersModal
+        isOpen={showModifiersModal}
+        onClose={() => setShowModifiersModal(false)}
+        products={t.products}
+        onApplyModifiers={({ productId, selectedModifiers, totalDelta }) => {
+          const baseProduct = t.products.find((p) => Number(p.id) === productId);
+          if (!baseProduct) return;
+          const labelSuffix =
+            selectedModifiers.length > 0
+              ? ` (${selectedModifiers.map((m) => m.option_name).join(', ')})`
+              : '';
+          t.handleAddToCart({
+            ...baseProduct,
+            name: `${baseProduct.name}${labelSuffix}`,
+            price: Math.max(0, Number(baseProduct.price) + totalDelta),
+          });
+        }}
+      />
+
+      <PosScaleWeightModal
+        isOpen={showScaleModal}
+        onClose={() => setShowScaleModal(false)}
+        onAddWeighedItem={(item) => {
+          t.handleAddToCart({
+            id: item.productId || `scale-${Date.now()}`,
+            name: `${item.name} (${item.weightKg.toFixed(3)} kg)`,
+            sku: item.sku,
+            price: item.totalPrice,
+          });
+        }}
+      />
+
+      <PosSupervisorOverrideModal
+        isOpen={showSupervisorOverrideModal}
+        onClose={() => setShowSupervisorOverrideModal(false)}
+        outletId={numericOutletId}
+        onAuthorized={({ action }) => {
+          if (action === 'void_sale') {
+            t.handleClearCart();
+            custTable.resetCustomerAndTable();
+          }
+        }}
+      />
     </div>
   );
 }

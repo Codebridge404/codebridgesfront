@@ -19,12 +19,14 @@ import Link from 'next/link';
 import { getKdsTicketsApi, updateKdsStatusApi, bumpKdsTicketApi, getKdsStreamUrl } from '@/lib/api';
 import { posAudio } from '@/hooks/usePosAudio';
 import { useTranslation } from '@/components/common';
+import { PosKdsStationRouter } from '../suite/PosKdsStationRouter';
 
 export interface KdsTicket {
   id: string | number;
   ticket_number?: string;
   order_type?: string;
   table_name?: string;
+  station_name?: string;
   items: Array<{ name: string; quantity?: number; qty?: number; notes?: string }> | string;
   status: 'pending' | 'preparing' | 'ready' | 'bumped';
   created_at?: string;
@@ -38,6 +40,7 @@ export function KitchenDisplayView() {
   const [isLiveStream, setIsLiveStream] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'preparing' | 'ready'>('all');
+  const [activeStation, setActiveStation] = useState<string>('All');
   const [lastBumpedTicket, setLastBumpedTicket] = useState<KdsTicket | null>(null);
   const previousTicketIdsRef = useRef<Set<string | number>>(new Set());
 
@@ -257,8 +260,12 @@ export function KitchenDisplayView() {
   };
 
   const filteredTickets = tickets.filter((t) => {
-    if (statusFilter === 'all') return t.status !== 'bumped';
-    return t.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' ? t.status !== 'bumped' : t.status === statusFilter;
+    const matchesStation =
+      activeStation === 'All' ||
+      !t.station_name ||
+      t.station_name.toLowerCase() === activeStation.toLowerCase();
+    return matchesStatus && matchesStation;
   });
 
   if (!kdsEnabled) {
@@ -409,6 +416,12 @@ export function KitchenDisplayView() {
           </button>
         ))}
       </div>
+
+      {/* KDS Station Router, SLA Legend & Chime Helper (FE #28) */}
+      <PosKdsStationRouter
+        activeStation={activeStation}
+        onStationChange={setActiveStation}
+      />
 
       {/* Ticket Grid */}
       {filteredTickets.length === 0 ? (

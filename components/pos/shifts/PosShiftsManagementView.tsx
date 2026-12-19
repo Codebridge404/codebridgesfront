@@ -28,6 +28,7 @@ import {
   PosSafeDropModal,
   PosEodDispatchModal,
 } from './index';
+import { PosShiftSyncPanel } from '../suite/PosShiftSyncPanel';
 import { useTranslation } from '@/components/common';
 
 export function PosShiftsManagementView() {
@@ -198,6 +199,9 @@ export function PosShiftsManagementView() {
           setShowThermalReportModal(true);
         }}
       />
+
+      {/* GL Journal & HRM Commission Sync Panel (FE #38, #39) */}
+      <PosShiftSyncPanel activeShiftId={activeShift?.id ?? null} />
 
       {/* Modal: Open Shift */}
       <PosShiftOpenModal

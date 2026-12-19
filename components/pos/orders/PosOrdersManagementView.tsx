@@ -10,6 +10,7 @@ import {
 } from '@/lib/api';
 import { PosOrdersFilterBar } from './PosOrdersFilterBar';
 import { PosOrdersTable } from './PosOrdersTable';
+import { PosOnlineOrdersQueue } from '../suite/PosOnlineOrdersQueue';
 import { ThermalReceiptModal } from '@/components/receipt/ThermalReceiptModal';
 import { SalesReturnModal } from '@/components/returns/SalesReturnModal';
 import { useTranslation } from '@/components/common';
@@ -22,6 +23,7 @@ export function PosOrdersManagementView() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTender, setFilterTender] = useState<string>('all');
+  const [activeView, setActiveView] = useState<'transactions' | 'online'>('transactions');
   const [loading, setLoading] = useState(true);
 
   // Modals
@@ -104,19 +106,51 @@ export function PosOrdersManagementView() {
         </span>
       </div>
 
-      <PosOrdersFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        filterTender={filterTender}
-        onFilterTenderChange={setFilterTender}
-        onOpenReturnModal={() => setShowReturnModal(true)}
-      />
+      {/* View Switcher */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveView('transactions')}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+            activeView === 'transactions'
+              ? 'bg-brand text-white shadow-xs'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          {translateText('Store Transactions')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView('online')}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+            activeView === 'online'
+              ? 'bg-brand text-white shadow-xs'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          {translateText('Online Orders Queue')}
+        </button>
+      </div>
 
-      <PosOrdersTable
-        transactions={filteredTransactions}
-        loading={loading}
-        onReprintReceipt={handleReprintReceipt}
-      />
+      {activeView === 'online' ? (
+        <PosOnlineOrdersQueue onOrderUpdated={loadOrdersData} />
+      ) : (
+        <>
+          <PosOrdersFilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filterTender={filterTender}
+            onFilterTenderChange={setFilterTender}
+            onOpenReturnModal={() => setShowReturnModal(true)}
+          />
+
+          <PosOrdersTable
+            transactions={filteredTransactions}
+            loading={loading}
+            onReprintReceipt={handleReprintReceipt}
+          />
+        </>
+      )}
 
       {/* Modals */}
       {completedSale && (
