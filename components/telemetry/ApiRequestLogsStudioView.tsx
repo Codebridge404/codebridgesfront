@@ -47,7 +47,9 @@ export function ApiRequestLogsStudioView() {
   const [method, setMethod] = useState<string>('ALL');
   const [statusCode, setStatusCode] = useState<string>('ALL');
   const [minDurationMs, setMinDurationMs] = useState<string>('0');
-  const [search, setSearch] = useState<string>('');
+  const [search, setSearch] = useState<string>(() =>
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('search') || ''
+  );
 
   const fetchStats = useCallback(async () => {
     try {

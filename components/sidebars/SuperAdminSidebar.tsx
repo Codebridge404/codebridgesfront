@@ -24,7 +24,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { appleSpring } from '@/lib/animations';
 import {
-  LayoutDashboard, Building2, Layers, CreditCard, Users, BarChart3, LifeBuoy,
+  ClipboardCheck, LayoutDashboard, Building2, Layers, CreditCard, Users, BarChart3, LifeBuoy,
   ShieldCheck, Sliders, DollarSign, Key, Lock, Server, Receipt, UserCheck, Shield,
   ChevronDown, ChevronRight, ExternalLink, Sparkles, LucideIcon, Settings,
   MonitorSmartphone, ShieldAlert, Megaphone, ShoppingBag, Search,
@@ -82,6 +82,13 @@ export const platformNavGroups: NavGroup[] = [
       { name: 'Broadcast & Announcements', href: '/super-admin/communications', icon: Megaphone },
       { name: 'Support Tickets Desk', href: '/super-admin/security/support', icon: LifeBuoy },
       { name: 'Platform Orders Queue', href: '/super-admin/platform/orders', icon: ShoppingBag },
+    ],
+  },
+  {
+    id: 'testing-quality',
+    title: 'Testing & Quality',
+    items: [
+      { name: 'Smoke Tests', href: '/super-admin/smoke-tests', icon: ClipboardCheck },
     ],
   },
   {
