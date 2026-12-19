@@ -1,13 +1,13 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-08
- * Task: Redesign Server Health & Telemetry UI following OONE Enterprise Light Mode (docs/unique.md)
+ * Date: 2026-12-18
+ * Task: SuperAdmin Frontend Part B - Add Backups & Exports and Slow Queries & 5xx tabs (FE #20, #39, #40)
  */
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive, Layers, Webhook } from 'lucide-react';
+import { Server, RefreshCw, Database, Sparkles, CheckCircle2, HardDrive, Layers, Webhook, Archive, Activity } from 'lucide-react';
 import { INITIAL_SERVICES, ServiceStatus } from './types';
 import { InfrastructureKpiCards } from './InfrastructureKpiCards';
 import { InfrastructureServicesTable } from './InfrastructureServicesTable';
@@ -15,6 +15,8 @@ import { DatabaseTelemetryView } from './DatabaseTelemetryView';
 import { MinioStorageGovernanceView } from './MinioStorageGovernanceView';
 import { QueueMonitorView } from './QueueMonitorView';
 import { PlatformDeliveriesView } from './PlatformDeliveriesView';
+import { BackupsAndExportsView } from './BackupsAndExportsView';
+import { SlowQueriesAndErrorsView } from './SlowQueriesAndErrorsView';
 import { getInfrastructureTelemetryApi, TelemetryData } from '@/lib/api';
 import { useToast, useTranslation } from '@/components/common';
 import { StudioSubSidebar } from '@/components/common/StudioSubSidebar';
@@ -26,7 +28,7 @@ export function SuperAdminInfrastructureView() {
   const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage' | 'queues' | 'deliveries'>('microservices');
+  const [activeTab, setActiveTab] = useState<'microservices' | 'databases' | 'storage' | 'queues' | 'deliveries' | 'backups' | 'slow-queries'>('microservices');
 
   const fetchTelemetry = useCallback(async (isManual = false) => {
     try {
@@ -165,6 +167,18 @@ export function SuperAdminInfrastructureView() {
                 description: 'Webhooks, alerts & 1-click replay',
                 icon: Webhook,
               },
+              {
+                id: 'backups',
+                label: 'Backups & Exports',
+                description: 'System snapshots & tenant archives',
+                icon: Archive,
+              },
+              {
+                id: 'slow-queries',
+                label: 'Slow Queries & 5xx',
+                description: 'Latency traces & error log explorer',
+                icon: Activity,
+              },
             ]}
             footer={
               <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -188,8 +202,12 @@ export function SuperAdminInfrastructureView() {
             <MinioStorageGovernanceView />
           ) : activeTab === 'queues' ? (
             <QueueMonitorView />
-          ) : (
+          ) : activeTab === 'deliveries' ? (
             <PlatformDeliveriesView />
+          ) : activeTab === 'backups' ? (
+            <BackupsAndExportsView />
+          ) : (
+            <SlowQueriesAndErrorsView />
           )}
         </div>
       </div>

@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: SuperAdmin Frontend Part B - Mount Trial & Domains modals in SuperAdminTenantsView
+ */
+
 'use client';
 
 import React from 'react';
@@ -10,6 +16,8 @@ import { useTenantsManager } from './useTenantsManager';
 import { TenantFilterBar } from './TenantFilterBar';
 import { TenantTable } from './TenantTable';
 import { EditTenantModal } from './EditTenantModal';
+import { TenantTrialModal } from './TenantTrialModal';
+import { TenantDomainsModal } from './TenantDomainsModal';
 
 export function SuperAdminTenantsView() {
   const m = useTenantsManager();
@@ -75,6 +83,14 @@ export function SuperAdminTenantsView() {
           m.setSelectedTenant(tenant);
           m.setShowSubModal(true);
         }}
+        onOpenTrial={(tenant: Tenant, e: React.MouseEvent) => {
+          e.stopPropagation();
+          m.setTrialTenant(tenant);
+        }}
+        onOpenDomains={(tenant: Tenant, e: React.MouseEvent) => {
+          e.stopPropagation();
+          m.setDomainsTenant(tenant);
+        }}
         onToggleSuspend={(tenant: Tenant, e: React.MouseEvent) => m.handleSuspendToggle(tenant, e)}
         onDelete={(tenant: Tenant, e: React.MouseEvent) => m.handleDeleteTenant(tenant, e)}
       />
@@ -116,6 +132,21 @@ export function SuperAdminTenantsView() {
         onClose={() => m.setImpersonateTenant(null)}
         tenant={m.impersonateTenant}
         onConfirm={m.handleStartImpersonate}
+      />
+
+      {/* Trial Period Extender & VIP Pass Modal (FE #8) */}
+      <TenantTrialModal
+        isOpen={Boolean(m.trialTenant)}
+        onClose={() => m.setTrialTenant(null)}
+        tenant={m.trialTenant}
+        onUpdated={m.loadTenants}
+      />
+
+      {/* Custom Domain & SSL Certificate Manager Modal (FE #41) */}
+      <TenantDomainsModal
+        isOpen={Boolean(m.domainsTenant)}
+        onClose={() => m.setDomainsTenant(null)}
+        tenant={m.domainsTenant}
       />
 
       {/* Confirm Action Dialog */}

@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: SuperAdmin Frontend Part B - Pass Trial & Domains actions through TenantTable
+ */
+
 'use client';
 
 import React from 'react';
@@ -14,6 +20,8 @@ interface TenantTableProps {
   onOpenImpersonate: (tenant: Tenant) => void;
   onOpenEdit: (tenant: Tenant, e: React.MouseEvent) => void;
   onOpenSub: (tenant: Tenant, e: React.MouseEvent) => void;
+  onOpenTrial: (tenant: Tenant, e: React.MouseEvent) => void;
+  onOpenDomains: (tenant: Tenant, e: React.MouseEvent) => void;
   onToggleSuspend: (tenant: Tenant, e: React.MouseEvent) => void;
   onDelete: (tenant: Tenant, e: React.MouseEvent) => void;
 }
@@ -26,6 +34,8 @@ export function TenantTable({
   onOpenImpersonate,
   onOpenEdit,
   onOpenSub,
+  onOpenTrial,
+  onOpenDomains,
   onToggleSuspend,
   onDelete,
 }: TenantTableProps) {
@@ -86,6 +96,8 @@ export function TenantTable({
                   onOpenImpersonate={onOpenImpersonate}
                   onOpenEdit={onOpenEdit}
                   onOpenSub={onOpenSub}
+                  onOpenTrial={onOpenTrial}
+                  onOpenDomains={onOpenDomains}
                   onToggleSuspend={onToggleSuspend}
                   onDelete={onDelete}
                 />

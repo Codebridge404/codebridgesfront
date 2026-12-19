@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: SuperAdmin Frontend Part B - Add Trial & Domains row actions (FE #8, #41)
+ */
+
 'use client';
 
 import React from 'react';
@@ -15,6 +21,8 @@ import {
   ShieldOff,
   Trash2,
   Layers,
+  CalendarClock,
+  Globe,
 } from 'lucide-react';
 import { Tenant, TIER_CONFIG, STATUS_CONFIG } from './types';
 import { useTranslation } from '@/components/common';
@@ -25,6 +33,8 @@ interface TenantTableRowProps {
   onOpenImpersonate: (tenant: Tenant) => void;
   onOpenEdit: (tenant: Tenant, e: React.MouseEvent) => void;
   onOpenSub: (tenant: Tenant, e: React.MouseEvent) => void;
+  onOpenTrial: (tenant: Tenant, e: React.MouseEvent) => void;
+  onOpenDomains: (tenant: Tenant, e: React.MouseEvent) => void;
   onToggleSuspend: (tenant: Tenant, e: React.MouseEvent) => void;
   onDelete: (tenant: Tenant, e: React.MouseEvent) => void;
 }
@@ -35,6 +45,8 @@ export function TenantTableRow({
   onOpenImpersonate,
   onOpenEdit,
   onOpenSub,
+  onOpenTrial,
+  onOpenDomains,
   onToggleSuspend,
   onDelete,
 }: TenantTableRowProps) {
@@ -197,8 +209,31 @@ export function TenantTableRow({
             onClick={(e) => onOpenSub(tenant, e)}
             className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
             title={translateText('Subscription')}
+            aria-label={translateText('Subscription')}
           >
             <CreditCard className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => onOpenTrial(tenant, e)}
+            className="px-2 py-1 rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-[10px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            title={translateText('Extend Trial / VIP Pass')}
+            aria-label={translateText('Extend Trial')}
+          >
+            <CalendarClock className="w-3.5 h-3.5" />
+            <span>{translateText('Trial')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => onOpenDomains(tenant, e)}
+            className="px-2 py-1 rounded-lg text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-[10px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            title={translateText('Manage Custom Domains & SSL')}
+            aria-label={translateText('Manage Domains')}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>{translateText('Domains')}</span>
           </button>
 
           <button

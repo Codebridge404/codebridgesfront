@@ -1,36 +1,57 @@
-export interface OnlineOrderLine {
-  id: string | number;
-  product_name: string;
-  quantity: number | string;
-  subtotal: number | string;
-}
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: FE #27 - Platform Orders & Receipt Verification Queue Types & Helpers
+ */
 
-export interface OnlineOrder {
-  id: string;
-  order_number: string;
-  customer_name: string;
-  customer_phone: string;
-  delivery_type: 'delivery' | 'pickup' | string;
-  delivery_address?: string;
-  fulfillment_status: 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled' | string;
-  grand_total: number | string;
-  created_at: string;
-  lines?: OnlineOrderLine[];
-}
+export type PlatformOrderStatusFilter = 'all' | 'pending' | 'paid' | 'rejected';
 
-export const getOrderStatusBadge = (status: string) => {
-  switch (status) {
-    case 'confirmed':
-      return 'bg-blue-100 text-blue-800 border-blue-200';
-    case 'preparing':
-      return 'bg-amber-100 text-amber-800 border-amber-200';
-    case 'ready':
-      return 'bg-purple-100 text-purple-800 border-purple-200';
+export const getOrderStatusBadge = (status: string): string => {
+  switch (status.toLowerCase()) {
+    case 'paid':
+    case 'approved':
     case 'completed':
-      return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    case 'pending':
+    case 'pending_verification':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    case 'rejected':
     case 'cancelled':
-      return 'bg-rose-100 text-rose-800 border-rose-200';
+    case 'failed':
+      return 'bg-rose-50 text-rose-700 border-rose-200';
     default:
       return 'bg-slate-100 text-slate-700 border-slate-200';
   }
 };
+
+/**
+ * Strict URL validation so receipt links can only open safe http/https URLs.
+ */
+export function getSafeReceiptUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatOrderMoney(amount: number, currency = 'USD'): string {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'USD';
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${code} ${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+}
