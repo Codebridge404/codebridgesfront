@@ -1,9 +1,14 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: QA-CONSOLIDATE-DUPLICATES - Remove duplicate OrgStaffTransferPanel (canonical in /organization/staff)
+ */
+
 'use client';
 
 import React from 'react';
 import { SuperAdminStoresView } from '@/components/security/stores';
 import { OrgMultiStorePolicyCard } from '@/components/organization/suite/OrgMultiStorePolicyCard';
-import { OrgStaffTransferPanel } from '@/components/organization/suite/OrgStaffTransferPanel';
 
 export default function OrganizationOutletsPage() {
   return (
@@ -17,7 +22,6 @@ export default function OrganizationOutletsPage() {
 
       <OrgMultiStorePolicyCard />
       <SuperAdminStoresView />
-      <OrgStaffTransferPanel />
     </div>
   );
 }

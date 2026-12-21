@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { getExpiredProductsApi, adjustStockApi } from '@/lib/api';
 import { useTranslation } from '@/components/common';
-import { OutletSelector } from '@/components/inventory-suite';
+import { OutletSelector } from '@/components/inventory';
 import { DisposalModal } from './DisposalModal';
 import { ExpiredMetricsCards } from './ExpiredMetricsCards';
 import { ExpiredProductsTable } from './ExpiredProductsTable';

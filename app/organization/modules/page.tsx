@@ -1,11 +1,16 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: QA-CONSOLIDATE-DUPLICATES - Remove duplicate OrgMultiStorePolicyCard (canonical in /organization/outlets)
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Sparkles, ShieldCheck } from 'lucide-react';
 import { getAuthUser } from '@/lib/api';
 import { getEnabledModulesForOrg, fetchAndSyncModulesForOrg } from '@/lib/modules';
 import { OrgModuleFleetCard } from '@/components/organization/dashboard/OrgModuleFleetCard';
-import { OrgMultiStorePolicyCard } from '@/components/organization/suite/OrgMultiStorePolicyCard';
 
 export default function OrganizationModulesPage() {
   const [orgName, setOrgName] = useState<string>('');
@@ -64,9 +69,6 @@ export default function OrganizationModulesPage() {
           </div>
         </div>
       </div>
-
-      {/* Multi-Store Enterprise Policy */}
-      <OrgMultiStorePolicyCard />
 
       {/* Module Fleet Card */}
       <OrgModuleFleetCard

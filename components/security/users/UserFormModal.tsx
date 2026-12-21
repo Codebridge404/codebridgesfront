@@ -23,7 +23,7 @@ import {
   AlertCircle,
   Camera,
 } from 'lucide-react';
-import { OutletSelector } from '@/components/inventory-suite';
+import { OutletSelector } from '@/components/inventory';
 import { useTranslation } from '@/components/common';
 
 export interface UserFormData {

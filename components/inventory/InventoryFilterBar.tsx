@@ -1,8 +1,14 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: QA-CONSOLIDATE-DUPLICATES - Import OutletSelector from canonical @/components/inventory
+ */
+
 'use client';
 
 import React from 'react';
 import { Search, Filter } from 'lucide-react';
-import { OutletSelector } from '@/components/inventory-suite';
+import { OutletSelector } from '@/components/inventory';
 import { useTranslation } from '@/components/common';
 
 interface InventoryFilterBarProps {
