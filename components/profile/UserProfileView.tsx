@@ -493,7 +493,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                     <div className="space-y-0.5">
                       <p className="text-xs font-black text-slate-800">Profile Photo</p>
                       <p className="text-[11px] text-slate-500">
-                        Accepts JPG, PNG, WebP or SVG up to 10MB.
+                        Accepts JPG, PNG, WebP or GIF up to 10MB.
                       </p>
                     </div>
                   </div>
@@ -502,7 +502,7 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
                     <input
                       ref={avatarInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
                       onChange={handleAvatarFileSelect}
                       className="hidden"
                     />
