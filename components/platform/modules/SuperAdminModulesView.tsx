@@ -164,7 +164,7 @@ export function SuperAdminModulesView() {
             <span>{translateText('Platform Ecosystem Management')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-            {translateText('Platform Modules Catalog')}
+            {translateText('Modules')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">{translateText('Create, edit, delete, and license dynamic modules across tenant workspaces.')}</p>
         </div>

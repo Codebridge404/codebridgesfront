@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-16
- * Task: SuperAdmin-FE-35 & SuperAdmin-FE-36
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-1 - Plain-language labels, remove decorative badges, collapse advanced groups by default
  */
 
 'use client';
@@ -49,61 +49,61 @@ export interface NavGroup {
 export const platformNavGroups: NavGroup[] = [
   {
     id: 'platform-overview',
-    title: 'Platform Overview',
+    title: 'Overview',
     collapsible: false,
     items: [
-      { name: 'Executive Dashboard', href: '/super-admin/dashboard', icon: LayoutDashboard, badge: 'Live' },
-      { name: 'Cross-Tenant Analytics', href: '/super-admin/analytics', icon: BarChart3 },
+      { name: 'Dashboard', href: '/super-admin/dashboard', icon: LayoutDashboard },
+      { name: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
     ],
   },
   {
     id: 'multi-tenant',
-    title: 'Tenant & Workspace Fleet',
+    title: 'Organizations',
     items: [
-      { name: 'Client Organizations', href: '/super-admin/platform/tenants', icon: Building2, badge: 'Fleet' },
-      { name: 'Cross-Tenant Users', href: '/super-admin/platform/users', icon: Users },
-      { name: 'Platform Modules Catalog', href: '/super-admin/platform/modules', icon: Layers },
-      { name: 'Tenant Quotas & Limits', href: '/super-admin/platform/quotas', icon: Sliders },
+      { name: 'Organizations', href: '/super-admin/platform/tenants', icon: Building2 },
+      { name: 'All Users', href: '/super-admin/platform/users', icon: Users },
+      { name: 'Modules', href: '/super-admin/platform/modules', icon: Layers },
+      { name: 'Quotas & Limits', href: '/super-admin/platform/quotas', icon: Sliders },
     ],
   },
   {
     id: 'saas-monetization',
-    title: 'SaaS Monetization & Plans',
+    title: 'Billing & Revenue',
     items: [
-      { name: 'Subscription Management', href: '/super-admin/finance/billing', icon: CreditCard },
-      { name: 'SaaS Revenue Reports', href: '/super-admin/finance/reports', icon: DollarSign },
-      { name: 'Payment Gateways & Invoices', href: '/super-admin/finance/reconciliation', icon: Receipt },
+      { name: 'Subscriptions', href: '/super-admin/finance/billing', icon: CreditCard },
+      { name: 'Revenue Reports', href: '/super-admin/finance/reports', icon: DollarSign },
+      { name: 'Payments', href: '/super-admin/finance/reconciliation', icon: Receipt },
     ],
   },
   {
     id: 'customer-ops',
-    title: 'Customer Ops & Support',
+    title: 'Support & Orders',
     items: [
-      { name: 'Broadcast & Announcements', href: '/super-admin/communications', icon: Megaphone },
-      { name: 'Support Tickets Desk', href: '/super-admin/security/support', icon: LifeBuoy },
-      { name: 'Platform Orders Queue', href: '/super-admin/platform/orders', icon: ShoppingBag },
+      { name: 'Announcements', href: '/super-admin/communications', icon: Megaphone },
+      { name: 'Support Tickets', href: '/super-admin/security/support', icon: LifeBuoy },
+      { name: 'Orders', href: '/super-admin/platform/orders', icon: ShoppingBag },
     ],
   },
   {
     id: 'infrastructure',
-    title: 'Cloud Infrastructure & Telemetry',
+    title: 'System & API',
     items: [
-      { name: 'Server Health & Telemetry', href: '/super-admin/infrastructure', icon: Server, badge: 'Live' },
-      { name: 'Developer API Keys', href: '/super-admin/api-keys', icon: Key },
+      { name: 'Server Health', href: '/super-admin/infrastructure', icon: Server },
+      { name: 'API Keys', href: '/super-admin/api-keys', icon: Key },
     ],
   },
   {
     id: 'security-governance',
-    title: 'Security & Governance',
+    title: 'Security & Settings',
     items: [
-      { name: 'User Management', href: '/super-admin/users', icon: Users, badge: 'Admin' },
-      { name: 'Active User Sessions', href: '/super-admin/security/sessions', icon: MonitorSmartphone, badge: 'Live' },
-      { name: 'Platform Settings', href: '/super-admin/settings', icon: Settings },
-      { name: 'Dynamic Roles & RBAC', href: '/super-admin/security/roles', icon: Shield },
-      { name: 'Security Events & Threat Defense', href: '/super-admin/security/events', icon: ShieldAlert, badge: 'WAF' },
-      { name: 'IP Rules & WAF', href: '/super-admin/security/ip-rules', icon: ShieldCheck, badge: 'ACL' },
-      { name: 'Immutable Audit Trail', href: '/super-admin/security/audit-logs', icon: Lock },
-      { name: 'Admin Profile', href: '/super-admin/security/profile', icon: UserCheck },
+      { name: 'Admin Users', href: '/super-admin/users', icon: Users },
+      { name: 'Active Sessions', href: '/super-admin/security/sessions', icon: MonitorSmartphone },
+      { name: 'Settings', href: '/super-admin/settings', icon: Settings },
+      { name: 'Roles & Permissions', href: '/super-admin/security/roles', icon: Shield },
+      { name: 'Security Alerts', href: '/super-admin/security/events', icon: ShieldAlert },
+      { name: 'IP Rules', href: '/super-admin/security/ip-rules', icon: ShieldCheck },
+      { name: 'Audit Logs', href: '/super-admin/security/audit-logs', icon: Lock },
+      { name: 'My Profile', href: '/super-admin/security/profile', icon: UserCheck },
     ],
   },
 ];
@@ -116,9 +116,9 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
     'platform-overview': true,
     'multi-tenant': true,
     'saas-monetization': true,
-    'customer-ops': true,
-    'infrastructure': true,
-    'security-governance': true,
+    'customer-ops': false,
+    'infrastructure': false,
+    'security-governance': false,
   });
   const [opsBadges, setOpsBadges] = useState<{ tickets?: number; announcements?: number }>({});
 
@@ -209,7 +209,7 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 <span className="truncate uppercase text-[10px] font-extrabold tracking-wider text-slate-700">
-                  Platform Core Engine
+                  Super Admin
                 </span>
               </div>
               <Sparkles className="w-3.5 h-3.5 text-brand shrink-0 opacity-80" />

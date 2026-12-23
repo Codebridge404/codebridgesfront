@@ -198,7 +198,7 @@ function SuperAdminPlatformSettingsContent() {
             <span>{translateText('Platform Governance')}</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">{translateText('Platform Settings')}</h1>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">{translateText('Settings')}</h1>
             <span
               className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 ${
                 settings.isMaintenanceMode

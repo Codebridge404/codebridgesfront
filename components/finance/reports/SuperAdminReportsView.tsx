@@ -67,7 +67,7 @@ export function SuperAdminReportsView() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <BarChart3 className="w-7 h-7 text-brand" />
-            {translateText('SaaS Revenue Reports')}
+            {translateText('Revenue Reports')}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             {translateText('Enterprise revenue analysis, profit margins, cashier shift balances & tax settlement reports')}

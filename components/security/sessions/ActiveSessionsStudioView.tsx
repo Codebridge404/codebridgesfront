@@ -221,7 +221,7 @@ export function ActiveSessionsStudioView() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                  {translateText('Active User Sessions')}
+                  {translateText('Active Sessions')}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold bg-brand-subtle text-brand border border-brand-border/60 inline-flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-brand" />

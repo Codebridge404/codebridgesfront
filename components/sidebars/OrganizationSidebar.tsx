@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: BD-0153
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-1 - Plain-language Organization sidebar labels and decluttered badges
  */
 
 'use client';
@@ -107,51 +107,51 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
     const suiteItems: OrgNavItem[] = [];
     const isModEnabled = (key: string) => enabledModules.some((m) => canonicalModuleId(m) === canonicalModuleId(key));
 
-    if (isModEnabled('pos')) suiteItems.push({ name: 'Point of Sale Fleet', href: '/pos/dashboard', icon: Store, badge: 'Live' });
-    if (isModEnabled('inventory')) suiteItems.push({ name: 'Multi-Warehouse Stock', href: '/inventory/dashboard', icon: Boxes });
+    if (isModEnabled('pos')) suiteItems.push({ name: 'POS', href: '/pos/dashboard', icon: Store });
+    if (isModEnabled('inventory')) suiteItems.push({ name: 'Inventory', href: '/inventory/dashboard', icon: Boxes });
     if (isModEnabled('meeting-management')) {
-      suiteItems.push({ name: 'Meeting System (MMS)', href: '/meetings', icon: Calendar, badge: 'MMS' });
+      suiteItems.push({ name: 'Meetings', href: '/meetings', icon: Calendar });
     }
-    if (isModEnabled('hrm')) suiteItems.push({ name: 'HR & Workforce Suite', href: '/hrm/dashboard', icon: Briefcase });
+    if (isModEnabled('hrm')) suiteItems.push({ name: 'Staff & HR', href: '/hrm/dashboard', icon: Briefcase });
     if (isModEnabled('finance')) {
-      suiteItems.push({ name: 'Financial Accounting', href: '/financial/dashboard', icon: DollarSign });
+      suiteItems.push({ name: 'Finance', href: '/financial/dashboard', icon: DollarSign });
     }
-    if (isModEnabled('crm')) suiteItems.push({ name: 'CRM & Customer Loyalty', href: '/crm', icon: UserCheck });
+    if (isModEnabled('crm')) suiteItems.push({ name: 'Customers', href: '/crm', icon: UserCheck });
     if (isModEnabled('bill-subscription')) {
-      suiteItems.push({ name: 'SaaS Subscriptions', href: '/subscription', icon: CreditCard });
+      suiteItems.push({ name: 'Billing & Plans', href: '/subscription', icon: CreditCard });
     }
     if (isModEnabled('shop')) {
-      suiteItems.push({ name: 'Online Storefront', href: '/shop', icon: ShoppingBag });
+      suiteItems.push({ name: 'Online Store', href: '/shop', icon: ShoppingBag });
     }
 
     const groups: OrgNavGroup[] = [
       {
         id: 'workspace-command',
-        title: 'Workspace Command',
+        title: 'Overview',
         collapsible: false,
         items: [
-          { name: 'Executive Dashboard', href: '/organization/dashboard', icon: LayoutDashboard, badge: 'Live' },
-          { name: 'Subscribed Modules Hub', href: '/organization/modules', icon: Grid, badge: enabledModules.length > 0 ? `${enabledModules.length} Active` : undefined },
+          { name: 'Dashboard', href: '/organization/dashboard', icon: LayoutDashboard },
+          { name: 'Apps & Modules', href: '/organization/modules', icon: Grid, badge: enabledModules.length > 0 ? String(enabledModules.length) : undefined },
         ],
       },
       {
         id: 'store-fleet',
-        title: 'Store Operations & Fleet',
+        title: 'Team & Outlets',
         items: [
-          { name: 'Store Outlets & Hubs', href: '/organization/outlets', icon: Building2 },
-          { name: 'Staff Directory', href: '/organization/staff', icon: Users },
-          { name: 'Dynamic Roles & RBAC', href: '/organization/roles', icon: ShieldCheck },
+          { name: 'Outlets', href: '/organization/outlets', icon: Building2 },
+          { name: 'Staff', href: '/organization/staff', icon: Users },
+          { name: 'Roles', href: '/organization/roles', icon: ShieldCheck },
         ],
       },
     ];
 
-    if (suiteItems.length > 0) groups.push({ id: 'business-suites', title: 'Subscribed Business Suites', items: suiteItems });
+    if (suiteItems.length > 0) groups.push({ id: 'business-suites', title: 'My Apps', items: suiteItems });
     groups.push({
       id: 'workspace-governance',
-      title: 'Workspace Governance',
+      title: 'Settings',
       items: [
         {
-          name: 'Organization Settings',
+          name: 'Workspace Settings',
           href: '/organization/settings',
           icon: Settings,
         },

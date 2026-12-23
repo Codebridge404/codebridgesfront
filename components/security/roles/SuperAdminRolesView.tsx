@@ -213,7 +213,7 @@ export const SuperAdminRolesView: React.FC = () => {
               <ShieldCheck className="w-5 h-5" />
             </span>
             <h1 className="text-xl font-extrabold text-slate-900">
-              {translateText('Dynamic Roles & RBAC')}
+              {translateText('Roles & Permissions')}
             </h1>
           </div>
           <p className="text-xs text-slate-500 font-medium">

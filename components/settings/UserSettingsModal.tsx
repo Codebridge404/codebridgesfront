@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0170 - System-Wide Light/Dark/System Theme & High-Contrast Engine
+ * Date: 2026-12-21
+ * Task: UX-THEME-DEFAULT-WHITE - Default theme to pure light/white with flat canvas
  */
 
 'use client';
@@ -45,18 +45,18 @@ export const DEFAULT_PREFERENCES: UserThemePreferences = {
   theme: 'light',
   fontSize: 'standard',
   accentColor: '#2563EB',
-  lightBgColor: '#F8FAFD',
-  canvasStyle: 'mesh',
+  lightBgColor: '#FFFFFF',
+  canvasStyle: 'flat',
   soundEnabled: true,
   highContrast: false,
   language: 'en',
 };
 
 export const LIGHT_BG_COLORS = [
-  { name: 'Aurora Ice', hex: '#F8FAFD', desc: 'Default' },
+  { name: 'Pure White', hex: '#FFFFFF', desc: 'Default' },
+  { name: 'Aurora Ice', hex: '#F8FAFD', desc: 'Soft cool white' },
   { name: 'Enterprise Gray', hex: '#EAEBED', desc: 'RGB(234, 235, 237)' },
   { name: 'Soft Sky', hex: '#F0F6FF', desc: 'Cool tint' },
-  { name: 'Pure White', hex: '#FFFFFF', desc: 'Clean paper' },
 ];
 
 export const ACCENT_COLORS = [
@@ -105,7 +105,7 @@ export function applyUserThemePreferences(prefs: UserThemePreferences) {
 
   // 4b. Light Mode Background Color
   if (!isDark) {
-    const lightBg = prefs.lightBgColor || '#F8FAFD';
+    const lightBg = prefs.lightBgColor || '#FFFFFF';
     root.style.setProperty('--color-light-bg', lightBg);
     root.style.setProperty('--color-canvas', lightBg);
   } else {

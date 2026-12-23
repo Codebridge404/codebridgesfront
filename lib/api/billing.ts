@@ -181,6 +181,7 @@ export async function createPlatformPaymentProviderApi(payload: {
   environment: 'sandbox' | 'production';
   api_base_url: string;
   api_key: string;
+  webhook_secret?: string;
   grant_token?: string;
 }) {
   const headers: Record<string, string> = {};
@@ -202,6 +203,7 @@ export async function updatePlatformPaymentProviderApi(
     environment?: 'sandbox' | 'production';
     api_base_url?: string;
     api_key?: string;
+    webhook_secret?: string;
     is_active?: boolean;
     grant_token?: string;
   }

@@ -111,7 +111,7 @@ export const SuperAdminAuditLogsView: React.FC = () => {
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <ShieldCheck className="w-6 h-6 text-brand" />
-            {translateText('Immutable Audit Trail')}
+            {translateText('Audit Logs')}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             {translateText('Cryptographically sealed, immutable ledger of administrative state changes, privilege escalations, and system actions')}

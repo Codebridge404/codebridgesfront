@@ -407,7 +407,7 @@ export function SuperAdminPlatformUsersView() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                  {translateText('Cross-Tenant Users')}
+                  {translateText('All Users')}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[0.6875rem] font-extrabold border border-emerald-200 inline-flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

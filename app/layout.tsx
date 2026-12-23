@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0138
+ * Date: 2026-12-21
+ * Task: UX-THEME-DEFAULT-WHITE - Default pre-hydration theme to pure light/white flat canvas
  */
 
 import type { Metadata } from "next";
@@ -63,13 +63,16 @@ export default function RootLayout({
                   }
                   if (p.highContrast) document.documentElement.classList.add('high-contrast');
                   if (p.fontSize) document.documentElement.setAttribute('data-font-size', p.fontSize);
-                  document.documentElement.setAttribute('data-canvas-style', p.canvasStyle || 'mesh');
+                  document.documentElement.setAttribute('data-canvas-style', p.canvasStyle || 'flat');
                   if (p.accentColor) document.documentElement.style.setProperty('--color-brand', p.accentColor);
                   var lang = (p.language === 'km' || p.language === 'en') ? p.language : (localStorage.getItem('cb_pos_lang') === 'km' ? 'km' : 'en');
                   document.documentElement.lang = lang;
                   document.documentElement.setAttribute('data-lang', lang);
                 } else {
-                  document.documentElement.setAttribute('data-canvas-style', 'mesh');
+                  document.documentElement.style.colorScheme = 'light';
+                  document.documentElement.style.setProperty('--color-light-bg', '#FFFFFF');
+                  document.documentElement.style.setProperty('--color-canvas', '#FFFFFF');
+                  document.documentElement.setAttribute('data-canvas-style', 'flat');
                   var fallbackLang = localStorage.getItem('cb_pos_lang') === 'km' ? 'km' : 'en';
                   document.documentElement.lang = fallbackLang;
                   document.documentElement.setAttribute('data-lang', fallbackLang);

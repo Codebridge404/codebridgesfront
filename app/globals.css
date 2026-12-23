@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0170 - System-Wide Light/Dark/System Theme & High-Contrast Engine
+ * Date: 2026-12-21
+ * Task: UX-THEME-DEFAULT-WHITE - Set pure light/white default theme and canvas background
  */
 
 @import "tailwindcss";
@@ -19,17 +19,13 @@
   --color-brand-dark: #1E40AF;
   --color-primary-navy: #0F172A;
 
-  /* 2. Background Colors (Aurora Glassmorphic Mesh) */
-  --color-canvas: #F0F6FF;
-  --color-canvas-end: #F8FAFD;
-  --color-canvas-gradient:
-    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.10) 0px, transparent 45%),
-    radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
-    #F8FAFD;
-  --color-surface: rgba(255, 255, 255, 0.85);
-  --color-surface-subtle: rgba(248, 250, 252, 0.85);
-  --color-card-border: rgba(226, 232, 240, 0.8);
+  /* 2. Background Colors (Clean Light/White Default) */
+  --color-canvas: #ffffff;
+  --color-canvas-end: #ffffff;
+  --color-canvas-gradient: none;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-card-border: rgba(226, 232, 240, 0.85);
 
   /* 3. Accent & Status Colors (Donut charts, tags, badges) */
   --color-status-paid: #2563EB;
@@ -52,7 +48,7 @@
   --color-text-muted: #94A3B8;
 
   /* 6. Sidebar Tokens */
-  --color-sidebar-bg: rgba(255, 255, 255, 0.92);
+  --color-sidebar-bg: #ffffff;
   --color-sidebar-active: #EFF6FF;
   --color-sidebar-active-text: #1D4ED8;
 

@@ -39,7 +39,7 @@ export function UserStatsHeader({
           </div>
           <div className="min-w-0">
             <h1 className="text-xl font-black text-slate-900 tracking-tight truncate">
-              {translateText('User Management')}
+              {translateText('Admin Users')}
             </h1>
             <p className="text-xs font-medium text-slate-500 mt-0.5 truncate">
               {translateText('Manage operational staff accounts, access credentials, and role permission boundaries')}

@@ -91,7 +91,7 @@ export default function SuperAdminIpRulesPage() {
             <ShieldCheck className="w-5 h-5 text-brand" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900">{translateText('IP Rules & WAF Access Control')}</h1>
+            <h1 className="text-xl font-black text-slate-900">{translateText('IP Rules')}</h1>
             <p className="text-xs text-slate-500 font-medium">
               {translateText('Manage platform-wide IPv4, IPv6, and CIDR allowlist and blocklist rules.')}
             </p>

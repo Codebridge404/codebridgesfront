@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-1 - Plain-language POS sidebar labels and remove decorative badges
+ */
+
 'use client';
 
 import React from 'react';
@@ -54,26 +60,24 @@ export function getSidebarNavSections(activeShift: any, businessType?: PosBusine
       label: 'POS Terminal',
       href: '/pos/pos-terminal',
       icon: Store,
-      badge: 'Live',
-      badgeColor: 'bg-amber-100 text-amber-800',
       target: '_blank',
     },
     {
-      label: 'Shifts & Till Float',
+      label: 'Shifts',
       href: '/pos/shifts',
       icon: Clock,
       badge: activeShift ? 'Open' : undefined,
       badgeColor: 'bg-emerald-100 text-emerald-800',
     },
     {
-      label: 'Orders & Receipts',
+      label: 'Orders',
       href: '/pos/orders',
       icon: Receipt,
     },
     ...(showTables
       ? [
           {
-            label: 'Tables & Dining',
+            label: 'Tables',
             href: '/pos/tables',
             icon: UtensilsCrossed,
           },
@@ -83,49 +87,49 @@ export function getSidebarNavSections(activeShift: any, businessType?: PosBusine
 
   return [
     {
-      title: 'Executive Command',
+      title: 'Overview',
       items: [
         {
-          label: 'POS Dashboard',
+          label: 'Dashboard',
           href: '/pos/dashboard',
           icon: LayoutDashboard,
         },
       ],
     },
     {
-      title: 'Point of Sale Fleet',
+      title: 'Sales',
       items: fleetItems,
     },
     {
-      title: 'Items & Catalog',
+      title: 'Catalog',
       items: [
         {
-          label: 'Products & Pricing',
+          label: 'Products',
           href: '/pos/products',
           icon: Package,
         },
         {
-          label: 'Categories & Taxonomy',
+          label: 'Categories',
           href: '/pos/categories',
           icon: Tags,
         },
       ],
     },
     {
-      title: 'Analytics & Settings',
+      title: 'Reports & Settings',
       items: [
         {
-          label: 'POS Analytics & Reports',
+          label: 'Reports',
           href: '/pos/reports',
           icon: BarChart3,
         },
         {
-          label: 'POS Access & Security',
+          label: 'Access',
           href: '/pos/security',
           icon: ShieldCheck,
         },
         {
-          label: 'Setting',
+          label: 'Settings',
           href: '/pos/settings',
           icon: Settings,
         },

@@ -213,7 +213,7 @@ export function SuperAdminPlatformOrdersView() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {translateText('Platform Orders & Receipt Verification')}
+              {translateText('Orders')}
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
               {translateText('Verify Bakong KHQR and bank transfer receipts, approve subscriptions, and issue tax invoices.')}

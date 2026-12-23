@@ -4,7 +4,20 @@
  * Task: POS Phase 2 - Typed API Client (BE #26-#33, #37-#42)
  */
 
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-23
+ * Task: PR37-FE-COMPAT - Add idempotency_key to redemptions and use /pos/barcodes/{code} for scale parser
+ */
+
 import { apiFetch } from './client';
+
+function makeIdempotencyKey(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export interface PosTipSummary {
   total_tips: number;
@@ -212,8 +225,21 @@ export async function lookupPosGiftCardApi(code: string): Promise<{ status: stri
   return apiFetch(`/pos/gift-cards/lookup?code=${encodeURIComponent(code)}`);
 }
 
-export async function redeemPosStoreCreditApi(payload: { code: string; pin: string; amount: number; sale_id?: number | null; notes?: string | null }) {
-  return apiFetch('/pos/store-credit/redeem', { method: 'POST', body: JSON.stringify(payload) });
+export async function redeemPosStoreCreditApi(payload: {
+  code: string;
+  pin: string;
+  amount: number;
+  sale_id?: number | null;
+  notes?: string | null;
+  idempotency_key?: string;
+}) {
+  return apiFetch('/pos/store-credit/redeem', {
+    method: 'POST',
+    body: JSON.stringify({
+      ...payload,
+      idempotency_key: payload.idempotency_key || makeIdempotencyKey('sc'),
+    }),
+  });
 }
 
 // #31 Hardware Printers & Print Jobs
@@ -261,8 +287,19 @@ export async function lookupPosLoyaltyCustomerApi(q: string): Promise<{ status: 
   return apiFetch(`/pos/loyalty/customer-profile?q=${encodeURIComponent(q)}`);
 }
 
-export async function redeemPosLoyaltyPointsApi(payload: { customer_id: number; points: number; sale_id?: number | null }) {
-  return apiFetch('/pos/loyalty/customer-profile', { method: 'POST', body: JSON.stringify(payload) });
+export async function redeemPosLoyaltyPointsApi(payload: {
+  customer_id: number;
+  points: number;
+  sale_id?: number | null;
+  idempotency_key?: string;
+}) {
+  return apiFetch('/pos/loyalty/customer-profile', {
+    method: 'POST',
+    body: JSON.stringify({
+      ...payload,
+      idempotency_key: payload.idempotency_key || makeIdempotencyKey('lp'),
+    }),
+  });
 }
 
 // #37 Product Modifiers
@@ -310,5 +347,5 @@ export async function updatePosRegisterApi(id: number, payload: { name?: string;
 
 // #42 Variable-Weight Scale Barcode Parser
 export async function parseScaleBarcodeApi(code: string): Promise<{ status: string; data: PosScaleBarcodeResult }> {
-  return apiFetch(`/barcodes/${encodeURIComponent(code)}`);
+  return apiFetch(`/pos/barcodes/${encodeURIComponent(code)}`);
 }

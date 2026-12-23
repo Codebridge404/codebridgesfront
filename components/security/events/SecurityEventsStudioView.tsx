@@ -292,7 +292,7 @@ export function SecurityEventsStudioView() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                  {translateText('Security Events & Threat Defense')}
+                  {translateText('Security Alerts')}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold bg-rose-50 text-rose-700 border border-rose-200/80 inline-flex items-center gap-1">
                   <ShieldAlert className="w-3 h-3 text-rose-600" />
