@@ -24,8 +24,9 @@ export function RegisterView() {
   return (
     <Suspense fallback={<RegisterFallback />}>
       <AuthSplitShell
-        illustrationSrc="/illustration/signup-account.svg"
+        illustrationSrc="/illustration/signup-account.webp"
         illustrationAlt="Create Account Security Illustration"
+        preloadIllustrationSrc="/illustration/signin-security.webp"
         heroTitleKey="auth.heroSignUpTitle"
         heroSubtitleKey="auth.heroSignUpSubtitle"
         backHref="/login"

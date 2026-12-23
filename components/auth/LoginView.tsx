@@ -24,8 +24,9 @@ export function LoginView() {
   return (
     <Suspense fallback={<LoginFallback />}>
       <AuthSplitShell
-        illustrationSrc="/illustration/signin-security.svg"
+        illustrationSrc="/illustration/signin-security.webp"
         illustrationAlt="Secure Sign In Illustration"
+        preloadIllustrationSrc="/illustration/signup-account.webp"
         heroTitleKey="auth.heroSignInTitle"
         heroSubtitleKey="auth.heroSignInSubtitle"
         backHref="/launchpad"
