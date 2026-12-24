@@ -266,7 +266,7 @@ export function PosTablesFloorPlanView() {
             return (
               <div
                 key={tbl.id}
-                className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all"
+                className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4 transition-all"
               >
                 <div className="flex items-start justify-between">
                   <div>

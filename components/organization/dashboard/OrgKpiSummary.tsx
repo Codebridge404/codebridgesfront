@@ -79,7 +79,7 @@ export function OrgKpiSummary({
         return (
           <div
             key={idx}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300/80 transition-all flex items-center justify-between select-none group"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all flex items-center justify-between select-none group"
           >
             <div className="space-y-1 min-w-0 pr-2">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">

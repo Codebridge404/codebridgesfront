@@ -383,7 +383,7 @@ export function NotificationProvidersStudioTab({
                 key={p.id}
                 className={`p-5 rounded-3xl border transition-all flex flex-col justify-between gap-4 bg-white ${
                   p.is_enabled
-                    ? 'border-slate-200/90 shadow-xs hover:border-slate-300'
+                    ? 'border-slate-200/90 shadow-xs'
                     : 'border-slate-200/60 bg-slate-50/40 opacity-80'
                 }`}
               >

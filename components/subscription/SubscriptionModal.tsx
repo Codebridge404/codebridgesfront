@@ -203,7 +203,7 @@ export function SubscriptionModal({
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
                         catalogId === item.id
                           ? 'bg-brand text-white border-brand'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-brand/50'
+                          : 'bg-white text-slate-700 border-slate-200'
                       }`}
                     >
                       {item.logo_url && (

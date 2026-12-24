@@ -178,7 +178,7 @@ export function PosTableSelectorModal({
                             ? 'border-brand bg-brand-subtle ring-2 ring-brand/30 shadow-xs'
                             : isOccupied
                             ? 'border-amber-200 bg-amber-50/60 hover:bg-amber-100/60'
-                            : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                            : 'border-slate-200 hover:bg-slate-50'
                         }`}
                       >
                         <div className="flex items-center justify-between">

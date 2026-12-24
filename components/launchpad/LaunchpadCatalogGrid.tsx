@@ -53,7 +53,7 @@ export function LaunchpadCatalogGrid({
         {/* Search Input */}
         <div className="flex items-center gap-2">
           <div className="relative group w-full sm:w-64">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:border-slate-300 border border-slate-200/90 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 shadow-2xs transition-all duration-200">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 shadow-2xs transition-all duration-200">
               <Search className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-brand transition-colors shrink-0" />
               <input
                 type="text"

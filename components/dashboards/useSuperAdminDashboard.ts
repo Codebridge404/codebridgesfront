@@ -1,7 +1,13 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-23
+ * Task: UX-SUPERADMIN-DASHBOARD-REDESIGN - 100% live dynamic Super Admin dashboard hook (tenants, platform-modules, infrastructure telemetry, audit logs)
+ */
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { apiFetch, getApiUrl } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
 export interface DashboardStats {
   totalOrgs: number;
@@ -14,6 +20,8 @@ export interface DashboardStats {
   signupsWeek: number;
   signupsMonth: number;
   attentionCount: number;
+  mrrDeltaPct: number | null;
+  orgsDeltaPct: number | null;
 }
 
 export interface GrowthPoint {
@@ -26,8 +34,11 @@ export interface GrowthPoint {
 export interface ModuleAdoptionMetric {
   id: string;
   name: string;
+  category: string;
   count: number;
   totalOrgs: number;
+  isActive: boolean;
+  isCore: boolean;
   color: string;
   bgColor: string;
   textColor: string;
@@ -45,13 +56,65 @@ export interface AuditActivity {
 }
 
 export interface ServiceHealthTelemetry {
+  id: string;
   name: string;
   domain: string;
   port: number;
   latencyMs: number;
-  status: 'healthy' | 'degraded' | 'down';
+  status: 'healthy' | 'degraded' | 'offline' | 'down';
+  uptime: string;
+  memory: string;
+  cpu: string;
+  version: string;
   lastChecked: string;
 }
+
+export interface ClusterTelemetrySummary {
+  healthyCount: number;
+  totalCount: number;
+  dbSizeMb: number | null;
+  threadsConnected: number | null;
+  redisStatus: string | null;
+  redisMemory: string | null;
+  hostCpuPercent: number | null;
+  hostMemoryPercent: number | null;
+  timestamp: string | null;
+}
+
+function resolveModulePalette(id: string, idx: number) {
+  const key = id.toLowerCase();
+  if (key.includes('pos') || key.includes('cashier')) {
+    return { color: 'from-violet-600 to-purple-400', bgColor: 'bg-violet-50', textColor: 'text-violet-600' };
+  }
+  if (key.includes('inventory')) {
+    return { color: 'from-amber-500 to-orange-400', bgColor: 'bg-amber-50', textColor: 'text-amber-600' };
+  }
+  if (key.includes('hrm') || key.includes('staff')) {
+    return { color: 'from-rose-500 to-pink-400', bgColor: 'bg-rose-50', textColor: 'text-rose-600' };
+  }
+  if (key.includes('crm')) {
+    return { color: 'from-blue-600 to-sky-400', bgColor: 'bg-blue-50', textColor: 'text-blue-600' };
+  }
+  if (key.includes('financ')) {
+    return { color: 'from-emerald-500 to-teal-400', bgColor: 'bg-emerald-50', textColor: 'text-emerald-600' };
+  }
+  if (key.includes('kds') || key.includes('kitchen')) {
+    return { color: 'from-orange-500 to-amber-400', bgColor: 'bg-orange-50', textColor: 'text-orange-600' };
+  }
+  if (key.includes('cfd') || key.includes('customer-display')) {
+    return { color: 'from-sky-500 to-cyan-400', bgColor: 'bg-sky-50', textColor: 'text-sky-600' };
+  }
+  return MODULE_PALETTE[idx % MODULE_PALETTE.length];
+}
+
+const MODULE_PALETTE = [
+  { color: 'from-brand to-blue-400', bgColor: 'bg-brand-subtle', textColor: 'text-brand' },
+  { color: 'from-emerald-500 to-teal-400', bgColor: 'bg-emerald-50', textColor: 'text-emerald-600' },
+  { color: 'from-amber-500 to-orange-400', bgColor: 'bg-amber-50', textColor: 'text-amber-600' },
+  { color: 'from-indigo-500 to-violet-400', bgColor: 'bg-indigo-50', textColor: 'text-indigo-600' },
+  { color: 'from-rose-500 to-pink-400', bgColor: 'bg-rose-50', textColor: 'text-rose-600' },
+  { color: 'from-sky-500 to-cyan-400', bgColor: 'bg-sky-50', textColor: 'text-sky-600' },
+];
 
 function getRelativeTime(dateStr: string): string {
   try {
@@ -70,6 +133,20 @@ function getRelativeTime(dateStr: string): string {
   }
 }
 
+function normalizeServiceStatus(raw: unknown): 'healthy' | 'degraded' | 'offline' | 'down' {
+  const s = String(raw || '').toLowerCase();
+  if (s === 'healthy' || s === 'online' || s === 'operational' || s === 'ok') return 'healthy';
+  if (s === 'degraded' || s === 'warning') return 'degraded';
+  if (s === 'offline') return 'offline';
+  return 'down';
+}
+
+function parseLatencyMs(raw: unknown): number {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return Math.round(raw);
+  const match = String(raw ?? '').match(/([\d.]+)/);
+  return match ? Math.round(parseFloat(match[1])) : 0;
+}
+
 export function useSuperAdminDashboard() {
   const [stats, setStats] = useState<DashboardStats>({
     totalOrgs: 0,
@@ -82,12 +159,25 @@ export function useSuperAdminDashboard() {
     signupsWeek: 0,
     signupsMonth: 0,
     attentionCount: 0,
+    mrrDeltaPct: null,
+    orgsDeltaPct: null,
   });
 
   const [growthData, setGrowthData] = useState<GrowthPoint[]>([]);
   const [moduleStats, setModuleStats] = useState<ModuleAdoptionMetric[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditActivity[]>([]);
   const [healthTelemetry, setHealthTelemetry] = useState<ServiceHealthTelemetry[]>([]);
+  const [clusterSummary, setClusterSummary] = useState<ClusterTelemetrySummary>({
+    healthyCount: 0,
+    totalCount: 0,
+    dbSizeMb: null,
+    threadsConnected: null,
+    redisStatus: null,
+    redisMemory: null,
+    hostCpuPercent: null,
+    hostMemoryPercent: null,
+    timestamp: null,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,17 +186,21 @@ export function useSuperAdminDashboard() {
     setError(null);
 
     try {
-      const [tenantsRes, auditRes] = await Promise.allSettled([
+      const [tenantsRes, auditRes, modulesRes, telemetryRes] = await Promise.allSettled([
         apiFetch('/super-admin/tenants'),
         apiFetch('/audit-logs'),
+        apiFetch('/super-admin/platform-modules?all=1'),
+        apiFetch('/super-admin/infrastructure/telemetry'),
       ]);
 
-      const tenantsData = tenantsRes.status === 'fulfilled' && tenantsRes.value?.success
-        ? tenantsRes.value.data || []
-        : [];
-      const tenantStatsRaw = tenantsRes.status === 'fulfilled' && tenantsRes.value?.stats
-        ? tenantsRes.value.stats
-        : {};
+      const tenantsData =
+        tenantsRes.status === 'fulfilled' && tenantsRes.value?.success
+          ? tenantsRes.value.data || []
+          : [];
+      const tenantStatsRaw =
+        tenantsRes.status === 'fulfilled' && tenantsRes.value?.stats
+          ? tenantsRes.value.stats
+          : {};
 
       const now = new Date();
       const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -124,7 +218,9 @@ export function useSuperAdminDashboard() {
         if (created) {
           if (created >= oneDayAgo) todayCount++;
           if (created >= sevenDaysAgo) weekCount++;
-          if (created.getMonth() === currentMonth && created.getFullYear() === currentYear) monthCount++;
+          if (created.getMonth() === currentMonth && created.getFullYear() === currentYear) {
+            monthCount++;
+          }
         }
 
         if (t.status === 'active') {
@@ -136,24 +232,14 @@ export function useSuperAdminDashboard() {
       });
 
       const totalOrgs = tenantStatsRaw.total ?? tenantsData.length;
-      const activeOrgs = tenantStatsRaw.active ?? tenantsData.filter((t: any) => t.status === 'active').length;
-      const trialOrgs = tenantStatsRaw.trial ?? tenantsData.filter((t: any) => t.status === 'trial').length;
-      const suspendedOrgs = tenantStatsRaw.suspended ?? tenantsData.filter((t: any) => t.status === 'suspended').length;
+      const activeOrgs =
+        tenantStatsRaw.active ?? tenantsData.filter((t: any) => t.status === 'active').length;
+      const trialOrgs =
+        tenantStatsRaw.trial ?? tenantsData.filter((t: any) => t.status === 'trial').length;
+      const suspendedOrgs =
+        tenantStatsRaw.suspended ?? tenantsData.filter((t: any) => t.status === 'suspended').length;
 
-      setStats({
-        totalOrgs,
-        activeOrgs,
-        trialOrgs,
-        suspendedOrgs,
-        mrr: calculatedMrr,
-        arr: calculatedMrr * 12,
-        signupsToday: todayCount,
-        signupsWeek: weekCount,
-        signupsMonth: monthCount,
-        attentionCount: suspendedOrgs,
-      });
-
-      // 2. Compute Growth Cohorts (Last 6 Months)
+      // 2. Compute Growth Cohorts (Last 6 Months) from real tenant timestamps
       const monthsList: { label: string; year: number; monthIndex: number }[] = [];
       for (let i = 5; i >= 0; i--) {
         const d = new Date(currentYear, currentMonth - i, 1);
@@ -196,38 +282,56 @@ export function useSuperAdminDashboard() {
       });
       setGrowthData(dynamicGrowth);
 
-      // 3. Compute Dynamic Module Adoption
-      const modDefs = [
-        { id: 'pos', name: 'Point of Sale (POS)', key: 'pos', color: 'bg-brand', bgColor: 'bg-brand-subtle', textColor: 'text-brand' },
-        { id: 'inventory', name: 'Inventory & Stock', key: 'inventory', color: 'bg-amber-500', bgColor: 'bg-amber-50', textColor: 'text-amber-600' },
-        { id: 'finance', name: 'Finance & Accounting', key: 'finance', color: 'bg-emerald-500', bgColor: 'bg-emerald-50', textColor: 'text-emerald-600' },
-        { id: 'hrm', name: 'Staff & HRM', key: 'hrm', color: 'bg-rose-500', bgColor: 'bg-rose-50', textColor: 'text-rose-600' },
-        { id: 'crm', name: 'CRM & Customer Loyalty', key: 'crm', color: 'bg-blue-500', bgColor: 'bg-blue-50', textColor: 'text-blue-600' },
-        { id: 'kds', name: 'Kitchen Display (KDS)', key: 'kds', color: 'bg-indigo-500', bgColor: 'bg-indigo-50', textColor: 'text-indigo-600' },
-      ];
+      // Compute MoM deltas from last 2 months of live growth data
+      const prevPoint = dynamicGrowth.length >= 2 ? dynamicGrowth[dynamicGrowth.length - 2] : null;
+      const currPoint = dynamicGrowth.length >= 1 ? dynamicGrowth[dynamicGrowth.length - 1] : null;
+      const mrrDeltaPct =
+        prevPoint && currPoint && prevPoint.mrr > 0
+          ? Math.round(((currPoint.mrr - prevPoint.mrr) / prevPoint.mrr) * 100)
+          : null;
+      const orgsDeltaPct =
+        prevPoint && currPoint && prevPoint.orgs > 0
+          ? Math.round(((currPoint.orgs - prevPoint.orgs) / prevPoint.orgs) * 100)
+          : null;
 
-      const calculatedModules: ModuleAdoptionMetric[] = modDefs.map((m) => {
-        const count = tenantsData.filter((t: any) => {
-          if (!t.enabled_modules) return m.key === 'pos' || m.key === 'inventory';
-          try {
-            const mods = typeof t.enabled_modules === 'string' ? JSON.parse(t.enabled_modules) : t.enabled_modules;
-            if (Array.isArray(mods)) return mods.includes(m.key) || (mods.length === 0 && (m.key === 'pos' || m.key === 'inventory'));
-          } catch {
-            return m.key === 'pos';
-          }
-          return false;
-        }).length;
-
-        return {
-          id: m.id,
-          name: m.name,
-          count,
-          totalOrgs: Math.max(totalOrgs, 1),
-          color: m.color,
-          bgColor: m.bgColor,
-          textColor: m.textColor,
-        };
+      setStats({
+        totalOrgs,
+        activeOrgs,
+        trialOrgs,
+        suspendedOrgs,
+        mrr: calculatedMrr,
+        arr: calculatedMrr * 12,
+        signupsToday: todayCount,
+        signupsWeek: weekCount,
+        signupsMonth: monthCount,
+        attentionCount: suspendedOrgs,
+        mrrDeltaPct,
+        orgsDeltaPct,
       });
+
+      // 3. 100% Dynamic Module Adoption from GET /super-admin/platform-modules
+      const rawModules =
+        modulesRes.status === 'fulfilled' && modulesRes.value?.success && Array.isArray(modulesRes.value.data)
+          ? modulesRes.value.data
+          : [];
+
+      const calculatedModules: ModuleAdoptionMetric[] = rawModules
+        .map((mod: any, idx: number) => {
+          const palette = resolveModulePalette(String(mod.id || ''), idx);
+          const count = Number(mod.adoption_count ?? 0);
+          return {
+            id: String(mod.id),
+            name: String(mod.name || mod.id),
+            category: String(mod.category || 'Platform'),
+            count: Number.isFinite(count) ? count : 0,
+            totalOrgs: Math.max(totalOrgs, 1),
+            isActive: Boolean(mod.is_active ?? true),
+            isCore: Boolean(mod.is_core ?? false),
+            ...palette,
+          };
+        })
+        .sort((a: ModuleAdoptionMetric, b: ModuleAdoptionMetric) => b.count - a.count);
+
       setModuleStats(calculatedModules);
 
       // 4. Process Real Audit Trail Events
@@ -238,7 +342,7 @@ export function useSuperAdminDashboard() {
           userName: log.user_name || 'System User',
           action: log.action || 'Operational Event',
           module: log.module || 'system',
-          ipAddress: log.ip_address || '127.0.0.1',
+          ipAddress: log.ip_address || '—',
           createdAt: log.created_at || new Date().toISOString(),
           timeAgo: getRelativeTime(log.created_at),
           detail: typeof log.payload === 'string' ? log.payload : undefined,
@@ -246,41 +350,58 @@ export function useSuperAdminDashboard() {
         setAuditLogs(parsedLogs);
       }
 
-      // 5. Dynamic Infrastructure Latency Telemetry
-      const pingStart = performance.now();
-      let gatewayHealthy = false;
-      try {
-        const gatewayUrl = getApiUrl().replace(/\/api\/v1\/?$/, '');
-        const res = await fetch(`${gatewayUrl}/health`, { cache: 'no-store' });
-        gatewayHealthy = res.ok;
-      } catch {
-        gatewayHealthy = false;
-      }
-      const measuredLatency = Math.max(1, Math.round(performance.now() - pingStart));
-      const serviceStatus: 'healthy' | 'degraded' | 'down' = !gatewayHealthy
-        ? 'down'
-        : measuredLatency > 800
-          ? 'degraded'
-          : 'healthy';
+      // 5. 100% Dynamic Live Infrastructure Telemetry from GET /super-admin/infrastructure/telemetry
+      if (telemetryRes.status === 'fulfilled' && telemetryRes.value?.success && telemetryRes.value?.data) {
+        const tData = telemetryRes.value.data;
+        const rawServices = Array.isArray(tData.services) ? tData.services : [];
+        const checkedLabel = tData.timestamp ? getRelativeTime(tData.timestamp) : 'Just now';
 
-      setHealthTelemetry([
-        {
-          name: 'auth-service',
-          domain: 'Auth, RBAC, CRM, Outlets',
-          port: 8001,
-          latencyMs: gatewayHealthy ? measuredLatency : 0,
-          status: serviceStatus,
-          lastChecked: 'Just now',
-        },
-        {
-          name: 'operations-service',
-          domain: 'Operations, Catalog, Shifts, Commerce',
-          port: 8002,
-          latencyMs: gatewayHealthy ? measuredLatency : 0,
-          status: serviceStatus,
-          lastChecked: 'Just now',
-        },
-      ]);
+        const mappedServices: ServiceHealthTelemetry[] = rawServices.map((svc: any) => ({
+          id: String(svc.id || svc.name),
+          name: String(svc.name || svc.service || svc.id),
+          domain: String(svc.service || svc.database || svc.container || ''),
+          port: Number(svc.port || 0),
+          latencyMs: parseLatencyMs(svc.latency),
+          status: normalizeServiceStatus(svc.status),
+          uptime: String(svc.uptime || 'N/A'),
+          memory: String(svc.memory || 'N/A'),
+          cpu: String(svc.cpu || 'N/A'),
+          version: String(svc.version || ''),
+          lastChecked: checkedLabel,
+        }));
+
+        setHealthTelemetry(mappedServices);
+        setClusterSummary({
+          healthyCount: mappedServices.filter((s) => s.status === 'healthy').length,
+          totalCount: mappedServices.length,
+          dbSizeMb: typeof tData.dbSizeMb === 'number' ? tData.dbSizeMb : null,
+          threadsConnected: typeof tData.threadsConnected === 'number' ? tData.threadsConnected : null,
+          redisStatus: tData.redisStatus ? String(tData.redisStatus) : null,
+          redisMemory: tData.redisMemory ? String(tData.redisMemory) : null,
+          hostCpuPercent:
+            typeof tData.hostMetrics?.cpu_percent === 'number'
+              ? Math.round(tData.hostMetrics.cpu_percent)
+              : null,
+          hostMemoryPercent:
+            typeof tData.hostMetrics?.memory_percent === 'number'
+              ? Math.round(tData.hostMetrics.memory_percent)
+              : null,
+          timestamp: tData.timestamp ? String(tData.timestamp) : null,
+        });
+      } else {
+        setHealthTelemetry([]);
+        setClusterSummary({
+          healthyCount: 0,
+          totalCount: 0,
+          dbSizeMb: null,
+          threadsConnected: null,
+          redisStatus: null,
+          redisMemory: null,
+          hostCpuPercent: null,
+          hostMemoryPercent: null,
+          timestamp: null,
+        });
+      }
     } catch (err: any) {
       console.error('[SuperAdminDashboard Hook Error]:', err);
       setError(err?.message || 'Failed to communicate with platform APIs.');
@@ -299,6 +420,7 @@ export function useSuperAdminDashboard() {
     moduleStats,
     auditLogs,
     healthTelemetry,
+    clusterSummary,
     isLoading,
     error,
     refetch: fetchDashboardData,

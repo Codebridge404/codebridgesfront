@@ -390,7 +390,7 @@ export function KitchenDisplayView() {
                 window.location.href = '/pos/settings?tab=terminals';
               }
             }}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
             title={translateText('Close Kitchen Display System')}
           >
             <X className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export function KitchenDisplayView() {
                 className={`bg-white rounded-3xl border shadow-xs overflow-hidden flex flex-col justify-between transition-all ${
                   timeInfo.level === 'urgent'
                     ? 'border-rose-400 ring-2 ring-rose-300/40'
-                    : 'border-slate-200/90 hover:border-slate-300'
+                    : 'border-slate-200/90'
                 }`}
               >
                 {/* Ticket Header */}

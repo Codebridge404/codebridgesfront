@@ -240,7 +240,7 @@ export function ProductBatchLotDrawer({
                       ? 'bg-rose-50/60 border-rose-300 ring-1 ring-rose-300'
                       : isSoon
                       ? 'bg-amber-50/60 border-amber-300 ring-1 ring-amber-300'
-                      : 'bg-white border-slate-200 hover:border-indigo-300'
+                      : 'bg-white border-slate-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">

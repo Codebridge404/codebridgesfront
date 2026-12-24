@@ -250,7 +250,7 @@ export function TenantQuotaManagerView() {
       {/* 2. Top 4 Dynamic Telemetry Cards (Transparent Glassmorphic) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {/* Card 1: Organizations Pool */}
-        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:bg-white/65 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Organizations Managed')}
@@ -272,7 +272,7 @@ export function TenantQuotaManagerView() {
         </div>
 
         {/* Card 2: Outlets Fleet Allocation */}
-        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:bg-white/65 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Outlets Fleet Allocation')}
@@ -293,7 +293,7 @@ export function TenantQuotaManagerView() {
         </div>
 
         {/* Card 3: POS Terminals Provisioned */}
-        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:bg-white/65 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('POS Terminals Cap')}
@@ -315,7 +315,7 @@ export function TenantQuotaManagerView() {
         </div>
 
         {/* Card 4: Staff Seats Pool */}
-        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:border-brand/40 hover:bg-white/65 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white/50 backdrop-blur-2xl backdrop-saturate-180 p-3.5 sm:p-4 rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(31,38,135,0.04)] hover:shadow-[0_8px_25px_rgba(31,38,135,0.08)] hover:bg-white/65 transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Staff Seat Capacity')}
@@ -486,7 +486,7 @@ export function TenantQuotaManagerView() {
             return (
               <div
                 key={t.id}
-                className="group relative bg-white/50 backdrop-blur-2xl backdrop-saturate-180 rounded-3xl border border-white/80 hover:border-brand/50 hover:bg-white/65 shadow-[0_8px_32px_rgba(31,38,135,0.05)] hover:shadow-[0_12px_36px_rgba(31,38,135,0.10)] p-5 transition-all flex flex-col justify-between overflow-hidden"
+                className="group relative bg-white/50 backdrop-blur-2xl backdrop-saturate-180 rounded-3xl border border-white/80 hover:bg-white/65 shadow-[0_8px_32px_rgba(31,38,135,0.05)] hover:shadow-[0_12px_36px_rgba(31,38,135,0.10)] p-5 transition-all flex flex-col justify-between overflow-hidden"
               >
                 {/* Subtle Local Ambient Glow on High Load */}
                 {isHighUsage && (
@@ -805,7 +805,7 @@ export function TenantQuotaManagerView() {
                         key={step}
                         type="button"
                         onClick={() => setQuotaForm({ ...quotaForm, max_outlets: quotaForm.max_outlets + step })}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-brand hover:border-brand/40 cursor-pointer shadow-2xs backdrop-blur-md"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-brand cursor-pointer shadow-2xs backdrop-blur-md"
                       >
                         +{step}
                       </button>
@@ -840,7 +840,7 @@ export function TenantQuotaManagerView() {
                         key={step}
                         type="button"
                         onClick={() => setQuotaForm({ ...quotaForm, max_registers: quotaForm.max_registers + step })}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-amber-600 hover:border-amber-300 cursor-pointer shadow-2xs backdrop-blur-md"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-amber-600 cursor-pointer shadow-2xs backdrop-blur-md"
                       >
                         +{step}
                       </button>
@@ -876,7 +876,7 @@ export function TenantQuotaManagerView() {
                         key={step}
                         type="button"
                         onClick={() => setQuotaForm({ ...quotaForm, max_users: quotaForm.max_users + step })}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-emerald-600 hover:border-emerald-300 cursor-pointer shadow-2xs backdrop-blur-md"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/80 border border-white/90 text-[11px] font-black text-slate-600 hover:text-emerald-600 cursor-pointer shadow-2xs backdrop-blur-md"
                       >
                         +{step}
                       </button>

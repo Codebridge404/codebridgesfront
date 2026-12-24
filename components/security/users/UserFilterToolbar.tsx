@@ -131,7 +131,7 @@ export function UserFilterToolbar({
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-brand hover:bg-brand-subtle hover:border-brand/30 transition-all cursor-pointer disabled:opacity-50"
+            className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-brand hover:bg-brand-subtle transition-all cursor-pointer disabled:opacity-50"
             title={translateText('Refresh Users')}
           >
             <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand' : ''}`} />

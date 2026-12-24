@@ -40,7 +40,7 @@ export function SubscriptionPlanCard({
           ? 'border-slate-200 bg-slate-50/70 opacity-75'
           : plan.popular
             ? 'border-brand bg-white ring-2 ring-brand/15'
-            : 'border-slate-200/90 bg-white hover:border-slate-300'
+            : 'border-slate-200/90 bg-white'
       }`}
     >
       {plan.popular && isActive && (

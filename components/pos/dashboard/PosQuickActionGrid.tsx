@@ -145,7 +145,7 @@ export function PosQuickActionGrid({
               className={`p-5 rounded-3xl border transition-all h-full flex flex-col justify-between cursor-pointer ${
                 act.isPrimary
                   ? 'bg-brand text-white border-brand shadow-md shadow-brand/20'
-                  : 'bg-transparent text-slate-900 border-slate-300/80 hover:border-brand/50'
+                  : 'bg-transparent text-slate-900 border-slate-300/80'
               }`}
             >
               <div>

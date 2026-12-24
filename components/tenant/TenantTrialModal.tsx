@@ -215,7 +215,7 @@ export function TenantTrialModal({
                         className={`px-3 py-2.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                           active
                             ? 'bg-brand text-white border-brand shadow-xs'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-brand/50 hover:bg-brand-subtle/40'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-subtle/40'
                         }`}
                       >
                         <Sparkles className="w-3.5 h-3.5" />

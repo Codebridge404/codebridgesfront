@@ -168,7 +168,7 @@ export function CsvImportAndSyncModal({
 
             {tab === 'csv' ? (
               <div className="space-y-4">
-                <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 hover:border-brand cursor-pointer">
+                <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 hover:bg-brand-subtle/40 cursor-pointer">
                   <Upload className="w-5 h-5 text-brand mb-1" />
                   <span className="font-bold text-slate-700">{translateText('Upload Bank / Card Statement (.csv)')}</span>
                   <span className="text-[11px] text-slate-400">Columns: name, amount, currency, interval, category</span>

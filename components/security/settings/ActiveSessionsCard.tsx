@@ -142,7 +142,7 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
               <button
                 type="button"
                 onClick={() => onRevokeSession(s.id)}
-                className="p-2 rounded-xl bg-white/80 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/60 hover:border-rose-200 transition-all cursor-pointer shadow-xs active:scale-95"
+                className="p-2 rounded-xl bg-white/80 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/60 transition-all cursor-pointer shadow-xs active:scale-95"
                 title={translateText('Terminate all sessions on this device')}
               >
                 <Trash2 className="w-4 h-4" />

@@ -207,7 +207,7 @@ export function PosCheckoutModal({
                       key={denom}
                       type="button"
                       onClick={() => setCashTendered(denom.toFixed(2))}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand text-[11px] font-black text-slate-700 font-mono shadow-2xs cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono shadow-2xs cursor-pointer shrink-0"
                     >
                       ${denom.toFixed(2)}
                     </button>

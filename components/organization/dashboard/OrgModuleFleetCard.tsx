@@ -104,7 +104,7 @@ export function OrgModuleFleetCard({
   };
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs hover:border-slate-300/80 transition-all space-y-4 select-none">
+    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs transition-all space-y-4 select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <div className="flex items-center gap-2">

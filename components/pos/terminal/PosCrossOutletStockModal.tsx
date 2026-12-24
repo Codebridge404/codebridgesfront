@@ -171,7 +171,7 @@ export function PosCrossOutletStockModal({
                 return (
                   <div
                     key={branch.outlet_id}
-                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-slate-300 transition-all"
+                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">

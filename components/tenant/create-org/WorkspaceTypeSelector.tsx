@@ -27,7 +27,7 @@ export function WorkspaceTypeSelector({
           className={`p-3.5 rounded-2xl border-2 transition-all text-left flex flex-col justify-between cursor-pointer ${
             workspaceType === 'personal'
               ? 'border-brand bg-brand-subtle shadow-xs ring-2 ring-brand/20'
-              : 'border-slate-200 hover:border-slate-300 bg-white'
+              : 'border-slate-200 bg-white'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -59,7 +59,7 @@ export function WorkspaceTypeSelector({
           className={`p-3.5 rounded-2xl border-2 transition-all text-left flex flex-col justify-between cursor-pointer ${
             workspaceType === 'company'
               ? 'border-brand bg-brand-subtle shadow-xs ring-2 ring-brand/20'
-              : 'border-slate-200 hover:border-slate-300 bg-white'
+              : 'border-slate-200 bg-white'
           }`}
         >
           <div className="flex items-center justify-between">

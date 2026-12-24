@@ -316,7 +316,7 @@ export function TenantDomainsModal({
                   type="button"
                   onClick={() => handleCopy('cname-global', CNAME_TARGET)}
                   aria-label={translateText('Copy CNAME target')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand/50 text-slate-700 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   {copiedKey === 'cname-global' ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />

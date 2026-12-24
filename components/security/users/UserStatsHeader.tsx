@@ -76,7 +76,7 @@ export function UserStatsHeader({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <motion.div
           whileHover={{ y: -2 }}
-          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-brand-border flex items-center justify-between gap-2 transition-colors select-none"
+          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-2 transition-colors select-none"
         >
           <div className="min-w-0">
             <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
@@ -91,7 +91,7 @@ export function UserStatsHeader({
 
         <motion.div
           whileHover={{ y: -2 }}
-          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 flex items-center justify-between gap-2 transition-colors select-none"
+          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-2 transition-colors select-none"
         >
           <div className="min-w-0">
             <p className="text-[0.6875rem] font-bold text-slate-500 truncate">
@@ -106,7 +106,7 @@ export function UserStatsHeader({
 
         <motion.div
           whileHover={{ y: -2 }}
-          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-violet-300 flex items-center justify-between gap-2 transition-colors select-none"
+          className="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-2 transition-colors select-none"
         >
           <div className="min-w-0">
             <p className="text-[0.6875rem] font-bold text-slate-500 truncate">

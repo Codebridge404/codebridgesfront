@@ -45,7 +45,7 @@ export function InfrastructureKpiCards({
       subClass: 'text-emerald-600',
       icon: ShieldCheck,
       badgeClass: 'bg-emerald-50 text-emerald-600 border-emerald-200/70',
-      hoverBorder: 'hover:border-emerald-300',
+      hoverBorder: '',
     },
     {
       label: 'Avg Cluster Latency',
@@ -56,7 +56,7 @@ export function InfrastructureKpiCards({
       subClass: 'text-brand',
       icon: Zap,
       badgeClass: 'bg-brand-subtle text-brand border-brand-border/60',
-      hoverBorder: 'hover:border-brand-border',
+      hoverBorder: '',
     },
     {
       label: 'Container Mesh Fleet',
@@ -67,7 +67,7 @@ export function InfrastructureKpiCards({
       subClass: 'text-violet-600',
       icon: Server,
       badgeClass: 'bg-violet-50 text-violet-600 border-violet-200/70',
-      hoverBorder: 'hover:border-violet-300',
+      hoverBorder: '',
     },
     {
       label: 'Dual MySQL Storage',
@@ -78,7 +78,7 @@ export function InfrastructureKpiCards({
       subClass: 'text-sky-600',
       icon: Database,
       badgeClass: 'bg-sky-50 text-sky-600 border-sky-200/70',
-      hoverBorder: 'hover:border-sky-300',
+      hoverBorder: '',
     },
   ];
 

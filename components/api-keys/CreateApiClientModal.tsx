@@ -142,7 +142,7 @@ export function CreateApiClientModal({
                     className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
                       isSelected
                         ? 'bg-brand/5 border-brand/40 shadow-xs'
-                        : 'bg-white border-slate-200 hover:border-slate-300'
+                        : 'bg-white border-slate-200'
                     }`}
                   >
                     <div className="p-2 rounded-xl bg-slate-50 shrink-0 mt-0.5">

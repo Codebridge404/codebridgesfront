@@ -107,7 +107,7 @@ export function ProfileSettingsTab({
 
         <div className="flex flex-col sm:flex-row items-center gap-6 pt-2">
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden transition-all group-hover:border-brand/40 shadow-xs">
+            <div className="w-24 h-24 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden transition-all group- shadow-xs">
               {logoPreview ? (
                  
                 <img

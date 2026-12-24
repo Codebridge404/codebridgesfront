@@ -1,15 +1,21 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-24
+ * Task: UX-KPI-CARD-STANDARD - Compact KPI cards with soft semantic color accents, animated counters & spring transitions
+ */
+
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { animate, motion, useReducedMotion } from 'framer-motion';
 import {
   Building2,
   DollarSign,
-  TrendingUp,
   Sparkles,
   ArrowUpRight,
+  ArrowDownRight,
   AlertTriangle,
-  Layers,
-  ShieldAlert,
+  CheckCircle2,
 } from 'lucide-react';
 import { DashboardStats } from './useSuperAdminDashboard';
 import { useTranslation } from '@/components/common';
@@ -19,144 +25,245 @@ interface PlatformKpiCardsProps {
   isLoading?: boolean;
 }
 
+function AnimatedNumber({
+  value,
+  prefix = '',
+}: {
+  value: number;
+  prefix?: string;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplay(value);
+      return;
+    }
+    const controls = animate(0, value, {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [value, prefersReducedMotion]);
+
+  return (
+    <>
+      {prefix}
+      {display.toLocaleString()}
+    </>
+  );
+}
+
 export function PlatformKpiCards({ stats, isLoading = false }: PlatformKpiCardsProps) {
   const { translateText } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
+
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {[...Array(4)].map((_, i) => (
           <div
             key={i}
-            className="bg-white p-5 rounded-2xl animate-pulse space-y-3"
+            className="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(15,23,42,0.03)] animate-pulse flex items-center justify-between gap-2"
           >
-            <div className="h-4 bg-slate-100 rounded w-28" />
-            <div className="h-8 bg-slate-100 rounded w-20" />
-            <div className="h-3 bg-slate-100 rounded w-36" />
+            <div className="space-y-1.5 flex-1">
+              <div className="h-2.5 bg-slate-100 rounded w-20" />
+              <div className="h-5 bg-slate-100 rounded w-16" />
+              <div className="h-2.5 bg-slate-100 rounded w-28" />
+            </div>
+            <div className="w-8 h-8 bg-slate-100 rounded-xl shrink-0" />
           </div>
         ))}
       </div>
     );
   }
 
+  const totalDenominator = Math.max(stats.totalOrgs, 1);
+  const compliancePct = Math.round(((stats.totalOrgs - stats.suspendedOrgs) / totalDenominator) * 100);
+
+  const cardMotion = (index: number) => ({
+    initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    whileHover: prefersReducedMotion ? undefined : { y: -3 },
+    whileTap: prefersReducedMotion ? undefined : { scale: 0.99 },
+    transition: {
+      type: 'spring' as const,
+      stiffness: 360,
+      damping: 26,
+      delay: prefersReducedMotion ? 0 : index * 0.05,
+    },
+  });
+
+  const cardClass =
+    'relative overflow-hidden bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_12px_26px_-10px_rgba(37,99,235,0.16)] transition-shadow flex items-center justify-between gap-2.5 select-none group cursor-default';
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {/* 1. Total Organizations */}
-      <div className="bg-white p-5 rounded-2xl flex flex-col justify-between group">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      {/* 1. Total Organizations — Royal Sapphire */}
+      <motion.div {...cardMotion(0)} className={cardClass}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-brand via-blue-400 to-sky-400"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-brand/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
+        />
+        <div className="min-w-0 relative z-10">
+          <p className="text-[11px] font-bold text-slate-500 truncate">
             {translateText('Total Organizations')}
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-brand-subtle text-brand flex items-center justify-center transition-transform group-hover:scale-110">
-            <Building2 className="w-5 h-5" />
+          </p>
+          <div className="flex items-baseline gap-1.5 leading-snug">
+            <span className="text-lg font-black tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={stats.totalOrgs} />
+            </span>
+            {stats.orgsDeltaPct !== null && (
+              <span
+                className={`text-[10px] font-extrabold inline-flex items-center tabular-nums ${
+                  stats.orgsDeltaPct >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                }`}
+              >
+                {stats.orgsDeltaPct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                {stats.orgsDeltaPct >= 0 ? `+${stats.orgsDeltaPct}%` : `${stats.orgsDeltaPct}%`}
+              </span>
+            )}
           </div>
-        </div>
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight">
-            {stats.totalOrgs.toLocaleString()}
-          </span>
-          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 flex items-center gap-0.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            {translateText('Live Tenancy')}
-          </span>
-        </div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-          <span className="text-emerald-700 font-bold">
-            {stats.activeOrgs} {translateText('Active')}
-          </span>
-          <span className="text-amber-700 font-bold">
-            {stats.trialOrgs} {translateText('Trials')}
-          </span>
-          <span className="text-slate-400">
+          <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+            <span className="text-emerald-600 font-bold">{stats.activeOrgs}</span> {translateText('Active')} ·{' '}
+            <span className="text-amber-600 font-bold">{stats.trialOrgs}</span> {translateText('Trials')} ·{' '}
             {stats.suspendedOrgs} {translateText('Suspended')}
-          </span>
+          </p>
         </div>
-      </div>
+        <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-blue-500 text-white shadow-sm shadow-brand/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+          <Building2 className="w-4 h-4" />
+        </div>
+      </motion.div>
 
-      {/* 2. Monthly Recurring Revenue (MRR) */}
-      <div className="bg-white p-5 rounded-2xl flex flex-col justify-between group">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider">
+      {/* 2. Monthly Recurring Revenue (MRR) — Emerald Teal */}
+      <motion.div {...cardMotion(1)} className={cardClass}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-emerald-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
+        />
+        <div className="min-w-0 relative z-10">
+          <p className="text-[11px] font-bold text-slate-500 truncate">
             {translateText('Monthly Recurring (MRR)')}
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform group-hover:scale-110">
-            <DollarSign className="w-5 h-5" />
+          </p>
+          <div className="flex items-baseline gap-1.5 leading-snug">
+            <span className="text-lg font-black tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={stats.mrr} prefix="$" />
+            </span>
+            {stats.mrrDeltaPct !== null && (
+              <span
+                className={`text-[10px] font-extrabold inline-flex items-center tabular-nums ${
+                  stats.mrrDeltaPct >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                }`}
+              >
+                {stats.mrrDeltaPct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                {stats.mrrDeltaPct >= 0 ? `+${stats.mrrDeltaPct}%` : `${stats.mrrDeltaPct}%`}
+              </span>
+            )}
           </div>
+          <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+            ARR: <strong className="text-emerald-700 font-mono">${stats.arr.toLocaleString()}</strong>
+          </p>
         </div>
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight">
-            ${stats.mrr.toLocaleString()}
-          </span>
-          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 flex items-center gap-0.5">
-            <ArrowUpRight className="w-3 h-3" /> {translateText('Recurring')}
-          </span>
+        <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-500/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+          <DollarSign className="w-4 h-4" />
         </div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-          <span>
-            ARR: <strong className="text-slate-800 font-mono">${stats.arr.toLocaleString()}</strong>
-          </span>
-          <span className="text-brand bg-brand-subtle px-2 py-0.5 rounded-full font-extrabold text-[10px] border border-brand-border/60">
-            {translateText('Annual Run Rate')}
-          </span>
-        </div>
-      </div>
+      </motion.div>
 
-      {/* 3. New Signups Velocity */}
-      <div className="bg-white p-5 rounded-2xl flex flex-col justify-between group">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider">
+      {/* 3. New Signups Velocity — Indigo Violet */}
+      <motion.div {...cardMotion(2)} className={cardClass}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-400"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-indigo-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
+        />
+        <div className="min-w-0 relative z-10">
+          <p className="text-[11px] font-bold text-slate-500 truncate">
             {translateText('Signups Velocity')}
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center transition-transform group-hover:scale-110">
-            <Sparkles className="w-5 h-5" />
+          </p>
+          <div className="flex items-baseline gap-1.5 leading-snug">
+            <span className="text-lg font-black tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={stats.signupsMonth} prefix="+" />
+            </span>
+            <span className="text-[10px] font-bold text-indigo-600 truncate">
+              {translateText('This Month')}
+            </span>
           </div>
-        </div>
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight">
-            +{stats.signupsMonth}
-          </span>
-          <span className="text-xs font-bold text-blue-600">
-            {translateText('This Month')}
-          </span>
-        </div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-          <span>
-            {translateText('Today')}: <strong className="text-slate-800 font-mono">+{stats.signupsToday}</strong>
-          </span>
-          <span>
+          <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+            {translateText('Today')}: <strong className="text-indigo-700 font-mono">+{stats.signupsToday}</strong> ·{' '}
             {translateText('Last 7 Days')}: <strong className="text-slate-800 font-mono">+{stats.signupsWeek}</strong>
-          </span>
+          </p>
         </div>
-      </div>
+        <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm shadow-indigo-500/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+          <Sparkles className="w-4 h-4" />
+        </div>
+      </motion.div>
 
-      {/* 4. Attention & Platform Controls */}
-      <div className="bg-white p-5 rounded-2xl flex flex-col justify-between group">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider">
+      {/* 4. Platform Compliance & Controls — Amber/Rose or Emerald/Sky */}
+      <motion.div {...cardMotion(3)} className={cardClass}>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] ${
+            stats.attentionCount > 0
+              ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500'
+              : 'bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400'
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300 ${
+            stats.attentionCount > 0 ? 'bg-amber-500/12' : 'bg-sky-500/10'
+          }`}
+        />
+        <div className="min-w-0 relative z-10">
+          <p className="text-[11px] font-bold text-slate-500 truncate">
             {translateText('Platform Controls')}
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center transition-transform group-hover:scale-110">
-            <AlertTriangle className="w-5 h-5" />
+          </p>
+          <div className="flex items-baseline gap-1.5 leading-snug">
+            <span className="text-lg font-black tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={stats.attentionCount} />
+            </span>
+            <span className="text-[10px] font-bold text-slate-500 truncate">
+              {translateText('Suspended Orgs')}
+            </span>
           </div>
-        </div>
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight">
-            {stats.attentionCount}
-          </span>
-          <span className="text-xs font-bold text-slate-500">
-            {translateText('Suspended Orgs')}
-          </span>
-        </div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-          <span className={stats.attentionCount > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
+          <p
+            className={`text-[10px] font-semibold truncate tabular-nums ${
+              stats.attentionCount > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'
+            }`}
+          >
             {stats.attentionCount > 0
               ? `${stats.attentionCount} ${translateText('Action Required')}`
               : translateText('All Orgs Compliant')}
-          </span>
-          <span className="text-slate-400 font-mono text-[10px]">
-            {translateText('Zero Lockouts')}
-          </span>
+            {stats.totalOrgs > 0 ? ` · ${compliancePct}%` : ''}
+          </p>
         </div>
-      </div>
+        <div
+          className={`relative z-10 w-8 h-8 rounded-xl text-white shadow-sm flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
+            stats.attentionCount > 0
+              ? 'bg-gradient-to-br from-amber-500 to-rose-500 shadow-amber-500/25'
+              : 'bg-gradient-to-br from-sky-500 to-emerald-500 shadow-sky-500/25'
+          }`}
+        >
+          {stats.attentionCount > 0 ? (
+            <AlertTriangle className="w-4 h-4" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4" />
+          )}
+        </div>
+      </motion.div>
     </div>
   );
 }

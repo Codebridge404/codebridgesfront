@@ -37,13 +37,13 @@ export const PRESET_MODULE_LOGOS = [
 ];
 
 const COLOR_PRESETS = [
-  { id: 'blue', name: 'Brand Blue', pill: 'bg-brand-subtle text-brand', card: 'bg-blue-50/70 border-blue-200/90 hover:border-blue-400' },
-  { id: 'emerald', name: 'Emerald', pill: 'bg-emerald-50 text-emerald-700', card: 'bg-emerald-50/70 border-emerald-200/90 hover:border-emerald-400' },
-  { id: 'rose', name: 'Rose', pill: 'bg-rose-50 text-rose-600', card: 'bg-rose-50/70 border-rose-200/90 hover:border-rose-400' },
-  { id: 'purple', name: 'Purple', pill: 'bg-purple-50 text-purple-700', card: 'bg-purple-50/70 border-purple-200/90 hover:border-purple-400' },
-  { id: 'amber', name: 'Amber', pill: 'bg-amber-50 text-amber-700', card: 'bg-amber-50/70 border-amber-200/90 hover:border-amber-400' },
-  { id: 'sky', name: 'Sky Cyan', pill: 'bg-sky-50 text-sky-700', card: 'bg-sky-50/70 border-sky-200/90 hover:border-sky-400' },
-  { id: 'indigo', name: 'Indigo', pill: 'bg-indigo-50 text-indigo-700', card: 'bg-indigo-50/70 border-indigo-200/90 hover:border-indigo-400' },
+  { id: 'blue', name: 'Brand Blue', pill: 'bg-brand-subtle text-brand', card: 'bg-blue-50/70 border-blue-200/90' },
+  { id: 'emerald', name: 'Emerald', pill: 'bg-emerald-50 text-emerald-700', card: 'bg-emerald-50/70 border-emerald-200/90' },
+  { id: 'rose', name: 'Rose', pill: 'bg-rose-50 text-rose-600', card: 'bg-rose-50/70 border-rose-200/90' },
+  { id: 'purple', name: 'Purple', pill: 'bg-purple-50 text-purple-700', card: 'bg-purple-50/70 border-purple-200/90' },
+  { id: 'amber', name: 'Amber', pill: 'bg-amber-50 text-amber-700', card: 'bg-amber-50/70 border-amber-200/90' },
+  { id: 'sky', name: 'Sky Cyan', pill: 'bg-sky-50 text-sky-700', card: 'bg-sky-50/70 border-sky-200/90' },
+  { id: 'indigo', name: 'Indigo', pill: 'bg-indigo-50 text-indigo-700', card: 'bg-indigo-50/70 border-indigo-200/90' },
 ];
 
 const CATEGORY_PRESETS = [
@@ -444,7 +444,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                       {/* File input button & info */}
                       <div className="flex-1 w-full space-y-1">
                         <div className="flex items-center gap-2">
-                          <label className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand text-xs font-bold text-slate-700 shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition-all active:scale-98">
+                          <label className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition-all active:scale-98">
                             <Upload className="w-3.5 h-3.5 text-brand" />
                             <span>{translateText('Choose Image File...')}</span>
                             <input
@@ -458,7 +458,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                             <button
                               type="button"
                               onClick={() => { setLogoData(null); setLogoUrl(null); setCustomUrl(''); }}
-                              className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 border border-transparent transition-colors cursor-pointer"
                               title={translateText('Remove custom logo')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -514,7 +514,7 @@ export function PlatformModuleModal({ isOpen, onClose, module, onSaved }: Platfo
                             className={`p-2 rounded-xl border flex items-center gap-2 transition-all cursor-pointer text-left ${
                               isChosen
                                 ? 'bg-white border-brand ring-2 ring-brand/20 shadow-xs'
-                                : 'bg-white/80 border-slate-200 hover:border-slate-300 hover:bg-white'
+                                : 'bg-white/80 border-slate-200 hover:bg-white'
                             }`}
                           >
                             <div className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center p-0.5 shrink-0">

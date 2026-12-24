@@ -181,7 +181,7 @@ export function PosBusinessProfileTab({
               className={`p-5 rounded-3xl border-2 transition-all cursor-pointer flex flex-col justify-between relative ${
                 isSelected
                   ? 'border-brand bg-brand-subtle/20 shadow-md shadow-brand/10'
-                  : 'border-slate-300/80 hover:border-slate-400 bg-transparent'
+                  : 'border-slate-300/80 bg-transparent'
               }`}
             >
               <div>

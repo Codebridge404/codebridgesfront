@@ -410,8 +410,8 @@ export function GlobalNotificationsDrawer({
                     item.actionUrl ? 'cursor-pointer' : ''
                   } ${
                     item.isUnread
-                      ? 'bg-brand-subtle/35 border-brand/20 hover:border-brand/40'
-                      : 'bg-white border-slate-200/80 hover:border-slate-300'
+                      ? 'bg-brand-subtle/35 border-brand/20'
+                      : 'bg-white border-slate-200/80'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">

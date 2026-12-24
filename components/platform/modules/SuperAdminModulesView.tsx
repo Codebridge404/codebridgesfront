@@ -157,7 +157,7 @@ export function SuperAdminModulesView() {
   return (
     <div className="space-y-4 max-w-7xl mx-auto font-sans pb-6">
       {/* Header Bar */}
-      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
+      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
         <div className="space-y-1 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-subtle text-brand text-[11px] font-extrabold uppercase tracking-wider mb-1">
             <Layers className="w-3.5 h-3.5" />
@@ -399,7 +399,7 @@ export function SuperAdminModulesView() {
                           }
                         }}
                         title={translateText('Module Diagnostics')}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent"
                       >
                         <Activity className="w-3.5 h-3.5" />
                       </button>
@@ -421,7 +421,7 @@ export function SuperAdminModulesView() {
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setSelectedModule(mod); setModalOpen(true); }}
                         title={translateText('Edit Module Details')}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -430,7 +430,7 @@ export function SuperAdminModulesView() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleDelete(mod); }}
                           title={translateText('Delete Module')}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer border border-transparent hover:border-rose-200"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer border border-transparent"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

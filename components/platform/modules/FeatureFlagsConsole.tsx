@@ -518,7 +518,7 @@ export function FeatureFlagsConsole() {
                             disabled={isBusy}
                             aria-label={`${translateText('Edit')} ${flag.name}`}
                             title={translateText('Edit Flag')}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle border border-transparent hover:border-brand-border/60 transition-colors cursor-pointer disabled:opacity-50"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-subtle border border-transparent transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -528,7 +528,7 @@ export function FeatureFlagsConsole() {
                             disabled={isBusy}
                             aria-label={`${translateText('Delete')} ${flag.name}`}
                             title={translateText('Delete Flag')}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -715,7 +715,7 @@ export function FeatureFlagsConsole() {
                       className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border capitalize transition-all cursor-pointer ${
                         selected
                           ? 'bg-brand text-white border-brand shadow-2xs'
-                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                          : 'bg-white text-slate-600 border-slate-200'
                       }`}
                     >
                       {translateText(tier)}

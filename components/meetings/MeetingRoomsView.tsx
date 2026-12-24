@@ -210,7 +210,7 @@ export function MeetingRoomsView() {
           {filteredRooms.map((room) => (
             <div
               key={room.id}
-              className={`${cardStyles.base} p-5 space-y-4 hover:border-indigo-300 transition-all flex flex-col justify-between`}
+              className={`${cardStyles.base} p-5 space-y-4 transition-all flex flex-col justify-between`}
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">

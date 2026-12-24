@@ -86,7 +86,7 @@ export const RolesListSidebar: React.FC<RolesListSidebarProps> = ({
                 className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col gap-2 ${
                   isSelected
                     ? 'bg-brand text-white border-brand shadow-md shadow-brand/20'
-                    : 'bg-transparent border-slate-300/80 hover:bg-slate-200/50 hover:border-slate-400 text-slate-700 backdrop-blur-sm'
+                    : 'bg-transparent border-slate-300/80 hover:bg-slate-200/50 text-slate-700 backdrop-blur-sm'
                 }`}
               >
                 <div className="flex items-center justify-between">

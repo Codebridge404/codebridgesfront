@@ -59,7 +59,7 @@ export function OrderCard({
   const isPending = normalizedStatus === 'pending' || normalizedStatus === 'pending_verification';
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-slate-300/80 transition-all">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4 transition-all">
       {/* Header */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">

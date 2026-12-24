@@ -484,7 +484,7 @@ export function ProductDetailDrawer({
                       onClose();
                       onDelete(product);
                     }}
-                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent transition-colors cursor-pointer"
                     title={translateText('Delete Product SKU')}
                   >
                     <Trash2 className="w-4 h-4" />

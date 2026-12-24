@@ -248,7 +248,7 @@ export function SuperAdminAnalyticsView() {
   return (
     <div className="space-y-3 w-full font-sans pb-6 select-none">
       {/* 1. Transparent Glassmorphic Hero Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs hover:border-slate-300/80 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
         {/* Soft Ambient Blur Glows */}
         <div className="pointer-events-none absolute -top-12 -right-12 w-64 h-64 bg-brand/10 rounded-full blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl" />
@@ -458,7 +458,7 @@ export function SuperAdminAnalyticsView() {
       {/* 2. Top 4 Dynamic KPI Telemetry Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {/* Card 1: Active Tenants */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Active Tenant Cohort')}
@@ -477,7 +477,7 @@ export function SuperAdminAnalyticsView() {
         </div>
 
         {/* Card 2: Recurring Revenue (MRR) */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Platform Recurring Revenue')}
@@ -495,7 +495,7 @@ export function SuperAdminAnalyticsView() {
         </div>
 
         {/* Card 3: Store Outlets Fleet */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Outlets & Store Hubs')}
@@ -514,7 +514,7 @@ export function SuperAdminAnalyticsView() {
         </div>
 
         {/* Card 4: Real Latency & Gateway Telemetry */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300/80 transition-all flex items-center justify-between select-none group">
+        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
           <div className="space-y-0.5 min-w-0 pr-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
               {translateText('Database & Gateway Latency')}
@@ -535,7 +535,7 @@ export function SuperAdminAnalyticsView() {
       {/* 3. Middle Two-Column Grid: Ecosystem Module Adoption & Tenancy Tiers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Left Column (7 cols): Dynamic Ecosystem Module Adoption Heatmap */}
-        <div className="lg:col-span-7 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all space-y-4">
+        <div className="lg:col-span-7 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -608,7 +608,7 @@ export function SuperAdminAnalyticsView() {
         </div>
 
         {/* Right Column (5 cols): Tenancy Tiers & Runtime Diagnostics */}
-        <div className="lg:col-span-5 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all space-y-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all space-y-4 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -976,7 +976,7 @@ export function SuperAdminAnalyticsView() {
       {/* 4. Bottom Two-Column Grid: Client Organizations Fleet & Live Audit Stream */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
         {/* Column 1: Client Organizations Fleet Directory */}
-        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all flex flex-col justify-between space-y-3">
+        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all flex flex-col justify-between space-y-3">
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-2.5">
@@ -1016,7 +1016,7 @@ export function SuperAdminAnalyticsView() {
                 {stats.tenants.map((t) => (
                   <div
                     key={`tenant-row-${t.id}`}
-                    className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 hover:border-brand/40 transition-all"
+                    className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 transition-all"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">
@@ -1063,7 +1063,7 @@ export function SuperAdminAnalyticsView() {
         </div>
 
         {/* Column 2: Live Platform Audit & Security Stream */}
-        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all flex flex-col justify-between space-y-3">
+        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all flex flex-col justify-between space-y-3">
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-2.5">
@@ -1101,7 +1101,7 @@ export function SuperAdminAnalyticsView() {
                 {stats.auditLogs.map((log) => (
                   <div
                     key={`audit-log-${log.id}`}
-                    className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 hover:border-brand/40 transition-all"
+                    className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 transition-all"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">

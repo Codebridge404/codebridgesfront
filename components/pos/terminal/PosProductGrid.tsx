@@ -62,7 +62,7 @@ function PosProductCard({
       className={`p-3.5 rounded-2xl backdrop-blur-xl border transition-all flex flex-col justify-between cursor-pointer select-none relative group active:brightness-95 ${
         isOutOfStock
           ? 'opacity-60 border-slate-200 bg-slate-50/80 cursor-not-allowed'
-          : 'bg-white/85 border-white/80 shadow-xs hover:shadow-lg hover:border-brand/40'
+          : 'bg-white/85 border-white/80 shadow-xs hover:shadow-lg'
       }`}
     >
       {/* Top Category Tag & Stock */}
@@ -97,7 +97,7 @@ function PosProductCard({
       </div>
 
       {/* Product Image / Icon Visual */}
-      <div className="w-full h-24 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center relative my-1 group-hover:border-brand/30 transition-all">
+      <div className="w-full h-24 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center relative my-1 group- transition-all">
         {imageUrl && !imgError ? (
           <img
             src={imageUrl}

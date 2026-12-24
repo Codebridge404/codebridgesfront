@@ -704,7 +704,7 @@ export function MeetingBookingModal({
                       className={`p-2 rounded-xl border text-center text-xs font-bold capitalize transition-all ${
                         formData.recurrence_type === type
                           ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                          : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                          : 'bg-white border-slate-200 text-slate-700'
                       }`}
                     >
                       {translateText(type.replace('_', ' '))}
@@ -778,7 +778,7 @@ export function MeetingBookingModal({
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                         isSelected
                           ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/20 shadow-2xs'
-                          : 'border-slate-200/90 bg-white hover:border-indigo-300'
+                          : 'border-slate-200/90 bg-white'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -1020,8 +1020,8 @@ export function MeetingBookingModal({
                           isSelected
                             ? 'bg-indigo-50/60 border-indigo-400 text-indigo-950 font-bold'
                             : hasHrmWarning
-                            ? 'bg-amber-50/40 border-amber-200 text-slate-700 hover:border-amber-300'
-                            : 'bg-white border-slate-200/80 text-slate-700 hover:border-slate-300'
+                            ? 'bg-amber-50/40 border-amber-200 text-slate-700'
+                            : 'bg-white border-slate-200/80 text-slate-700'
                         }`}
                       >
                         <div className="min-w-0">

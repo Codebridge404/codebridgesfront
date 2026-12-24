@@ -322,7 +322,7 @@ export function MeetingDashboardView() {
                     ? 'bg-amber-50/60 border-amber-300 ring-2 ring-amber-400/20'
                     : m.status === 'pending_approval'
                     ? 'bg-indigo-50/40 border-indigo-200'
-                    : 'bg-slate-50/80 border-slate-200/80 hover:border-indigo-300'
+                    : 'bg-slate-50/80 border-slate-200/80'
                 }`}
               >
                 <div className="space-y-1.5 min-w-0 flex-1">
@@ -390,7 +390,7 @@ export function MeetingDashboardView() {
                         type="button"
                         disabled={provisioningId === m.id}
                         onClick={() => handleProvisionVideo(m.id)}
-                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
                         title={translateText('Auto-Generate Video Bridge')}
                       >
                         <Sparkles className="w-3 h-3 text-indigo-500" />
@@ -414,7 +414,7 @@ export function MeetingDashboardView() {
                         type="button"
                         disabled={postingExpenseId === m.id}
                         onClick={() => handlePostExpense(m)}
-                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-300 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
                         title={translateText('Post catering chargeback to Finance')}
                       >
                         <Receipt className="w-3 h-3 text-emerald-600" />
@@ -432,7 +432,7 @@ export function MeetingDashboardView() {
                     <button
                       type="button"
                       onClick={() => setVisitorMeeting(m)}
-                      className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 hover:text-indigo-700 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer"
                       title={translateText('Issue External Visitor Lobby QR Pass')}
                     >
                       <QrCode className="w-3 h-3 text-indigo-600" />

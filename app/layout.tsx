@@ -1,14 +1,26 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-21
- * Task: UX-THEME-DEFAULT-WHITE - Default pre-hydration theme to pure light/white flat canvas
+ * Date: 2026-12-23
+ * Task: UX-DESIGN-SYSTEM-UNIFY - Load Geist, Geist Mono & Noto Sans Khmer with pure light/white default theme
  */
 
 import type { Metadata } from "next";
-import { Noto_Sans_Khmer } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/common";
 import { LaunchpadTechBackground } from "@/components/launchpad/LaunchpadTechBackground";
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 const notoSansKhmer = Noto_Sans_Khmer({
   subsets: ["khmer"],
@@ -39,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased font-sans ${notoSansKhmer.variable}`}
+      className={`h-full antialiased font-sans ${geistSans.variable} ${geistMono.variable} ${notoSansKhmer.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col text-slate-800 dark:text-slate-100 relative selection:bg-brand selection:text-white" suppressHydrationWarning>

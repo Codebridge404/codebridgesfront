@@ -125,7 +125,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
                               className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition-all ${
                                 isChecked
                                   ? 'bg-brand-subtle/70 border-brand/30 text-brand font-bold'
-                                  : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                                  : 'bg-white border-slate-200 text-slate-600'
                               }`}
                             >
                               <div>

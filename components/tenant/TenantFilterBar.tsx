@@ -33,7 +33,7 @@ export function TenantFilterBar({
   return (
     <div className="space-y-3 font-sans">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2.5 rounded-2xl bg-brand-subtle text-brand border border-brand-border/60 shadow-2xs">
@@ -88,7 +88,7 @@ export function TenantFilterBar({
                   setFilterStatus(s.statusFilter);
                   setFilterTier(s.tierFilter);
                 }}
-                className={`p-3.5 rounded-2xl border text-left flex flex-col justify-between gap-1 transition-all cursor-pointer bg-white shadow-2xs hover:shadow-xs select-none ${isCurrent ? 'ring-2 ring-brand border-brand shadow-sm' : 'border-slate-200/80 hover:border-slate-300/80'
+                className={`p-3.5 rounded-2xl border text-left flex flex-col justify-between gap-1 transition-all cursor-pointer bg-white shadow-2xs hover:shadow-xs select-none ${isCurrent ? 'ring-2 ring-brand border-brand shadow-sm' : 'border-slate-200/80'
                   }`}
               >
                 <div className="flex items-center justify-between">

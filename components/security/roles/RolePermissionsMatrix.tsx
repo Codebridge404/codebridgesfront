@@ -197,7 +197,7 @@ export const RolePermissionsMatrix: React.FC<RolePermissionsMatrixProps> = ({
                       } ${
                         isChecked
                           ? 'bg-brand/10 border-brand/40 text-brand font-bold shadow-2xs backdrop-blur-sm'
-                          : 'bg-transparent border-slate-300/80 text-slate-600 hover:border-slate-400 hover:bg-slate-200/40 backdrop-blur-sm'
+                          : 'bg-transparent border-slate-300/80 text-slate-600 hover:bg-slate-200/40 backdrop-blur-sm'
                       }`}
                     >
                       <div>

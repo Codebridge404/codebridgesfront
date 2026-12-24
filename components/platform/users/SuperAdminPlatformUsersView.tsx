@@ -439,7 +439,7 @@ export function SuperAdminPlatformUsersView() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-brand-border transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Total Users')}</p>
@@ -452,7 +452,7 @@ export function SuperAdminPlatformUsersView() {
 
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Active Accounts')}</p>
@@ -465,7 +465,7 @@ export function SuperAdminPlatformUsersView() {
 
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Suspended')}</p>
@@ -478,7 +478,7 @@ export function SuperAdminPlatformUsersView() {
 
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-violet-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Tenants Represented')}</p>

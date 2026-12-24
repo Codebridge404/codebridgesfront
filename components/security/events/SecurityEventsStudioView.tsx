@@ -339,7 +339,7 @@ export function SecurityEventsStudioView() {
           {/* Metric 1: Total Incidents */}
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Total Forensic Events')}</p>
@@ -356,7 +356,7 @@ export function SecurityEventsStudioView() {
           {/* Metric 2: Recent 24h Alerts */}
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('24h Threat Velocity')}</p>
@@ -376,7 +376,7 @@ export function SecurityEventsStudioView() {
           {/* Metric 3: Blocked Probes */}
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-emerald-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Blocked Probes')}</p>
@@ -393,7 +393,7 @@ export function SecurityEventsStudioView() {
           {/* Metric 4: Active Banned IPs */}
           <motion.div
             whileHover={{ y: -2 }}
-            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex items-center justify-between gap-2 select-none"
+            className="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-colors flex items-center justify-between gap-2 select-none"
           >
             <div className="min-w-0">
               <p className="text-[0.6875rem] font-bold text-slate-500 truncate">{translateText('Active Banned IPs')}</p>

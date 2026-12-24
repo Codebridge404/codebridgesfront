@@ -484,7 +484,7 @@ export function InventoryDashboard() {
               <Link
                 key={ql.href}
                 href={ql.href}
-                className="p-3 rounded-2xl border border-slate-200/80 hover:border-brand/40 hover:bg-brand-subtle/30 transition-all flex flex-col items-center justify-center text-center gap-2 group"
+                className="p-3 rounded-2xl border border-slate-200/80 hover:bg-brand-subtle/30 transition-all flex flex-col items-center justify-center text-center gap-2 group"
               >
                 <Icon className="w-4 h-4 text-slate-500 group-hover:text-brand transition-colors" />
                 <span className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900">

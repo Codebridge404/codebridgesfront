@@ -323,7 +323,7 @@ export function CreateNotificationProviderModal({
                     className={`p-3 rounded-2xl border text-left transition-all flex flex-col gap-1.5 cursor-pointer ${
                       isSelected
                         ? 'border-brand bg-brand-subtle ring-2 ring-brand/20'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                        : 'border-slate-200 bg-white'
                     }`}
                   >
                     <div

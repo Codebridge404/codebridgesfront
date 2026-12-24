@@ -41,7 +41,7 @@ export function TenantTable({
 }: TenantTableProps) {
   const { translateText } = useTranslation();
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all overflow-hidden font-sans">
+    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs transition-all overflow-hidden font-sans">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>

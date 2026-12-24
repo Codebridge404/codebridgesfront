@@ -67,7 +67,7 @@ export function SubscriptionPlansTab({
               className={`p-5 rounded-2xl border flex flex-col justify-between transition-all ${
                 isCurrent
                   ? cardStyles.selected
-                  : `${cardStyles.compact} hover:border-slate-300`
+                  : `${cardStyles.compact}`
               }`}
             >
               <div className="space-y-3">
