@@ -376,7 +376,7 @@ export async function getPermissionsApi() {
   return await apiFetch('/permissions');
 }
 
-export async function createRoleApi(data: { name: string; description?: string; permission_ids?: string[]; company_id?: string }) {
+export async function createRoleApi(data: { name: string; description?: string; permission_ids?: (string | number)[]; company_id?: string }) {
   return await apiFetch('/roles', { method: 'POST', body: JSON.stringify(data) });
 }
 
@@ -384,8 +384,15 @@ export async function getRoleByIdApi(id: string) {
   return await apiFetch(`/roles/${id}`);
 }
 
-export async function updateRoleApi(id: string, data: { name?: string; description?: string; permission_ids?: string[] }) {
+export async function updateRoleApi(id: string, data: { name?: string; description?: string; permission_ids?: (string | number)[] }) {
   return await apiFetch(`/roles/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+}
+
+export async function cloneRoleApi(id: string | number, data?: { name?: string; description?: string }) {
+  return await apiFetch(`/roles/${id}/clone`, {
+    method: 'POST',
+    body: JSON.stringify(data ?? {}),
+  });
 }
 
 export async function deleteRoleApi(id: string) {

@@ -21,6 +21,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { appleSpring } from '@/lib/animations';
 import {
+  ClipboardCheck,
   LayoutDashboard,
   Building2,
   Layers,
@@ -101,6 +102,13 @@ export const platformNavGroups: NavGroup[] = [
       { name: 'Announcements', href: '/super-admin/communications', icon: Megaphone },
       { name: 'Support Tickets', href: '/super-admin/security/support', icon: LifeBuoy },
       { name: 'Orders', href: '/super-admin/platform/orders', icon: ShoppingBag },
+    ],
+  },
+  {
+    id: 'testing-quality',
+    title: 'Testing & Quality',
+    items: [
+      { name: 'Smoke Tests', href: '/super-admin/smoke-tests', icon: ClipboardCheck },
     ],
   },
   {

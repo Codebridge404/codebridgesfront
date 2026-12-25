@@ -105,6 +105,7 @@ export default function OrganizationStaffPage() {
     loadData();
 
     const handleRolesUpdated = () => {
+      setPermissionsMatrix(null);
       loadData();
     };
 
@@ -220,13 +221,11 @@ export default function OrganizationStaffPage() {
   };
 
   const handleOpenPermissions = async () => {
-    if (!permissionsMatrix) {
-      try {
-        const res = await getRolePermissionsApi();
-        setPermissionsMatrix(res?.data ?? res);
-      } catch {
-        setPermissionsMatrix(null);
-      }
+    try {
+      const res = await getRolePermissionsApi();
+      setPermissionsMatrix(res?.data ?? res);
+    } catch {
+      setPermissionsMatrix(null);
     }
     setShowPermissionsModal(true);
   };

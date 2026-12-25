@@ -27,6 +27,7 @@ import {
   RequestLogStats,
 } from '@/lib/api';
 import { RequestLogDetailModal } from './RequestLogDetailModal';
+import { TopSlowestEndpointsPanel } from './TopSlowestEndpointsPanel';
 import { useTranslation } from '@/components/common';
 
 export function ApiRequestLogsStudioView() {
@@ -43,7 +44,9 @@ export function ApiRequestLogsStudioView() {
   const [method, setMethod] = useState<string>('ALL');
   const [statusCode, setStatusCode] = useState<string>('ALL');
   const [minDurationMs, setMinDurationMs] = useState<string>('0');
-  const [search, setSearch] = useState<string>('');
+  const [search, setSearch] = useState<string>(() =>
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('search') || ''
+  );
 
   const fetchStats = useCallback(async () => {
     try {
@@ -225,6 +228,9 @@ export function ApiRequestLogsStudioView() {
           );
         })}
       </div>
+
+      {/* Top Slowest Endpoints Dashboard Panel */}
+      <TopSlowestEndpointsPanel />
 
       {/* Filter Toolbar */}
       <div className="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none space-y-3">
