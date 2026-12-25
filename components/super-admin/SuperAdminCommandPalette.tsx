@@ -242,7 +242,7 @@ export function SuperAdminCommandPalette() {
                       <button
                         key={`u-${u.id}`}
                         type="button"
-                        onClick={() => navigateTo(`/super-admin/platform/users?search=${encodeURIComponent(u.email)}`)}
+                        onClick={() => navigateTo(`/super-admin/users?search=${encodeURIComponent(u.email)}`)}
                         className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-left cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">

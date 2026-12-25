@@ -80,7 +80,7 @@ export const platformNavGroups: NavGroup[] = [
     title: 'Organizations',
     items: [
       { name: 'Organizations', href: '/super-admin/platform/tenants', icon: Building2 },
-      { name: 'All Users', href: '/super-admin/platform/users', icon: Users },
+      { name: 'Users', href: '/super-admin/users', icon: Users },
       { name: 'Modules', href: '/super-admin/platform/modules', icon: Layers },
       { name: 'Quotas & Limits', href: '/super-admin/platform/quotas', icon: Sliders },
     ],
@@ -115,7 +115,6 @@ export const platformNavGroups: NavGroup[] = [
     id: 'security-governance',
     title: 'Security & Settings',
     items: [
-      { name: 'Admin Users', href: '/super-admin/users', icon: Users },
       { name: 'Active Sessions', href: '/super-admin/security/sessions', icon: MonitorSmartphone },
       { name: 'Settings', href: '/super-admin/settings', icon: Settings },
       { name: 'Roles & Permissions', href: '/super-admin/security/roles', icon: Shield },

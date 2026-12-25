@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-18
- * Task: SuperAdmin Frontend Part B - FE #40 Slow Query & 5xx Error Log Explorer
+ * Date: 2026-12-25
+ * Task: Redesign Super Admin Infrastructure view to match unique.md
  */
 
 'use client';
@@ -27,18 +27,32 @@ type TelemetryMode = 'slow' | 'errors';
 
 function getMethodBadgeClass(method: string): string {
   const m = method.toUpperCase();
-  if (m === 'GET') return 'bg-sky-50 text-sky-700 border-sky-200';
-  if (m === 'POST') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-  if (m === 'PUT' || m === 'PATCH') return 'bg-amber-50 text-amber-700 border-amber-200';
-  if (m === 'DELETE') return 'bg-rose-50 text-rose-700 border-rose-200';
-  return 'bg-slate-100 text-slate-700 border-slate-200';
+  if (m === 'GET') {
+    return 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30';
+  }
+  if (m === 'POST') {
+    return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
+  }
+  if (m === 'PUT' || m === 'PATCH') {
+    return 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+  }
+  if (m === 'DELETE') {
+    return 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
+  }
+  return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 }
 
 function getStatusCodeBadgeClass(code: number): string {
-  if (code >= 500) return 'bg-rose-50 text-rose-700 border-rose-200';
-  if (code >= 400) return 'bg-amber-50 text-amber-700 border-amber-200';
-  if (code >= 300) return 'bg-sky-50 text-sky-700 border-sky-200';
-  return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  if (code >= 500) {
+    return 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
+  }
+  if (code >= 400) {
+    return 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+  }
+  if (code >= 300) {
+    return 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30';
+  }
+  return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
 }
 
 export function SlowQueriesAndErrorsView() {
@@ -120,19 +134,19 @@ export function SlowQueriesAndErrorsView() {
   const items = summary?.items ?? [];
 
   return (
-    <div className="space-y-3.5 font-sans">
+    <div className="space-y-3.5 w-full font-sans">
       {/* Controls Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Mode Toggle */}
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 gap-1">
             <button
               type="button"
               onClick={() => setMode('slow')}
               className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 mode === 'slow'
-                  ? 'bg-white text-brand shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -143,8 +157,8 @@ export function SlowQueriesAndErrorsView() {
               onClick={() => setMode('errors')}
               className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 mode === 'errors'
-                  ? 'bg-white text-rose-600 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
@@ -156,7 +170,7 @@ export function SlowQueriesAndErrorsView() {
             type="button"
             onClick={fetchLogs}
             disabled={loading}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{translateText('Refresh')}</span>
@@ -173,7 +187,7 @@ export function SlowQueriesAndErrorsView() {
               onChange={(e) => setPathDraft(e.target.value)}
               placeholder={translateText('Filter by endpoint path (e.g. /api/v1/pos)...')}
               aria-label={translateText('Filter by endpoint path')}
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/80 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
 
@@ -181,7 +195,7 @@ export function SlowQueriesAndErrorsView() {
             <div className="flex items-center gap-2 shrink-0">
               <label
                 htmlFor="slow-query-min-ms"
-                className="text-xs font-bold text-slate-600 whitespace-nowrap"
+                className="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap"
               >
                 {translateText('Min Threshold (ms)')}
               </label>
@@ -199,7 +213,7 @@ export function SlowQueriesAndErrorsView() {
                     commitMinMs(minMsDraft);
                   }
                 }}
-                className="w-24 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                className="w-24 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/80 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
               />
             </div>
           )}
@@ -208,7 +222,7 @@ export function SlowQueriesAndErrorsView() {
 
       {/* Error Banner */}
       {error && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span className="break-words">{error}</span>
@@ -216,7 +230,7 @@ export function SlowQueriesAndErrorsView() {
           <button
             type="button"
             onClick={fetchLogs}
-            className="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 font-bold text-[11px] hover:bg-rose-100 cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 font-bold text-[11px] hover:bg-rose-100 dark:hover:bg-rose-500/20 cursor-pointer shrink-0"
           >
             {translateText('Retry')}
           </button>
@@ -224,30 +238,30 @@ export function SlowQueriesAndErrorsView() {
       )}
 
       {/* Top Aggregated Endpoints Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-brand" />
-            <h2 className="text-sm font-black text-slate-900">
+            <Activity className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
               {mode === 'slow'
                 ? translateText('Top Slowest Endpoints')
                 : translateText('Top Failing Endpoints')}
             </h2>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono tabular-nums">
               {byRoute.length}
             </span>
           </div>
           {mode === 'slow' && summary?.threshold_ms !== undefined && (
-            <span className="text-[11px] font-mono font-bold text-slate-500">
+            <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">
               {translateText('Threshold')}: ≥ {summary.threshold_ms}ms
             </span>
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-black uppercase tracking-wider text-slate-500">
+              <tr className="bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="px-4 py-2.5">{translateText('Method')}</th>
                 <th className="px-4 py-2.5">{translateText('Path')}</th>
                 <th className="px-4 py-2.5 text-right">{translateText('Count')}</th>
@@ -255,25 +269,34 @@ export function SlowQueriesAndErrorsView() {
                 <th className="px-4 py-2.5 text-right">{translateText('Max (ms)')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400 font-semibold">
+                  <td
+                    colSpan={5}
+                    className="px-4 py-8 text-center text-slate-400 dark:text-slate-500 font-semibold"
+                  >
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                      <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
                       <span>{translateText('Loading endpoint summary...')}</span>
                     </div>
                   </td>
                 </tr>
               ) : byRoute.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400 font-semibold">
+                  <td
+                    colSpan={5}
+                    className="px-4 py-8 text-center text-slate-400 dark:text-slate-500 font-semibold"
+                  >
                     {translateText('No endpoints match the current filter.')}
                   </td>
                 </tr>
               ) : (
                 byRoute.map((route) => (
-                  <tr key={`${route.method}-${route.path}`} className="hover:bg-slate-50/70">
+                  <tr
+                    key={`${route.method}-${route.path}`}
+                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
+                  >
                     <td className="px-4 py-2.5">
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border font-mono ${getMethodBadgeClass(
@@ -283,16 +306,16 @@ export function SlowQueriesAndErrorsView() {
                         {route.method}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-slate-800 break-all">
+                    <td className="px-4 py-2.5 font-mono text-slate-800 dark:text-slate-200 break-all">
                       {route.path}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-900">
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-900 dark:text-slate-50 tabular-nums">
                       {route.count}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono text-slate-700">
+                    <td className="px-4 py-2.5 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                       {Math.round(route.avg_ms)}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-rose-600">
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                       {Math.round(route.max_ms)}
                     </td>
                   </tr>
@@ -304,20 +327,20 @@ export function SlowQueriesAndErrorsView() {
       </div>
 
       {/* Live Trace Logs Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
-          <h2 className="text-sm font-black text-slate-900">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
             {translateText('Live Trace Records')}
           </h2>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono tabular-nums">
             {items.length}
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-black uppercase tracking-wider text-slate-500">
+              <tr className="bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="px-4 py-2.5">{translateText('Method')}</th>
                 <th className="px-4 py-2.5">{translateText('Path')}</th>
                 <th className="px-4 py-2.5">{translateText('Status')}</th>
@@ -327,19 +350,25 @@ export function SlowQueriesAndErrorsView() {
                 <th className="px-4 py-2.5">{translateText('Timestamp')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400 font-semibold">
+                  <td
+                    colSpan={7}
+                    className="px-4 py-10 text-center text-slate-400 dark:text-slate-500 font-semibold"
+                  >
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                      <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
                       <span>{translateText('Loading trace logs...')}</span>
                     </div>
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400 font-semibold">
+                  <td
+                    colSpan={7}
+                    className="px-4 py-10 text-center text-slate-400 dark:text-slate-500 font-semibold"
+                  >
                     {mode === 'slow'
                       ? translateText('No slow queries detected above this threshold.')
                       : translateText('No 5xx server errors recorded.')}
@@ -349,7 +378,7 @@ export function SlowQueriesAndErrorsView() {
                 items.map((row, idx) => (
                   <tr
                     key={row.id ?? `${row.request_id ?? 'req'}-${row.created_at}-${idx}`}
-                    className="hover:bg-slate-50/70"
+                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
                   >
                     <td className="px-4 py-2.5">
                       <span
@@ -360,7 +389,7 @@ export function SlowQueriesAndErrorsView() {
                         {row.method}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-slate-800 break-all max-w-xs">
+                    <td className="px-4 py-2.5 font-mono text-slate-800 dark:text-slate-200 break-all max-w-xs">
                       {row.path}
                     </td>
                     <td className="px-4 py-2.5">
@@ -372,16 +401,19 @@ export function SlowQueriesAndErrorsView() {
                         {row.status_code}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap tabular-nums">
                       {Math.round(row.duration_ms)} ms
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 max-w-[160px] truncate" title={row.request_id || undefined}>
+                    <td
+                      className="px-4 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-w-[160px] truncate"
+                      title={row.request_id || undefined}
+                    >
                       {row.request_id || '—'}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-slate-600">
+                    <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-300">
                       {row.tenant_id !== null && row.tenant_id !== undefined ? row.tenant_id : '—'}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}
                     </td>
                   </tr>

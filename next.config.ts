@@ -122,6 +122,11 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: '/super-admin/platform/users',
+        destination: '/super-admin/users',
+        permanent: false,
+      },
+      {
         source: '/hrm',
         destination: '/hrm/dashboard',
         permanent: false,

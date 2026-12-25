@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: Super Admin Dynamic Platform Settings Suite (BD-0151)
+ * Date: 2026-12-25
+ * Task: Redesign Super Admin Platform Settings to match unique.md
  */
 
 'use client';
@@ -18,9 +18,8 @@ import {
   ShieldAlert,
   Key,
 } from 'lucide-react';
-import { buttonStyles } from '@/lib/theme';
 import { PlatformSettings } from '@/lib/platformSettings';
-import { useTranslation } from '@/components/common/LanguageContext';
+import { useTranslation } from '@/components/common';
 
 interface SecuritySettingsTabProps {
   settings?: PlatformSettings;
@@ -56,7 +55,6 @@ export function SecuritySettingsTab({
   const currentPinSwitch = settings ? settings.allowCashierPinSwitch : (allowCashierPinSwitch ?? true);
   const currentTimeout = settings ? String(settings.sessionTimeoutMinutes) : (sessionTimeout ?? '120');
   const currentLockoutAttempts = settings?.failedLoginLockoutAttempts ?? 5;
-  const currentLockoutDuration = settings?.lockoutDurationMinutes ?? 15;
   const currentPasswordExpiry = settings?.passwordExpiryDays ?? 90;
 
   const handleToggle2FA = (val: boolean) => {
@@ -77,30 +75,32 @@ export function SecuritySettingsTab({
 
   return (
     <form onSubmit={onSave} className="space-y-6">
-      <div className="p-6 rounded-3xl bg-transparent border border-slate-300/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-5">
-        <div>
-          <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-brand" />
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+            <span className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </span>
             <span>{translateText('Platform Governance & Security Policies')}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-medium">
-            Establish organization-wide 2FA requirements, register fast-switching rules, brute-force lockouts, and inactivity logout limits.
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            {translateText('Establish organization-wide 2FA requirements, register fast-switching rules, brute-force lockouts, and inactivity logout limits.')}
           </p>
         </div>
 
         <div className="space-y-4 pt-1">
           {/* Enforce 2FA */}
-          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-all">
+          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200/60 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/60 dark:border-blue-900/60 mt-0.5">
                 <Lock className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">
-                  Mandatory 2FA for Platform Admins
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-50">
+                  {translateText('Mandatory 2FA for Platform Admins')}
                 </p>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Require authenticator app (TOTP) verification for all Super Admin Console access.
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                  {translateText('Require authenticator app (TOTP) verification for all Super Admin Console access.')}
                 </p>
               </div>
             </div>
@@ -109,24 +109,25 @@ export function SecuritySettingsTab({
                 type="checkbox"
                 checked={current2FA}
                 onChange={(e) => handleToggle2FA(e.target.checked)}
+                aria-label={translateText('Mandatory 2FA for Platform Admins')}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
+              <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-600/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 dark:after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
             </label>
           </div>
 
           {/* PIN quick switch */}
-          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-all">
+          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200/60 dark:border-amber-900/60 mt-0.5">
                 <KeyRound className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">
-                  Fast Cashier 4-Digit PIN Quick-Switch
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-50">
+                  {translateText('Fast Cashier 4-Digit PIN Quick-Switch')}
                 </p>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Allow frontline cashiers to switch active accounts on the POS register using 4-digit PINs without full relogin.
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                  {translateText('Allow frontline cashiers to switch active accounts on the POS register using 4-digit PINs without full relogin.')}
                 </p>
               </div>
             </div>
@@ -135,19 +136,20 @@ export function SecuritySettingsTab({
                 type="checkbox"
                 checked={currentPinSwitch}
                 onChange={(e) => handleTogglePinSwitch(e.target.checked)}
+                aria-label={translateText('Fast Cashier 4-Digit PIN Quick-Switch')}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
+              <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-600/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 dark:after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
             </label>
           </div>
 
           {/* Idle Timeout & Brute-Force Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-            <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+            <div className="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 space-y-2">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-slate-500" />
-                <label className="block text-xs font-bold text-slate-700">
-                  Idle Session Timeout (Min)
+                <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {translateText('Idle Session Timeout (Min)')}
                 </label>
               </div>
               <input
@@ -156,16 +158,18 @@ export function SecuritySettingsTab({
                 max="1440"
                 value={currentTimeout}
                 onChange={(e) => handleTimeoutChange(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl border border-slate-300/80 bg-white text-slate-900 text-xs font-mono font-bold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
+                className="w-full px-4 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-50 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 dark:focus:border-blue-500 transition-all"
               />
-              <p className="text-[11px] text-slate-400">Inactivity threshold before JWT token requires re-auth.</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {translateText('Inactivity threshold before JWT token requires re-auth.')}
+              </p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+            <div className="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 space-y-2">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-500" />
-                <label className="block text-xs font-bold text-slate-700">
-                  Failed Login Lock Threshold
+                <ShieldAlert className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {translateText('Failed Login Lock Threshold')}
                 </label>
               </div>
               <input
@@ -174,16 +178,18 @@ export function SecuritySettingsTab({
                 max="20"
                 value={currentLockoutAttempts}
                 onChange={(e) => onChange && onChange('failedLoginLockoutAttempts', parseInt(e.target.value) || 5)}
-                className="w-full px-4 py-2 rounded-xl border border-slate-300/80 bg-white text-slate-900 text-xs font-mono font-bold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
+                className="w-full px-4 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-50 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 dark:focus:border-blue-500 transition-all"
               />
-              <p className="text-[11px] text-slate-400">Lock account after X consecutive failed password attempts.</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {translateText('Lock account after X consecutive failed password attempts.')}
+              </p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+            <div className="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 space-y-2">
               <div className="flex items-center gap-2">
-                <Key className="w-4 h-4 text-brand" />
-                <label className="block text-xs font-bold text-slate-700">
-                  Password Expiry (Days)
+                <Key className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {translateText('Password Expiry (Days)')}
                 </label>
               </div>
               <input
@@ -192,33 +198,35 @@ export function SecuritySettingsTab({
                 max="365"
                 value={currentPasswordExpiry}
                 onChange={(e) => onChange && onChange('passwordExpiryDays', parseInt(e.target.value) || 90)}
-                className="w-full px-4 py-2 rounded-xl border border-slate-300/80 bg-white text-slate-900 text-xs font-mono font-bold focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
+                className="w-full px-4 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-50 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 dark:focus:border-blue-500 transition-all"
               />
-              <p className="text-[11px] text-slate-400">Force staff password renewal every X days (0 = disabled).</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {translateText('Force staff password renewal every X days (0 = disabled).')}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end pt-3">
+        <div className="flex justify-end pt-3 border-t border-slate-200/80 dark:border-slate-800">
           <button
             type="submit"
             disabled={saving}
-            className={`${buttonStyles.primary} px-6 py-2.5 text-xs font-black shadow-xs flex items-center gap-2 cursor-pointer`}
+            className="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Policies...</span>
+                <span>{translateText('Saving Policies...')}</span>
               </>
             ) : saved ? (
               <>
-                <Check className="w-4 h-4 text-emerald-400" />
-                <span>Changes Saved!</span>
+                <Check className="w-4 h-4 text-emerald-300" />
+                <span>{translateText('Changes Saved!')}</span>
               </>
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                <span>Save Security Policies</span>
+                <span>{translateText('Save Security Policies')}</span>
               </>
             )}
           </button>

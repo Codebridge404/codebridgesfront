@@ -162,11 +162,6 @@ export function ProfileSettingsDrawer({
             >
               {/* 1. Elevated Profile Identity Header */}
               <div className="relative px-5 pt-5 pb-4 bg-gradient-to-br from-brand/[0.07] via-indigo-50/50 to-white dark:from-brand/20 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200/70 dark:border-slate-800 shrink-0">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-blue-400 to-indigo-500"
-                />
-
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="relative shrink-0">

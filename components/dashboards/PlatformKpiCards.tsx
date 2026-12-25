@@ -105,10 +105,6 @@ export function PlatformKpiCards({ stats, isLoading = false }: PlatformKpiCardsP
       <motion.div {...cardMotion(0)} className={cardClass}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-brand via-blue-400 to-sky-400"
-        />
-        <div
-          aria-hidden="true"
           className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-brand/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
         />
         <div className="min-w-0 relative z-10">
@@ -145,10 +141,6 @@ export function PlatformKpiCards({ stats, isLoading = false }: PlatformKpiCardsP
       <motion.div {...cardMotion(1)} className={cardClass}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400"
-        />
-        <div
-          aria-hidden="true"
           className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-emerald-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
         />
         <div className="min-w-0 relative z-10">
@@ -183,10 +175,6 @@ export function PlatformKpiCards({ stats, isLoading = false }: PlatformKpiCardsP
       <motion.div {...cardMotion(2)} className={cardClass}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-400"
-        />
-        <div
-          aria-hidden="true"
           className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-indigo-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"
         />
         <div className="min-w-0 relative z-10">
@@ -213,14 +201,6 @@ export function PlatformKpiCards({ stats, isLoading = false }: PlatformKpiCardsP
 
       {/* 4. Platform Compliance & Controls — Amber/Rose or Emerald/Sky */}
       <motion.div {...cardMotion(3)} className={cardClass}>
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] ${
-            stats.attentionCount > 0
-              ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500'
-              : 'bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400'
-          }`}
-        />
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300 ${

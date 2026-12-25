@@ -1,13 +1,14 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-18
- * Task: FE #26 - Tenant Health & Churn Risk Matrix + Real Revenue Telemetry
+ * Date: 2026-12-24
+ * Task: UX-SUPERADMIN-ANALYTICS-REDESIGN - Align /super-admin/analytics with Executive Bento, compact animated KPI cards, Light/Dark mode & EN/KM i18n
  */
 
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   BarChart3,
   Building2,
@@ -102,6 +103,7 @@ function getScoreBarClasses(score: number): string {
 
 export function SuperAdminAnalyticsView() {
   const { translateText } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
   const confirm = useConfirm();
   const toast = useToast();
   const mountedRef = useRef(true);
@@ -244,34 +246,59 @@ export function SuperAdminAnalyticsView() {
   };
 
   const isAnyLoading = isLoading || revenueLoading || healthLoading;
+  const byCurrency = (revenue as any)?.by_currency as
+    | Record<string, { mrr?: number; arr?: number }>
+    | undefined;
+
+  const kpiMotion = (index: number) => ({
+    initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    whileHover: prefersReducedMotion ? undefined : { y: -3 },
+    whileTap: prefersReducedMotion ? undefined : { scale: 0.99 },
+    transition: {
+      type: 'spring' as const,
+      stiffness: 360,
+      damping: 26,
+      delay: prefersReducedMotion ? 0 : index * 0.05,
+    },
+  });
+
+  const kpiCardClass =
+    'relative overflow-hidden bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_12px_26px_-10px_rgba(37,99,235,0.16)] transition-shadow flex items-center justify-between gap-2.5 select-none group cursor-default';
 
   return (
-    <div className="space-y-3 w-full font-sans pb-6 select-none">
-      {/* 1. Transparent Glassmorphic Hero Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
-        {/* Soft Ambient Blur Glows */}
-        <div className="pointer-events-none absolute -top-12 -right-12 w-64 h-64 bg-brand/10 rounded-full blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-12 -left-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl" />
+    <div className="space-y-4 w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 pb-10 font-sans select-none">
+      {/* 1. Compact Executive Header Bar */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative overflow-hidden bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 right-12 w-56 h-56 rounded-full bg-brand/[0.05] blur-3xl"
+        />
 
-        <div className="flex items-center gap-3.5 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand border border-brand-border/60 flex items-center justify-center shrink-0 shadow-2xs">
-            <BarChart3 className="w-6 h-6" />
+        <div className="flex items-center gap-3.5 min-w-0 relative z-10">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-indigo-600 text-white shadow-md shadow-brand/20 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5" />
           </div>
-          <div className="space-y-0.5">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                 {translateText('Analytics')}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-brand" />
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-brand" />
                 {translateText('Live Insights')}
               </span>
-              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
+              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {translateText('Real-Time Telemetry')}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-medium leading-relaxed">
+            <p className="text-xs text-slate-500 font-medium truncate mt-0.5">
               {translateText(
                 'Real-time platform adoption metrics, cross-tenant merchant volume, infrastructure latency, and live audit telemetry.'
               )}
@@ -279,41 +306,51 @@ export function SuperAdminAnalyticsView() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
           <button
             type="button"
             onClick={handleRefreshAll}
             disabled={isAnyLoading}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
+            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 font-bold text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
             title={translateText('Refresh analytics data')}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-brand ${isAnyLoading ? 'animate-spin' : ''}`} />
             <span>{translateText('Refresh')}</span>
           </button>
 
-          {/* Dynamic Time Range Filter */}
-          <div className="flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/80 text-xs font-black">
-            {(['7d', '30d', '90d'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setTimeRange(r)}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer uppercase text-[11px] font-black ${
-                  timeRange === r
-                    ? 'bg-white text-brand shadow-xs border border-slate-200/60'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {r === '7d'
-                  ? translateText('Last 7d')
-                  : r === '30d'
-                  ? translateText('Last 30d')
-                  : translateText('Last 90d')}
-              </button>
-            ))}
+          {/* Animated Time Range Switcher */}
+          <div className="inline-flex bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 text-xs font-bold">
+            {(['7d', '30d', '90d'] as const).map((r) => {
+              const active = timeRange === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setTimeRange(r)}
+                  className={`relative px-3 py-1.5 rounded-lg transition-colors cursor-pointer uppercase text-[11px] font-extrabold ${
+                    active ? 'text-white' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="analyticsTimeRangePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 bg-brand rounded-lg shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {r === '7d'
+                      ? translateText('Last 7d')
+                      : r === '30d'
+                        ? translateText('Last 30d')
+                        : translateText('Last 90d')}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Error Alert Banner */}
       {error && (
@@ -348,15 +385,24 @@ export function SuperAdminAnalyticsView() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={loadRevenueTelemetry}
-            disabled={revenueLoading}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 self-start sm:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-brand ${revenueLoading ? 'animate-spin' : ''}`} />
-            <span>{translateText('Refresh')}</span>
-          </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {byCurrency && (
+              <div className="hidden md:flex items-center gap-1.5 text-[10px] font-mono font-bold text-slate-600 bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-lg tabular-nums">
+                <span>USD {formatMoney(Number(byCurrency.USD?.mrr ?? 0), 'USD')}</span>
+                <span className="text-slate-300">·</span>
+                <span>KHR {Number(byCurrency.KHR?.mrr ?? 0).toLocaleString()}</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={loadRevenueTelemetry}
+              disabled={revenueLoading}
+              className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-brand ${revenueLoading ? 'animate-spin' : ''}`} />
+              <span>{translateText('Refresh')}</span>
+            </button>
+          </div>
         </div>
 
         {revenueError ? (
@@ -455,81 +501,83 @@ export function SuperAdminAnalyticsView() {
         ) : null}
       </div>
 
-      {/* 2. Top 4 Dynamic KPI Telemetry Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      {/* 2. Top 4 Compact Animated KPI Cards (Standard Dashboard KPI Card Spec) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Card 1: Active Tenants */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
-          <div className="space-y-0.5 min-w-0 pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+        <motion.div {...kpiMotion(0)} className={kpiCardClass}>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-brand/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300" />
+          <div className="min-w-0 relative z-10">
+            <p className="text-[11px] font-bold text-slate-500 truncate">
               {translateText('Active Tenant Cohort')}
             </p>
-            <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
+            <p className="text-lg font-black text-slate-900 tracking-tight leading-snug tabular-nums">
               {isLoading ? '...' : `${stats.activeTenants} / ${stats.totalTenants}`}
             </p>
-            <p className="text-[11px] font-medium text-slate-400 truncate">
-              {stats.newSignupsInRange} {translateText('new onboarding')} (
-              {translateText('Last')} {timeRange})
+            <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+              {stats.newSignupsInRange} {translateText('new onboarding')} ({translateText('Last')} {timeRange})
             </p>
           </div>
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-brand bg-brand-subtle border-brand-border/60">
-            <Building2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-blue-500 text-white shadow-sm shadow-brand/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+            <Building2 className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Card 2: Recurring Revenue (MRR) */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
-          <div className="space-y-0.5 min-w-0 pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+        <motion.div {...kpiMotion(1)} className={kpiCardClass}>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-emerald-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300" />
+          <div className="min-w-0 relative z-10">
+            <p className="text-[11px] font-bold text-slate-500 truncate">
               {translateText('Platform Recurring Revenue')}
             </p>
-            <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
+            <p className="text-lg font-black text-slate-900 tracking-tight leading-snug tabular-nums">
               {isLoading ? '...' : `$${stats.calculatedMrr.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
             </p>
-            <p className="text-[11px] font-medium text-slate-400 truncate">
-              ARR: ${stats.calculatedArr.toLocaleString()} {translateText('annualized')}
+            <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+              ARR: <strong className="text-emerald-700 font-mono">${stats.calculatedArr.toLocaleString()}</strong>
             </p>
           </div>
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-emerald-600 bg-emerald-50 border-emerald-200/80">
-            <DollarSign className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-500/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+            <DollarSign className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Card 3: Store Outlets Fleet */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
-          <div className="space-y-0.5 min-w-0 pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+        <motion.div {...kpiMotion(2)} className={kpiCardClass}>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300" />
+          <div className="min-w-0 relative z-10">
+            <p className="text-[11px] font-bold text-slate-500 truncate">
               {translateText('Outlets & Store Hubs')}
             </p>
-            <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
+            <p className="text-lg font-black text-slate-900 tracking-tight leading-snug tabular-nums">
               {isLoading ? '...' : `${stats.totalOutlets} ${translateText('Outlets')}`}
             </p>
-            <p className="text-[11px] font-medium text-slate-400 truncate">
-              {translateText('Across')} {stats.totalTenants}{' '}
-              {translateText('client workspaces')}
+            <p className="text-[10px] font-semibold text-slate-500 truncate tabular-nums">
+              {translateText('Across')} {stats.totalTenants} {translateText('client workspaces')}
             </p>
           </div>
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-amber-600 bg-amber-50 border-amber-200/80">
-            <Store className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+            <Store className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Card 4: Real Latency & Gateway Telemetry */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between select-none group">
-          <div className="space-y-0.5 min-w-0 pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+        <motion.div {...kpiMotion(3)} className={kpiCardClass}>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-indigo-500/10 blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300" />
+          <div className="min-w-0 relative z-10">
+            <p className="text-[11px] font-bold text-slate-500 truncate">
               {translateText('Database & Gateway Latency')}
             </p>
-            <p className="font-black text-slate-900 tracking-tight text-lg sm:text-xl">
+            <p className="text-lg font-black text-slate-900 tracking-tight leading-snug tabular-nums">
               {isLoading ? '...' : `${stats.dbLatencyMs}ms / ${stats.gatewayLatencyMs}ms`}
             </p>
-            <p className="text-[11px] font-medium text-slate-400 truncate">
-              {translateText('Health: 100% services online')}
+            <p className="text-[10px] font-semibold text-emerald-600 truncate">
+              {translateText('Live Gateway Telemetry')}
             </p>
           </div>
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs text-purple-600 bg-purple-50 border-purple-200/80">
-            <Activity className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          <div className="relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm shadow-indigo-500/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+            <Activity className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* 3. Middle Two-Column Grid: Ecosystem Module Adoption & Tenancy Tiers */}
@@ -596,9 +644,11 @@ export function SuperAdminAnalyticsView() {
                   </div>
 
                   <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${item.color}`}
-                      style={{ width: `${Math.max(item.adoptionPercentage, 4)}%` }}
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.max(item.adoptionPercentage, 4)}%` }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className={`h-full rounded-full ${item.color}`}
                     />
                   </div>
                 </div>
@@ -630,7 +680,7 @@ export function SuperAdminAnalyticsView() {
                     {translateText('Enterprise Workspace Tier')}
                   </p>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    {translateText('Dedicated high-quota instances ($199/mo)')}
+                    {translateText('Dedicated high-quota enterprise workspaces')}
                   </p>
                 </div>
                 <div className="text-right">
@@ -649,7 +699,7 @@ export function SuperAdminAnalyticsView() {
                     {translateText('Business Runner Tier')}
                   </p>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    {translateText('Standard multi-tenant merchants ($49/mo)')}
+                    {translateText('Standard multi-tenant business workspaces')}
                   </p>
                 </div>
                 <div className="text-right">

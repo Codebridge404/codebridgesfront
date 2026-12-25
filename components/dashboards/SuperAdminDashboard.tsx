@@ -109,10 +109,6 @@ function SuperAdminDashboardContent() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-blue-400 to-indigo-500"
-        />
-        <div
-          aria-hidden="true"
           className="pointer-events-none absolute -top-16 right-12 w-56 h-56 rounded-full bg-brand/[0.05] blur-3xl"
         />
 
