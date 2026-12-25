@@ -116,3 +116,62 @@ export async function getRequestLogDetailApi(
   return await apiFetch(`/request-logs/${id}`);
 }
 
+export interface SlowEndpointMetric {
+  route: string;
+  method: string;
+  path: string;
+  service_name: string;
+  request_count: number;
+  avg_ms: number;
+  p95_ms: number;
+  max_ms: number;
+}
+
+export interface SlowQueriesParams {
+  threshold_ms?: number;
+  limit?: number;
+  service?: string;
+  from_date?: string;
+  to_date?: string;
+  tenant_id?: number | string;
+  path?: string;
+}
+
+export interface SlowQueriesResponse {
+  success?: boolean;
+  status?: string;
+  data: {
+    items: ApiRequestLogItem[];
+    by_route: SlowEndpointMetric[];
+    services?: string[];
+    threshold_ms: number;
+  };
+  message?: string;
+}
+
+/**
+ * Fetch aggregated slowest API endpoints (>= threshold_ms, default 500ms).
+ * GET /api/v1/super-admin/infrastructure/slow-queries
+ */
+export async function getSlowQueriesApi(
+  params: SlowQueriesParams = {}
+): Promise<SlowQueriesResponse> {
+  const query = new URLSearchParams();
+  if (params.threshold_ms !== undefined && Number.isFinite(params.threshold_ms)) {
+    query.append('threshold_ms', String(params.threshold_ms));
+  }
+  if (params.limit !== undefined && Number.isFinite(params.limit)) {
+    query.append('limit', String(params.limit));
+  }
+  if (params.service && params.service !== 'ALL') {
+    query.append('service', params.service);
+  }
+  if (params.from_date) query.append('from_date', params.from_date);
+  if (params.to_date) query.append('to_date', params.to_date);
+  if (params.tenant_id) query.append('tenant_id', String(params.tenant_id));
+  if (params.path) query.append('path', params.path);
+
+  const qs = query.toString();
+  return await apiFetch(`/super-admin/infrastructure/slow-queries${qs ? `?${qs}` : ''}`);
+}
+

@@ -31,6 +31,7 @@ import {
   RequestLogStats,
 } from '@/lib/api';
 import { RequestLogDetailModal } from './RequestLogDetailModal';
+import { TopSlowestEndpointsPanel } from './TopSlowestEndpointsPanel';
 import { useTranslation } from '@/components/common';
 
 export function ApiRequestLogsStudioView() {
@@ -208,6 +209,9 @@ export function ApiRequestLogsStudioView() {
           </div>
         </div>
       </div>
+
+      {/* Top Slowest Endpoints Dashboard Panel */}
+      <TopSlowestEndpointsPanel />
 
       {/* Filter Toolbar */}
       <div className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
