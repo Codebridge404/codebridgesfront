@@ -10,6 +10,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
+  ClipboardCheck,
   Building2,
   Users,
   Store,
@@ -37,6 +38,7 @@ const QUICK_ROUTES: QuickRouteItem[] = [
   { label: 'Client Organizations', subtitle: 'Manage tenant workspaces & tiers', href: '/super-admin/platform/tenants', icon: Building2 },
   { label: 'Subscription & Renewal Radar', subtitle: 'Plans, promo codes, grace periods & providers', href: '/super-admin/finance/billing', icon: CreditCard },
   { label: 'Server Health & Delivery Logs', subtitle: 'Cluster telemetry & webhook replay inspector', href: '/super-admin/infrastructure', icon: Server },
+  { label: 'Smoke Tests', subtitle: 'Testing & Quality · Manual release checklist', href: '/super-admin/smoke-tests', icon: ClipboardCheck },
   { label: 'Security Events & Threat Defense', subtitle: 'WAF alerts, rate limits & audit trail', href: '/super-admin/security/events', icon: ShieldAlert },
   { label: 'Support Tickets Desk', subtitle: 'Review tenant support inquiries', href: '/super-admin/security/support', icon: LifeBuoy },
 ];

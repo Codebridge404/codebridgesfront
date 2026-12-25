@@ -6,4 +6,5 @@
 
 export * from './ApiRequestLogsStudioView';
 export * from './RequestLogDetailModal';
+export * from './TopSlowestEndpointsPanel';
 
