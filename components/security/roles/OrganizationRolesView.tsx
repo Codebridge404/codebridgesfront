@@ -25,6 +25,7 @@ import {
   getPermissionsApi,
   createRoleApi,
   updateRoleApi,
+  cloneRoleApi,
   deleteRoleApi,
   getAuthUser,
 } from '@/lib/api';
@@ -55,6 +56,7 @@ export const OrganizationRolesView: React.FC = () => {
   const [modalDescription, setModalDescription] = useState('');
   const [modalSelectedPerms, setModalSelectedPerms] = useState<string[]>([]);
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
+  const [cloningRole, setCloningRole] = useState<RoleItem | null>(null);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -154,6 +156,7 @@ export const OrganizationRolesView: React.FC = () => {
 
   const handleOpenCreateModal = () => {
     setEditingRoleId(null);
+    setCloningRole(null);
     setModalRoleName('');
     setModalDescription('');
     setModalSelectedPerms([]);
@@ -162,6 +165,7 @@ export const OrganizationRolesView: React.FC = () => {
 
   const handleCloneRole = (role: RoleItem) => {
     setEditingRoleId(null);
+    setCloningRole(role);
     setModalRoleName(`${role.name} (Custom)`);
     setModalDescription(role.description ? `Customized based on ${role.name}` : `Custom role based on ${role.name}`);
     setModalSelectedPerms(role.permission_ids ? [...role.permission_ids] : []);
@@ -173,6 +177,7 @@ export const OrganizationRolesView: React.FC = () => {
       toast.warning('System default roles cannot be edited directly. Use "Clone as Custom Role" instead.');
       return;
     }
+    setCloningRole(null);
     setEditingRoleId(role.id);
     setModalRoleName(role.name);
     setModalDescription(role.description || '');
@@ -202,6 +207,33 @@ export const OrganizationRolesView: React.FC = () => {
           await loadData();
         } else {
           showNotification('error', res.message || 'Failed to update role.');
+        }
+      } else if (cloningRole) {
+        const cloneRes = await cloneRoleApi(cloningRole.id, {
+          name: modalRoleName.trim(),
+          description: modalDescription.trim(),
+        });
+        if (cloneRes.success || cloneRes.status === 'success') {
+          const clonedId = cloneRes?.data?.id ?? cloneRes?.data?.uuid;
+          const sourcePermSet = new Set((cloningRole.permission_ids || []).map(String));
+          const selectedPermSet = new Set(modalSelectedPerms.map(String));
+          const permsModified =
+            sourcePermSet.size !== selectedPermSet.size ||
+            Array.from(selectedPermSet).some((pid) => !sourcePermSet.has(pid));
+
+          if (clonedId && permsModified) {
+            await updateRoleApi(String(clonedId), {
+              permission_ids: modalSelectedPerms,
+            });
+          }
+
+          showNotification('success', `Custom role "${modalRoleName}" cloned successfully.`);
+          setCloningRole(null);
+          setIsModalOpen(false);
+          broadcastRolesUpdated();
+          await loadData();
+        } else {
+          showNotification('error', cloneRes.message || 'Failed to clone role.');
         }
       } else {
         const res = await createRoleApi({
