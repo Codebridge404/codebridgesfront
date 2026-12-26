@@ -113,20 +113,7 @@ export function TwoFactorRecoveryCodesModal({
     } finally {
       setLoading(false);
     }
-  }, [translateText]);
-
-  useEffect(() => {
-    if (isOpen) {
-      if (initialCodes && initialCodes.length > 0) {
-        setCodes(initialCodes);
-      } else {
-        loadRecoveryCodes();
-      }
-    } else {
-      setConfirmRegenerate(false);
-      setErrorMsg(null);
-    }
-  }, [isOpen, initialCodes, loadRecoveryCodes]);
+  };
 
   const handleRegenerateCodes = async () => {
     const creds = buildActiveCredentials();
