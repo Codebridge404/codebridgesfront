@@ -10,7 +10,7 @@ export function Card({ className, hover = false, ...props }: CardProps) {
     <div
       className={cn(
         'bg-transparent border border-slate-300/80 rounded-2xl overflow-hidden transition-all duration-200',
-        hover && 'hover:border-slate-400 hover:-translate-y-0.5',
+        hover && ' hover:-translate-y-0.5',
         className
       )}
       {...props}

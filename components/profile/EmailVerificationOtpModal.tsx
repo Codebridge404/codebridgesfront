@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-04
- * Task: 2FA Recovery Codes & Email OTP UI (BD-0133)
+ * Date: 2026-12-25
+ * Task: Super Admin Profile UI Redesign
  */
 'use client';
 
@@ -49,6 +49,17 @@ export function EmailVerificationOtpModal({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen) {
@@ -109,8 +120,9 @@ export function EmailVerificationOtpModal({
       setSuccessMsg(res?.message || translateText('A new verification code has been dispatched to your email.'));
       setCooldown(60);
       setTimeout(() => setSuccessMsg(null), 4000);
-    } catch (err: any) {
-      setErrorMsg(err?.message || translateText('Failed to resend verification code.'));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      setErrorMsg(message || translateText('Failed to resend verification code.'));
     } finally {
       setResending(false);
     }
@@ -141,8 +153,9 @@ export function EmailVerificationOtpModal({
       } else {
         setErrorMsg(res?.message || translateText('Invalid or expired verification code.'));
       }
-    } catch (err: any) {
-      setErrorMsg(err?.message || translateText('Verification failed. Please check the code.'));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      setErrorMsg(message || translateText('Verification failed. Please check the code.'));
     } finally {
       setLoading(false);
     }
@@ -153,19 +166,25 @@ export function EmailVerificationOtpModal({
   const isComplete = digits.every((d) => d !== '');
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] cb-modal-backdrop flex items-center justify-center p-4 select-none font-sans animate-in fade-in duration-150">
-      <div className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200/90 space-y-5 animate-in zoom-in-95 duration-150">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] bg-slate-950/35 dark:bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 select-none font-sans animate-in fade-in duration-150"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-[#111827] w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-slate-800 space-y-5 animate-in zoom-in-95 duration-150"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base text-slate-900 tracking-tight">
+              <h3 className="font-black text-base text-slate-900 dark:text-slate-100 tracking-tight">
                 {translateText('Verify Email Address')}
               </h3>
-              <p className="text-xs text-slate-500 font-medium truncate max-w-[240px]">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate max-w-[240px]">
                 {email}
               </p>
             </div>
@@ -173,21 +192,23 @@ export function EmailVerificationOtpModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            title={translateText('Close')}
+            className="p-1.5 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Message Banner */}
-        <p className="text-xs text-slate-600 leading-relaxed">
-          {translateText('We sent a 6-digit verification code to')} <strong className="text-slate-900">{email}</strong>.{' '}
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {translateText('We sent a 6-digit verification code to')}{' '}
+          <strong className="text-slate-900 dark:text-slate-100">{email}</strong>.{' '}
           {translateText('Enter the code below to verify your account identity.')}
         </p>
 
         {/* Error Feedback */}
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -195,7 +216,7 @@ export function EmailVerificationOtpModal({
 
         {/* Success Feedback */}
         {successMsg && (
-          <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -216,14 +237,16 @@ export function EmailVerificationOtpModal({
                 value={digit}
                 onChange={(e) => handleChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
-                className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-mono font-black text-slate-900 bg-slate-50 border border-slate-300/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white transition-all shadow-2xs"
+                className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-mono font-black text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/60 border border-slate-300/80 dark:border-slate-700/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs"
               />
             ))}
           </div>
 
           {/* Resend Action */}
           <div className="flex items-center justify-between text-xs pt-1">
-            <span className="text-slate-500 font-medium">{translateText("Didn't receive the code?")}</span>
+            <span className="text-slate-500 dark:text-slate-400 font-medium">
+              {translateText("Didn't receive the code?")}
+            </span>
             <button
               type="button"
               onClick={handleResend}
@@ -240,11 +263,11 @@ export function EmailVerificationOtpModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition-all cursor-pointer"
             >
               {translateText('Cancel')}
             </button>
@@ -263,4 +286,3 @@ export function EmailVerificationOtpModal({
     document.body
   );
 }
-

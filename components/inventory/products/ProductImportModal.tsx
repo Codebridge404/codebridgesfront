@@ -190,7 +190,7 @@ export function ProductImportModal({
 
           {/* File Upload Tab */}
           {importTab === 'file' && (
-            <div className="border-2 border-dashed border-slate-200 hover:border-brand/40 rounded-2xl p-6 text-center transition-colors bg-slate-50/50 relative">
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center transition-colors bg-slate-50/50 relative">
               <UploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2" />
               <p className="font-extrabold text-slate-800 text-xs mb-1">
                 {translateText('Click to select or drag & drop file')}

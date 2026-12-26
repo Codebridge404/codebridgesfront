@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-25
+ * Task: Redesign Super Admin API Keys view to match unique.md
+ */
+
 'use client';
 
 import React, { useState } from 'react';
@@ -59,27 +65,35 @@ echo $response;`,
   };
 
   return (
-    <div className="bg-slate-900 text-white rounded-3xl p-8 shadow-xl space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand/20 text-brand flex items-center justify-center">
-            <Terminal className="w-5 h-5" />
+    <div className="relative overflow-hidden bg-slate-900 dark:bg-[#0B1120] text-white rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,23,42,0.08)] space-y-4">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.16),transparent_58%)]" />
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-600/25">
+            <Terminal className="w-4.5 h-4.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-black tracking-tight">{translateText('API Quickstart Integration Examples')}</h3>
-            <p className="text-xs text-slate-400">
-              {translateText('Authenticate any external request using the')} <code className="text-brand font-mono">X-API-Key</code> {translateText('HTTP header.')}
+          <div className="min-w-0">
+            <h3 className="text-sm font-black tracking-tight text-slate-50">
+              {translateText('API Quickstart Integration Examples')}
+            </h3>
+            <p className="text-xs text-slate-400 font-medium mt-0.5">
+              {translateText('Authenticate any external request using the')}{' '}
+              <code className="text-blue-400 font-mono">X-API-Key</code>{' '}
+              {translateText('HTTP header.')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+        <div className="inline-flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 shrink-0 self-start sm:self-auto">
           {(['curl', 'js', 'python', 'php'] as const).map((tab) => (
             <button
               key={tab}
+              type="button"
               onClick={() => setCodeTab(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all cursor-pointer ${
-                codeTab === tab ? 'bg-brand text-white' : 'text-slate-400 hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase transition-all cursor-pointer ${
+                codeTab === tab
+                  ? 'bg-[#2563EB] text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               {tab}
@@ -88,15 +102,20 @@ echo $response;`,
         </div>
       </div>
 
-      <div className="relative bg-slate-950 p-5 rounded-2xl border border-slate-800 font-mono text-xs overflow-x-auto text-slate-300">
+      <div className="relative bg-slate-950/90 p-4 sm:p-5 rounded-xl border border-slate-800/90 font-mono text-xs overflow-x-auto text-slate-300 custom-scrollbar">
         <button
+          type="button"
           onClick={() => onCopy(snippets[codeTab])}
-          className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-400" />
+          ) : (
+            <Copy className="w-3.5 h-3.5 text-slate-400" />
+          )}
           <span>{copied ? translateText('Copied!') : translateText('Copy Code')}</span>
         </button>
-        <pre>{snippets[codeTab]}</pre>
+        <pre className="pr-24 leading-relaxed">{snippets[codeTab]}</pre>
       </div>
     </div>
   );

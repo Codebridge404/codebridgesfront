@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0140
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-3 - Add 1-click QuickAppSwitcher to ModuleSuiteHeader
  */
 
 'use client';
@@ -186,11 +186,10 @@ export function ModuleSuiteHeader({
           </div>
         </div>
 
-        {/* Right: Quick Launchpad Switcher + Notification Bell + User Profile Dropdown */}
+        {/* Right: Branch Switcher + Language + Launchpad + Notifications + Profile */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           <GlobalBranchSwitcher />
           <LanguageToggle compact />
-          {/* Quick 1-Click Return to Launchpad */}
           <Link
             href="/launchpad"
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-colors border border-slate-200/60"

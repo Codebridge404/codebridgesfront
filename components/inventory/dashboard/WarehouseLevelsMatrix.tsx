@@ -176,7 +176,7 @@ export function WarehouseLevelsMatrix({
             return (
               <div
                 key={wh.id}
-                className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-3 flex flex-col justify-between hover:border-brand/40 hover:shadow-md transition-all"
+                className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-3 flex flex-col justify-between hover:shadow-md transition-all"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between">

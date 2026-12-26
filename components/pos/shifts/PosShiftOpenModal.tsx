@@ -109,7 +109,7 @@ export function PosShiftOpenModal({
                     key={amt}
                     type="button"
                     onClick={() => setOpeningFloat(amt.toFixed(2))}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand text-xs font-bold text-slate-700 font-mono shadow-2xs cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 font-mono shadow-2xs cursor-pointer"
                   >
                     ${amt}
                   </button>

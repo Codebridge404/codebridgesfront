@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-2 - Calm My Apps vs Manage Apps Launchpad experience
+ */
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -45,6 +51,7 @@ export function CodeBridgesOnboardingLaunchpad() {
   const [showPosProfileModal, setShowPosProfileModal] = useState(false);
   const [pendingPosModuleId, setPendingPosModuleId] = useState<string | null>(null);
   const [showCreateOrgModal, setShowCreateOrgModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'my-apps' | 'manage'>('my-apps');
 
   const loadCatalog = useCallback(async () => {
     try {
@@ -278,7 +285,7 @@ export function CodeBridgesOnboardingLaunchpad() {
         : (activeOrg && activeOrg !== 'No Organization Yet! Please Create'
             ? activeOrg
             : user?.tenant_name || (user?.name ? `${user.name}'s Workspace` : 'CodeBridges Workspace')))
-    : 'CodeBridges Ecosystem';
+    : '';
 
   const userIsEmployee = isEmployee(user);
 
@@ -336,30 +343,51 @@ export function CodeBridgesOnboardingLaunchpad() {
       <AppHeader user={user} handleLogout={handleLogout} />
 
       {/* 2. Main Page Body */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* Workspace Hub & Title Bar */}
-        <div className="pb-2 border-b border-slate-200/60">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-            {isSuperAdmin
-              ? translateText('Platform Core Launchpad')
-              : userIsEmployee
-              ? translateText('Frontline Workspace Portal')
-              : translateText('Ecosystem Services & App Directory')}
-          </h1>
-          <p className="text-xs text-slate-500 font-medium mt-1">
-            {isSuperAdmin
-              ? language === 'km'
-                ? 'បើកដំណើរការ និងគ្រប់គ្រងប្រព័ន្ធសហគ្រាសទាំងអស់សម្រាប់ CodeBridges Platform Core។'
-                : 'Launch and manage all active enterprise software suites for CodeBridges Platform Core.'
-              : userIsEmployee
-              ? language === 'km'
-                ? `បើកដំណើរការ និងចូលប្រើប្រាស់ប្រព័ន្ធការងារដែលបានផ្តល់ជូនសម្រាប់ ${displayOrgName}។`
-                : `Launch and access assigned operational suites for ${displayOrgName}.`
-              : language === 'km'
-              ? `រុករក បើកដំណើរការ និងគ្រប់គ្រងប្រព័ន្ធការងារសម្រាប់ ${displayOrgName}។`
-              : `Browse, launch, and manage active software suites for ${displayOrgName}.`}
-          </p>
-        </div>
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        {/* Clean Greeting Header + Simple View Switcher (Signed-in users only) */}
+        {isAuthenticated && user && (
+          <div className="pb-4 border-b border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                {language === 'km'
+                  ? `សួស្តី, ${user.name}`
+                  : `Welcome back, ${user.name.split(' ')[0]}`}
+              </h1>
+              {displayOrgName && (
+                <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                  {displayOrgName}
+                </p>
+              )}
+            </div>
+
+            {!userIsEmployee && !isSuperAdmin && (
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('my-apps')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === 'my-apps'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {translateText('My Apps')} ({activeRunningModules.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('manage')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === 'manage'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {translateText('Add / Manage Apps')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Global Onboarding Callout Banner: Only prompt personal accounts / owners without organization */}
         {!userIsEmployee && !activeOrg && (
@@ -370,19 +398,33 @@ export function CodeBridgesOnboardingLaunchpad() {
           />
         )}
 
-        {/* Section 1: Active Running Modules */}
-        <LaunchpadActiveModules
-          activeModules={activeRunningModules}
-          userRole={user?.role}
-          user={user}
-          hasOrganization={hasOrganization}
-          isTogglingModule={isTogglingModule}
-          onToggleModule={handleToggleModule}
-          onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
-        />
+        {/* Calm Primary View: My Apps OR Add / Manage Apps */}
+        {activeTab === 'my-apps' || userIsEmployee || isSuperAdmin || !isAuthenticated ? (
+          <LaunchpadActiveModules
+            activeModules={activeRunningModules}
+            userRole={user?.role}
+            user={user}
+            hasOrganization={hasOrganization}
+            isTogglingModule={isTogglingModule}
+            onToggleModule={handleToggleModule}
+            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+          />
+        ) : (
+          <LaunchpadCatalogGrid
+            catalogModules={visibleCatalogModules}
+            loading={loadingCatalog}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            userRole={user?.role}
+            isModuleEnabled={isModuleEnabled}
+            isTogglingModule={isTogglingModule}
+            onToggleModule={handleToggleModule}
+            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+          />
+        )}
 
-        {/* Section 2: Platform Ecosystem Catalog (For Organization Owners to browse & activate services) */}
-        {!userIsEmployee && !isSuperAdmin && (
+        {/* For guests (signed out), show available apps below */}
+        {!isAuthenticated && (
           <LaunchpadCatalogGrid
             catalogModules={visibleCatalogModules}
             loading={loadingCatalog}

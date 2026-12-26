@@ -19,12 +19,14 @@ import Link from 'next/link';
 import { getKdsTicketsApi, updateKdsStatusApi, bumpKdsTicketApi, getKdsStreamUrl } from '@/lib/api';
 import { posAudio } from '@/hooks/usePosAudio';
 import { useTranslation } from '@/components/common';
+import { PosKdsStationRouter } from '../suite/PosKdsStationRouter';
 
 export interface KdsTicket {
   id: string | number;
   ticket_number?: string;
   order_type?: string;
   table_name?: string;
+  station_name?: string;
   items: Array<{ name: string; quantity?: number; qty?: number; notes?: string }> | string;
   status: 'pending' | 'preparing' | 'ready' | 'bumped';
   created_at?: string;
@@ -38,6 +40,7 @@ export function KitchenDisplayView() {
   const [isLiveStream, setIsLiveStream] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'preparing' | 'ready'>('all');
+  const [activeStation, setActiveStation] = useState<string>('All');
   const [lastBumpedTicket, setLastBumpedTicket] = useState<KdsTicket | null>(null);
   const previousTicketIdsRef = useRef<Set<string | number>>(new Set());
 
@@ -257,8 +260,12 @@ export function KitchenDisplayView() {
   };
 
   const filteredTickets = tickets.filter((t) => {
-    if (statusFilter === 'all') return t.status !== 'bumped';
-    return t.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' ? t.status !== 'bumped' : t.status === statusFilter;
+    const matchesStation =
+      activeStation === 'All' ||
+      !t.station_name ||
+      t.station_name.toLowerCase() === activeStation.toLowerCase();
+    return matchesStatus && matchesStation;
   });
 
   if (!kdsEnabled) {
@@ -383,7 +390,7 @@ export function KitchenDisplayView() {
                 window.location.href = '/pos/settings?tab=terminals';
               }
             }}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
             title={translateText('Close Kitchen Display System')}
           >
             <X className="w-3.5 h-3.5" />
@@ -409,6 +416,12 @@ export function KitchenDisplayView() {
           </button>
         ))}
       </div>
+
+      {/* KDS Station Router, SLA Legend & Chime Helper (FE #28) */}
+      <PosKdsStationRouter
+        activeStation={activeStation}
+        onStationChange={setActiveStation}
+      />
 
       {/* Ticket Grid */}
       {filteredTickets.length === 0 ? (
@@ -437,7 +450,7 @@ export function KitchenDisplayView() {
                 className={`bg-white rounded-3xl border shadow-xs overflow-hidden flex flex-col justify-between transition-all ${
                   timeInfo.level === 'urgent'
                     ? 'border-rose-400 ring-2 ring-rose-300/40'
-                    : 'border-slate-200/90 hover:border-slate-300'
+                    : 'border-slate-200/90'
                 }`}
               >
                 {/* Ticket Header */}

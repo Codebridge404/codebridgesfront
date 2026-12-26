@@ -222,7 +222,7 @@ export function RenewalsCalendarView({
                         key={sub.uuid}
                         type="button"
                         onClick={() => onSelectSubscription(sub)}
-                        className="w-full text-left p-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-bold text-slate-800 hover:border-brand cursor-pointer"
+                        className="w-full text-left p-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-bold text-slate-800 cursor-pointer"
                       >
                         <div className="truncate">{sub.name}</div>
                         <div className="text-[10px] text-brand">${sub.amount.toFixed(2)}</div>
@@ -281,7 +281,7 @@ export function RenewalsCalendarView({
                   key={sub.uuid}
                   type="button"
                   onClick={() => onSelectSubscription(sub)}
-                  className="w-full text-left p-3 rounded-xl border border-slate-200/80 hover:border-brand/50 hover:bg-slate-50/70 transition-all flex items-center justify-between gap-2 cursor-pointer"
+                  className="w-full text-left p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50/70 transition-all flex items-center justify-between gap-2 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-extrabold text-slate-900 truncate">{sub.name}</div>

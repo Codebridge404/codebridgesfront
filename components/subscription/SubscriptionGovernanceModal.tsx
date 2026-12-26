@@ -263,7 +263,7 @@ export function SubscriptionGovernanceModal({
 
             {tab === 'attachments' && (
               <div className="space-y-4">
-                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/70 hover:border-brand cursor-pointer">
+                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/70 cursor-pointer">
                   <Upload className="w-5 h-5 text-brand mb-1.5" />
                   <span className="font-bold text-slate-700">{translateText('Upload Contract or Invoice Receipt')}</span>
                   <span className="text-[11px] text-slate-400">PDF, PNG, JPG, WEBP (max 10 MB)</span>

@@ -119,7 +119,7 @@ export function MeetingActionItemsView() {
         <button
           type="button"
           onClick={loadData}
-          className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition-colors shadow-2xs cursor-pointer"
+          className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 transition-colors shadow-2xs cursor-pointer"
           title={translateText('Refresh')}
         >
           <RefreshCw className="w-4 h-4" />
@@ -203,7 +203,7 @@ export function MeetingActionItemsView() {
                     className={`p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${
                       isCompleted
                         ? 'bg-slate-50/60 border-slate-200/60 opacity-60'
-                        : 'bg-white border-slate-200/90 hover:border-indigo-300 shadow-2xs'
+                        : 'bg-white border-slate-200/90 shadow-2xs'
                     }`}
                   >
                     <button

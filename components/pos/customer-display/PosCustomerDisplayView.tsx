@@ -203,7 +203,7 @@ export function PosCustomerDisplayView() {
                 window.location.href = '/pos/settings?tab=terminals';
               }
             }}
-            className="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-700 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-700 hover:bg-rose-900/40 hover:text-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
             title={translateText('Close Customer-Facing Display')}
           >
             <X className="w-3.5 h-3.5" />

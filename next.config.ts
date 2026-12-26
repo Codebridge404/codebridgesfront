@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-18
- * Task: BD-0173 - OpenNext Cloudflare Workers Dev & Build Integration
+ * Date: 2026-12-21
+ * Task: QA-CONSOLIDATE-DUPLICATES - Fix /finance, /pos/cfd, and /organization/security redirects
  */
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/organization/security',
-        destination: '/pos/settings?tab=security',
+        destination: '/organization/settings',
         permanent: false,
       },
       {
@@ -74,6 +74,11 @@ const nextConfig: NextConfig = {
       {
         source: '/pos/kds',
         destination: '/pos/kitchen-display',
+        permanent: false,
+      },
+      {
+        source: '/pos/cfd',
+        destination: '/pos/customer-display',
         permanent: false,
       },
       {
@@ -107,12 +112,32 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: '/super-admin/reconciliation',
+        destination: '/super-admin/finance/reconciliation',
+        permanent: false,
+      },
+      {
+        source: '/super-admin/security/users',
+        destination: '/super-admin/users',
+        permanent: false,
+      },
+      {
+        source: '/super-admin/platform/users',
+        destination: '/super-admin/users',
+        permanent: false,
+      },
+      {
         source: '/hrm',
         destination: '/hrm/dashboard',
         permanent: false,
       },
       {
         source: '/accounting',
+        destination: '/financial/dashboard',
+        permanent: false,
+      },
+      {
+        source: '/finance',
         destination: '/financial/dashboard',
         permanent: false,
       },

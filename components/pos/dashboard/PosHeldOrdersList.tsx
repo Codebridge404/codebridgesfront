@@ -67,7 +67,7 @@ export function PosHeldOrdersList({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="p-3.5 rounded-2xl bg-slate-200/40 border border-slate-300/60 hover:border-amber-400 transition-all flex items-center justify-between gap-3"
+                className="p-3.5 rounded-2xl bg-slate-200/40 border border-slate-300/60 transition-all flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-xl bg-slate-200/60 border border-slate-300/60 text-slate-700 flex items-center justify-center shrink-0 font-bold">

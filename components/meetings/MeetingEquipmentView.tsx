@@ -189,7 +189,7 @@ export function MeetingEquipmentView() {
           <button
             type="button"
             onClick={loadMaterials}
-            className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition-colors shadow-2xs cursor-pointer"
+            className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 transition-colors shadow-2xs cursor-pointer"
             title={translateText('Refresh')}
           >
             <RefreshCw className="w-4 h-4" />
@@ -304,7 +304,7 @@ export function MeetingEquipmentView() {
                       type="button"
                       disabled={syncingId === item.id}
                       onClick={() => handleSyncInventory(item.id)}
-                      className="px-2 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 text-[10px] font-bold text-slate-600 hover:text-indigo-700 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      className="px-2 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-indigo-700 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
                       title={translateText('Reconcile with Live Inventory')}
                     >
                       <RefreshCw className={`w-3 h-3 ${syncingId === item.id ? 'animate-spin' : ''}`} />

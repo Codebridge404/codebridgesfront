@@ -265,7 +265,7 @@ export function MeetingMinutesView() {
             type="button"
             onClick={() => setShowExportModal(true)}
             disabled={!selectedMeetingId}
-            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-xs flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4 text-indigo-600" />
             <span>{translateText('Export / Print MOM')}</span>

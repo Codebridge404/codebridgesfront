@@ -64,7 +64,7 @@ export const EmployeeCardGrid: React.FC<EmployeeCardGridProps> = ({
           animate="visible"
           variants={cardVariants}
           className={`p-5 rounded-2xl bg-white border transition-all shadow-xs flex flex-col justify-between space-y-4 ${emp.status === 'active'
-              ? 'border-slate-200 hover:border-slate-300'
+              ? 'border-slate-200'
               : 'border-slate-200 opacity-60 bg-slate-50'
             }`}
         >
@@ -145,7 +145,7 @@ export const EmployeeCardGrid: React.FC<EmployeeCardGridProps> = ({
               <button
                 type="button"
                 onClick={() => onView(emp)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-brand hover:border-brand/40 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-slate-50 hover:bg-white"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-brand text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-slate-50 hover:bg-white"
                 title={translateText('View Full Profile')}
               >
                 <Eye className="w-3.5 h-3.5 text-brand" />

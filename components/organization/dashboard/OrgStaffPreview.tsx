@@ -16,7 +16,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
   const displayStaff = staff.slice(0, 4);
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs hover:border-slate-300/80 transition-all flex flex-col justify-between space-y-3 select-none">
+    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between space-y-3 select-none">
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div className="flex items-center gap-2.5">
@@ -87,7 +87,7 @@ export function OrgStaffPreview({ staff, loading, onOpenManageStaff }: OrgStaffP
             {displayStaff.map((member, idx) => (
               <div
                 key={`staff-preview-${member.id ?? idx}-${idx}`}
-                className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 hover:border-brand/40 transition-all"
+                className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 transition-all"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl bg-brand text-white font-black text-xs flex items-center justify-center shrink-0 uppercase shadow-2xs">

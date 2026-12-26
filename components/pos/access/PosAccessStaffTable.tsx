@@ -162,7 +162,7 @@ export function PosAccessStaffTable({
                         <button
                           type="button"
                           onClick={() => setViewingStaff(u)}
-                          className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-brand hover:border-brand/40 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-slate-50 hover:bg-white"
+                          className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-brand text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-slate-50 hover:bg-white"
                           title={translateText('Display Operator Profile')}
                         >
                           <Eye className="w-3.5 h-3.5 text-brand" />

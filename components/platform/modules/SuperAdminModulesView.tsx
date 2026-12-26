@@ -1,9 +1,15 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: FE #28 - Add Feature Flags & Beta Canary Console Tab to Platform Modules View
+ */
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Layers, Sliders, Plus, Edit3, Trash2, Building2, CheckCircle2,
-  Lock, Loader2, Search, AlertCircle, Power, Activity, ShieldAlert, X
+  Lock, Loader2, Search, Power, Activity, ShieldAlert, X, Flag
 } from 'lucide-react';
 import { ModuleCard } from '@/components/ui';
 import { ConfirmDialog, useToast, useTranslation } from '@/components/common';
@@ -17,10 +23,12 @@ import {
   updatePlatformModuleApi,
 } from '@/lib/api/modules';
 import { PlatformModuleModal, ICON_MAP } from './PlatformModuleModal';
+import { FeatureFlagsConsole } from './FeatureFlagsConsole';
 
 export function SuperAdminModulesView() {
   const { translateText } = useTranslation();
   const toast = useToast();
+  const [sectionTab, setSectionTab] = useState<'modules' | 'flags'>('modules');
   const [activeTab, setActiveTab] = useState<'catalog' | 'licensing' | 'matrix'>('catalog');
   const [modules, setModules] = useState<PlatformModuleRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -149,30 +157,64 @@ export function SuperAdminModulesView() {
   return (
     <div className="space-y-4 max-w-7xl mx-auto font-sans pb-6">
       {/* Header Bar */}
-      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300/80 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
+      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
         <div className="space-y-1 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-subtle text-brand text-[11px] font-extrabold uppercase tracking-wider mb-1">
             <Layers className="w-3.5 h-3.5" />
             <span>{translateText('Platform Ecosystem Management')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-            {translateText('Platform Modules Catalog')}
+            {translateText('Modules')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">{translateText('Create, edit, delete, and license dynamic modules across tenant workspaces.')}</p>
         </div>
 
         <div className="flex items-center gap-2.5 relative z-10">
-          <button
-            type="button"
-            onClick={() => { setSelectedModule(null); setModalOpen(true); }}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-98 text-white text-xs font-black shadow-md shadow-brand/20 flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{translateText('Register New Module')}</span>
-          </button>
+          {sectionTab === 'modules' && (
+            <button
+              type="button"
+              onClick={() => { setSelectedModule(null); setModalOpen(true); }}
+              className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-98 text-white text-xs font-black shadow-md shadow-brand/20 flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{translateText('Register New Module')}</span>
+            </button>
+          )}
         </div>
       </div>
 
+      {/* Top Section Switch: Platform Modules | Feature Flags & Beta */}
+      <div className="inline-flex p-1 bg-white border border-slate-200/80 rounded-2xl text-xs font-bold gap-1 shadow-xs">
+        <button
+          type="button"
+          onClick={() => setSectionTab('modules')}
+          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+            sectionTab === 'modules'
+              ? 'bg-brand text-white shadow-xs font-extrabold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Layers className={`w-4 h-4 ${sectionTab === 'modules' ? 'text-white' : 'text-brand'}`} />
+          <span>{translateText('Platform Modules')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSectionTab('flags')}
+          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+            sectionTab === 'flags'
+              ? 'bg-brand text-white shadow-xs font-extrabold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Flag className={`w-4 h-4 ${sectionTab === 'flags' ? 'text-white' : 'text-brand'}`} />
+          <span>{translateText('Feature Flags & Beta')}</span>
+        </button>
+      </div>
+
+      {sectionTab === 'flags' ? (
+        <FeatureFlagsConsole />
+      ) : (
+        <>
       {/* Tabs & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex p-1 bg-white border border-slate-200/80 rounded-2xl text-xs font-bold gap-1 shadow-2xs self-start">
@@ -357,7 +399,7 @@ export function SuperAdminModulesView() {
                           }
                         }}
                         title={translateText('Module Diagnostics')}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent"
                       >
                         <Activity className="w-3.5 h-3.5" />
                       </button>
@@ -379,7 +421,7 @@ export function SuperAdminModulesView() {
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setSelectedModule(mod); setModalOpen(true); }}
                         title={translateText('Edit Module Details')}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-brand hover:bg-white/80 transition-colors cursor-pointer border border-transparent"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -388,7 +430,7 @@ export function SuperAdminModulesView() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleDelete(mod); }}
                           title={translateText('Delete Module')}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer border border-transparent hover:border-rose-200"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer border border-transparent"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -508,6 +550,8 @@ export function SuperAdminModulesView() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

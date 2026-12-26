@@ -534,7 +534,7 @@ export function WorkspaceStaffDirectory({
             return (
               <div
                 key={`staff-dir-card-${member.id ?? idx}-${idx}`}
-                className="p-5 rounded-3xl border border-slate-300/80 bg-white hover:border-brand/40 hover:shadow-xs transition-all space-y-4 flex flex-col justify-between"
+                className="p-5 rounded-3xl border border-slate-300/80 bg-white hover:shadow-xs transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   {/* Top Bar with Avatar & Actions */}

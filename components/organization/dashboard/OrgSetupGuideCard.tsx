@@ -104,7 +104,7 @@ export function OrgSetupGuideCard({
   ];
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs hover:border-slate-300/80 transition-all space-y-4 select-none">
+    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs transition-all space-y-4 select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-brand-subtle text-brand flex items-center justify-center font-bold shrink-0 shadow-2xs">
@@ -132,8 +132,8 @@ export function OrgSetupGuideCard({
               key={`setup-step-${st.step}`}
               className={`p-3.5 rounded-2xl border bg-white transition-all flex flex-col justify-between ${
                 st.completed
-                  ? 'border-emerald-300/80 hover:border-emerald-400'
-                  : 'border-slate-200/80 hover:border-slate-300'
+                  ? 'border-emerald-300/80'
+                  : 'border-slate-200/80'
               }`}
             >
               <div className="space-y-2">

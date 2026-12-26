@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardCheck, CheckCircle2, Loader2 } from 'lucide-react';
 import { getProductsApi, adjustStockApi } from '@/lib/api';
 import { useTranslation } from '@/components/common';
-import { OutletSelector } from '@/components/inventory-suite';
+import { OutletSelector } from '@/components/inventory';
 import { StocktakeItem, StocktakeVarianceTable } from './StocktakeVarianceTable';
 
 export const SuperAdminStocktakeView: React.FC = () => {

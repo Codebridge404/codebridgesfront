@@ -188,7 +188,7 @@ export function PosBusinessProfileModal({
                       className={`p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 select-none relative group ${
                         isSelected
                           ? 'border-brand bg-gradient-to-r from-brand-subtle/40 via-white to-brand-subtle/20 shadow-md ring-2 ring-brand/20'
-                          : 'border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/60 bg-white shadow-2xs'
+                          : 'border-slate-200/80 hover:bg-slate-50/60 bg-white shadow-2xs'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
@@ -214,7 +214,7 @@ export function PosBusinessProfileModal({
                         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
                           isSelected
                             ? 'border-brand bg-brand text-white shadow-xs'
-                            : 'border-slate-300 bg-white group-hover:border-slate-400'
+                            : 'border-slate-300 bg-white group-'
                         }`}
                       >
                         {isSelected && <Check className="w-3 h-3 stroke-[3]" />}

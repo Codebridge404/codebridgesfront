@@ -1,11 +1,11 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-04
- * Task: 2FA Recovery Codes & Email OTP UI (BD-0133)
+ * Date: 2026-12-25
+ * Task: Super Admin Profile UI Redesign
  */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldAlert,
@@ -113,7 +113,20 @@ export function TwoFactorRecoveryCodesModal({
     } finally {
       setLoading(false);
     }
-  };
+  }, [translateText]);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialCodes && initialCodes.length > 0) {
+        setCodes(initialCodes);
+      } else {
+        loadRecoveryCodes();
+      }
+    } else {
+      setConfirmRegenerate(false);
+      setErrorMsg(null);
+    }
+  }, [isOpen, initialCodes, loadRecoveryCodes]);
 
   const handleRegenerateCodes = async () => {
     const creds = buildActiveCredentials();
@@ -197,19 +210,25 @@ export function TwoFactorRecoveryCodesModal({
     (reauthMethod === 'code' && reauthCode.trim().length === 6);
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] cb-modal-backdrop flex items-center justify-center p-4 select-none font-sans animate-in fade-in duration-150">
-      <div className="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200/90 space-y-5 animate-in zoom-in-95 duration-150">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] bg-slate-950/35 dark:bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 select-none font-sans animate-in fade-in duration-150"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-slate-800 space-y-5 animate-in zoom-in-95 duration-150"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base text-slate-900 tracking-tight">
+              <h3 className="font-black text-base text-slate-900 dark:text-slate-100 tracking-tight">
                 {translateText('2FA Emergency Recovery Codes')}
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {translateText('One-time backup codes for account recovery if you lose your authenticator app')}
               </p>
             </div>
@@ -217,18 +236,19 @@ export function TwoFactorRecoveryCodesModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            title={translateText('Close')}
+            className="p-1.5 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Advisory Warning */}
-        <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+          <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <span className="font-bold block">{translateText('Keep your recovery codes secure')}</span>
-            <p className="text-[11px] text-amber-800 leading-relaxed">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
               {translateText('Each code can only be used once. Store them in a password manager or physical safe vault. Never share them with anyone.')}
             </p>
           </div>
@@ -236,7 +256,7 @@ export function TwoFactorRecoveryCodesModal({
 
         {/* Error Feedback */}
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -244,7 +264,7 @@ export function TwoFactorRecoveryCodesModal({
 
         {/* Loading State */}
         {loading && (
-          <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
+          <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400 dark:text-slate-500">
             <Loader2 className="w-6 h-6 animate-spin text-brand" />
             <span className="text-xs font-bold">{translateText('Decrypting emergency recovery codes...')}</span>
           </div>
@@ -337,13 +357,13 @@ export function TwoFactorRecoveryCodesModal({
         {/* Codes Display Grid */}
         {!loading && codes.length > 0 && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+            <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800">
               {codes.map((code, idx) => (
                 <div
                   key={idx}
-                  className="px-3 py-2 bg-white rounded-xl border border-slate-200 flex items-center justify-between text-xs font-mono font-bold text-slate-800 shadow-2xs"
+                  className="px-3 py-2 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-700/80 flex items-center justify-between text-xs font-mono font-bold text-slate-800 dark:text-slate-100 shadow-2xs"
                 >
-                  <span className="text-[10px] text-slate-400 select-none">#{idx + 1}</span>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 select-none">#{idx + 1}</span>
                   <span className="tracking-wider">{code}</span>
                 </div>
               ))}
@@ -354,16 +374,16 @@ export function TwoFactorRecoveryCodesModal({
               <button
                 type="button"
                 onClick={handleCopyAll}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">{translateText('Copied to Clipboard')}</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300">{translateText('Copied to Clipboard')}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     <span>{translateText('Copy All Codes')}</span>
                   </>
                 )}
@@ -372,9 +392,9 @@ export function TwoFactorRecoveryCodesModal({
               <button
                 type="button"
                 onClick={handleDownloadTxt}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
               >
-                <Download className="w-3.5 h-3.5 text-slate-500" />
+                <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>{translateText('Download .txt')}</span>
               </button>
             </div>

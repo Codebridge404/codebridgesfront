@@ -113,7 +113,7 @@ export function PlanTierSelector({
               className={`relative bg-white rounded-3xl p-6 border-2 transition-all cursor-pointer flex flex-col justify-between space-y-6 ${
                 isSelected
                   ? 'border-brand shadow-xl shadow-brand/10'
-                  : 'border-slate-200/90 hover:border-slate-300 shadow-sm'
+                  : 'border-slate-200/90 shadow-sm'
               }`}
             >
               {plan.badge && (

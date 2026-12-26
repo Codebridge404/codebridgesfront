@@ -64,7 +64,7 @@ export default function SubscriptionOcrNewPage() {
         </div>
       )}
 
-      <label className="flex flex-col items-center justify-center p-10 border-2 border-dashed border-slate-300 rounded-3xl bg-white hover:border-brand cursor-pointer">
+      <label className="flex flex-col items-center justify-center p-10 border-2 border-dashed border-slate-300 rounded-3xl bg-white cursor-pointer">
         <Upload className="w-7 h-7 text-brand mb-2" />
         <span className="text-sm font-extrabold text-slate-800">
           {busy ? translateText('Extracting invoice fields...') : translateText('Drop PDF or Image Invoice to Auto-Populate')}

@@ -175,7 +175,7 @@ export function CashierQuickSwitchModal({
                   type="button"
                   onClick={() => handleDigitClick(num)}
                   disabled={loading}
-                  className="h-14 rounded-2xl bg-slate-50 hover:bg-brand-subtle active:bg-brand/10 border border-slate-200 hover:border-brand/40 text-xl font-black text-slate-800 hover:text-brand transition-all shadow-xs active:scale-95 disabled:opacity-40"
+                  className="h-14 rounded-2xl bg-slate-50 hover:bg-brand-subtle active:bg-brand/10 border border-slate-200 text-xl font-black text-slate-800 hover:text-brand transition-all shadow-xs active:scale-95 disabled:opacity-40"
                 >
                   {num}
                 </button>
@@ -194,7 +194,7 @@ export function CashierQuickSwitchModal({
                 type="button"
                 onClick={() => handleDigitClick('0')}
                 disabled={loading}
-                className="h-14 rounded-2xl bg-slate-50 hover:bg-brand-subtle active:bg-brand/10 border border-slate-200 hover:border-brand/40 text-xl font-black text-slate-800 hover:text-brand transition-all shadow-xs active:scale-95 disabled:opacity-40"
+                className="h-14 rounded-2xl bg-slate-50 hover:bg-brand-subtle active:bg-brand/10 border border-slate-200 text-xl font-black text-slate-800 hover:text-brand transition-all shadow-xs active:scale-95 disabled:opacity-40"
               >
                 0
               </button>

@@ -70,7 +70,7 @@ export function ModuleCard({
           cardStyles.compact,
           'p-3.5 gap-3 min-h-[105px] flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-white/80 shadow-xs hover:shadow-md transition-shadow',
           isClickable && 'cursor-pointer active:scale-[0.98]',
-          isSelected ? cardStyles.selected : 'hover:border-slate-300/90',
+          isSelected ? cardStyles.selected : '',
           className
         )}
       >
@@ -113,7 +113,7 @@ export function ModuleCard({
       className={cn(
         cardStyles.base,
         cardBg || 'bg-white/80',
-        'p-5 flex flex-col justify-between h-[195px] select-none backdrop-blur-xl border border-white/80 shadow-sm hover:shadow-xl hover:border-brand/40 transition-shadow',
+        'p-5 flex flex-col justify-between h-[195px] select-none backdrop-blur-xl border border-white/80 shadow-sm hover:shadow-xl transition-shadow',
         isSelected ? 'border-emerald-300' : 'border-slate-200/80',
         isClickable && 'cursor-pointer',
         className

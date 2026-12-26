@@ -85,7 +85,7 @@ export function CrmKpiCards() {
         return (
           <div
             key={idx}
-            className="bg-transparent p-5 rounded-2xl border border-slate-300/80 flex flex-col justify-between hover:border-slate-400 transition-all"
+            className="bg-transparent p-5 rounded-2xl border border-slate-300/80 flex flex-col justify-between transition-all"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{c.title}</span>

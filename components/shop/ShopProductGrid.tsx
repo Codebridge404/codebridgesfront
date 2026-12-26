@@ -95,7 +95,7 @@ export const ShopProductGrid: React.FC<ShopProductGridProps> = ({
             <motion.div
               key={p.id}
               whileHover={{ y: -4 }}
-              className="bg-slate-850 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-slate-700 transition-all shadow-md group"
+              className="bg-slate-850 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 transition-all shadow-md group"
             >
               <div className="w-full h-32 rounded-xl bg-slate-800 flex items-center justify-center text-slate-600 font-mono font-bold text-xs uppercase group-hover:scale-105 transition-transform">
                 {p.sku}

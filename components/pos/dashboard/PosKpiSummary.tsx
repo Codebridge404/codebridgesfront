@@ -74,7 +74,7 @@ export function PosKpiSummary({ kpis }: PosKpiSummaryProps) {
             variants={cardVariants}
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.99 }}
-            className="py-2.5 px-3.5 rounded-xl bg-transparent border border-slate-300/80 hover:border-slate-400 transition-all flex items-center gap-3 cursor-pointer"
+            className="py-2.5 px-3.5 rounded-xl bg-transparent border border-slate-300/80 transition-all flex items-center gap-3 cursor-pointer"
           >
             <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold shrink-0 ${card.iconBg}`}>
               <Icon className="w-4 h-4" />

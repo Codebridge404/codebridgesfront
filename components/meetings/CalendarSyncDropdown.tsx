@@ -59,7 +59,7 @@ export function CalendarSyncDropdown({ meeting }: CalendarSyncDropdownProps) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-600 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+        className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
         title={translateText('Sync or Export to Calendar')}
       >
         <Calendar className="w-3.5 h-3.5 text-indigo-500" />

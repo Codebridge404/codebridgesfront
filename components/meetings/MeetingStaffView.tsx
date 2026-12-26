@@ -299,7 +299,7 @@ export function MeetingStaffView() {
           <button
             type="button"
             onClick={() => loadStaff(availabilityDate)}
-            className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition-colors shadow-2xs cursor-pointer"
+            className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 transition-colors shadow-2xs cursor-pointer"
             title={translateText('Refresh')}
           >
             <RefreshCw className="w-4 h-4" />

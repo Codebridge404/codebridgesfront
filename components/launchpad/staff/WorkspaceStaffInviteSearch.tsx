@@ -187,7 +187,7 @@ export function WorkspaceStaffInviteSearch({
               {results.map((u) => (
                 <div
                   key={u.id}
-                  className="p-3.5 rounded-2xl border border-slate-300/80 bg-white hover:border-brand/50 hover:shadow-2xs flex items-center justify-between gap-3 transition-all"
+                  className="p-3.5 rounded-2xl border border-slate-300/80 bg-white hover:shadow-2xs flex items-center justify-between gap-3 transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-700 to-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">

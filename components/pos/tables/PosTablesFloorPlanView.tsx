@@ -23,9 +23,11 @@ import {
   X,
   Store,
   Split,
+  CalendarClock,
 } from 'lucide-react';
 import { getTablesApi, updateTableStatusApi, createTableApi } from '@/lib/api';
 import { PosSplitBillModal } from './PosSplitBillModal';
+import { PosReservationsDrawer } from '../suite/PosReservationsDrawer';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common';
 
@@ -54,6 +56,7 @@ export function PosTablesFloorPlanView() {
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | number | null>(null);
   const [splittingTable, setSplittingTable] = useState<RestaurantTable | null>(null);
+  const [showReservations, setShowReservations] = useState(false);
 
   const fetchTables = async () => {
     try {
@@ -146,6 +149,14 @@ export function PosTablesFloorPlanView() {
             title={translateText('Refresh tables')}
           >
             <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowReservations(true)}
+            className="px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <CalendarClock className="w-4 h-4" />
+            <span>{translateText('Reservations')}</span>
           </button>
           <button
             type="button"
@@ -255,7 +266,7 @@ export function PosTablesFloorPlanView() {
             return (
               <div
                 key={tbl.id}
-                className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all"
+                className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4 transition-all"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -400,6 +411,13 @@ export function PosTablesFloorPlanView() {
           }}
         />
       )}
+      {/* Reservations Drawer (FE #27) */}
+      <PosReservationsDrawer
+        isOpen={showReservations}
+        onClose={() => setShowReservations(false)}
+        tables={tables}
+        onReservationUpdated={fetchTables}
+      />
     </div>
   );
 }

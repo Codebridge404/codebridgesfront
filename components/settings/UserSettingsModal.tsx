@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0170 - System-Wide Light/Dark/System Theme & High-Contrast Engine
+ * Date: 2026-12-21
+ * Task: UX-THEME-DEFAULT-WHITE - Default theme to pure light/white with flat canvas
  */
 
 'use client';
@@ -45,18 +45,18 @@ export const DEFAULT_PREFERENCES: UserThemePreferences = {
   theme: 'light',
   fontSize: 'standard',
   accentColor: '#2563EB',
-  lightBgColor: '#F8FAFD',
-  canvasStyle: 'mesh',
+  lightBgColor: '#FFFFFF',
+  canvasStyle: 'flat',
   soundEnabled: true,
   highContrast: false,
   language: 'en',
 };
 
 export const LIGHT_BG_COLORS = [
-  { name: 'Aurora Ice', hex: '#F8FAFD', desc: 'Default' },
+  { name: 'Pure White', hex: '#FFFFFF', desc: 'Default' },
+  { name: 'Aurora Ice', hex: '#F8FAFD', desc: 'Soft cool white' },
   { name: 'Enterprise Gray', hex: '#EAEBED', desc: 'RGB(234, 235, 237)' },
   { name: 'Soft Sky', hex: '#F0F6FF', desc: 'Cool tint' },
-  { name: 'Pure White', hex: '#FFFFFF', desc: 'Clean paper' },
 ];
 
 export const ACCENT_COLORS = [
@@ -105,7 +105,7 @@ export function applyUserThemePreferences(prefs: UserThemePreferences) {
 
   // 4b. Light Mode Background Color
   if (!isDark) {
-    const lightBg = prefs.lightBgColor || '#F8FAFD';
+    const lightBg = prefs.lightBgColor || '#FFFFFF';
     root.style.setProperty('--color-light-bg', lightBg);
     root.style.setProperty('--color-canvas', lightBg);
   } else {
@@ -250,7 +250,7 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                       Preview
                     </span>
                     <span className="text-[10px] font-mono font-bold text-slate-400">
-                      {prefs.fontSize === 'compact' ? '14px' : prefs.fontSize === 'large' ? '18px' : '16px'}
+                      {prefs.fontSize === 'compact' ? '15px' : prefs.fontSize === 'large' ? '19px' : '17px'}
                     </span>
                   </div>
 
@@ -325,7 +325,7 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                           className={`p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                             active
                               ? 'border-brand bg-brand-subtle/50 dark:bg-brand/15 shadow-xs ring-1 ring-brand'
-                              : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-800/40'
+                              : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-800/40'
                           }`}
                         >
                           <div
@@ -390,9 +390,9 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                   </label>
                   <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
                     {[
-                      { id: 'compact', label: 'Small', scale: '14px' },
-                      { id: 'standard', label: 'Default', scale: '16px' },
-                      { id: 'large', label: 'Large', scale: '18px' },
+                      { id: 'compact', label: 'Small', scale: '15px' },
+                      { id: 'standard', label: 'Default', scale: '17px' },
+                      { id: 'large', label: 'Large', scale: '19px' },
                     ].map((item) => {
                       const active = prefs.fontSize === item.id;
                       return (
@@ -467,7 +467,7 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                         className={`p-1.5 rounded-xl border text-center transition-all cursor-pointer ${
                           active
                             ? 'border-brand bg-brand-subtle/40 dark:bg-brand/15 shadow-xs ring-1 ring-brand'
-                            : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-800/40'
+                            : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-800/40'
                         }`}
                       >
                         <div
@@ -579,7 +579,7 @@ export function UserSettingsModal({ isOpen, onClose }: UserSettingsModalProps) {
                         className={`px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                           active
                             ? 'border-brand bg-brand-subtle/50 dark:bg-brand/15 shadow-xs ring-1 ring-brand'
-                            : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700'
+                            : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30'
                         }`}
                       >
                         <span className={`text-xs font-extrabold ${active ? 'text-brand' : 'text-slate-700 dark:text-slate-200'}`}>

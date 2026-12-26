@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-18
+ * Task: SuperAdmin Frontend Part B - Wire Trial & Domains modals into tenant manager
+ */
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -45,6 +51,8 @@ export function useTenantsManager() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [drawerTenant, setDrawerTenant] = useState<Tenant | null>(null);
   const [impersonateTenant, setImpersonateTenant] = useState<Tenant | null>(null);
+  const [trialTenant, setTrialTenant] = useState<Tenant | null>(null);
+  const [domainsTenant, setDomainsTenant] = useState<Tenant | null>(null);
 
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
@@ -167,6 +175,10 @@ export function useTenantsManager() {
     setDrawerTenant,
     impersonateTenant,
     setImpersonateTenant,
+    trialTenant,
+    setTrialTenant,
+    domainsTenant,
+    setDomainsTenant,
     confirmModal,
     setConfirmModal,
     editForm,

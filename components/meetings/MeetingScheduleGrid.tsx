@@ -230,7 +230,7 @@ export function MeetingScheduleGrid({ onSelectSlot }: MeetingScheduleGridProps) 
                         ) : (
                           <button
                             onClick={() => onSelectSlot && onSelectSlot(room.id, selectedDate, hour)}
-                            className="w-full h-12 rounded-xl border border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-indigo-600 transition-all cursor-pointer group"
+                            className="w-full h-12 rounded-xl border border-dashed border-slate-200 hover:bg-indigo-50/40 flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-indigo-600 transition-all cursor-pointer group"
                             title={`${translateText('Book')} ${room.name} ${translateText('at')} ${hour}`}
                           >
                             <Plus className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />

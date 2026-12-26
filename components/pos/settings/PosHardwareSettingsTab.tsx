@@ -3,6 +3,7 @@
 import React from 'react';
 import { Printer, Zap, CheckCircle2, ScanBarcode } from 'lucide-react';
 import { useTranslation } from '@/components/common';
+import { PosHardwarePrintersPanel } from '../suite/PosHardwarePrintersPanel';
 
 interface PosHardwareSettingsTabProps {
   settings: any;
@@ -219,6 +220,9 @@ export function PosHardwareSettingsTab({
           </div>
         </div>
       </div>
+
+      {/* 3. Managed Hardware Printers & Test Jobs (FE #31) */}
+      <PosHardwarePrintersPanel outletId={settings.outletId} />
     </div>
   );
 }

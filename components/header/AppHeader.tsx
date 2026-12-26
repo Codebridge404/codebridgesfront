@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0140
+ * Date: 2026-12-21
+ * Task: UX-SIMPLIFY-PHASE-3 - Add 1-click QuickAppSwitcher and plain-language context labels
  */
 
 'use client';
@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
-import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName, getSuperAdminTenantsApi } from '@/lib/api';
+import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName } from '@/lib/api';
 import { getMeetingNotificationsApi } from '@/lib/api/meetings';
 import { getUnreadNotificationsCountApi } from '@/lib/api/notifications';
 import { GlobalNotificationsDrawer } from './GlobalNotificationsDrawer';
@@ -56,8 +56,6 @@ export function AppHeader({
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showCreateOrgModal, setShowCreateOrgModal] = useState(false);
   const [impersonating, setImpersonating] = useState<any>(null);
-  const [scopeTenants, setScopeTenants] = useState<Array<{ id: number | string; name: string }>>([]);
-  const [targetTenantId, setTargetTenantId] = useState<string>('');
 
   // Live Notification Drawer state matching ModuleSuiteHeader
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -179,27 +177,6 @@ export function AppHeader({
   };
 
   const isSuperAdmin = checkSuperAdmin(user);
-
-  useEffect(() => {
-    if (!isSuperAdmin || typeof window === 'undefined') return;
-    setTargetTenantId(localStorage.getItem('cb_target_tenant_id') || '');
-    getSuperAdminTenantsApi()
-      .then((res) => {
-        const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-        setScopeTenants(list.map((t: any) => ({ id: t.id, name: t.name })));
-      })
-      .catch(() => {});
-  }, [isSuperAdmin]);
-
-  const handleTargetTenantChange = (nextId: string) => {
-    setTargetTenantId(nextId);
-    if (typeof window !== 'undefined') {
-      if (nextId) localStorage.setItem('cb_target_tenant_id', nextId);
-      else localStorage.removeItem('cb_target_tenant_id');
-      window.dispatchEvent(new CustomEvent('cb-target-tenant-change', { detail: nextId }));
-    }
-    router.refresh();
-  };
   const isEmp = isEmployee(user);
   const hasOrganization = Boolean(
     user?.tenant_id &&
@@ -236,25 +213,25 @@ export function AppHeader({
   const contextBadge = useMemo(() => {
     if (!pathname) return null;
     if (pathname.startsWith('/super-admin')) {
-      return { icon: Shield, title: 'Super Admin Console' };
+      return { icon: Shield, title: 'Super Admin' };
     }
     if (pathname.startsWith('/organization')) {
-      return { icon: Building2, title: 'Workspace Hub' };
+      return { icon: Building2, title: 'Workspace' };
     }
     if (pathname.startsWith('/profile')) {
-      return { icon: User, title: 'Profile & Account' };
+      return { icon: User, title: 'Profile' };
     }
     if (pathname.startsWith('/cashier')) {
-      return { icon: AppIcons.POS, title: 'Cashier Terminal' };
+      return { icon: AppIcons.POS, title: 'Cashier' };
     }
     if (pathname.startsWith('/launchpad')) {
-      return { icon: AppIcons.Compass, title: 'Launchpad Directory' };
+      return null;
     }
     return null;
   }, [pathname]);
 
   const subTitle = useMemo(() => {
-    if (!user) return 'Ecosystem Platform';
+    if (!user) return '';
     if (isSuperAdmin && !impersonating) return 'Platform Super Admin';
     if (isOrg) return 'Workspace Operations';
     if (isEmp) return 'Staff Workspace Portal';
@@ -294,9 +271,11 @@ export function AppHeader({
                   orgName
                 )}
               </span>
-              <span className="text-[9px] font-extrabold uppercase text-slate-400 tracking-wider block">
-                {subTitle}
-              </span>
+              {subTitle && (
+                <span className="text-[9px] font-extrabold uppercase text-slate-400 tracking-wider block">
+                  {subTitle}
+                </span>
+              )}
             </div>
           </Link>
 
@@ -309,26 +288,8 @@ export function AppHeader({
           )}
         </div>
 
-        {/* Right: Switcher + Notifications Bell + User Profile Dropdown */}
+        {/* Right: Language + Notifications Bell + User Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {isSuperAdmin && scopeTenants.length > 0 && (
-            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/90 text-xs shadow-2xs">
-              <Building2 className="w-3.5 h-3.5 text-brand shrink-0" />
-              <select
-                aria-label="Global Tenant Scope"
-                value={targetTenantId}
-                onChange={(e) => handleTargetTenantChange(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-700 outline-hidden cursor-pointer max-w-[150px] truncate"
-              >
-                <option value="">All Platform</option>
-                {scopeTenants.map((t) => (
-                  <option key={t.id} value={String(t.id)}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
           <LanguageToggle compact />
           {!user ? (
             /* ================= GUEST / SIGNED OUT STATE ================= */

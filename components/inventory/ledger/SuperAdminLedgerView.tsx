@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { getInventoryMovementsApi } from '@/lib/api';
 import { useTranslation } from '@/components/common';
-import { OutletSelector } from '@/components/inventory-suite';
+import { OutletSelector } from '@/components/inventory';
 import { LedgerSummaryCards } from './LedgerSummaryCards';
 
 export const SuperAdminLedgerView: React.FC = () => {

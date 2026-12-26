@@ -1,11 +1,12 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-08
- * Task: Pin User Management header/KPIs/filters with scrollable table viewport and fix root/inactive filters
+ * Date: 2026-12-25
+ * Task: Merge platform/users & security/users into unified Users view with sorting, CSV export & ?search= support
  */
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   getUsersApi,
   getRolesApi,
@@ -25,6 +26,7 @@ import {
   UserDetailModal,
   ResetPasswordModal,
 } from './index';
+import type { UserSortField, UserSortOrder } from './UserTable';
 import { useConfirm, useToast, useTranslation } from '@/components/common';
 
 const INITIAL_FORM: UserFormData = {
@@ -40,10 +42,19 @@ const INITIAL_FORM: UserFormData = {
   is_active: true,
 };
 
+function escapeCsvCell(val: unknown): string {
+  const s = String(val ?? '');
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
 export function SuperAdminUsersView() {
   const confirm = useConfirm();
   const toast = useToast();
   const { translateText } = useTranslation();
+  const searchParams = useSearchParams();
   const currentUserId = useMemo(() => getAuthUser()?.id ?? null, []);
 
   const [users, setUsers] = useState<any[]>([]);
@@ -53,10 +64,14 @@ export function SuperAdminUsersView() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Filters
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const [selectedRole, setSelectedRole] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedTenant, setSelectedTenant] = useState('all');
+
+  // Sorting
+  const [sortField, setSortField] = useState<UserSortField>('created_at');
+  const [sortOrder, setSortOrder] = useState<UserSortOrder>('desc');
 
   // Multi-select state
   const [selectedUserIds, setSelectedUserIds] = useState<Array<number | string>>([]);
@@ -71,41 +86,50 @@ export function SuperAdminUsersView() {
   const [selectedUserForReset, setSelectedUserForReset] = useState<any | null>(null);
   const [newPassword, setNewPassword] = useState('');
 
+  // Keep search synced if user clicks a command-palette result while already on /super-admin/users
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q !== null) setSearch(q);
+  }, [searchParams]);
+
   // Fetch initial data
-  const fetchData = useCallback(async (isSilentRefresh = false) => {
-    try {
-      if (isSilentRefresh) {
-        setIsRefreshing(true);
-      } else {
-        setLoading(true);
-      }
+  const fetchData = useCallback(
+    async (isSilentRefresh = false) => {
+      try {
+        if (isSilentRefresh) {
+          setIsRefreshing(true);
+        } else {
+          setLoading(true);
+        }
 
-      const [usersRes, rolesRes, tenantsRes] = await Promise.allSettled([
-        getUsersApi(undefined, undefined, 'all'),
-        getRolesApi(),
-        getSuperAdminTenantsApi(),
-      ]);
+        const [usersRes, rolesRes, tenantsRes] = await Promise.allSettled([
+          getUsersApi(undefined, undefined, 'all'),
+          getRolesApi(),
+          getSuperAdminTenantsApi(),
+        ]);
 
-      if (usersRes.status === 'fulfilled' && usersRes.value) {
-        const d = usersRes.value.data ?? usersRes.value;
-        setUsers(Array.isArray(d) ? d : d.users || []);
+        if (usersRes.status === 'fulfilled' && usersRes.value) {
+          const d = usersRes.value.data ?? usersRes.value;
+          setUsers(Array.isArray(d) ? d : d.users || []);
+        }
+        if (rolesRes.status === 'fulfilled' && rolesRes.value) {
+          const r = rolesRes.value.data ?? rolesRes.value;
+          setRoles(Array.isArray(r) ? r : r.roles || []);
+        }
+        if (tenantsRes.status === 'fulfilled' && tenantsRes.value) {
+          const t = tenantsRes.value.data ?? tenantsRes.value;
+          setTenants(Array.isArray(t) ? t : []);
+        }
+      } catch {
+        toast.error(translateText('Failed to load user accounts and infrastructure data'));
+        setUsers([]);
+      } finally {
+        setLoading(false);
+        setIsRefreshing(false);
       }
-      if (rolesRes.status === 'fulfilled' && rolesRes.value) {
-        const r = rolesRes.value.data ?? rolesRes.value;
-        setRoles(Array.isArray(r) ? r : r.roles || []);
-      }
-      if (tenantsRes.status === 'fulfilled' && tenantsRes.value) {
-        const t = tenantsRes.value.data ?? tenantsRes.value;
-        setTenants(Array.isArray(t) ? t : []);
-      }
-    } catch (err: any) {
-      toast.error('Failed to load user accounts and infrastructure data');
-      setUsers([]);
-    } finally {
-      setLoading(false);
-      setIsRefreshing(false);
-    }
-  }, [toast]);
+    },
+    [toast, translateText]
+  );
 
   useEffect(() => {
     fetchData();
@@ -123,10 +147,9 @@ export function SuperAdminUsersView() {
     return map;
   }, [tenants]);
 
-  // Filtered Users Pipeline
+  // Filtered + Sorted Users Pipeline
   const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      // Search by name, email, phone
+    const filtered = users.filter((u) => {
       if (search.trim()) {
         const term = search.toLowerCase();
         const nameMatch = (u.name || '').toLowerCase().includes(term);
@@ -135,22 +158,25 @@ export function SuperAdminUsersView() {
         if (!nameMatch && !emailMatch && !phoneMatch) return false;
       }
 
-      // Filter by Role
       if (selectedRole !== 'all') {
         const userRole = u.role || 'employee';
-        if (userRole !== selectedRole && u.role_name !== selectedRole && u.role_slug !== selectedRole) {
+        if (
+          userRole !== selectedRole &&
+          u.role_name !== selectedRole &&
+          u.role_slug !== selectedRole
+        ) {
           return false;
         }
       }
 
-      // Filter by Status (active vs suspended/inactive)
       if (selectedStatus !== 'all') {
         const isActive = u.is_active === 1 || u.is_active === true;
         if (selectedStatus === 'active' && !isActive) return false;
-        if ((selectedStatus === 'suspended' || selectedStatus === 'inactive') && isActive) return false;
+        if ((selectedStatus === 'suspended' || selectedStatus === 'inactive') && isActive) {
+          return false;
+        }
       }
 
-      // Filter by Organization / Tenant
       if (selectedTenant !== 'all') {
         if (selectedTenant === 'platform' || selectedTenant === 'root') {
           if (u.tenant_id) return false;
@@ -161,7 +187,101 @@ export function SuperAdminUsersView() {
 
       return true;
     });
-  }, [users, search, selectedRole, selectedStatus, selectedTenant]);
+
+    const dir = sortOrder === 'asc' ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      if (sortField === 'name') {
+        return String(a.name || '').localeCompare(String(b.name || '')) * dir;
+      }
+      if (sortField === 'email') {
+        return String(a.email || '').localeCompare(String(b.email || '')) * dir;
+      }
+      if (sortField === 'role') {
+        return String(a.role_name || a.role || '').localeCompare(String(b.role_name || b.role || '')) * dir;
+      }
+      if (sortField === 'tenant') {
+        const orgA = a.tenant_name || (a.tenant_id ? tenantMap.get(String(a.tenant_id)) : '') || '';
+        const orgB = b.tenant_name || (b.tenant_id ? tenantMap.get(String(b.tenant_id)) : '') || '';
+        return orgA.localeCompare(orgB) * dir;
+      }
+      if (sortField === 'status') {
+        const activeA = a.is_active === 1 || a.is_active === true ? 1 : 0;
+        const activeB = b.is_active === 1 || b.is_active === true ? 1 : 0;
+        return (activeA - activeB) * dir;
+      }
+      const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return (timeA - timeB) * dir;
+    });
+  }, [users, search, selectedRole, selectedStatus, selectedTenant, sortField, sortOrder, tenantMap]);
+
+  const handleSort = (field: UserSortField) => {
+    if (sortField === field) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortOrder(field === 'created_at' ? 'desc' : 'asc');
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (filteredUsers.length === 0) {
+      toast.warning(translateText('No users to export.'));
+      return;
+    }
+    const headers = [
+      'ID',
+      'UUID',
+      'Name',
+      'Email',
+      'Phone',
+      'Role',
+      'Organization',
+      'Outlet',
+      'Email Verified',
+      '2FA Enabled',
+      'Language',
+      'Status',
+      'Registered At',
+      'Last Updated',
+    ];
+    const rows = filteredUsers.map((u) => {
+      const orgName =
+        u.tenant_name ||
+        (u.tenant_id ? tenantMap.get(String(u.tenant_id)) : null) ||
+        (u.tenant_id ? `Organization #${u.tenant_id}` : 'CodeBridges Platform (Root)');
+      const isActive = u.is_active === 1 || u.is_active === true;
+      return [
+        u.id,
+        u.uuid || '',
+        u.name || '',
+        u.email || '',
+        u.phone || '',
+        u.role_name || u.role || 'employee',
+        orgName,
+        u.outlet_name || 'All Outlets',
+        u.is_email_verified || u.email_verified_at ? 'Yes' : 'No',
+        u.two_factor_enabled ? 'Yes' : 'No',
+        (u.preferred_language || 'en').toUpperCase(),
+        isActive ? 'Active' : 'Suspended',
+        u.created_at || '',
+        u.updated_at || '',
+      ]
+        .map(escapeCsvCell)
+        .join(',');
+    });
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `codebridges-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`${translateText('Exported')} ${filteredUsers.length} ${translateText('users to CSV')}`);
+  };
 
   // Calculated Stats Header Counts
   const totalUsers = users.length;
@@ -169,6 +289,7 @@ export function SuperAdminUsersView() {
     () => users.filter((u) => u.is_active === 1 || u.is_active === true).length,
     [users]
   );
+  const suspendedUsersCount = totalUsers - activeUsersCount;
   const superAdminsCount = useMemo(
     () => users.filter((u) => u.role === 'super_admin' || u.role_slug === 'super_admin').length,
     [users]
@@ -219,7 +340,9 @@ export function SuperAdminUsersView() {
 
   // Bulk Deactivate / Suspend
   const handleBulkDeactivate = async () => {
-    const targetIds = selectedUserIds.filter((id) => currentUserId == null || String(id) !== String(currentUserId));
+    const targetIds = selectedUserIds.filter(
+      (id) => currentUserId == null || String(id) !== String(currentUserId)
+    );
     if (targetIds.length === 0) {
       toast.warning('You cannot suspend your own active account.');
       return;
@@ -247,7 +370,9 @@ export function SuperAdminUsersView() {
 
   // Bulk Delete
   const handleBulkDelete = async () => {
-    const targetIds = selectedUserIds.filter((id) => currentUserId == null || String(id) !== String(currentUserId));
+    const targetIds = selectedUserIds.filter(
+      (id) => currentUserId == null || String(id) !== String(currentUserId)
+    );
     if (targetIds.length === 0) {
       toast.warning('You cannot delete your own active account.');
       return;
@@ -261,9 +386,7 @@ export function SuperAdminUsersView() {
     if (!confirmed) return;
 
     try {
-      const results = await Promise.allSettled(
-        targetIds.map((id) => deleteUserApi(id))
-      );
+      const results = await Promise.allSettled(targetIds.map((id) => deleteUserApi(id)));
       const successful = results.filter((r) => r.status === 'fulfilled').length;
       toast.success(`Successfully deleted ${successful} user accounts`);
       setUsers((prev) => prev.filter((u) => !targetIds.includes(u.id)));
@@ -291,12 +414,10 @@ export function SuperAdminUsersView() {
     });
   };
 
-  // Open View User Detail Modal
   const handleViewUser = (user: any) => {
     setViewingUser(user);
   };
 
-  // Submit User Create or Update
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim()) {
@@ -323,7 +444,6 @@ export function SuperAdminUsersView() {
       if (editingUser) {
         await updateUserApi(editingUser.id, payload);
         toast.success(`User ${formData.name} updated successfully`);
-        // If currently viewing the same user, update viewing user state
         if (viewingUser && viewingUser.id === editingUser.id) {
           setViewingUser((prev: any) => ({ ...prev, ...payload }));
         }
@@ -343,16 +463,12 @@ export function SuperAdminUsersView() {
     }
   };
 
-  // Quick Toggle Active / Suspended Status
   const handleToggleStatus = async (user: any) => {
     const currentActive = user.is_active === 1 || user.is_active === true;
     const nextActive = !currentActive;
     try {
       await updateUserApi(user.id, { is_active: nextActive });
-      toast.success(
-        `User ${user.name} has been ${nextActive ? 'activated' : 'suspended'}`
-      );
-      // Update local state immediately
+      toast.success(`User ${user.name} has been ${nextActive ? 'activated' : 'suspended'}`);
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, is_active: nextActive } : u))
       );
@@ -364,7 +480,6 @@ export function SuperAdminUsersView() {
     }
   };
 
-  // Reset Password
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUserForReset) return;
@@ -381,7 +496,6 @@ export function SuperAdminUsersView() {
     }
   };
 
-  // Delete User with Permanent Removal & Confirmation
   const handleDeleteUser = async (id: number | string, name: string) => {
     if (currentUserId != null && String(id) === String(currentUserId)) {
       toast.warning('You cannot delete your own active account.');
@@ -411,64 +525,73 @@ export function SuperAdminUsersView() {
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full font-sans md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
-      {/* Pinned Top Section: Header, Compact KPI Strip & Filter Toolbar */}
-      <div className="shrink-0 space-y-2.5">
-        <UserStatsHeader
-          totalUsers={totalUsers}
-          activeUsersCount={activeUsersCount}
-          superAdminsCount={superAdminsCount}
-          onOpenCreateModal={() => {
-            setEditingUser(null);
-            setFormData(INITIAL_FORM);
-            setShowCreateModal(true);
-          }}
-        />
+    <div className="space-y-3 w-full font-sans pb-6">
+      {/* Header & Compact KPI Strip */}
+      <UserStatsHeader
+        totalUsers={totalUsers}
+        activeUsersCount={activeUsersCount}
+        suspendedUsersCount={suspendedUsersCount}
+        superAdminsCount={superAdminsCount}
+        selectedStatus={selectedStatus}
+        selectedRole={selectedRole}
+        loading={loading}
+        isRefreshing={isRefreshing}
+        onQuickFilter={({ status, role }) => {
+          if (status !== undefined) setSelectedStatus(status);
+          if (role !== undefined) setSelectedRole(role);
+        }}
+        onRefresh={() => fetchData(true)}
+        onExportCsv={handleExportCsv}
+        onOpenCreateModal={() => {
+          setEditingUser(null);
+          setFormData(INITIAL_FORM);
+          setShowCreateModal(true);
+        }}
+      />
 
-        <UserFilterToolbar
-          search={search}
-          onSearchChange={setSearch}
-          onSearchSubmit={(e) => {
-            e.preventDefault();
-            fetchData(true);
-          }}
-          selectedRole={selectedRole}
-          onRoleChange={setSelectedRole}
-          selectedStatus={selectedStatus}
-          onStatusChange={setSelectedStatus}
-          selectedTenant={selectedTenant}
-          onTenantChange={setSelectedTenant}
-          dynamicRoles={roles}
-          tenants={tenants}
-          onRefresh={() => fetchData(true)}
-          isRefreshing={isRefreshing}
-        />
-      </div>
+      {/* Filter Toolbar */}
+      <UserFilterToolbar
+        search={search}
+        onSearchChange={setSearch}
+        onSearchSubmit={(e) => {
+          e.preventDefault();
+          fetchData(true);
+        }}
+        selectedRole={selectedRole}
+        onRoleChange={setSelectedRole}
+        selectedStatus={selectedStatus}
+        onStatusChange={setSelectedStatus}
+        selectedTenant={selectedTenant}
+        onTenantChange={setSelectedTenant}
+        dynamicRoles={roles}
+        tenants={tenants}
+      />
 
-      {/* Scrollable Data Table Viewport */}
-      <div className="flex-1 min-h-0 md:overflow-y-auto custom-scrollbar pb-2">
-        <UserTable
-          users={filteredUsers}
-          loading={loading}
-          selectedUserIds={selectedUserIds}
-          onToggleSelectUser={handleToggleSelectUser}
-          onSelectAll={handleSelectAll}
-          onClearSelection={handleClearSelection}
-          onBulkActivate={handleBulkActivate}
-          onBulkDeactivate={handleBulkDeactivate}
-          onBulkDelete={handleBulkDelete}
-          onViewUser={handleViewUser}
-          onEditUser={handleEditUser}
-          onResetPassword={(u) => {
-            setSelectedUserForReset(u);
-            setNewPassword('');
-          }}
-          onToggleStatus={handleToggleStatus}
-          onDeleteUser={handleDeleteUser}
-          tenantMap={tenantMap}
-          currentUserId={currentUserId}
-        />
-      </div>
+      {/* Sortable Users Table */}
+      <UserTable
+        users={filteredUsers}
+        loading={loading}
+        selectedUserIds={selectedUserIds}
+        sortField={sortField}
+        sortOrder={sortOrder}
+        onSort={handleSort}
+        onToggleSelectUser={handleToggleSelectUser}
+        onSelectAll={handleSelectAll}
+        onClearSelection={handleClearSelection}
+        onBulkActivate={handleBulkActivate}
+        onBulkDeactivate={handleBulkDeactivate}
+        onBulkDelete={handleBulkDelete}
+        onViewUser={handleViewUser}
+        onEditUser={handleEditUser}
+        onResetPassword={(u) => {
+          setSelectedUserForReset(u);
+          setNewPassword('');
+        }}
+        onToggleStatus={handleToggleStatus}
+        onDeleteUser={handleDeleteUser}
+        tenantMap={tenantMap}
+        currentUserId={currentUserId}
+      />
 
       {/* Create / Edit User Modal */}
       <UserFormModal
@@ -502,7 +625,9 @@ export function SuperAdminUsersView() {
         }}
         onToggleStatus={handleToggleStatus}
         onDelete={(u) => handleDeleteUser(u.id, u.name)}
-        tenantName={viewingUser?.tenant_id ? tenantMap.get(String(viewingUser.tenant_id)) : undefined}
+        tenantName={
+          viewingUser?.tenant_id ? tenantMap.get(String(viewingUser.tenant_id)) : undefined
+        }
       />
 
       {/* Reset Password Modal */}

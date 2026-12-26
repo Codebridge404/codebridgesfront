@@ -68,7 +68,7 @@ export const CustomerCardGrid: React.FC<CustomerCardGridProps> = ({
             initial="hidden"
             animate="visible"
             variants={cardVariants}
-            className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all shadow-xs flex flex-col justify-between space-y-4"
+            className="p-5 rounded-2xl bg-white border border-slate-200 transition-all shadow-xs flex flex-col justify-between space-y-4"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">

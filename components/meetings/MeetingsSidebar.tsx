@@ -213,7 +213,7 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
             <button
               type="button"
               onClick={() => setProfileDrawerOpen(true)}
-              className="w-full text-left p-2.5 rounded-2xl bg-slate-50 hover:bg-brand-subtle/50 border border-slate-200/80 hover:border-brand-border flex items-center gap-2.5 transition-all cursor-pointer group"
+              className="w-full text-left p-2.5 rounded-2xl bg-slate-50 hover:bg-brand-subtle/50 border border-slate-200/80 flex items-center gap-2.5 transition-all cursor-pointer group"
               title="Open Profile & Display Preferences"
             >
               {avatarUrl ? (
@@ -255,7 +255,7 @@ export function MeetingsSidebar({ sidebarOpen, onOpenBookingModal }: MeetingsSid
             <button
               type="button"
               onClick={() => setProfileDrawerOpen(true)}
-              className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden border border-slate-200/80 hover:border-brand-border transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden border border-slate-200/80 transition-colors cursor-pointer"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt="User" className="w-full h-full object-cover" />

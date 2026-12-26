@@ -15,7 +15,7 @@ export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) 
   const displayOutlets = outlets.slice(0, 4);
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs hover:border-slate-300/80 transition-all flex flex-col justify-between space-y-3 select-none">
+    <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between space-y-3 select-none">
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div className="flex items-center gap-2.5">
@@ -64,7 +64,7 @@ export function OrgOutletsPreview({ outlets, loading }: OrgOutletsPreviewProps) 
             {displayOutlets.map((outlet, idx) => (
               <div
                 key={`outlet-preview-${outlet.id ?? idx}-${idx}`}
-                className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 hover:border-brand/40 transition-all"
+                className="p-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-3 transition-all"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2">

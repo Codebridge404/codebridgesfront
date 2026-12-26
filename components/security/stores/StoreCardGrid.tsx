@@ -56,7 +56,7 @@ export const StoreCardGrid: React.FC<StoreCardGridProps> = ({
           animate="visible"
           variants={cardVariants}
           className={`p-5 rounded-2xl bg-transparent border transition-all flex flex-col justify-between space-y-4 ${
-            st.is_active ? 'border-slate-300/80 hover:border-slate-400' : 'border-slate-300/60 opacity-60'
+            st.is_active ? 'border-slate-300/80' : 'border-slate-300/60 opacity-60'
           }`}
         >
           <div className="space-y-3">

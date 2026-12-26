@@ -28,6 +28,7 @@ import { PosPolicySettingsTab } from './PosPolicySettingsTab';
 import { PosReceiptSettingsTab } from './PosReceiptSettingsTab';
 import { PosBusinessProfileTab } from './PosBusinessProfileTab';
 import { PosSettingsSubSidebar, PosSettingsTab } from './PosSettingsSubSidebar';
+import { PosRegistersPanel } from '../suite/PosRegistersPanel';
 import { PosAccessManagementView } from '../access';
 
 const VALID_POS_TABS: PosSettingsTab[] = ['profile', 'hardware', 'receipt', 'terminals', 'policies', 'security'];
@@ -623,6 +624,9 @@ function PosTerminalSettingsContent() {
                   </div>
                 </div>
               </div>
+
+              {/* Multi-Register Terminal Binding Panel (FE #41) */}
+              <PosRegistersPanel outletId={settings.outletId} outlets={outlets} />
             </div>
           )}
 

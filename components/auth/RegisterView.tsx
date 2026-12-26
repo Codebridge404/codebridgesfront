@@ -1,15 +1,21 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-21
+ * Task: UX-AUTH-REDESIGN - Zero-scroll split-screen Sign Up page with transparent illustration
+ */
+
 'use client';
 
 import React, { Suspense } from 'react';
 import { RegisterForm } from './RegisterForm';
-import { AuthTechBackground } from './AuthTechBackground';
-import { LanguageToggle, useTranslation } from '@/components/common';
+import { AuthSplitShell } from './AuthSplitShell';
+import { useTranslation } from '@/components/common';
 
 function RegisterFallback() {
-  const { translateText } = useTranslation();
+  const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center font-sans text-xs text-slate-500 font-bold">
-      {translateText('Loading registration...')}
+    <div className="h-screen w-screen overflow-hidden bg-white dark:bg-slate-950 flex items-center justify-center font-sans text-xs text-slate-500 font-bold">
+      {t('common.loading')}
     </div>
   );
 }
@@ -17,16 +23,17 @@ function RegisterFallback() {
 export function RegisterView() {
   return (
     <Suspense fallback={<RegisterFallback />}>
-      <div className="relative min-h-screen w-full flex items-center justify-center bg-canvas text-slate-900 p-4 font-sans selection:bg-brand selection:text-white">
-        {/* Cyber-Security Matrix & Interactive Spotlight */}
-        <AuthTechBackground />
-        <div className="fixed top-4 right-4 z-20">
-          <LanguageToggle />
-        </div>
-        <div className="relative z-10 w-full flex items-center justify-center">
-          <RegisterForm />
-        </div>
-      </div>
+      <AuthSplitShell
+        illustrationSrc="/illustration/signup-account.webp"
+        illustrationAlt="Create Account Security Illustration"
+        preloadIllustrationSrc="/illustration/signin-security.webp"
+        heroTitleKey="auth.heroSignUpTitle"
+        heroSubtitleKey="auth.heroSignUpSubtitle"
+        backHref="/login"
+        backLabelKey="auth.backToSignIn"
+      >
+        <RegisterForm />
+      </AuthSplitShell>
     </Suspense>
   );
 }

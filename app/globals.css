@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0170 - System-Wide Light/Dark/System Theme & High-Contrast Engine
+ * Date: 2026-12-21
+ * Task: UX-THEME-DEFAULT-WHITE - Set pure light/white default theme and canvas background
  */
 
 @import "tailwindcss";
@@ -19,17 +19,13 @@
   --color-brand-dark: #1E40AF;
   --color-primary-navy: #0F172A;
 
-  /* 2. Background Colors (Aurora Glassmorphic Mesh) */
-  --color-canvas: #F0F6FF;
-  --color-canvas-end: #F8FAFD;
-  --color-canvas-gradient:
-    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.10) 0px, transparent 45%),
-    radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
-    #F8FAFD;
-  --color-surface: rgba(255, 255, 255, 0.85);
-  --color-surface-subtle: rgba(248, 250, 252, 0.85);
-  --color-card-border: rgba(226, 232, 240, 0.8);
+  /* 2. Background Colors (Clean Light/White Default) */
+  --color-canvas: #ffffff;
+  --color-canvas-end: #ffffff;
+  --color-canvas-gradient: none;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-card-border: rgba(226, 232, 240, 0.85);
 
   /* 3. Accent & Status Colors (Donut charts, tags, badges) */
   --color-status-paid: #2563EB;
@@ -52,7 +48,7 @@
   --color-text-muted: #94A3B8;
 
   /* 6. Sidebar Tokens */
-  --color-sidebar-bg: rgba(255, 255, 255, 0.92);
+  --color-sidebar-bg: #ffffff;
   --color-sidebar-active: #EFF6FF;
   --color-sidebar-active-text: #1D4ED8;
 
@@ -83,21 +79,52 @@ html.dark {
   --color-sidebar-active-text: #60A5FA;
 }
 
+html {
+  font-size: 17px;
+}
 html[data-font-size="compact"] {
-  font-size: 14px;
+  font-size: 15px;
 }
 html[data-font-size="standard"] {
-  font-size: 16px;
+  font-size: 17px;
 }
 html[data-font-size="large"] {
-  font-size: 18px;
+  font-size: 19px;
 }
 
-/* Khmer typography support: Google's Noto Sans Khmer + comfortable line-height */
+/* Unified English micro-label scaling (rem-based so Small/Default/Large scales every label smoothly) */
+.text-\[8px\] {
+  font-size: 0.5625rem;
+}
+.text-\[9px\] {
+  font-size: 0.5625rem;
+}
+.text-\[10px\] {
+  font-size: 0.625rem;
+}
+.text-\[11px\] {
+  font-size: 0.6875rem;
+}
+
+/* Khmer typography support: Noto Sans Khmer + Geist fallback, identical font sizes to EN for zero layout jump */
+html[lang="km"],
+html[data-lang="km"] {
+  --font-sans: var(--font-noto-sans-khmer), var(--font-geist-sans), "Noto Sans Khmer", system-ui, sans-serif;
+}
 html[lang="km"] body,
 html[data-lang="km"] body {
-  font-family: var(--font-noto-sans-khmer), "Noto Sans Khmer", Arial, sans-serif;
-  line-height: 1.65;
+  font-family: var(--font-noto-sans-khmer), var(--font-geist-sans), "Noto Sans Khmer", system-ui, sans-serif;
+  line-height: 1.55;
+}
+html[lang="km"] h1,
+html[data-lang="km"] h1 {
+  line-height: 1.3;
+}
+html[lang="km"] h2,
+html[data-lang="km"] h2,
+html[lang="km"] h3,
+html[data-lang="km"] h3 {
+  line-height: 1.4;
 }
 
 html[data-canvas-style="flat"] {
@@ -125,8 +152,8 @@ html[data-canvas-style="grid"] [data-tech-bg="mesh"] {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-khmer), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-brand: var(--color-brand);
   --color-brand-hover: var(--color-brand-hover);
@@ -240,8 +267,7 @@ main .bg-slate-50[class*="rounded-"]:not(.fixed, .fixed *, [class*="fixed"], [cl
 
 main .bg-white[class*="rounded-"]:not(.fixed, .fixed *, [class*="fixed"], [class*="fixed"] *, [role="dialog"], [role="dialog"] *, button, input, .opaque-surface, .opaque-surface *):hover,
 main .bg-slate-50[class*="rounded-"]:not(.fixed, .fixed *, [class*="fixed"], [class*="fixed"] *, [role="dialog"], [role="dialog"] *, button, input, .opaque-surface, .opaque-surface *):hover {
-  border-color: rgba(148, 163, 184, 0.9);
-  box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.07);
 }
 
 /* Ensure data tables, thead, and table bodies default to transparent in main page content */
@@ -446,11 +472,10 @@ html.dark main button.bg-slate-50:hover {
   background-color: rgba(51, 65, 85, 0.9) !important;
 }
 
-/* Dark Card Hover (soft sapphire glow instead of harsh white border) */
+/* Dark Card Hover (subtle elevation without harsh border line flash) */
 html.dark main .bg-white[class*="rounded-"]:not(.fixed, .fixed *, [class*="fixed"], [class*="fixed"] *, [role="dialog"], [role="dialog"] *, button, input, .opaque-surface, .opaque-surface *):hover,
 html.dark main .bg-slate-50[class*="rounded-"]:not(.fixed, .fixed *, [class*="fixed"], [class*="fixed"] *, [role="dialog"], [role="dialog"] *, button, input, .opaque-surface, .opaque-surface *):hover {
-  border-color: rgba(96, 165, 250, 0.45) !important;
-  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.22) !important;
+  box-shadow: 0 10px 26px -8px rgba(2, 6, 23, 0.55) !important;
 }
 
 /* Dark Header Button Hover (translucent slate/brand tint instead of #EFF6FF flash) */
