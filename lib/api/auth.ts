@@ -3,7 +3,7 @@
  * Date: 2026-11-17
  * Task: BD-0162 - Strict 2FA Login Challenge & Setup Password Confirmation
  */
-import { apiFetch, ensureCsrfCookie, getAuthToken, setAuthToken, setRefreshToken, setAuthUser, removeAuthToken } from './client';
+import { apiFetch, ensureCsrfCookie, getAuthToken, getAuthUser, setAuthToken, setRefreshToken, setAuthUser, removeAuthToken } from './client';
 import { clearOfflineNonQueueData } from '../offlineStore';
 import { syncBrowserSessionLocation } from '../sessionLocation';
 
@@ -414,10 +414,11 @@ export async function getAuditLogsApi(module?: string) {
 
 export async function getCurrentUserApi() {
   const res = await apiFetch('/me');
-  if (res?.user) {
-    setAuthUser(res.user);
+  const freshUser = res?.user ?? res?.data?.user ?? null;
+  if (freshUser) {
+    setAuthUser(freshUser);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('cb_user_updated', { detail: { user: res.user } }));
+      window.dispatchEvent(new CustomEvent('cb_user_updated', { detail: { user: freshUser } }));
     }
   }
   return res;
@@ -539,27 +540,85 @@ export async function setup2faApi(password?: string) {
   });
 }
 
+function syncCachedTwoFactorEnabled(enabled: boolean) {
+  const existing = getAuthUser();
+  if (existing && typeof existing === 'object') {
+    const updated = { ...existing, two_factor_enabled: enabled };
+    setAuthUser(updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('cb_user_updated', { detail: { user: updated } }));
+    }
+  }
+}
+
 export async function confirm2faApi(code: string) {
-  return await apiFetch('/auth/2fa/confirm', {
+  const res = await apiFetch('/auth/2fa/confirm', {
     method: 'POST',
     body: JSON.stringify({ code }),
   });
+
+  if (res?.status === 'success' || res?.two_factor_enabled === true || res?.data?.two_factor_enabled === true) {
+    syncCachedTwoFactorEnabled(true);
+    try {
+      await getCurrentUserApi();
+    } catch {
+      // Keep optimistic cached state if /me refresh temporarily fails
+    }
+  }
+
+  return res;
 }
 
 export async function disable2faApi(password: string) {
-  return await apiFetch('/auth/2fa/disable', {
+  const res = await apiFetch('/auth/2fa/disable', {
     method: 'POST',
     body: JSON.stringify({ password }),
   });
+
+  if (res?.status === 'success' || res?.two_factor_enabled === false || res?.data?.two_factor_enabled === false) {
+    syncCachedTwoFactorEnabled(false);
+    try {
+      await getCurrentUserApi();
+    } catch {
+      // Keep optimistic cached state if /me refresh temporarily fails
+    }
+  }
+
+  return res;
 }
 
-export async function getTwoFactorRecoveryCodesApi() {
-  return await apiFetch('/auth/2fa/recovery-codes');
+export interface TwoFactorReauthCredentials {
+  password?: string;
+  code?: string;
 }
 
-export async function regenerateTwoFactorRecoveryCodesApi() {
+function buildTwoFactorReauthHeaders(reauth?: TwoFactorReauthCredentials): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (reauth?.password) {
+    headers['X-Reauth-Password'] = reauth.password;
+  }
+  if (reauth?.code) {
+    headers['X-2FA-Code'] = reauth.code.trim();
+  }
+  return headers;
+}
+
+export async function getTwoFactorRecoveryCodesApi(reauth?: TwoFactorReauthCredentials) {
+  return await apiFetch('/auth/2fa/recovery-codes', {
+    method: 'GET',
+    headers: buildTwoFactorReauthHeaders(reauth),
+  });
+}
+
+export async function regenerateTwoFactorRecoveryCodesApi(reauth?: TwoFactorReauthCredentials) {
+  const body: Record<string, string> = {};
+  if (reauth?.password) body.password = reauth.password;
+  if (reauth?.code) body.code = reauth.code.trim();
+
   return await apiFetch('/auth/2fa/recovery-codes', {
     method: 'POST',
+    headers: buildTwoFactorReauthHeaders(reauth),
+    body: JSON.stringify(body),
   });
 }
 

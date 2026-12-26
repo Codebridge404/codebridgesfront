@@ -18,7 +18,7 @@ import {
   getSessionsApi,
   revokeSessionApi,
   logoutAllDevicesApi,
-  getMeApi,
+  getCurrentUserApi,
   updateUserPasswordApi,
 } from '@/lib/api/auth';
 import { ActiveSessionsCard } from '@/components/security/settings/ActiveSessionsCard';
@@ -69,9 +69,10 @@ export function SecuritySessionsTab() {
 
   const fetchUserSecurity = async () => {
     try {
-      const res = await getMeApi();
-      if (res.status === 'success' && res.user) {
-        setTwoFactorEnabled(!!res.user.two_factor_enabled);
+      const res = await getCurrentUserApi();
+      const freshUser = res?.user ?? res?.data?.user ?? null;
+      if (freshUser) {
+        setTwoFactorEnabled(!!freshUser.two_factor_enabled);
       }
     } catch (err: any) {
       console.warn('Failed to load user security:', err);
@@ -377,6 +378,7 @@ export function SecuritySessionsTab() {
         onSuccess={({ secret, recoveryCodes }) => {
           setTwoFactorEnabled(true);
           setTwoFactorSecret(secret);
+          fetchUserSecurity();
           if (recoveryCodes.length > 0) {
             setNewRecoveryCodes(recoveryCodes);
             setShowRecoveryCodesModal(true);
@@ -390,6 +392,7 @@ export function SecuritySessionsTab() {
         onSuccess={() => {
           setTwoFactorEnabled(false);
           setTwoFactorSecret(null);
+          fetchUserSecurity();
         }}
       />
 
