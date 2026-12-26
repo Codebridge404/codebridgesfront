@@ -48,7 +48,7 @@ import {
   logoutAllDevicesApi,
   getRoleDisplayName,
 } from '@/lib/api';
-import { setup2faApi, confirm2faApi } from '@/lib/api/auth';
+import { setup2faApi, confirm2faApi, getCurrentUserApi } from '@/lib/api/auth';
 import TwoFactorEnrollmentModal from '@/components/security/TwoFactorEnrollmentModal';
 import TwoFactorDisableModal from '@/components/security/TwoFactorDisableModal';
 import { ActiveSessionsCard } from '@/components/security/settings/ActiveSessionsCard';
@@ -114,6 +114,19 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [sessionActionMsg, setSessionActionMsg] = useState<string | null>(null);
 
+  const refreshCurrentUser = async () => {
+    try {
+      const res = await getCurrentUserApi();
+      const freshUser = res?.user ?? res?.data?.user ?? null;
+      if (freshUser) {
+        setUser(freshUser);
+        setTwoFactorEnabled(!!freshUser.two_factor_enabled);
+      }
+    } catch {
+      // Keep current state if /me temporarily fails
+    }
+  };
+
   useEffect(() => {
     if (initialUser) {
       setUser(initialUser);
@@ -124,6 +137,11 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
       setTwoFactorEnabled(!!initialUser.two_factor_enabled);
     }
   }, [initialUser]);
+
+  // Always hydrate real two_factor_enabled state from GET /api/v1/me on mount
+  useEffect(() => {
+    refreshCurrentUser();
+  }, []);
 
   const loadSessions = async () => {
     setLoadingSessions(true);
@@ -325,12 +343,19 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
     try {
       const res = await confirm2faApi(reconfigCode);
       setTwoFactorEnabled(true);
+      setUser((prev: any) => (prev ? { ...prev, two_factor_enabled: true } : prev));
       setShowReconfig2fa(false);
       setReconfigPassword('');
       setReconfigCode('');
       setReconfigQrUrl(null);
-      if (Array.isArray(res.recovery_codes)) {
-        setNewRecoveryCodes(res.recovery_codes);
+      refreshCurrentUser();
+      const codes = Array.isArray(res.recovery_codes)
+        ? res.recovery_codes
+        : Array.isArray(res.data?.recovery_codes)
+          ? res.data.recovery_codes
+          : [];
+      if (codes.length > 0) {
+        setNewRecoveryCodes(codes);
         setShowRecoveryCodesModal(true);
       }
     } catch (err: any) {
@@ -926,7 +951,9 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
         onClose={() => setShowEnroll2faModal(false)}
         onSuccess={({ secret, recoveryCodes }) => {
           setTwoFactorEnabled(true);
+          setUser((prev: any) => (prev ? { ...prev, two_factor_enabled: true } : prev));
           setTwoFactorSecret(secret);
+          refreshCurrentUser();
           if (recoveryCodes.length > 0) {
             setNewRecoveryCodes(recoveryCodes);
             setShowRecoveryCodesModal(true);
@@ -939,7 +966,9 @@ export function UserProfileView({ user: initialUser }: UserProfileViewProps) {
         onClose={() => setShowDisable2faModal(false)}
         onSuccess={() => {
           setTwoFactorEnabled(false);
+          setUser((prev: any) => (prev ? { ...prev, two_factor_enabled: false } : prev));
           setTwoFactorSecret(null);
+          refreshCurrentUser();
         }}
       />
     </div>
