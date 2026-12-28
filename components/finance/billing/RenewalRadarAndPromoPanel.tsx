@@ -1,12 +1,13 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-16
- * Task: SuperAdmin-FE-37 - Renewal Radar, SaaS Promo Codes & Payment Providers Studio
+ * Date: 2026-12-28
+ * Task: Platform Operator Control Plane & Internal Staff RBAC — Step-Up Reauth Wiring
  */
 
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { StepUpReauthModal } from '@/components/security/StepUpReauthModal';
 import {
   Clock,
   Tag,
@@ -51,6 +52,12 @@ export function RenewalRadarAndPromoPanel({ mode, onNotify }: RenewalRadarAndPro
   const [graceTarget, setGraceTarget] = useState<ExpiringSubscriptionItem | null>(null);
   const [graceDays, setGraceDays] = useState(7);
   const [graceReason, setGraceReason] = useState('');
+  const [pendingStepUpAction, setPendingStepUpAction] = useState<
+    | null
+    | { type: 'create_provider' }
+    | { type: 'toggle_provider'; prov: PlatformPaymentProvider }
+    | { type: 'override_payment' }
+  >(null);
 
   // Promo state
   const [promos, setPromos] = useState<PlatformPromoCodeItem[]>([]);
@@ -245,57 +252,73 @@ export function RenewalRadarAndPromoPanel({ mode, onNotify }: RenewalRadarAndPro
     }
   };
 
-  const handleCreateProvider = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeStepUpAction = async (
+    action:
+      | { type: 'create_provider' }
+      | { type: 'toggle_provider'; prov: PlatformPaymentProvider }
+      | { type: 'override_payment' },
+    grantToken: string
+  ) => {
     setSubmitting(true);
     try {
-      await createPlatformPaymentProviderApi({
-        name: providerForm.name.trim(),
-        provider: providerForm.provider,
-        merchant_id: providerForm.merchant_id.trim(),
-        environment: providerForm.environment,
-        api_base_url: providerForm.api_base_url.trim(),
-        api_key: providerForm.api_key.trim(),
-        grant_token: providerForm.grant_token.trim() || undefined,
-      });
-      onNotify(`Provider "${providerForm.name}" created.`);
-      setProviderModalOpen(false);
-      loadProviders();
+      if (action.type === 'create_provider') {
+        await createPlatformPaymentProviderApi({
+          name: providerForm.name.trim(),
+          provider: providerForm.provider,
+          merchant_id: providerForm.merchant_id.trim(),
+          environment: providerForm.environment,
+          api_base_url: providerForm.api_base_url.trim(),
+          api_key: providerForm.api_key.trim(),
+          grant_token: grantToken,
+        });
+        onNotify(`Provider "${providerForm.name}" created.`);
+        setProviderModalOpen(false);
+        loadProviders();
+      } else if (action.type === 'toggle_provider') {
+        await updatePlatformPaymentProviderApi(action.prov.uuid, {
+          is_active: !action.prov.is_active,
+          grant_token: grantToken,
+        });
+        onNotify(`Provider "${action.prov.name}" ${action.prov.is_active ? 'disabled' : 'activated'}.`);
+        loadProviders();
+      } else if (action.type === 'override_payment') {
+        await overridePlatformPaymentApi(overrideForm.payment_uuid.trim(), {
+          status: overrideForm.status,
+          reason: overrideForm.reason.trim(),
+          grant_token: grantToken,
+        });
+        onNotify(`Payment ${overrideForm.payment_uuid} overridden to ${overrideForm.status}.`);
+        setOverrideModalOpen(false);
+        setOverrideForm({ payment_uuid: '', status: 'paid', reason: '', grant_token: '' });
+      }
     } catch (err: any) {
-      onNotify(err?.message || 'Failed to create payment provider.', 'error');
+      onNotify(err?.message || 'Privileged billing operation failed.', 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleToggleProvider = async (prov: PlatformPaymentProvider) => {
-    try {
-      await updatePlatformPaymentProviderApi(prov.uuid, { is_active: !prov.is_active });
-      onNotify(`Provider "${prov.name}" ${prov.is_active ? 'disabled' : 'activated'}.`);
-      loadProviders();
-    } catch (err: any) {
-      onNotify(err?.message || 'Failed to update payment provider.', 'error');
+  const handleCreateProvider = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (providerForm.grant_token.trim()) {
+      await executeStepUpAction({ type: 'create_provider' }, providerForm.grant_token.trim());
+      return;
     }
+    setPendingStepUpAction({ type: 'create_provider' });
+  };
+
+  const handleToggleProvider = async (prov: PlatformPaymentProvider) => {
+    setPendingStepUpAction({ type: 'toggle_provider', prov });
   };
 
   const handleOverridePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!overrideForm.payment_uuid.trim() || !overrideForm.reason.trim()) return;
-    setSubmitting(true);
-    try {
-      await overridePlatformPaymentApi(overrideForm.payment_uuid.trim(), {
-        status: overrideForm.status,
-        reason: overrideForm.reason.trim(),
-        grant_token: overrideForm.grant_token.trim() || undefined,
-      });
-      onNotify(`Payment ${overrideForm.payment_uuid} overridden to ${overrideForm.status}.`);
-      setOverrideModalOpen(false);
-      setOverrideForm({ payment_uuid: '', status: 'paid', reason: '', grant_token: '' });
-    } catch (err: any) {
-      onNotify(err?.message || 'Failed to override payment.', 'error');
-    } finally {
-      setSubmitting(false);
+    if (overrideForm.grant_token.trim()) {
+      await executeStepUpAction({ type: 'override_payment' }, overrideForm.grant_token.trim());
+      return;
     }
+    setPendingStepUpAction({ type: 'override_payment' });
   };
 
   if (mode === 'radar') {
@@ -960,6 +983,18 @@ export function RenewalRadarAndPromoPanel({ mode, onNotify }: RenewalRadarAndPro
           </form>
         </div>
       )}
+      <StepUpReauthModal
+        open={Boolean(pendingStepUpAction)}
+        purpose="billing_admin"
+        onClose={() => setPendingStepUpAction(null)}
+        onVerified={(grantToken) => {
+          const action = pendingStepUpAction;
+          setPendingStepUpAction(null);
+          if (action) {
+            void executeStepUpAction(action, grantToken);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -1,14 +1,20 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-24
- * Task: UX-SUPERADMIN-SIDEBAR-REDESIGN - Polished Super Admin sidebar with gliding active highlight, Light/Dark mode, and 100% EN/KM i18n
+ * Date: 2026-12-27
+ * Task: Platform Operator Control Plane & Internal Staff RBAC
  */
 
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { apiFetch } from '@/lib/api/client';
+import { apiFetch, getAuthUser } from '@/lib/api/client';
+import {
+  UserAuthProfile,
+  hasPlatformPermission,
+  isSuperAdmin,
+  SUPER_ADMIN_ROUTE_PERMISSIONS,
+} from '@/lib/rbac';
 import { useTranslation } from '@/components/common/LanguageContext';
 import { useResizableSidebar, SidebarResizeHandle } from '@/components/common';
 import {
@@ -57,6 +63,7 @@ export interface NavItem {
   icon: LucideIcon;
   badge?: string;
   isExternal?: boolean;
+  requiredPermission?: string;
 }
 
 export interface NavGroup {
@@ -72,73 +79,189 @@ export const platformNavGroups: NavGroup[] = [
     title: 'Overview',
     collapsible: false,
     items: [
-      { name: 'Dashboard', href: '/super-admin/dashboard', icon: LayoutDashboard },
-      { name: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
+      {
+        name: 'Dashboard',
+        href: '/super-admin/dashboard',
+        icon: LayoutDashboard,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/dashboard'],
+      },
+      {
+        name: 'Analytics',
+        href: '/super-admin/analytics',
+        icon: BarChart3,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/analytics'],
+      },
     ],
   },
   {
     id: 'multi-tenant',
     title: 'Organizations',
     items: [
-      { name: 'Organizations', href: '/super-admin/platform/tenants', icon: Building2 },
-      { name: 'Users', href: '/super-admin/users', icon: Users },
-      { name: 'Modules', href: '/super-admin/platform/modules', icon: Layers },
-      { name: 'Quotas & Limits', href: '/super-admin/platform/quotas', icon: Sliders },
+      {
+        name: 'Organizations',
+        href: '/super-admin/platform/tenants',
+        icon: Building2,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/tenants'],
+      },
+      {
+        name: 'Users',
+        href: '/super-admin/users',
+        icon: Users,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/users'],
+      },
+      {
+        name: 'Modules',
+        href: '/super-admin/platform/modules',
+        icon: Layers,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/modules'],
+      },
+      {
+        name: 'Quotas & Limits',
+        href: '/super-admin/platform/quotas',
+        icon: Sliders,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/quotas'],
+      },
     ],
   },
   {
     id: 'saas-monetization',
     title: 'Billing & Revenue',
     items: [
-      { name: 'Subscriptions', href: '/super-admin/finance/billing', icon: CreditCard },
-      { name: 'Revenue Reports', href: '/super-admin/finance/reports', icon: DollarSign },
-      { name: 'Payments', href: '/super-admin/finance/reconciliation', icon: Receipt },
+      {
+        name: 'Subscriptions',
+        href: '/super-admin/finance/billing',
+        icon: CreditCard,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/finance/billing'],
+      },
+      {
+        name: 'Revenue Reports',
+        href: '/super-admin/finance/reports',
+        icon: DollarSign,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/finance/reports'],
+      },
+      {
+        name: 'Payments',
+        href: '/super-admin/finance/reconciliation',
+        icon: Receipt,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/finance/reconciliation'],
+      },
     ],
   },
   {
     id: 'customer-ops',
     title: 'Support & Orders',
     items: [
-      { name: 'Announcements', href: '/super-admin/communications', icon: Megaphone },
-      { name: 'Support Tickets', href: '/super-admin/security/support', icon: LifeBuoy },
-      { name: 'Orders', href: '/super-admin/platform/orders', icon: ShoppingBag },
+      {
+        name: 'Announcements',
+        href: '/super-admin/communications',
+        icon: Megaphone,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/communications'],
+      },
+      {
+        name: 'Support Tickets',
+        href: '/super-admin/security/support',
+        icon: LifeBuoy,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/support'],
+      },
+      {
+        name: 'Orders',
+        href: '/super-admin/platform/orders',
+        icon: ShoppingBag,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/orders'],
+      },
     ],
   },
   {
     id: 'testing-quality',
     title: 'Testing & Quality',
     items: [
-      { name: 'Smoke Tests', href: '/super-admin/smoke-tests', icon: ClipboardCheck },
+      {
+        name: 'Smoke Tests',
+        href: '/super-admin/smoke-tests',
+        icon: ClipboardCheck,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/smoke-tests'],
+      },
     ],
   },
   {
     id: 'infrastructure',
     title: 'System & API',
     items: [
-      { name: 'Server Health', href: '/super-admin/infrastructure', icon: Server },
-      { name: 'API Keys', href: '/super-admin/api-keys', icon: Key },
+      {
+        name: 'Server Health',
+        href: '/super-admin/infrastructure',
+        icon: Server,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/infrastructure'],
+      },
+      {
+        name: 'API Keys',
+        href: '/super-admin/api-keys',
+        icon: Key,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/api-keys'],
+      },
     ],
   },
   {
     id: 'security-governance',
     title: 'Security & Settings',
     items: [
-      { name: 'Active Sessions', href: '/super-admin/security/sessions', icon: MonitorSmartphone },
-      { name: 'Settings', href: '/super-admin/settings', icon: Settings },
-      { name: 'Roles & Permissions', href: '/super-admin/security/roles', icon: Shield },
-      { name: 'Security Alerts', href: '/super-admin/security/events', icon: ShieldAlert },
-      { name: 'IP Rules', href: '/super-admin/security/ip-rules', icon: ShieldCheck },
-      { name: 'Audit Logs', href: '/super-admin/security/audit-logs', icon: Lock },
+      {
+        name: 'Active Sessions',
+        href: '/super-admin/security/sessions',
+        icon: MonitorSmartphone,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/sessions'],
+      },
+      {
+        name: 'Settings',
+        href: '/super-admin/settings',
+        icon: Settings,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/settings'],
+      },
+      {
+        name: 'Roles & Permissions',
+        href: '/super-admin/security/roles',
+        icon: Shield,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/roles'],
+      },
+      {
+        name: 'Security Alerts',
+        href: '/super-admin/security/events',
+        icon: ShieldAlert,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/events'],
+      },
+      {
+        name: 'IP Rules',
+        href: '/super-admin/security/ip-rules',
+        icon: ShieldCheck,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/ip-rules'],
+      },
+      {
+        name: 'Audit Logs',
+        href: '/super-admin/security/audit-logs',
+        icon: Lock,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/audit-logs'],
+      },
       { name: 'My Profile', href: '/super-admin/security/profile', icon: UserCheck },
     ],
   },
 ];
 
-export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userRole?: string }) {
+export function SuperAdminSidebar({
+  sidebarOpen,
+  user,
+}: {
+  sidebarOpen: boolean;
+  userRole?: string;
+  user?: UserAuthProfile | null;
+}) {
   const { translateText } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const effectiveUser = useMemo<UserAuthProfile | null>(
+    () => (user !== undefined ? user : getAuthUser()),
+    [user]
+  );
   const [expandedGroups, setExpandedGroups] = useState<{ [key: string]: boolean }>({
     'platform-overview': true,
     'multi-tenant': true,
@@ -149,12 +272,23 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
   });
   const [opsBadges, setOpsBadges] = useState<{ tickets?: number; announcements?: number }>({});
 
+  const canViewSupport = hasPlatformPermission(effectiveUser, 'platform.support.manage');
+  const canViewAnnouncements = hasPlatformPermission(
+    effectiveUser,
+    'platform.communications.manage'
+  );
+
   useEffect(() => {
+    if (!canViewSupport && !canViewAnnouncements) return;
     let active = true;
     async function loadOpsCounts() {
       const [ticketsRes, annRes] = await Promise.allSettled([
-        apiFetch('/super-admin/support/tickets?status=open'),
-        apiFetch('/super-admin/support/announcements'),
+        canViewSupport
+          ? apiFetch('/super-admin/support/tickets?status=open')
+          : Promise.resolve(null),
+        canViewAnnouncements
+          ? apiFetch('/super-admin/support/announcements')
+          : Promise.resolve(null),
       ]);
       if (!active) return;
       const openTickets =
@@ -173,33 +307,35 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
     return () => {
       active = false;
     };
-  }, []);
+  }, [canViewSupport, canViewAnnouncements]);
 
   const dynamicNavGroups = useMemo(() => {
-    return platformNavGroups.map((group) => {
-      if (group.id !== 'customer-ops') return group;
-      return {
-        ...group,
-        items: group.items.map((item) => {
-          if (
-            item.href === '/super-admin/security/support' &&
-            opsBadges.tickets &&
-            opsBadges.tickets > 0
-          ) {
-            return { ...item, badge: String(opsBadges.tickets) };
-          }
-          if (
-            item.href === '/super-admin/communications' &&
-            opsBadges.announcements &&
-            opsBadges.announcements > 0
-          ) {
-            return { ...item, badge: String(opsBadges.announcements) };
-          }
-          return item;
-        }),
-      };
-    });
-  }, [opsBadges]);
+    return platformNavGroups
+      .map((group) => {
+        const permittedItems = group.items
+          .filter((item) => hasPlatformPermission(effectiveUser, item.requiredPermission))
+          .map((item) => {
+            if (group.id !== 'customer-ops') return item;
+            if (
+              item.href === '/super-admin/security/support' &&
+              opsBadges.tickets &&
+              opsBadges.tickets > 0
+            ) {
+              return { ...item, badge: String(opsBadges.tickets) };
+            }
+            if (
+              item.href === '/super-admin/communications' &&
+              opsBadges.announcements &&
+              opsBadges.announcements > 0
+            ) {
+              return { ...item, badge: String(opsBadges.announcements) };
+            }
+            return item;
+          });
+        return { ...group, items: permittedItems };
+      })
+      .filter((group) => group.items.length > 0);
+  }, [effectiveUser, opsBadges]);
 
   useEffect(() => {
     const currentGroup = platformNavGroups.find((g) =>
@@ -244,7 +380,9 @@ export function SuperAdminSidebar({ sidebarOpen }: { sidebarOpen: boolean; userR
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 <span className="truncate text-[11px] font-black tracking-wide text-slate-800 dark:text-white">
-                  {translateText('Super Admin')}
+                  {isSuperAdmin(effectiveUser)
+                    ? translateText('Super Admin')
+                    : effectiveUser?.role_name || translateText('Platform Staff')}
                 </span>
               </div>
               <Sparkles className="w-3.5 h-3.5 text-brand shrink-0 opacity-85" />

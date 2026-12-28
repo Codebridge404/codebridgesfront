@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Redesign RolesListSidebar to match unique.md with Dark Mode & EN/KM
+ * Date: 2026-12-27
+ * Task: Platform Operator Control Plane & Internal Staff RBAC
  */
 
 'use client';
@@ -15,6 +15,7 @@ export interface RoleItem {
   company_id?: string;
   name: string;
   slug: string;
+  scope?: 'platform' | 'tenant' | string;
   description: string;
   is_system: boolean;
   permission_ids: string[];

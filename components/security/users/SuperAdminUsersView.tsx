@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Merge platform/users & security/users into unified Users view with sorting, CSV export & ?search= support
+ * Date: 2026-12-27
+ * Task: Platform Operator Control Plane & Internal Staff RBAC
  */
 'use client';
 
@@ -17,6 +17,8 @@ import {
   getSuperAdminTenantsApi,
   getAuthUser,
 } from '@/lib/api';
+import { isPlatformOperator, isSuperAdmin } from '@/lib/rbac';
+import { ShieldPlus } from 'lucide-react';
 import {
   UserStatsHeader,
   UserFilterToolbar,
@@ -55,7 +57,9 @@ export function SuperAdminUsersView() {
   const toast = useToast();
   const { translateText } = useTranslation();
   const searchParams = useSearchParams();
-  const currentUserId = useMemo(() => getAuthUser()?.id ?? null, []);
+  const currentUser = useMemo(() => getAuthUser(), []);
+  const currentUserId = currentUser?.id ?? null;
+  const canManagePlatformStaff = isSuperAdmin(currentUser);
 
   const [users, setUsers] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
@@ -65,6 +69,7 @@ export function SuperAdminUsersView() {
 
   // Filters
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'platform' | 'tenant'>('all');
   const [selectedRole, setSelectedRole] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedTenant, setSelectedTenant] = useState('all');
@@ -135,6 +140,19 @@ export function SuperAdminUsersView() {
     fetchData();
   }, [fetchData]);
 
+  const effectiveRoles = useMemo(() => {
+    const builtInPlatformRoles = [
+      { id: 'platform_billing', slug: 'platform_billing', name: 'Platform Billing Admin', scope: 'platform' },
+      { id: 'platform_support', slug: 'platform_support', name: 'Platform Support Agent', scope: 'platform' },
+      { id: 'platform_ops', slug: 'platform_ops', name: 'Platform Onboarding & Ops', scope: 'platform' },
+      { id: 'platform_devops', slug: 'platform_devops', name: 'Platform DevOps / SRE', scope: 'platform' },
+      { id: 'platform_auditor', slug: 'platform_auditor', name: 'Platform Security Auditor', scope: 'platform' },
+    ];
+    const existingSlugs = new Set(roles.map((r) => String(r.slug || '').toLowerCase()));
+    const missing = builtInPlatformRoles.filter((r) => !existingSlugs.has(r.slug));
+    return [...roles, ...missing];
+  }, [roles]);
+
   // Tenant Map lookup for display
   const tenantMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -150,6 +168,9 @@ export function SuperAdminUsersView() {
   // Filtered + Sorted Users Pipeline
   const filteredUsers = useMemo(() => {
     const filtered = users.filter((u) => {
+      if (scopeFilter === 'platform' && !isPlatformOperator(u)) return false;
+      if (scopeFilter === 'tenant' && isPlatformOperator(u)) return false;
+
       if (search.trim()) {
         const term = search.toLowerCase();
         const nameMatch = (u.name || '').toLowerCase().includes(term);
@@ -213,7 +234,17 @@ export function SuperAdminUsersView() {
       const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
       return (timeA - timeB) * dir;
     });
-  }, [users, search, selectedRole, selectedStatus, selectedTenant, sortField, sortOrder, tenantMap]);
+  }, [
+    users,
+    scopeFilter,
+    search,
+    selectedRole,
+    selectedStatus,
+    selectedTenant,
+    sortField,
+    sortOrder,
+    tenantMap,
+  ]);
 
   const handleSort = (field: UserSortField) => {
     if (sortField === field) {
@@ -294,6 +325,11 @@ export function SuperAdminUsersView() {
     () => users.filter((u) => u.role === 'super_admin' || u.role_slug === 'super_admin').length,
     [users]
   );
+  const platformStaffCount = useMemo(
+    () => users.filter((u) => isPlatformOperator(u)).length,
+    [users]
+  );
+  const tenantUsersCount = totalUsers - platformStaffCount;
 
   // Multi-select handlers
   const handleToggleSelectUser = (id: number | string) => {
@@ -549,6 +585,70 @@ export function SuperAdminUsersView() {
         }}
       />
 
+      {/* Scope Filter Pill Bar */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label={translateText('User Scope Filter')}
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+        >
+          {(
+            [
+              { id: 'all', label: 'All', count: totalUsers },
+              { id: 'platform', label: 'Platform Staff', count: platformStaffCount },
+              { id: 'tenant', label: 'Tenant Users', count: tenantUsersCount },
+            ] as const
+          ).map((tab) => {
+            const active = scopeFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setScopeFilter(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span>{translateText(tab.label)}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${
+                    active
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {canManagePlatformStaff && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingUser(null);
+              setFormData({
+                ...INITIAL_FORM,
+                role: 'platform_support',
+                tenant_id: '',
+                outlet_id: '',
+              });
+              setShowCreateModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer active:scale-95"
+          >
+            <ShieldPlus className="w-3.5 h-3.5" />
+            <span>{translateText('Add Platform Staff')}</span>
+          </button>
+        )}
+      </div>
+
       {/* Filter Toolbar */}
       <UserFilterToolbar
         search={search}
@@ -605,7 +705,7 @@ export function SuperAdminUsersView() {
         }}
         onSubmit={handleSaveUser}
         saving={saving}
-        dynamicRoles={roles}
+        dynamicRoles={effectiveRoles}
         tenants={tenants}
         existingUsers={users}
       />

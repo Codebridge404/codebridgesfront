@@ -1,10 +1,15 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-25
+ * Task: Launchpad UI Redesign
+ */
+
 'use client';
 
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { cardStyles } from '@/lib/theme';
 import { cardHoverMotion, appleSpring, pressSpring } from '@/lib/animations';
 
 export interface ModuleCardProps {
@@ -46,6 +51,15 @@ export function ModuleCard({
 }: ModuleCardProps) {
   const isClickable = Boolean(onClick);
 
+  const handleKeyDown = isClickable
+    ? (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      }
+    : undefined;
+
   if (size === 'compact') {
     return (
       <motion.div
@@ -56,29 +70,31 @@ export function ModuleCard({
         onClick={onClick}
         role={isClickable ? 'button' : undefined}
         tabIndex={isClickable ? 0 : undefined}
-        onKeyDown={
-          isClickable
-            ? (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onClick?.();
-                }
-              }
-            : undefined
-        }
+        onKeyDown={handleKeyDown}
         className={cn(
-          cardStyles.compact,
-          'p-3.5 gap-3 min-h-[105px] flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-white/80 shadow-xs hover:shadow-md transition-shadow',
+          'relative overflow-hidden group rounded-xl select-none',
+          'p-3.5 gap-3 min-h-[105px] flex flex-col justify-between',
+          cardBg ? cn(cardBg, 'dark:bg-[#111827]') : 'bg-white dark:bg-[#111827]',
+          'border shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-lg dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] transition-all',
+          isSelected
+            ? 'border-emerald-300/90 dark:border-emerald-500/35'
+            : 'border-slate-200/80 dark:border-slate-800',
           isClickable && 'cursor-pointer active:scale-[0.98]',
-          isSelected ? cardStyles.selected : '',
           className
         )}
       >
-        <div className="flex items-center justify-between gap-2">
+        <div
+          className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.12)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
           <div
             className={cn(
               'w-8 h-8 rounded-xl flex items-center justify-center font-bold shadow-2xs shrink-0 overflow-hidden',
-              logoUrl ? 'bg-white border border-slate-200/80 p-1' : cn(bgColor, color)
+              logoUrl
+                ? 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 p-1'
+                : cn(bgColor, color, 'dark:bg-brand/15 dark:text-blue-400')
             )}
           >
             {logoUrl ? (
@@ -90,11 +106,14 @@ export function ModuleCard({
           {actionSlot && <div className="shrink-0">{actionSlot}</div>}
         </div>
 
-        <div className="min-w-0">
-          <h4 className="font-extrabold text-xs text-slate-900 tracking-tight truncate" title={name}>
+        <div className="relative z-10 min-w-0">
+          <h4
+            className="font-extrabold text-xs text-slate-900 dark:text-slate-50 tracking-tight truncate"
+            title={name}
+          >
             {name}
           </h4>
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
+          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block truncate">
             {category}
           </span>
         </div>
@@ -110,23 +129,36 @@ export function ModuleCard({
       {...cardHoverMotion}
       whileTap={isClickable ? { scale: 0.98, transition: pressSpring } : undefined}
       onClick={onClick}
+      role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      onKeyDown={handleKeyDown}
       className={cn(
-        cardStyles.base,
-        cardBg || 'bg-white/80',
-        'p-5 flex flex-col justify-between h-[195px] select-none backdrop-blur-xl border border-white/80 shadow-sm hover:shadow-xl transition-shadow',
-        isSelected ? 'border-emerald-300' : 'border-slate-200/80',
+        'relative overflow-hidden group rounded-2xl select-none',
+        'p-5 flex flex-col justify-between h-[195px]',
+        cardBg ? cn(cardBg, 'dark:bg-[#111827]') : 'bg-white dark:bg-[#111827]',
+        'border shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-lg dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] transition-all',
+        isSelected
+          ? 'border-emerald-300/90 dark:border-emerald-500/35'
+          : 'border-slate-200/80 dark:border-slate-800',
         isClickable && 'cursor-pointer',
         className
       )}
     >
-      <div>
+      <div
+        className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.12)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10">
         {/* Top: Icon Badge, Title & Status Dot */}
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={cn(
                 'w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shrink-0 shadow-2xs overflow-hidden',
-                logoUrl ? 'bg-white border border-slate-200/80 p-1.5' : cn(bgColor, color)
+                logoUrl
+                  ? 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 p-1.5'
+                  : cn(bgColor, color, 'dark:bg-brand/15 dark:text-blue-400')
               )}
             >
               {logoUrl ? (
@@ -136,8 +168,12 @@ export function ModuleCard({
               ) : null}
             </div>
             <div className="min-w-0">
-              <h4 className="font-extrabold text-xs text-slate-900 tracking-tight truncate">{name}</h4>
-              <p className="text-[10px] text-slate-400 font-medium truncate">{category}</p>
+              <h4 className="font-extrabold text-xs text-slate-900 dark:text-slate-50 tracking-tight truncate">
+                {name}
+              </h4>
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium truncate">
+                {category}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -150,7 +186,7 @@ export function ModuleCard({
 
         {/* Description */}
         {description && (
-          <p className="text-xs text-slate-500 font-medium line-clamp-2 leading-relaxed mt-2">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-2 leading-relaxed mt-2">
             {description}
           </p>
         )}
@@ -158,7 +194,7 @@ export function ModuleCard({
 
       {/* Footer: Live State & Dynamic Actions */}
       {footerSlot && (
-        <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between">
+        <div className="relative z-10 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
           {footerSlot}
         </div>
       )}

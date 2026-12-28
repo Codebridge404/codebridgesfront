@@ -1,4 +1,8 @@
 /**
+ * Author: Antigravity Team
+ * Date: 2026-12-27
+ * Task: End-to-End Platform Subscription Checkout & Billing Flow
+ *
  * Platform Billing, Super Admin Omni-Search, Renewal Radar, Promo Codes,
  * and Delivery Log & Replay API client.
  */
@@ -127,12 +131,37 @@ export interface PlatformDeliveryLogItem {
 // 1. Tenant Platform Billing & Checkout
 // ---------------------------------------------------------------------------
 
+export interface TenantBillingUsage {
+  outlets_used: number;
+  max_outlets: number;
+  staff_used: number;
+  max_staff: number;
+  max_registers: number;
+  enabled_modules_count: number;
+}
+
+export interface TenantPaymentProviderOption {
+  id: number;
+  uuid: string;
+  name: string;
+  provider: string;
+  environment: 'sandbox' | 'production' | string;
+}
+
+export async function getTenantBillingProvidersApi(): Promise<{
+  success: boolean;
+  data: TenantPaymentProviderOption[];
+}> {
+  return await apiFetch('/billing/providers');
+}
+
 export async function getPlatformBillingSubscriptionApi(): Promise<{
   success: boolean;
   data: {
     subscription: PlatformSubscriptionRecord | null;
     payments: PlatformPaymentRecord[];
     billing_events: Array<Record<string, any>>;
+    usage?: TenantBillingUsage;
   };
 }> {
   return await apiFetch('/billing/subscription');
@@ -142,6 +171,7 @@ export async function initiatePlatformCheckoutApi(payload: {
   plan_id: number;
   provider_account_id: number;
   promo_code?: string;
+  billing_cycle?: 'monthly' | 'annual';
 }): Promise<{
   success: boolean;
   message?: string;

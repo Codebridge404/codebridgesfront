@@ -1,12 +1,12 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Redesign Super Admin Roles & Permissions view to match unique.md with pinned layout & Dark Mode
+ * Date: 2026-12-27
+ * Task: Platform Operator Control Plane & Internal Staff RBAC
  */
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, RefreshCw, Plus } from 'lucide-react';
 import {
@@ -16,10 +16,18 @@ import {
   updateRoleApi,
   deleteRoleApi,
 } from '@/lib/api';
+import { PLATFORM_OPERATOR_ROLE_SLUGS } from '@/lib/rbac';
 import { RoleItem, RolesListSidebar } from './RolesListSidebar';
 import { RolePermissionsMatrix } from './RolePermissionsMatrix';
 import { RoleModal } from './RoleModal';
 import { useConfirm, useToast, useTranslation } from '@/components/common';
+
+function isPlatformScopedRole(role: RoleItem): boolean {
+  return (
+    role.scope?.toLowerCase() === 'platform' ||
+    (PLATFORM_OPERATOR_ROLE_SLUGS as readonly string[]).includes((role.slug || '').toLowerCase())
+  );
+}
 
 export const SuperAdminRolesView: React.FC = () => {
   const { translateText } = useTranslation();
@@ -32,8 +40,33 @@ export const SuperAdminRolesView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'platform' | 'tenant'>('all');
   const [selectedRole, setSelectedRole] = useState<RoleItem | null>(null);
   const [activeTab, setActiveTab] = useState<string>('all');
+
+  const scopedRoles = useMemo(() => {
+    if (scopeFilter === 'platform') return roles.filter(isPlatformScopedRole);
+    if (scopeFilter === 'tenant') return roles.filter((r) => !isPlatformScopedRole(r));
+    return roles;
+  }, [roles, scopeFilter]);
+
+  const platformRolesCount = useMemo(() => roles.filter(isPlatformScopedRole).length, [roles]);
+  const tenantRolesCount = roles.length - platformRolesCount;
+
+  const handleScopeChange = (nextScope: 'all' | 'platform' | 'tenant') => {
+    setScopeFilter(nextScope);
+    const nextList =
+      nextScope === 'platform'
+        ? roles.filter(isPlatformScopedRole)
+        : nextScope === 'tenant'
+          ? roles.filter((r) => !isPlatformScopedRole(r))
+          : roles;
+    if (selectedRole && !nextList.some((r) => r.id === selectedRole.id)) {
+      setSelectedRole(nextList[0] ?? null);
+    } else if (!selectedRole && nextList.length > 0) {
+      setSelectedRole(nextList[0]);
+    }
+  };
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -234,7 +267,48 @@ export const SuperAdminRolesView: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative flex items-center gap-2 shrink-0">
+        <div className="relative flex items-center gap-2 flex-wrap shrink-0">
+          <div
+            role="tablist"
+            aria-label={translateText('Role Scope Filter')}
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800"
+          >
+            {(
+              [
+                { id: 'all', label: 'All', count: roles.length },
+                { id: 'platform', label: 'Platform', count: platformRolesCount },
+                { id: 'tenant', label: 'Tenant', count: tenantRolesCount },
+              ] as const
+            ).map((tab) => {
+              const active = scopeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleScopeChange(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span>{translateText(tab.label)}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={loadData}
@@ -263,7 +337,7 @@ export const SuperAdminRolesView: React.FC = () => {
       {/* Pinned Left Roles Directory + Independently Scrollable Right Permissions Matrix */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-3.5 lg:overflow-hidden">
         <RolesListSidebar
-          roles={roles}
+          roles={scopedRoles}
           search={search}
           setSearch={setSearch}
           selectedRole={selectedRole}

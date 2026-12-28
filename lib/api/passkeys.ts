@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0161 - FIDO2 / WebAuthn Passkeys & Step-Up Reauthentication API Client
+ * Date: 2026-12-28
+ * Task: Platform Operator Control Plane & Internal Staff RBAC — Step-Up Reauth Purposes
  */
 
 import { apiFetch, setAuthToken, setRefreshToken, setAuthUser } from './client';
@@ -126,7 +126,14 @@ export async function deletePasskeyApi(credentialId: number | string, grantToken
   });
 }
 
-export async function getReauthOptionsApi(purpose: 'passkey_enrollment' | 'credential_management' | 'security_action') {
+export type ReauthPurpose =
+  | 'passkey_enrollment'
+  | 'credential_management'
+  | 'security_action'
+  | 'billing_admin'
+  | 'platform_admin';
+
+export async function getReauthOptionsApi(purpose: ReauthPurpose) {
   return apiFetch('/auth/reauthenticate/options', {
     method: 'POST',
     body: JSON.stringify({ purpose }),
@@ -135,7 +142,7 @@ export async function getReauthOptionsApi(purpose: 'passkey_enrollment' | 'crede
 
 export async function verifyReauthPasswordApi(
   password: string,
-  purpose: 'passkey_enrollment' | 'credential_management' | 'security_action'
+  purpose: ReauthPurpose
 ): Promise<{
   status: string;
   data: {
@@ -153,7 +160,7 @@ export async function verifyReauthPasswordApi(
 export async function verifyReauthPasskeyApi(
   payload: {
     challenge_id: string;
-    purpose: 'passkey_enrollment' | 'credential_management' | 'security_action';
+    purpose: ReauthPurpose;
     id: string;
     response: {
       clientDataJSON: string;
