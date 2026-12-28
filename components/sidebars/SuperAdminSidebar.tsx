@@ -206,7 +206,7 @@ export const platformNavGroups: NavGroup[] = [
     title: 'Security & Settings',
     items: [
       {
-        name: 'Active Sessions',
+        name: 'Global Sessions',
         href: '/super-admin/security/sessions',
         icon: MonitorSmartphone,
         requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/security/sessions'],

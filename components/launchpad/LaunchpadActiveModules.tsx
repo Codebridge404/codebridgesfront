@@ -93,7 +93,7 @@ export function LaunchpadActiveModules({
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 {language === 'km'
                   ? 'សូមបើកដំណើរការសេវាកម្មពីបញ្ជីខាងក្រោម ដើម្បីប្រើប្រាស់នៅតាមសាខារបស់អ្នក។'
-                  : 'Enable services from the platform catalog below to launch and run them across your store fleet.'}
+                  : 'Enable services from the platform catalog below to launch and run them across your organization workspace.'}
               </p>
             </>
           )}

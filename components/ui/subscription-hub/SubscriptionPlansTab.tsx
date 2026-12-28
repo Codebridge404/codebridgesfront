@@ -323,7 +323,7 @@ export function SubscriptionPlansTab({
             {translateText('Select Plan Tier')}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {translateText('Upgrade anytime as your store fleet expands')}
+            {translateText('Upgrade anytime as your organization grows')}
           </p>
         </div>
         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-1 rounded-xl self-start sm:self-auto">

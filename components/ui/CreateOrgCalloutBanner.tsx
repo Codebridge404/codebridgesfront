@@ -109,7 +109,7 @@ export function CreateOrgCalloutBanner({
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {language === 'km'
                 ? 'អ្នកកំពុងចូលប្រើប្រាស់ដោយគណនីផ្ទាល់ខ្លួន។ សូមបង្កើតអង្គភាពរបស់អ្នកដើម្បីបើកដំណើរការម៉ូឌុល គ្រប់គ្រងសាខា និងអញ្ជើញបុគ្គលិក។'
-                : 'You are currently signed in with a personal account. Set up your organization to activate modules, manage store outlets, and invite team members.'}
+                : 'You are currently signed in with a personal account. Set up your organization to activate modules, manage branches and departments, and invite team members.'}
             </p>
           </div>
         </div>

@@ -176,7 +176,7 @@ export function SubscriptionCapacityTab({
 
         {/* Live Progress Bars */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* Store Outlets */}
+          {/* Branches / Outlets */}
           <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-cyan-100 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 flex items-center justify-center shrink-0">
@@ -184,7 +184,7 @@ export function SubscriptionCapacityTab({
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-                  {translateText('Store Outlets')}
+                  {translateText('Branches & Outlets')}
                 </p>
                 <p className="text-xs font-black text-slate-900 dark:text-slate-50">
                   {outletsUsed} {translateText('of')} {maxOutlets} {translateText('Active')}
@@ -207,7 +207,7 @@ export function SubscriptionCapacityTab({
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-                  {translateText('Cashier & Staff')}
+                  {translateText('Team Members')}
                 </p>
                 <p className="text-xs font-black text-slate-900 dark:text-slate-50">
                   {staffUsed} {translateText('of')} {maxStaff} {translateText('Seats')}
@@ -230,7 +230,7 @@ export function SubscriptionCapacityTab({
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-                  {translateText('Modules & Registers')}
+                  {translateText('Modules & Terminals')}
                 </p>
                 <p className="text-xs font-black text-slate-900 dark:text-slate-50">
                   {enabledModulesCount} {translateText('Modules')} · {maxRegisters}{' '}

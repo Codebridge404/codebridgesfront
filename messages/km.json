@@ -7283,6 +7283,10 @@
     "Verify with Passkey": "ផ្ទៀងផ្ទាត់ដោយ Passkey",
     "User Scope Filter": "តម្រងវិសាលភាពអ្នកប្រើប្រាស់",
     "Role Scope Filter": "តម្រងវិសាលភាពតួនាទី",
-    "Add Platform Staff": "បន្ថែមបុគ្គលិកប្រព័ន្ធ"
+    "Add Platform Staff": "បន្ថែមបុគ្គលិកប្រព័ន្ធ",
+    "Branches & Outlets": "សាខា និងទីតាំង",
+    "Modules & Terminals": "ម៉ូឌុល និងស្ថានីយ",
+    "Upgrade anytime as your organization grows": "ដំឡើងគម្រោងបានគ្រប់ពេល នៅពេលអង្គភាពរបស់អ្នករីកចម្រើន",
+    "Global Sessions": "វគ្គប្រើប្រាស់ទូទាំងប្រព័ន្ធ"
   }
 }
