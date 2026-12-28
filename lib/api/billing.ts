@@ -16,6 +16,7 @@ export interface PlatformSubscriptionRecord {
   plan_id: number | null;
   promo_code_id?: number | null;
   plan_name: string | null;
+  plan_type?: 'module' | 'family' | null;
   status: string;
   agreed_price: string | number;
   discount_amount?: string | number;
@@ -24,6 +25,20 @@ export interface PlatformSubscriptionRecord {
   starts_at: string | null;
   expires_at: string | null;
   grace_period_ends_at?: string | null;
+  suspended_at?: string | null;
+  module_ids?: string[];
+}
+
+export interface ModuleAccessItem {
+  module_id: string;
+  name: string;
+  category: string;
+  unlocked: boolean;
+  access_source: 'module' | 'family' | 'legacy' | 'locked';
+  covered_by_family: boolean;
+  status: string;
+  expires_at: string | null;
+  grace_period_ends_at: string | null;
 }
 
 export interface PlatformPaymentRecord {
@@ -159,6 +174,8 @@ export async function getPlatformBillingSubscriptionApi(): Promise<{
   success: boolean;
   data: {
     subscription: PlatformSubscriptionRecord | null;
+    subscriptions?: PlatformSubscriptionRecord[];
+    module_access?: ModuleAccessItem[];
     payments: PlatformPaymentRecord[];
     billing_events: Array<Record<string, any>>;
     usage?: TenantBillingUsage;
@@ -172,6 +189,8 @@ export async function initiatePlatformCheckoutApi(payload: {
   provider_account_id: number;
   promo_code?: string;
   billing_cycle?: 'monthly' | 'annual';
+  module_id?: string;
+  schedule_after_existing?: boolean;
 }): Promise<{
   success: boolean;
   message?: string;

@@ -1,3 +1,4 @@
+import { getAuthToken } from './api/client';
 import { getTenantModulesApi, updateTenantModulesApi } from './api/tenants';
 
 export interface OrgItem {
@@ -40,6 +41,7 @@ const inFlightModuleSync: Record<string, Promise<string[]>> = {};
  */
 export async function fetchAndSyncModulesForOrg(orgName: string): Promise<string[]> {
   if (!orgName || orgName === 'No Organization Yet! Please Create') return [];
+  if (typeof window !== 'undefined' && !getAuthToken()) return [];
 
   const existing = inFlightModuleSync[orgName];
   if (existing) {
@@ -187,23 +189,20 @@ export async function enableModuleForOrgAsync(orgName: string, moduleId: string)
   const canonicalList = current.map(canonicalModuleId);
 
   if (!canonicalList.includes(targetCanonical)) {
-    const updated = Array.from(new Set([...current, targetCanonical, moduleId]));
-    localStorage.setItem(`${STORAGE_KEY_PREFIX}${orgName}`, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('cb_modules_changed', { detail: { orgName, updated } }));
+    const requested = Array.from(new Set([...current, targetCanonical, moduleId]));
 
     try {
-      const res = await updateTenantModulesApi(updated, orgName);
+      const res = await updateTenantModulesApi(requested, orgName);
       if (res?.success && Array.isArray(res.modules)) {
         localStorage.setItem(`${STORAGE_KEY_PREFIX}${orgName}`, JSON.stringify(res.modules));
         window.dispatchEvent(new CustomEvent('cb_modules_changed', { detail: { orgName, updated: res.modules } }));
         return res.modules;
       }
+      throw new Error(res?.message || 'Could not activate module.');
     } catch (err) {
       console.warn('[modules] Failed to persist module to cloud DB:', err);
       throw err;
     }
-
-    return updated;
   }
   return current;
 }

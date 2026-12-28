@@ -28,6 +28,7 @@ import {
 } from '@/lib/api/superAdminSuite';
 import { PlatformOrderStatusFilter, formatOrderMoney } from './types';
 import { OrderCard } from './OrderCard';
+import { StepUpReauthModal } from '@/components/security/StepUpReauthModal';
 import { useTranslation, useConfirm, useToast } from '@/components/common';
 
 const STATUS_TABS: Array<{ key: PlatformOrderStatusFilter; label: string }> = [
@@ -54,6 +55,11 @@ export function SuperAdminPlatformOrdersView() {
   const [rejectReason, setRejectReason] = useState('');
   const [rejectValidationError, setRejectValidationError] = useState<string | null>(null);
   const [submittingReject, setSubmittingReject] = useState(false);
+  const [pendingReauthAction, setPendingReauthAction] = useState<
+    | { type: 'approve'; order: PlatformOrderRow }
+    | { type: 'reject'; order: PlatformOrderRow; reason: string }
+    | null
+  >(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -138,9 +144,13 @@ export function SuperAdminPlatformOrdersView() {
     });
     if (!ok) return;
 
+    setPendingReauthAction({ type: 'approve', order });
+  };
+
+  const executeApproveWithGrant = async (order: PlatformOrderRow, grantToken: string) => {
     setBusyOrderId(order.id);
     try {
-      await approvePlatformOrderApi(order.id);
+      await approvePlatformOrderApi(order.id, undefined, grantToken);
       if (!mountedRef.current) return;
       toast.success(
         `${translateText('Order approved for')} ${order.tenant_name}.`,
@@ -181,14 +191,18 @@ export function SuperAdminPlatformOrdersView() {
       return;
     }
 
-    setSubmittingReject(true);
-    setBusyOrderId(rejectTarget.id);
     setRejectValidationError(null);
+    setPendingReauthAction({ type: 'reject', order: rejectTarget, reason: trimmed });
+  };
+
+  const executeRejectWithGrant = async (order: PlatformOrderRow, reason: string, grantToken: string) => {
+    setSubmittingReject(true);
+    setBusyOrderId(order.id);
     try {
-      await rejectPlatformOrderApi(rejectTarget.id, trimmed);
+      await rejectPlatformOrderApi(order.id, reason, grantToken);
       if (!mountedRef.current) return;
       toast.success(
-        `${translateText('Order rejected for')} ${rejectTarget.tenant_name}.`,
+        `${translateText('Order rejected for')} ${order.tenant_name}.`,
         translateText('Order Rejected')
       );
       setRejectTarget(null);
@@ -547,6 +561,30 @@ export function SuperAdminPlatformOrdersView() {
           </div>
         )}
       </AnimatePresence>
+
+      <StepUpReauthModal
+        open={pendingReauthAction !== null}
+        onClose={() => setPendingReauthAction(null)}
+        purpose="platform_admin"
+        title={
+          pendingReauthAction?.type === 'reject'
+            ? translateText('Verify Identity to Reject Order')
+            : translateText('Verify Identity to Approve Order')
+        }
+        description={translateText(
+          'Reauthenticate with your Super Admin password or passkey to complete this billing action.'
+        )}
+        onVerified={(grantToken) => {
+          const action = pendingReauthAction;
+          setPendingReauthAction(null);
+          if (!action) return;
+          if (action.type === 'approve') {
+            executeApproveWithGrant(action.order, grantToken);
+          } else {
+            executeRejectWithGrant(action.order, action.reason, grantToken);
+          }
+        }}
+      />
     </div>
   );
 }

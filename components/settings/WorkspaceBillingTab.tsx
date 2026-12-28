@@ -43,7 +43,7 @@ export function WorkspaceBillingTab() {
       const [subRes, payRes, plansRes, quotaRes] = await Promise.allSettled([
         getPlatformBillingSubscriptionApi(),
         getPlatformBillingPaymentsApi(),
-        apiFetch('/tenants/subscription-plans'),
+        apiFetch('/tenants/subscription-plans?plan_type=family'),
         apiFetch('/tenants/quota-usage'),
       ]);
 

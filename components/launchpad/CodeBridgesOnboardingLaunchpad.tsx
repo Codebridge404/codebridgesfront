@@ -27,6 +27,8 @@ import {
   getRoleDisplayName,
   getModuleDefaultLogo,
   getTenantProfileApi,
+  getPlatformBillingSubscriptionApi,
+  ModuleAccessItem,
 } from '@/lib/api';
 import { getPlatformModulesApi } from '@/lib/api/modules';
 import { ICON_MAP } from '@/components/platform/modules/PlatformModuleModal';
@@ -48,6 +50,8 @@ export function CodeBridgesOnboardingLaunchpad() {
   const [user, setUser] = useState<any | null>(null);
   const [activeOrg, setActiveOrg] = useState<string>('');
   const [enabledModules, setEnabledModules] = useState<string[]>([]);
+  const [moduleAccess, setModuleAccess] = useState<ModuleAccessItem[]>([]);
+  const [hasPendingPayment, setHasPendingPayment] = useState(false);
   const [catalogModules, setCatalogModules] = useState<CatalogModule[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -75,9 +79,7 @@ export function CodeBridgesOnboardingLaunchpad() {
           icon: ICON_MAP[r.icon] || Store,
           logoUrl: r.logo_url || undefined,
           href: r.href,
-          isCore:
-            r.id === 'bill-subscription' ||
-            (Boolean(r.is_core) && r.id !== 'pos-management' && r.id !== 'inventory-suite'),
+          isCore: Boolean(r.is_core),
         }));
       setCatalogModules(mapped);
     } catch {
@@ -90,13 +92,28 @@ export function CodeBridgesOnboardingLaunchpad() {
   const refreshEnabledModules = useCallback(async (org: string) => {
     if (!org || org === 'No Organization Yet! Please Create') {
       setEnabledModules([]);
+      setModuleAccess([]);
+      setHasPendingPayment(false);
       return;
     }
     const cached = getEnabledModulesForOrg(org);
     setEnabledModules(cached);
     try {
-      const cloud = await fetchAndSyncModulesForOrg(org);
-      if (Array.isArray(cloud)) setEnabledModules(cloud);
+      const [cloud, subRes] = await Promise.allSettled([
+        fetchAndSyncModulesForOrg(org),
+        getPlatformBillingSubscriptionApi(),
+      ]);
+      if (cloud.status === 'fulfilled' && Array.isArray(cloud.value)) {
+        setEnabledModules(cloud.value);
+      }
+      if (subRes.status === 'fulfilled' && subRes.value?.data) {
+        const d = subRes.value.data;
+        setModuleAccess(Array.isArray(d.module_access) ? d.module_access : []);
+        const pendingPay = Array.isArray(d.payments) && d.payments.some((p) => p.status === 'pending');
+        const pendingSub =
+          Array.isArray(d.subscriptions) && d.subscriptions.some((s) => s.status === 'pending');
+        setHasPendingPayment(pendingPay || pendingSub);
+      }
     } catch {}
   }, []);
 
@@ -208,10 +225,7 @@ export function CodeBridgesOnboardingLaunchpad() {
 
   const executeToggleModule = async (moduleId: string, enable: boolean, posProfile?: PosBusinessTypeId) => {
     const targetMod = catalogModules.find((m) => m.id === moduleId);
-    if (
-      moduleId === 'bill-subscription' ||
-      (targetMod?.isCore && moduleId !== 'pos-management' && moduleId !== 'inventory-suite')
-    ) {
+    if (Boolean(targetMod?.isCore)) {
       toast.info(
         language === 'km'
           ? `${targetMod?.name || 'ម៉ូឌុលនេះ'} គឺជាឧបករណ៍ស្នូលប្រព័ន្ធ និងមិនអាចបិទបានទេ។`
@@ -258,8 +272,13 @@ export function CodeBridgesOnboardingLaunchpad() {
         );
       }
       setEnabledModules(updated);
-    } catch {
-      toast.error(translateText('Failed to update module state in cloud database.'));
+    } catch (err: any) {
+      if (err?.status === 403 || ['PAYMENT_REQUIRED', 'SUBSCRIPTION_EXPIRED', 'MODULE_NOT_SUBSCRIBED'].includes(err?.code)) {
+        toast.warning(err?.message || translateText('Please complete payment to activate this module.'));
+        setShowSubscriptionModal(true);
+      } else {
+        toast.error(err?.message || translateText('Failed to update module state in cloud database.'));
+      }
     } finally {
       setIsTogglingModule(null);
     }
@@ -329,7 +348,7 @@ export function CodeBridgesOnboardingLaunchpad() {
             // Must be assigned to staff AND enabled in organization
             return canUserAccessModule(user, m.id, enabledModules) && isModuleEnabled(m.id);
           }
-          return (m.isCore && m.id === 'bill-subscription') || isModuleEnabled(m.id);
+          return Boolean(m.isCore) || isModuleEnabled(m.id);
         });
 
   const visibleCatalogModules =
@@ -475,6 +494,8 @@ export function CodeBridgesOnboardingLaunchpad() {
         ) : (
           <LaunchpadCatalogGrid
             catalogModules={visibleCatalogModules}
+            moduleAccess={moduleAccess}
+            hasPendingPayment={hasPendingPayment}
             loading={loadingCatalog}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
@@ -490,6 +511,8 @@ export function CodeBridgesOnboardingLaunchpad() {
         {!isAuthenticated && (
           <LaunchpadCatalogGrid
             catalogModules={visibleCatalogModules}
+            moduleAccess={moduleAccess}
+            hasPendingPayment={hasPendingPayment}
             loading={loadingCatalog}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}

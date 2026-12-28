@@ -29,6 +29,8 @@ export interface SubscriptionPlan {
   uuid?: string;
   slug?: string;
   tier_code: string;
+  plan_type?: 'module' | 'family' | null;
+  grace_period_days?: number;
   name: string;
   currency?: string;
   priceMonthly: number;

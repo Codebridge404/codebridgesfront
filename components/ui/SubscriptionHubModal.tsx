@@ -14,6 +14,7 @@ import {
   getPlatformBillingSubscriptionApi,
   getPlatformBillingPaymentsApi,
   getTenantBillingProvidersApi,
+  ModuleAccessItem,
   PlatformSubscriptionRecord,
   PlatformPaymentRecord,
   TenantBillingUsage,
@@ -44,6 +45,8 @@ export function SubscriptionHubModal({
   const { translateText } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [subscription, setSubscription] = useState<PlatformSubscriptionRecord | null>(null);
+  const [subscriptions, setSubscriptions] = useState<PlatformSubscriptionRecord[]>([]);
+  const [moduleAccess, setModuleAccess] = useState<ModuleAccessItem[]>([]);
   const [usage, setUsage] = useState<TenantBillingUsage | null>(null);
   const [payments, setPayments] = useState<PlatformPaymentRecord[]>([]);
   const [providers, setProviders] = useState<TenantPaymentProviderOption[]>([]);
@@ -60,7 +63,7 @@ export function SubscriptionHubModal({
     }
     try {
       const [plansRes, subRes, paymentsRes, providersRes] = await Promise.allSettled([
-        getTenantSubscriptionPlansApi(),
+        getTenantSubscriptionPlansApi('family'),
         getPlatformBillingSubscriptionApi(),
         getPlatformBillingPaymentsApi(),
         getTenantBillingProvidersApi(),
@@ -68,12 +71,15 @@ export function SubscriptionHubModal({
 
       if (plansRes.status === 'fulfilled') {
         const raw = plansRes.value;
-        setPlans(Array.isArray(raw) ? raw : raw?.data || []);
+        const list: SubscriptionPlan[] = Array.isArray(raw) ? raw : raw?.data || [];
+        setPlans(list.filter((p) => p.plan_type === 'family'));
       }
 
       if (subRes.status === 'fulfilled' && subRes.value?.data) {
         const d = subRes.value.data;
         setSubscription(d.subscription ?? null);
+        setSubscriptions(Array.isArray(d.subscriptions) ? d.subscriptions : []);
+        setModuleAccess(Array.isArray(d.module_access) ? d.module_access : []);
         setUsage(d.usage ?? null);
         if (d.subscription?.billing_cycle === 'annual') {
           setBillingPeriod('annual');
@@ -263,6 +269,8 @@ export function SubscriptionHubModal({
                   plans={plans}
                   currentPlan={currentPlan}
                   activeSubscription={subscription}
+                  subscriptions={subscriptions}
+                  moduleAccess={moduleAccess}
                   providers={providers}
                   billingPeriod={billingPeriod}
                   onToggleBillingPeriod={setBillingPeriod}
