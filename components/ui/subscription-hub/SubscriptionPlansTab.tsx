@@ -21,6 +21,7 @@ import {
 import { SubscriptionPlan } from '@/components/finance/billing/types';
 import {
   initiatePlatformCheckoutApi,
+  ModuleAccessItem,
   PlatformPaymentRecord,
   PlatformSubscriptionRecord,
   TenantPaymentProviderOption,
@@ -32,6 +33,8 @@ interface SubscriptionPlansTabProps {
   plans: SubscriptionPlan[];
   currentPlan?: SubscriptionPlan;
   activeSubscription: PlatformSubscriptionRecord | null;
+  subscriptions?: PlatformSubscriptionRecord[];
+  moduleAccess?: ModuleAccessItem[];
   providers: TenantPaymentProviderOption[];
   billingPeriod: 'monthly' | 'annual';
   onToggleBillingPeriod: (period: 'monthly' | 'annual') => void;
@@ -43,6 +46,8 @@ export function SubscriptionPlansTab({
   plans,
   currentPlan,
   activeSubscription,
+  subscriptions = [],
+  moduleAccess = [],
   providers,
   billingPeriod,
   onToggleBillingPeriod,
@@ -55,15 +60,19 @@ export function SubscriptionPlansTab({
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<number>(providers[0]?.id ?? 0);
   const [promoCode, setPromoCode] = useState('');
+  const [scheduleAfterExisting, setScheduleAfterExisting] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [createdPayment, setCreatedPayment] = useState<PlatformPaymentRecord | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
+  const hasActiveModuleSub = subscriptions.some((s) => s.plan_type === 'module' && s.status === 'active');
+
   const openCheckoutForPlan = (plan: SubscriptionPlan) => {
     setSelectedPlan(plan);
     setSelectedProviderId(providers[0]?.id ?? 0);
     setPromoCode('');
+    setScheduleAfterExisting(plan.plan_type === 'family' && hasActiveModuleSub);
     setCheckoutError(null);
     setCreatedPayment(null);
   };
@@ -79,11 +88,14 @@ export function SubscriptionPlansTab({
     setSubmitting(true);
     setCheckoutError(null);
     try {
+      const moduleId = selectedPlan.plan_type === 'module' ? selectedPlan.module_keys?.[0] : undefined;
       const res = await initiatePlatformCheckoutApi({
         plan_id: Number(selectedPlan.id),
         provider_account_id: Number(selectedProviderId),
         promo_code: promoCode.trim() || undefined,
         billing_cycle: billingPeriod,
+        module_id: moduleId,
+        schedule_after_existing: selectedPlan.plan_type === 'family' && hasActiveModuleSub ? scheduleAfterExisting : undefined,
       });
 
       if (res?.data?.payment) {
@@ -293,6 +305,21 @@ export function SubscriptionPlansTab({
               />
             </div>
 
+            {/* Optional Scheduled Family Switch */}
+            {selectedPlan.plan_type === 'family' && hasActiveModuleSub && (
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={scheduleAfterExisting}
+                  onChange={(e) => setScheduleAfterExisting(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-brand focus:ring-brand"
+                />
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {translateText('Start Family plan at the end of my current paid individual module period to avoid overlapping charges')}
+                </span>
+              </label>
+            )}
+
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-800">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
@@ -320,10 +347,10 @@ export function SubscriptionPlansTab({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h4 className="text-sm font-black text-slate-900 dark:text-slate-50">
-            {translateText('Select Plan Tier')}
+            {translateText('Select Family Plan')}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {translateText('Upgrade anytime as your organization grows')}
+            {translateText('One plan unlocks all business modules. Upgrade anytime as your organization grows.')}
           </p>
         </div>
         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-1 rounded-xl self-start sm:self-auto">
@@ -430,6 +457,60 @@ export function SubscriptionPlansTab({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Module Access Matrix (Individual Module Plan vs Family Plan) */}
+      {moduleAccess.length > 0 && (
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 flex items-center justify-between">
+            <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+              {translateText('Module Access Overview')}
+            </h4>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {translateText('14-day renewal grace window')}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200/70 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <th className="px-4 py-2.5">{translateText('Module')}</th>
+                  <th className="px-4 py-2.5">{translateText('Current / Module Plan')}</th>
+                  <th className="px-4 py-2.5">{translateText('Family Plan')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                {moduleAccess.map((item) => (
+                  <tr key={item.module_id} className="text-slate-700 dark:text-slate-200">
+                    <td className="px-4 py-2.5 font-bold">{item.name}</td>
+                    <td className="px-4 py-2.5">
+                      {item.unlocked ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {item.access_source === 'family'
+                            ? translateText('Included (Family)')
+                            : item.status === 'past_due'
+                              ? translateText('Grace Period')
+                              : translateText('Purchased')}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 dark:text-slate-500 font-semibold">
+                          {translateText('Locked')}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {translateText('Included')}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

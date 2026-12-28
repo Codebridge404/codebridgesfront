@@ -139,7 +139,9 @@ export function SubscriptionInvoicesTab({
                           p.status
                         )}`}
                       >
-                        {translateText(p.status)}
+                        {translateText(
+                          (p.status || '').toLowerCase() === 'paid' ? 'Payment Completed' : p.status
+                        )}
                       </span>
                     </td>
                     <td className="p-3.5 text-right">

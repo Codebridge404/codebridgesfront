@@ -19,9 +19,10 @@ export async function getSubscriptionPlansApi() {
   }
 }
 
-export async function getTenantSubscriptionPlansApi() {
+export async function getTenantSubscriptionPlansApi(planType?: 'family' | 'module') {
   try {
-    return await apiFetch('/tenants/subscription-plans');
+    const query = planType ? `?plan_type=${encodeURIComponent(planType)}` : '';
+    return await apiFetch(`/tenants/subscription-plans${query}`);
   } catch (err) {
     console.warn('[Tenants API] Unable to fetch tenant subscription plans:', err);
     return { success: false, data: [] };

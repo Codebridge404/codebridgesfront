@@ -8,13 +8,16 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Search, CheckCircle2, ArrowRight, Power, Plus, RefreshCw, X, ShieldCheck } from 'lucide-react';
+import { Search, CheckCircle2, ArrowRight, Power, Plus, RefreshCw, X, ShieldCheck, Lock } from 'lucide-react';
 import { CatalogModule } from './types';
+import { ModuleAccessItem } from '@/lib/api';
 import { ModuleCard } from '@/components/ui';
 import { useTranslation } from '@/components/common';
 
 interface LaunchpadCatalogGridProps {
   catalogModules: CatalogModule[];
+  moduleAccess?: ModuleAccessItem[];
+  hasPendingPayment?: boolean;
   loading?: boolean;
   searchTerm: string;
   onSearchChange: (val: string) => void;
@@ -27,6 +30,8 @@ interface LaunchpadCatalogGridProps {
 
 export function LaunchpadCatalogGrid({
   catalogModules,
+  moduleAccess = [],
+  hasPendingPayment = false,
   loading = false,
   searchTerm,
   onSearchChange,
@@ -155,13 +160,14 @@ export function LaunchpadCatalogGrid({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredCatalog.map((mod) => {
-            const isCoreModule =
-              mod.id === 'bill-subscription' ||
-              (Boolean(mod.isCore) && mod.id !== 'pos-management' && mod.id !== 'inventory-suite');
-            const isEnabled = isCoreModule || isModuleEnabled(mod.id);
-            const isProcessing = isTogglingModule === mod.id;
-            const isSubscription = mod.id === 'bill-subscription';
+            const isCoreModule = Boolean(mod.isCore);
+            const accessItem = moduleAccess.find((a) => a.module_id === mod.id);
             const isTenantUser = userRole !== 'super_admin';
+            // Fail closed: paid modules stay locked until backend confirms a verified paid/family grant
+            const isLockedByBilling =
+              isTenantUser && !isCoreModule && accessItem?.unlocked !== true;
+            const isEnabled = isCoreModule || (!isLockedByBilling && isModuleEnabled(mod.id));
+            const isProcessing = isTogglingModule === mod.id;
             const launchHref =
               mod.id === 'pos-management' && userRole === 'cashier' ? '/cashier/pos-terminal' : mod.href;
 
@@ -189,6 +195,13 @@ export function LaunchpadCatalogGrid({
                         <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{translateText('Active')}</span>
                       </span>
+                    ) : isLockedByBilling ? (
+                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/30 flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        <span>
+                          {hasPendingPayment ? translateText('Pending Payment') : translateText('Subscribe')}
+                        </span>
+                      </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700/80">
                         {translateText('Not Activated')}
@@ -197,26 +210,15 @@ export function LaunchpadCatalogGrid({
 
                     <div className="flex items-center gap-1.5">
                       {isCoreModule ? (
-                        isSubscription && isTenantUser ? (
-                          <button
-                            type="button"
-                            onClick={onOpenSubscriptionModal}
-                            className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
-                          >
-                            <span>{translateText('Manage Plan')}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        ) : (
-                          <Link
-                            href={launchHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
-                          >
-                            <span>{translateText('Launch')}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        )
+                        <Link
+                          href={launchHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
+                        >
+                          <span>{translateText('Launch')}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
                       ) : isEnabled ? (
                         <>
                           <button
@@ -233,27 +235,27 @@ export function LaunchpadCatalogGrid({
                             )}
                           </button>
 
-                          {isSubscription && isTenantUser ? (
-                            <button
-                              type="button"
-                              onClick={onOpenSubscriptionModal}
-                              className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
-                            >
-                              <span>{translateText('Manage')}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          ) : (
-                            <Link
-                              href={launchHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
-                            >
-                              <span>{translateText('Launch')}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                          )}
+                          <Link
+                            href={launchHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.95] text-white font-extrabold text-xs transition-all flex items-center gap-1 cursor-pointer shadow-xs"
+                          >
+                            <span>{translateText('Launch')}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
                         </>
+                      ) : isLockedByBilling ? (
+                        <button
+                          type="button"
+                          onClick={onOpenSubscriptionModal}
+                          className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-200 dark:border-amber-500/30 font-extrabold text-xs active:scale-[0.95] transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Lock className="w-3 h-3" />
+                          <span>
+                            {hasPendingPayment ? translateText('Complete Payment') : translateText('Subscribe')}
+                          </span>
+                        </button>
                       ) : (
                         <button
                           type="button"
