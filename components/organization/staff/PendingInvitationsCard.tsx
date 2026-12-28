@@ -1,18 +1,14 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-17
- * Task: BD-0165 - Pending Staff Invitations Management UI
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
  */
 
 'use client';
 
 import React, { useEffect, useState } from 'react';
 import { Mail, Send, Trash2, Clock, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
-import {
-  getInvitationsApi,
-  resendInvitationApi,
-  revokeInvitationApi,
-} from '@/lib/api/auth';
+import { getInvitationsApi, resendInvitationApi, revokeInvitationApi } from '@/lib/api/auth';
 import { useToast, useTranslation } from '@/components/common';
 
 interface InvitationItem {
@@ -83,18 +79,25 @@ export function PendingInvitationsCard() {
   }
 
   return (
-    <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
+    <div className="relative overflow-hidden bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none p-5 space-y-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-[radial-gradient(circle,rgba(217,119,6,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,transparent_70%)]"
+      />
+
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/20 flex items-center justify-center shrink-0">
             <Mail className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="text-sm font-extrabold text-slate-900">
+          <div className="min-w-0">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate">
               {translateText('Pending Staff Invitations')} ({invitations.length})
             </h3>
-            <p className="text-[11px] text-slate-500 font-medium">
-              {translateText('Track unaccepted workspace invites, resend onboarding links, or revoke expired tokens.')}
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+              {translateText(
+                'Track unaccepted workspace invites, resend onboarding links, or revoke expired tokens.'
+              )}
             </p>
           </div>
         </div>
@@ -102,42 +105,51 @@ export function PendingInvitationsCard() {
           type="button"
           onClick={loadInvitations}
           disabled={loading}
-          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+          className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0"
           title={translateText('Refresh invitations')}
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`w-4 h-4 ${loading ? 'animate-spin text-brand dark:text-blue-400' : ''}`}
+          />
         </button>
       </div>
 
-      <div className="divide-y divide-slate-100">
+      <div className="relative divide-y divide-slate-100 dark:divide-slate-800/80">
         {invitations.map((inv) => {
           const isExpired = inv.expires_at ? new Date(inv.expires_at) < new Date() : false;
           const roleLabel = inv.role_record?.name || inv.role || translateText('Staff');
           return (
-            <div key={inv.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div
+              key={inv.id}
+              className="py-3 px-2 -mx-2 rounded-xl hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+            >
               <div className="space-y-0.5 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-slate-900 truncate">{inv.email}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                    {inv.email}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
                     {roleLabel}
                   </span>
                   {inv.accepted_at ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30">
                       <CheckCircle2 className="w-3 h-3" /> {translateText('Accepted')}
                     </span>
                   ) : isExpired ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30">
                       <XCircle className="w-3 h-3" /> {translateText('Expired')}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30">
                       <Clock className="w-3 h-3" /> {translateText('Pending')}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {inv.outlet?.name ? `${translateText('Outlet')}: ${inv.outlet.name} · ` : ''}
-                  {inv.expires_at ? `${translateText('Expires')} ${new Date(inv.expires_at).toLocaleDateString()}` : ''}
+                  {inv.expires_at
+                    ? `${translateText('Expires')} ${new Date(inv.expires_at).toLocaleDateString()}`
+                    : ''}
                 </p>
               </div>
 
@@ -147,7 +159,7 @@ export function PendingInvitationsCard() {
                     type="button"
                     disabled={busyId === inv.id}
                     onClick={() => handleResend(inv)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand/10 hover:bg-brand/20 text-brand font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand/10 dark:bg-brand/20 hover:bg-brand/20 dark:hover:bg-brand/30 text-brand dark:text-blue-400 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-3 h-3" />
                     <span>{translateText('Resend')}</span>
@@ -156,7 +168,7 @@ export function PendingInvitationsCard() {
                     type="button"
                     disabled={busyId === inv.id}
                     onClick={() => handleRevoke(inv)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>{translateText('Revoke')}</span>

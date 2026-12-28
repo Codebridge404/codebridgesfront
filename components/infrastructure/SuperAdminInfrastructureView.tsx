@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Redesign Super Admin Infrastructure view to match unique.md
+ * Date: 2026-12-28
+ * Task: Track 1 — Super Admin Frontend Enhancements (#43-#45)
  */
 'use client';
 
@@ -17,6 +17,7 @@ import {
   Webhook,
   Archive,
   Activity,
+  ExternalLink,
 } from 'lucide-react';
 import { ServiceStatus } from './types';
 import { InfrastructureKpiCards } from './InfrastructureKpiCards';
@@ -177,6 +178,15 @@ export function SuperAdminInfrastructureView() {
               {translateText('Last Ping')}: {lastRefreshed.toLocaleTimeString()}
             </span>
           )}
+          <a
+            href="/status"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors inline-flex items-center gap-1.5"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <span>{translateText('Public Status Page')}</span>
+          </a>
           <motion.button
             type="button"
             whileTap={{ scale: 0.98 }}

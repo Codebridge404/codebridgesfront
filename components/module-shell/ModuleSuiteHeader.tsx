@@ -18,6 +18,7 @@ import { GlobalNotificationsDrawer } from '@/components/header/GlobalNotificatio
 import { AppIcons } from '@/components/ui/icons';
 import { badgeStyles } from '@/lib/theme';
 import { ProfileSettingsDrawer } from '@/components/settings/ProfileSettingsDrawer';
+import { UserProfileDropdown } from '@/components/header/UserProfileDropdown';
 import { LanguageToggle, useTranslation } from '@/components/common';
 import { GlobalBranchSwitcher } from '@/components/organization/suite/GlobalBranchSwitcher';
 import { resolveMediaUrl } from '@/lib/mediaUtils';
@@ -216,33 +217,22 @@ export function ModuleSuiteHeader({
             )}
           </button>
 
-          {/* Interactive User Profile Slide Drawer Trigger */}
-          <div className="relative pl-2 sm:pl-3 border-l border-slate-200">
-            <button
-              type="button"
-              onClick={() => setUserMenuOpen(true)}
-              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left"
-            >
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={user?.name || 'User'}
-                  className="w-8 h-8 rounded-full object-cover shadow-xs border border-slate-200"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand to-brand-hover text-white font-black flex items-center justify-center text-xs shadow-xs">
-                  {userInitials}
-                </div>
-              )}
-              <div className="hidden md:block">
-                <p className="text-xs font-bold leading-tight text-slate-900 flex items-center gap-1">
-                  {user?.name || 'User'}
-                  <AppIcons.Dropdown className={`w-3 h-3 text-slate-400 transition-transform ${userMenuOpen ? '-rotate-90' : ''}`} />
-                </p>
-                <p className="text-[10px] text-brand font-bold capitalize truncate max-w-[120px]">{roleTitle}</p>
-              </div>
-            </button>
-          </div>
+          {/* Role-Aware Floating Profile Dropdown */}
+          {user && (
+            <div className="pl-2 sm:pl-3 border-l border-slate-200 dark:border-slate-800">
+              <UserProfileDropdown
+                user={user}
+                orgName={activeOrg || 'CodeBridges'}
+                orgLogo={orgLogo}
+                avatarUrl={avatarUrl}
+                userInitials={userInitials}
+                roleTitle={roleTitle}
+                profileRoute={profileRoute}
+                onLogout={handleLogout}
+                onOpenDisplayDrawer={() => setUserMenuOpen(true)}
+              />
+            </div>
+          )}
         </div>
       </header>
 

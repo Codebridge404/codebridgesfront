@@ -1,16 +1,16 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-24
- * Task: Redesign Super Admin Tenants UI & full tenant grid data
+ * Date: 2026-12-28
+ * Task: Track 1 — Super Admin Frontend Enhancements (#46-#48)
  */
 
 'use client';
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, X, Wand2 } from 'lucide-react';
 import { CreateOrgModal, TenantDetailDrawer, ImpersonateModal } from '@/components/tenant';
-import { ConfirmDialog } from '@/components/common';
+import { ConfirmDialog, useTranslation } from '@/components/common';
 import { Tenant } from './types';
 import { useTenantsManager } from './useTenantsManager';
 import { TenantFilterBar } from './TenantFilterBar';
@@ -19,10 +19,13 @@ import { EditTenantModal } from './EditTenantModal';
 import { TenantSubscriptionModal } from './TenantSubscriptionModal';
 import { TenantTrialModal } from './TenantTrialModal';
 import { TenantDomainsModal } from './TenantDomainsModal';
+import { TenantProvisionWizardModal } from './TenantProvisionWizardModal';
 
 export function SuperAdminTenantsView() {
+  const { translateText } = useTranslation();
   const m = useTenantsManager();
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+  const [showProvisionWizard, setShowProvisionWizard] = useState(false);
 
   return (
     <div className="space-y-3 w-full font-sans pb-6">
@@ -57,6 +60,28 @@ export function SuperAdminTenantsView() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* White-Label Provisioning Wizard Quick Action Header (#47) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <Wand2 className="w-4 h-4" />
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">
+            {translateText(
+              'Launch the 4-step guided wizard to provision a white-label organization with custom domain, owner, branch, plan, and modules.'
+            )}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowProvisionWizard(true)}
+          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm shadow-blue-600/25 inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+        >
+          <Wand2 className="w-3.5 h-3.5" />
+          <span>{translateText('Provision Wizard')}</span>
+        </button>
+      </div>
 
       {/* Filter & Metric Bar */}
       <TenantFilterBar
@@ -106,6 +131,16 @@ export function SuperAdminTenantsView() {
         onClose={() => m.setShowCreateModal(false)}
         onOrgCreated={() => {
           m.setShowCreateModal(false);
+          m.loadTenants();
+        }}
+      />
+
+      {/* 4-Step White-Label Tenant Provisioning Wizard (#47) */}
+      <TenantProvisionWizardModal
+        isOpen={showProvisionWizard}
+        onClose={() => setShowProvisionWizard(false)}
+        onProvisioned={() => {
+          setShowProvisionWizard(false);
           m.loadTenants();
         }}
       />

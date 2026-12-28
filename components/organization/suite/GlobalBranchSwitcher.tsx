@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-18
- * Task: Organization-9 - Global Header Active Branch Switcher
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
  */
 
 'use client';
@@ -27,7 +27,8 @@ export function GlobalBranchSwitcher() {
         if (cancelled) return;
         const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
         setOutlets(list);
-        const stored = typeof window !== 'undefined' ? localStorage.getItem('active_outlet_id') || '' : '';
+        const stored =
+          typeof window !== 'undefined' ? localStorage.getItem('active_outlet_id') || '' : '';
         if (stored && list.some((o: { id: number }) => String(o.id) === stored)) {
           setActiveId(stored);
         } else if (list.length > 0) {
@@ -51,28 +52,39 @@ export function GlobalBranchSwitcher() {
       setActiveId(next);
       if (typeof window !== 'undefined') {
         localStorage.setItem('active_outlet_id', next);
-        window.dispatchEvent(new CustomEvent('cb_outlet_changed', { detail: { outletId: Number(next) } }));
+        window.dispatchEvent(
+          new CustomEvent('cb_outlet_changed', { detail: { outletId: Number(next) } })
+        );
       }
+      toast.success(translateText('Active branch switched.'));
     } catch (err: unknown) {
       // Keep prior selection on error
-      toast.error(err instanceof Error ? err.message : translateText('Failed to switch active branch.'));
+      toast.error(
+        err instanceof Error ? err.message : translateText('Failed to switch active branch.')
+      );
     } finally {
       setSwitching(false);
     }
   };
 
   return (
-    <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 border border-slate-200/70">
-      <Store className="w-3.5 h-3.5 text-brand shrink-0" />
+    <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 transition-colors">
+      <Store className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0" />
       <select
         aria-label={translateText('Switch Branch')}
         disabled={switching}
         value={activeId}
         onChange={handleChange}
-        className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none max-w-[140px] truncate cursor-pointer"
+        className="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none max-w-[140px] truncate cursor-pointer disabled:opacity-50"
       >
         {outlets.map((o) => (
-          <option key={o.id} value={String(o.id)}>{o.name}</option>
+          <option
+            key={o.id}
+            value={String(o.id)}
+            className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+          >
+            {o.name}
+          </option>
         ))}
       </select>
     </div>

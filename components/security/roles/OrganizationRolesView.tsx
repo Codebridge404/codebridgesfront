@@ -1,25 +1,14 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-06
- * Task: BD-0153
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
  */
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  RefreshCw,
-  Users,
-  Shield,
-  Building2,
-  Plus,
-} from 'lucide-react';
+import { ShieldCheck, RefreshCw, Users, Building2, Plus } from 'lucide-react';
 import {
   getRolesApi,
   getPermissionsApi,
@@ -48,7 +37,6 @@ export const OrganizationRolesView: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<RoleItem | null>(null);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [orgName, setOrgName] = useState<string>('Primary Organization');
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -57,11 +45,6 @@ export const OrganizationRolesView: React.FC = () => {
   const [modalSelectedPerms, setModalSelectedPerms] = useState<string[]>([]);
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
   const [cloningRole, setCloningRole] = useState<RoleItem | null>(null);
-
-  const showNotification = (type: 'success' | 'error', message: string) => {
-    setNotification({ type, message });
-    setTimeout(() => setNotification(null), 4000);
-  };
 
   const loadData = async () => {
     try {
@@ -84,7 +67,7 @@ export const OrganizationRolesView: React.FC = () => {
       }
     } catch (err) {
       console.error('Failed to load organization roles/permissions:', err);
-      showNotification('error', 'Failed to load organization roles and permissions matrix.');
+      toast.error(translateText('Failed to load organization roles and permissions matrix.'));
     } finally {
       setLoading(false);
     }
@@ -101,18 +84,25 @@ export const OrganizationRolesView: React.FC = () => {
       setOrgName(active);
     }
     loadData();
+     
   }, []);
 
   const broadcastRolesUpdated = () => {
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('cb_roles_updated', { detail: { timestamp: Date.now() } }));
+      window.dispatchEvent(
+        new CustomEvent('cb_roles_updated', { detail: { timestamp: Date.now() } })
+      );
     }
   };
 
   const handleTogglePermission = (permId: string) => {
     if (!selectedRole) return;
     if (selectedRole.is_system) {
-      toast.warning('System default roles are read-only templates. Clone or create a custom role to edit permissions.');
+      toast.warning(
+        translateText(
+          'System default roles are read-only templates. Clone or create a custom role to edit permissions.'
+        )
+      );
       return;
     }
 
@@ -132,23 +122,29 @@ export const OrganizationRolesView: React.FC = () => {
   const handleSaveSelectedRolePermissions = async () => {
     if (!selectedRole) return;
     if (selectedRole.is_system) {
-      toast.warning('System default roles are protected and cannot be modified.');
+      toast.warning(translateText('System default roles are protected and cannot be modified.'));
       return;
     }
 
     try {
       setSaving(true);
-      const res = await updateRoleApi(selectedRole.id, { permission_ids: selectedRole.permission_ids });
+      const res = await updateRoleApi(selectedRole.id, {
+        permission_ids: selectedRole.permission_ids,
+      });
       if (res.success || res.status === 'success') {
-        showNotification('success', `Permissions updated for custom role "${selectedRole.name}".`);
+        toast.success(
+          `${translateText('Permissions updated for custom role')} "${selectedRole.name}".`
+        );
         broadcastRolesUpdated();
         await loadData();
       } else {
-        showNotification('error', res.message || 'Failed to update role permissions.');
+        toast.error(res.message || translateText('Failed to update role permissions.'));
       }
     } catch (err: any) {
       console.error('Error updating permissions:', err);
-      showNotification('error', err?.message || 'An error occurred while saving role permissions.');
+      toast.error(
+        err?.message || translateText('An error occurred while saving role permissions.')
+      );
     } finally {
       setSaving(false);
     }
@@ -166,15 +162,23 @@ export const OrganizationRolesView: React.FC = () => {
   const handleCloneRole = (role: RoleItem) => {
     setEditingRoleId(null);
     setCloningRole(role);
-    setModalRoleName(`${role.name} (Custom)`);
-    setModalDescription(role.description ? `Customized based on ${role.name}` : `Custom role based on ${role.name}`);
+    setModalRoleName(`${role.name} (${translateText('Custom')})`);
+    setModalDescription(
+      role.description
+        ? `${translateText('Customized based on')} ${role.name}`
+        : `${translateText('Custom role based on')} ${role.name}`
+    );
     setModalSelectedPerms(role.permission_ids ? [...role.permission_ids] : []);
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (role: RoleItem) => {
     if (role.is_system) {
-      toast.warning('System default roles cannot be edited directly. Use "Clone as Custom Role" instead.');
+      toast.warning(
+        translateText(
+          'System default roles cannot be edited directly. Use "Clone as Custom Role" instead.'
+        )
+      );
       return;
     }
     setCloningRole(null);
@@ -188,7 +192,7 @@ export const OrganizationRolesView: React.FC = () => {
   const handleSaveModalRole = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalRoleName.trim()) {
-      showNotification('error', 'Role name is required.');
+      toast.error(translateText('Role name is required.'));
       return;
     }
 
@@ -201,12 +205,14 @@ export const OrganizationRolesView: React.FC = () => {
           permission_ids: modalSelectedPerms,
         });
         if (res.success || res.status === 'success') {
-          showNotification('success', `Role "${modalRoleName}" updated successfully.`);
+          toast.success(
+            `${translateText('Role')} "${modalRoleName}" ${translateText('updated successfully.')}`
+          );
           setIsModalOpen(false);
           broadcastRolesUpdated();
           await loadData();
         } else {
-          showNotification('error', res.message || 'Failed to update role.');
+          toast.error(res.message || translateText('Failed to update role.'));
         }
       } else if (cloningRole) {
         const cloneRes = await cloneRoleApi(cloningRole.id, {
@@ -227,13 +233,15 @@ export const OrganizationRolesView: React.FC = () => {
             });
           }
 
-          showNotification('success', `Custom role "${modalRoleName}" cloned successfully.`);
+          toast.success(
+            `${translateText('Custom role')} "${modalRoleName}" ${translateText('cloned successfully.')}`
+          );
           setCloningRole(null);
           setIsModalOpen(false);
           broadcastRolesUpdated();
           await loadData();
         } else {
-          showNotification('error', cloneRes.message || 'Failed to clone role.');
+          toast.error(cloneRes.message || translateText('Failed to clone role.'));
         }
       } else {
         const res = await createRoleApi({
@@ -242,17 +250,19 @@ export const OrganizationRolesView: React.FC = () => {
           permission_ids: modalSelectedPerms,
         });
         if (res.success || res.status === 'success') {
-          showNotification('success', `Custom role "${modalRoleName}" created successfully.`);
+          toast.success(
+            `${translateText('Custom role')} "${modalRoleName}" ${translateText('created successfully.')}`
+          );
           setIsModalOpen(false);
           broadcastRolesUpdated();
           await loadData();
         } else {
-          showNotification('error', res.message || 'Failed to create custom role.');
+          toast.error(res.message || translateText('Failed to create custom role.'));
         }
       }
     } catch (err: any) {
       console.error('Error saving role:', err);
-      showNotification('error', err?.message || 'An error occurred while saving role.');
+      toast.error(err?.message || translateText('An error occurred while saving role.'));
     } finally {
       setSaving(false);
     }
@@ -260,13 +270,15 @@ export const OrganizationRolesView: React.FC = () => {
 
   const handleDeleteRole = async (role: RoleItem) => {
     if (role.is_system) {
-      toast.warning('System default roles are protected and cannot be deleted.');
+      toast.warning(translateText('System default roles are protected and cannot be deleted.'));
       return;
     }
 
     const confirmed = await confirm({
       title: translateText('Delete Custom Role'),
-      description: translateText('Are you sure you want to permanently delete this custom role? Staff currently assigned to this role will lose their granted permissions until reassigned.'),
+      description: translateText(
+        'Are you sure you want to permanently delete this custom role? Staff currently assigned to this role will lose their granted permissions until reassigned.'
+      ),
       variant: 'danger',
       confirmText: translateText('Delete Role'),
       cancelText: translateText('Cancel'),
@@ -277,18 +289,20 @@ export const OrganizationRolesView: React.FC = () => {
       setSaving(true);
       const res = await deleteRoleApi(role.id);
       if (res.success || res.status === 'success') {
-        showNotification('success', `Role "${role.name}" removed successfully.`);
+        toast.success(
+          `${translateText('Role')} "${role.name}" ${translateText('removed successfully.')}`
+        );
         if (selectedRole?.id === role.id) {
           setSelectedRole(null);
         }
         broadcastRolesUpdated();
         await loadData();
       } else {
-        showNotification('error', res.message || 'Failed to delete role.');
+        toast.error(res.message || translateText('Failed to delete role.'));
       }
     } catch (err: any) {
       console.error('Error deleting role:', err);
-      showNotification('error', err?.message || 'An error occurred while deleting role.');
+      toast.error(err?.message || translateText('An error occurred while deleting role.'));
     } finally {
       setSaving(false);
     }
@@ -301,97 +315,70 @@ export const OrganizationRolesView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-full space-y-4 font-sans pb-12">
-      {/* Notifications */}
-      <AnimatePresence>
-        {notification && (
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            className={`p-4 rounded-2xl text-xs font-bold shadow-lg flex items-center justify-between border ${
-              notification.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-rose-50 text-rose-800 border-rose-200'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              {notification.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              )}
-              <span>{notification.message}</span>
-            </div>
-            <button
-              onClick={() => setNotification(null)}
-              className="text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="w-full max-w-full space-y-5 font-sans pb-12">
+      {/* Compact Executive Header */}
+      <header className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.12)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.14)_0%,transparent_70%)]"
+        />
 
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-transparent p-4 sm:p-5 rounded-2xl border border-slate-300/80">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-subtle text-brand border border-brand/20 flex items-center gap-1">
-              <Shield className="w-3 h-3" />
-              <span>{translateText('Workspace Identity & RBAC')}</span>
-            </span>
-            <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-slate-400" />
-              <strong className="text-slate-700 font-extrabold" suppressHydrationWarning>
-                {orgName}
-              </strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-brand-subtle text-brand">
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-indigo-600 text-white shadow-md shadow-brand/20 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {translateText('Dynamic Roles & RBAC')}
-            </h1>
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 tracking-tight truncate">
+                  {translateText('Dynamic Roles & RBAC')}
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                  <Building2 className="w-3 h-3 text-brand dark:text-blue-400" />
+                  <span suppressHydrationWarning>{orgName}</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 line-clamp-1">
+                {translateText(
+                  'Define custom enterprise roles, configure granular permissions across business modules, and control staff register capabilities.'
+                )}
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-slate-500 font-medium max-w-2xl">
-            {translateText('Define custom enterprise roles, configure granular permissions across business modules, and control staff register capabilities.')}
-          </p>
+
+          {/* Action Controls & Navigation */}
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+            <Link
+              href="/organization/staff"
+              className="px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Users className="w-4 h-4 text-brand dark:text-blue-400" />
+              <span>{translateText('Staff Directory')}</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              title={translateText('Refresh Roles & Permissions')}
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? 'animate-spin text-brand dark:text-blue-400' : ''}`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-sm shadow-brand/20 cursor-pointer active:scale-95"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{translateText('Create Custom Role')}</span>
+            </button>
+          </div>
         </div>
-
-        {/* Action Controls & Navigation */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
-          <Link
-            href="/organization/staff"
-            className="px-4 py-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
-          >
-            <Users className="w-4 h-4 text-brand" />
-            <span>{translateText('Staff Directory')}</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            className="p-2.5 rounded-2xl border border-slate-300/80 bg-transparent hover:bg-slate-200/50 text-slate-700 shadow-2xs backdrop-blur-sm cursor-pointer transition-all"
-            title={translateText('Refresh Roles & Permissions')}
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{translateText('Create Custom Role')}</span>
-          </button>
-        </div>
-      </div>
+      </header>
 
       {/* Main Studio View: Roles Sidebar + Permissions Matrix */}
       <div className="flex flex-col lg:flex-row gap-5 items-start">
@@ -437,4 +424,3 @@ export const OrganizationRolesView: React.FC = () => {
     </div>
   );
 };
-

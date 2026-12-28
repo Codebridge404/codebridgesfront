@@ -1,12 +1,18 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Building2, UserPlus, Sparkles, ExternalLink, ShieldCheck, RefreshCw } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Building2, UserPlus, ShieldCheck, RefreshCw, Crown } from 'lucide-react';
 import { getAuthUser, getOutletsApi, getUsersApi, getRoleDisplayName } from '@/lib/api';
 import { getEnabledModulesForOrg, fetchAndSyncModulesForOrg } from '@/lib/modules';
 import { AppIcons } from '@/components/ui/icons';
-import { cardStyles, badgeStyles, buttonStyles, typography } from '@/lib/theme';
 import {
   OrgKpiSummary,
   OrgModuleFleetCard,
@@ -17,8 +23,11 @@ import {
 import { WorkspaceStaffModal } from '@/components/launchpad/WorkspaceStaffModal';
 import { useTranslation } from '@/components/common';
 
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function OrganizationDashboard() {
   const { translateText } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
   const [user, setUser] = useState<any>(null);
   const [orgName, setOrgName] = useState<string>('My Organization');
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -37,7 +46,8 @@ export function OrganizationDashboard() {
           localStorage.getItem('cb_active_org_name') ||
           authUser?.tenant_name ||
           authUser?.company_name
-        : authUser?.tenant_name) || (authUser?.role === 'super_admin' ? 'CodeBridges Platform Hub' : '');
+        : authUser?.tenant_name) ||
+      (authUser?.role === 'super_admin' ? 'CodeBridges Platform Hub' : '');
 
     setOrgName(activeOrg);
     setEnabledModules(activeOrg ? getEnabledModulesForOrg(activeOrg) : []);
@@ -93,32 +103,51 @@ export function OrganizationDashboard() {
     (user?.role === 'super_admin' ? 'Platform Core Hub' : 'Enterprise Workspace');
 
   return (
-    <div className="space-y-3 w-full font-sans pb-6 text-slate-900">
-      {/* 1. Transparent Glassmorphic Organization Identity Hero Card */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden select-none">
-        {/* Soft Ambient Blur Glows */}
-        <div className="pointer-events-none absolute -top-12 -right-12 w-64 h-64 bg-brand/10 rounded-full blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-12 -left-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl" />
+    <div className="space-y-4 w-full font-sans pb-8 text-slate-900 dark:text-slate-100">
+      {/* 1. Compact Executive Header Card */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+        className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col xl:flex-row xl:items-center justify-between gap-4 select-none"
+      >
+        {/* Subtle Radial Ambient Glows */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 right-12 w-56 h-56 rounded-full bg-brand/[0.06] dark:bg-brand/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-indigo-500/[0.05] dark:bg-indigo-500/10 blur-3xl"
+        />
 
-        <div className="flex items-center gap-3.5 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand border border-brand-border/60 flex items-center justify-center shrink-0 shadow-2xs">
-            <AppIcons.Organization className="w-6 h-6" />
+        <div className="flex items-center gap-3.5 min-w-0 relative z-10">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-indigo-600 text-white shadow-md shadow-brand/20 flex items-center justify-center shrink-0">
+            <AppIcons.Organization className="w-5 h-5" />
           </div>
-          <div className="space-y-0.5">
+          <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 tracking-tight">
                 {translateText('Executive Dashboard')}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-brand-subtle text-brand border border-brand/20 inline-flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-brand" />
-                {orgName} &bull; {roleTitle}
+              {orgName && (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 dark:border-brand/30 inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 shrink-0" />
+                  <span className="truncate max-w-[200px]">
+                    {orgName} &bull; {roleTitle}
+                  </span>
+                </span>
+              )}
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 inline-flex items-center gap-1">
+                <Crown className="w-3 h-3 shrink-0" />
+                <span>{translateText(planName)}</span>
               </span>
-              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 inline-flex items-center gap-1.5">
+              <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {translateText('Live Tenancy')}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-medium leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
               {translateText(
                 'Centralized workspace operations hub. Manage store branches, staff roles, and independent business modules.'
               )}
@@ -126,36 +155,36 @@ export function OrganizationDashboard() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 relative z-10">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
           <button
             type="button"
             onClick={() => loadOrgData()}
             disabled={loading}
-            className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-60"
             title={translateText('Refresh live workspace data')}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-brand ${loading ? 'animate-spin' : ''}`} />
             <span>{translateText('Refresh')}</span>
           </button>
+          <Link
+            href="/organization/outlets"
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+          >
+            <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+            <span>{translateText('Store Outlets')}</span>
+          </Link>
           <button
             type="button"
             onClick={() => setIsStaffModalOpen(true)}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+            className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-sm shadow-brand/25 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className="w-3.5 h-3.5" />
             <span>{translateText('Manage Staff')}</span>
           </button>
-          <Link
-            href="/organization/outlets"
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
-          >
-            <Building2 className="w-4 h-4 text-slate-500" />
-            <span>{translateText('Store Outlets')}</span>
-          </Link>
         </div>
-      </div>
+      </motion.div>
 
-      {/* 2. Workspace KPI Cards (Transparent Super-Admin Glass Design) */}
+      {/* 2. Compact Workspace KPI Cards */}
       <OrgKpiSummary
         outletsCount={outlets.length}
         staffCount={staff.length}
@@ -172,7 +201,7 @@ export function OrganizationDashboard() {
         onOpenManageStaff={() => setIsStaffModalOpen(true)}
       />
 
-      {/* 4. Independent Business Suites Fleet (Subscribed Modules Hub - Kept Unchanged) */}
+      {/* 4. Independent Business Suites Fleet (Subscribed Modules Hub) */}
       <div id="business-suites">
         <OrgModuleFleetCard
           orgName={orgName}

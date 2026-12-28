@@ -1,13 +1,20 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Settings, Loader2 } from 'lucide-react';
+import { Settings, Loader2, Building2 } from 'lucide-react';
 import {
   getAuthUser,
   getTenantProfileApi,
   updateTenantProfileApi,
 } from '@/lib/api';
+import { useTranslation } from '@/components/common';
 import {
   SettingsSubSidebar,
   GlobalSettingsTab,
@@ -23,10 +30,21 @@ import { WorkspaceBillingInvoicesPanel } from '@/components/organization/suite/W
 import { WorkspaceDeveloperApiTab } from '@/components/organization/suite/WorkspaceDeveloperApiTab';
 import { WorkspaceDataExportTab } from '@/components/organization/suite/WorkspaceDataExportTab';
 
-const VALID_GLOBAL_TABS: GlobalSettingsTab[] = ['profile', 'regional', 'payments', 'sms', 'notifications', 'billing', 'developers', 'exports', 'audit'];
+const VALID_GLOBAL_TABS: GlobalSettingsTab[] = [
+  'profile',
+  'regional',
+  'payments',
+  'sms',
+  'notifications',
+  'billing',
+  'developers',
+  'exports',
+  'audit',
+];
 
 function GlobalOrganizationSettingsContent() {
   const searchParams = useSearchParams();
+  const { translateText } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const tabParam = searchParams.get('tab') as GlobalSettingsTab | null;
@@ -201,8 +219,11 @@ function GlobalOrganizationSettingsContent() {
     try {
       let updatedLogoUrl = formData.logo_url;
       const currentUser = getAuthUser();
-      const activeTenantId = currentUser?.tenant_id || (typeof window !== 'undefined' ? localStorage.getItem('active_tenant_id') : null);
-      const activeOrgName = (typeof window !== 'undefined' ? localStorage.getItem('active_org') : null) || formData.name;
+      const activeTenantId =
+        currentUser?.tenant_id ||
+        (typeof window !== 'undefined' ? localStorage.getItem('active_tenant_id') : null);
+      const activeOrgName =
+        (typeof window !== 'undefined' ? localStorage.getItem('active_org') : null) || formData.name;
 
       if (logoFile) {
         const payloadData = new FormData();
@@ -225,7 +246,7 @@ function GlobalOrganizationSettingsContent() {
           setLogoFile(null);
         }
       } else {
-        const payloadData: Record<string, any> = {
+        const payloadData: Record<string, unknown> = {
           name: formData.name,
           legal_name: formData.legal_name,
           logo_url: formData.logo_url,
@@ -263,9 +284,13 @@ function GlobalOrganizationSettingsContent() {
 
       setSaved(true);
       setTimeout(() => setSaved(false), 4000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[Settings] Error saving dynamic parameters:', err);
-      setErrorMessage(err?.message || 'Failed to save organization profile. Please try again.');
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : translateText('Failed to save organization profile. Please try again.')
+      );
     } finally {
       setSaving(false);
     }
@@ -308,13 +333,17 @@ function GlobalOrganizationSettingsContent() {
         const termObj = currentTermRaw ? JSON.parse(currentTermRaw) : {};
         const updatedTermObj = { ...termObj, ...taxSettingsObj };
         localStorage.setItem('cb_pos_terminal_settings', JSON.stringify(updatedTermObj));
-        window.dispatchEvent(new CustomEvent('cb_terminal_settings_updated', { detail: updatedTermObj }));
+        window.dispatchEvent(
+          new CustomEvent('cb_terminal_settings_updated', { detail: updatedTermObj })
+        );
       }
 
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to update regional configuration');
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error ? err.message : translateText('Failed to update regional configuration')
+      );
     } finally {
       setSaving(false);
     }
@@ -322,22 +351,43 @@ function GlobalOrganizationSettingsContent() {
 
   return (
     <div className="w-full font-sans pb-16 space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
-            <Settings className="w-4 h-4" />
-            <span>Organization Workspace</span>
+      {/* Compact Executive Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand/10 dark:bg-brand/15 blur-3xl"
+        />
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-sm shadow-brand/20 flex items-center justify-center shrink-0">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-brand dark:text-blue-400">
+                {translateText('Organization Workspace')}
+              </p>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                {translateText('Organization Settings')}
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                {translateText(
+                  'Company-wide brand identity, regional currency, centralized NBC Bakong KHQR, and SMS alerts'
+                )}
+              </p>
+            </div>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Organization Settings</h1>
-          <p className="text-xs text-slate-500 font-medium">
-            Company-wide brand identity, regional currency, centralized NBC Bakong KHQR, and SMS alerts
-          </p>
+
+          {formData.name && (
+            <div className="inline-flex items-center gap-2 self-start sm:self-center px-3 py-1.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
+              <Building2 className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0" />
+              <span className="max-w-[200px] truncate">{formData.name}</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Main 2-Column Layout: Sub-Sidebar + Active Global Tab Content */}
-      <div className="flex flex-col md:flex-row items-start gap-8">
+      <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
         <SettingsSubSidebar activeTab={activeTab} onTabChange={switchTab} />
 
         <main className="flex-1 w-full min-w-0">
@@ -392,18 +442,21 @@ function GlobalOrganizationSettingsContent() {
   );
 }
 
+function SettingsLoadingFallback() {
+  const { translateText } = useTranslation();
+  return (
+    <div className="min-h-[400px] flex items-center justify-center p-6">
+      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold text-xs shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <Loader2 className="w-4 h-4 animate-spin text-brand" />
+        <span>{translateText('Loading Organization Settings...')}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function OrganizationSettingsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-[400px] flex items-center justify-center p-6">
-          <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
-            <Loader2 className="w-5 h-5 animate-spin text-brand" />
-            <span>Loading Organization Settings...</span>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<SettingsLoadingFallback />}>
       <GlobalOrganizationSettingsContent />
     </Suspense>
   );

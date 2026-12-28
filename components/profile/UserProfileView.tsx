@@ -70,7 +70,12 @@ export function UserProfileView({
   pinnedLayout = false,
 }: UserProfileViewProps) {
   const [user, setUser] = useState<any>(initialUser);
-  const [activeTab, setActiveTab] = useState<ProfileTab>('general');
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() => {
+    if (typeof window === 'undefined') return 'general';
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'security' || tab === 'sessions' || tab === 'general') return tab;
+    return 'general';
+  });
 
   // Personal Info Form State
   const [name, setName] = useState(user?.name || '');

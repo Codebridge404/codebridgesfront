@@ -25,6 +25,7 @@ export * from './crm';
 export * from './hrm';
 export * from './meetings';
 export * from './infrastructure';
+export * from './superAdminPhase2';
 export * from './maintenance';
 export * from './support';
 export * from './modules';

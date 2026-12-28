@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-24
- * Task: UX-SUPERADMIN-ANALYTICS-REDESIGN - Align /super-admin/analytics with Executive Bento, compact animated KPI cards, Light/Dark mode & EN/KM i18n
+ * Date: 2026-12-28
+ * Task: Track 1 — Super Admin Frontend Enhancements (#43-#45)
  */
 
 'use client';
@@ -32,6 +32,9 @@ import {
   UserCheck,
   X,
   Loader2,
+  Coins,
+  KeyRound,
+  ShieldAlert,
 } from 'lucide-react';
 import { AnalyticsTimeRange } from './types';
 import { useCrossTenantAnalytics } from './useCrossTenantAnalytics';
@@ -45,6 +48,24 @@ import {
 } from '@/lib/api/superAdminSuite';
 
 type RiskFilter = 'all' | 'healthy' | 'at_risk' | 'critical';
+
+interface CurrencyRevenueBreakdown {
+  mrr?: number;
+  arr?: number;
+  total_collected_30d?: number;
+  pending_orders_amount?: number;
+}
+
+interface ReauthTelemetrySummary {
+  protected_actions_count?: number;
+  reauth_grants_24h?: number;
+  reauth_denials_24h?: number;
+}
+
+interface ExtendedRevenueTelemetry extends Omit<SaasRevenueTelemetry, 'by_currency'> {
+  by_currency?: Record<string, CurrencyRevenueBreakdown>;
+  reauth_telemetry?: ReauthTelemetrySummary;
+}
 
 interface ImpersonationNotice {
   tenantId: number;
@@ -246,9 +267,13 @@ export function SuperAdminAnalyticsView() {
   };
 
   const isAnyLoading = isLoading || revenueLoading || healthLoading;
-  const byCurrency = (revenue as any)?.by_currency as
-    | Record<string, { mrr?: number; arr?: number }>
-    | undefined;
+  const extendedRevenue = revenue as ExtendedRevenueTelemetry | null;
+  const byCurrency = extendedRevenue?.by_currency;
+  const byCurrencyEntries = useMemo(() => {
+    if (!byCurrency || typeof byCurrency !== 'object') return [];
+    return Object.entries(byCurrency);
+  }, [byCurrency]);
+  const reauthTelemetry = extendedRevenue?.reauth_telemetry ?? null;
 
   const kpiMotion = (index: number) => ({
     initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.98 },
@@ -499,6 +524,196 @@ export function SuperAdminAnalyticsView() {
             </div>
           </div>
         ) : null}
+      </div>
+
+      {/* #43: Multi-Currency Revenue & Step-Up Security Telemetry */}
+      <div className="relative overflow-hidden bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-4 sm:p-5 space-y-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.06),transparent_55%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.11),transparent_60%)]"
+        />
+
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Coins className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight truncate">
+                {translateText('Multi-Currency Revenue & Step-Up Security Telemetry')}
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                {translateText(
+                  'Per-currency MRR and 30-day collections alongside 24-hour step-up reauthentication telemetry.'
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 font-mono">
+              {byCurrencyEntries.length} {translateText('Currencies')}
+            </span>
+          </div>
+        </div>
+
+        {revenueLoading ? (
+          <div className="relative grid grid-cols-1 xl:grid-cols-12 gap-3.5 animate-pulse">
+            <div className="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[0, 1].map((idx) => (
+                <div
+                  key={`curr-skel-${idx}`}
+                  className="h-24 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70"
+                />
+              ))}
+            </div>
+            <div className="xl:col-span-5 grid grid-cols-3 gap-2.5">
+              {[0, 1, 2].map((idx) => (
+                <div
+                  key={`reauth-skel-${idx}`}
+                  className="h-24 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70"
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="relative grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+            {/* Per-Currency Breakdown */}
+            <div className="xl:col-span-7 space-y-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {translateText('Revenue by Currency')}
+              </p>
+
+              {byCurrencyEntries.length === 0 ? (
+                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 text-center space-y-1">
+                  <Coins className="w-5 h-5 mx-auto text-slate-400 dark:text-slate-500" />
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {translateText('No multi-currency revenue breakdown available yet.')}
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {byCurrencyEntries.map(([currencyCode, metrics]) => {
+                    const mrrVal = Number(metrics?.mrr ?? 0);
+                    const collected30dVal = Number(metrics?.total_collected_30d ?? 0);
+                    return (
+                      <div
+                        key={currencyCode}
+                        className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/30 text-xs font-black font-mono">
+                            {currencyCode.toUpperCase()}
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            {translateText('Currency Ledger')}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                              {translateText('MRR')}
+                            </p>
+                            <p className="text-sm font-black text-slate-900 dark:text-slate-50 font-mono tabular-nums mt-0.5 truncate">
+                              {formatMoney(mrrVal, currencyCode)}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                              {translateText('30d Collected')}
+                            </p>
+                            <p className="text-sm font-black text-emerald-700 dark:text-emerald-300 font-mono tabular-nums mt-0.5 truncate">
+                              {formatMoney(collected30dVal, currencyCode)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Step-Up Reauthentication Telemetry */}
+            <div className="xl:col-span-5 space-y-2.5 flex flex-col justify-between">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>{translateText('Step-Up Reauthentication Telemetry')}</span>
+                  </p>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30">
+                    {translateText('24h Window')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="p-3 rounded-2xl bg-indigo-50/60 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/25 space-y-1">
+                    <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                      <ShieldCheck className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{translateText('Protected Actions')}</span>
+                    </div>
+                    <p className="text-lg font-black text-indigo-900 dark:text-indigo-100 font-mono tabular-nums">
+                      {reauthTelemetry?.protected_actions_count !== undefined
+                        ? Number(reauthTelemetry.protected_actions_count).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-emerald-50/60 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 space-y-1">
+                    <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{translateText('Grants (24h)')}</span>
+                    </div>
+                    <p className="text-lg font-black text-emerald-900 dark:text-emerald-100 font-mono tabular-nums">
+                      {reauthTelemetry?.reauth_grants_24h !== undefined
+                        ? Number(reauthTelemetry.reauth_grants_24h).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`p-3 rounded-2xl border space-y-1 ${
+                      Number(reauthTelemetry?.reauth_denials_24h ?? 0) > 0
+                        ? 'bg-rose-50/70 dark:bg-rose-500/15 border-rose-200/80 dark:border-rose-500/30'
+                        : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80'
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
+                        Number(reauthTelemetry?.reauth_denials_24h ?? 0) > 0
+                          ? 'text-rose-700 dark:text-rose-300'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <ShieldAlert className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{translateText('Denials (24h)')}</span>
+                    </div>
+                    <p
+                      className={`text-lg font-black font-mono tabular-nums ${
+                        Number(reauthTelemetry?.reauth_denials_24h ?? 0) > 0
+                          ? 'text-rose-800 dark:text-rose-200'
+                          : 'text-slate-900 dark:text-slate-50'
+                      }`}
+                    >
+                      {reauthTelemetry?.reauth_denials_24h !== undefined
+                        ? Number(reauthTelemetry.reauth_denials_24h).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                {reauthTelemetry
+                  ? translateText(
+                      'All high-privilege platform mutations require fresh step-up grant verification.'
+                    )
+                  : translateText('Step-up reauthentication metrics not reported by backend.')}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Top 4 Compact Animated KPI Cards (Standard Dashboard KPI Card Spec) */}

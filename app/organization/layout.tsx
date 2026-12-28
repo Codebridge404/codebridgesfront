@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-16
- * Task: QA-FE-P0
+ * Date: 2026-12-28
+ * Task: Track 2 Wave 2A — Organization Hub UI Redesign
  */
 
 'use client';
@@ -13,10 +13,12 @@ import { isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { AppHeader } from '@/components/header/AppHeader';
 import { OrganizationSidebar } from '@/components/sidebars/OrganizationSidebar';
 import { ImpersonationBanner, PlatformAnnouncementBanner } from '@/components/ui';
+import { useTranslation } from '@/components/common';
 import { Loader2 } from 'lucide-react';
 
 export default function OrganizationLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { translateText } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -25,7 +27,8 @@ export default function OrganizationLayout({ children }: { children: React.React
     const currentUser = getAuthUser();
     const token = getAuthToken();
     if (!currentUser || !token) {
-      const redirectPath = typeof window !== 'undefined' ? window.location.pathname : '/organization/dashboard';
+      const redirectPath =
+        typeof window !== 'undefined' ? window.location.pathname : '/organization/dashboard';
       router.replace(`/login?redirect=${encodeURIComponent(redirectPath)}`);
       return;
     }
@@ -59,15 +62,19 @@ export default function OrganizationLayout({ children }: { children: React.React
 
   if (!isAuthorized) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-canvas text-slate-800 font-sans">
-        <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col items-center gap-4 text-center max-w-sm">
-          <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center">
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-canvas dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 font-sans px-4">
+        <div className="bg-white dark:bg-[#111827] p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col items-center gap-4 text-center max-w-sm">
+          <div className="w-12 h-12 rounded-2xl bg-brand-subtle dark:bg-brand/20 text-brand flex items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin" />
           </div>
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">Verifying Workspace Access</h2>
-            <p className="text-xs text-slate-500 font-medium mt-1">
-              Synchronizing organization workspace credentials and subscribed suites.
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-50">
+              {translateText('Verifying Workspace Access')}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+              {translateText(
+                'Synchronizing organization workspace credentials and subscribed suites.'
+              )}
             </p>
           </div>
         </div>
@@ -76,7 +83,7 @@ export default function OrganizationLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-canvas text-slate-800 flex flex-col font-sans">
+    <div className="h-screen w-screen overflow-hidden bg-canvas dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 flex flex-col font-sans">
       <ImpersonationBanner />
       <PlatformAnnouncementBanner />
 
@@ -88,11 +95,15 @@ export default function OrganizationLayout({ children }: { children: React.React
       />
 
       <div className="flex-1 flex overflow-hidden">
-        <Suspense fallback={<aside className="h-full w-64 bg-transparent border-r border-slate-200/80" />}>
+        <Suspense
+          fallback={
+            <aside className="h-full w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800" />
+          }
+        >
           <OrganizationSidebar sidebarOpen={sidebarOpen} userRole={user?.role} />
         </Suspense>
 
-        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-canvas p-1 sm:p-1.5 lg:p-2">
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-canvas dark:bg-[#0B1120] p-1 sm:p-1.5 lg:p-2">
           {children}
         </main>
       </div>

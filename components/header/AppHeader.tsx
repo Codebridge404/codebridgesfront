@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-21
- * Task: UX-SIMPLIFY-PHASE-3 - Add 1-click QuickAppSwitcher and plain-language context labels
+ * Date: 2026-12-28
+ * Task: Role-Aware Profile Dropdown Redesign in AppHeader
  */
 
 'use client';
@@ -27,7 +27,8 @@ import { getAuthUser, getAuthToken, logoutApi, getRoleDisplayName } from '@/lib/
 import { getMeetingNotificationsApi } from '@/lib/api/meetings';
 import { getUnreadNotificationsCountApi } from '@/lib/api/notifications';
 import { GlobalNotificationsDrawer } from './GlobalNotificationsDrawer';
-import { isSuperAdmin as checkSuperAdmin, isOrgAdmin, isEmployee } from '@/lib/rbac';
+import { UserProfileDropdown } from './UserProfileDropdown';
+import { isSuperAdmin as checkSuperAdmin, isPlatformOperator, isOrgAdmin, isEmployee } from '@/lib/rbac';
 import { CreateOrgModal } from '@/components/tenant/CreateOrgModal';
 import { ProfileSettingsDrawer } from '@/components/settings/ProfileSettingsDrawer';
 import { LanguageToggle, useTranslation } from '@/components/common';
@@ -177,22 +178,23 @@ export function AppHeader({
   };
 
   const isSuperAdmin = checkSuperAdmin(user);
+  const isPlatformOp = isPlatformOperator(user);
   const isEmp = isEmployee(user);
   const hasOrganization = Boolean(
     user?.tenant_id &&
-    (!isSuperAdmin || impersonating) &&
+    (!isPlatformOp || impersonating) &&
     user?.tenant_id !== 1 &&
     user?.tenant_id !== '1'
   );
   const isOrg = (isOrgAdmin(user) || !isEmp) && hasOrganization;
   const roleTitle = user ? getRoleDisplayName(user, orgName) : '';
-  const homeUrl = isSuperAdmin
+  const homeUrl = isPlatformOp
     ? '/super-admin/dashboard'
     : hasOrganization
     ? '/organization/dashboard'
     : '/launchpad';
 
-  const profileRoute = isSuperAdmin
+  const profileRoute = isPlatformOp
     ? '/super-admin/security/profile'
     : hasOrganization
     ? '/organization/profile'
@@ -370,32 +372,21 @@ export function AppHeader({
                 )}
               </button>
 
-              {/* Interactive User Profile Slide Drawer Trigger */}
-              <div className="relative pl-2 sm:pl-3 border-l border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setShowProfileDropdown(true)}
-                  className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left"
-                >
-                  {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt={user.name || 'User'}
-                      className="w-8 h-8 rounded-full object-cover shadow-xs border border-slate-200"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand to-brand-hover text-white font-black flex items-center justify-center text-xs shadow-xs">
-                      {userInitials}
-                    </div>
-                  )}
-                  <div className="hidden md:block">
-                    <p className="text-xs font-bold leading-tight text-slate-900 flex items-center gap-1">
-                      {user.name || 'User'}
-                      <AppIcons.Dropdown className={`w-3 h-3 text-slate-400 transition-transform ${showProfileDropdown ? '-rotate-90' : ''}`} />
-                    </p>
-                    <p className="text-[10px] text-brand font-bold capitalize truncate max-w-[120px]">{roleTitle}</p>
-                  </div>
-                </button>
+              {/* Role-Aware Floating Profile Dropdown */}
+              <div className="pl-2 sm:pl-3 border-l border-slate-200 dark:border-slate-800">
+                <UserProfileDropdown
+                  user={user}
+                  orgName={orgName}
+                  orgLogo={orgLogo}
+                  avatarUrl={avatarUrl}
+                  userInitials={userInitials}
+                  roleTitle={roleTitle}
+                  profileRoute={profileRoute}
+                  impersonating={Boolean(impersonating)}
+                  onLogout={onLogout}
+                  onOpenDisplayDrawer={() => setShowProfileDropdown(true)}
+                  onOpenCreateOrg={() => setShowCreateOrgModal(true)}
+                />
               </div>
             </>
           )}
