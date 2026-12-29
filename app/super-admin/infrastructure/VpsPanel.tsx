@@ -9,9 +9,16 @@ type Host = {
   name: string; at: string; os: string | null; demo: boolean;
   cores: Reading; uptime: Reading; cpu: Reading; ram: Reading; disk: Reading;
   memory: Reading; storage: Reading; temp: Reading; rx: Reading; tx: Reading;
+  rx_display?: string | null; tx_display?: string | null;
 };
 const format = (n: Reading, unit: string, scale = 1) =>
   n == null ? 'N/A' : Number((n / scale).toFixed(1)) + unit;
+const formatSpeed = (bytesPerSec: Reading, serverDisplay?: string | null) => {
+  if (serverDisplay) return serverDisplay;
+  if (bytesPerSec == null || !Number.isFinite(bytesPerSec) || bytesPerSec < 0) return 'N/A';
+  if (bytesPerSec >= 1048576) return (bytesPerSec / 1048576).toFixed(2) + ' MB/s';
+  return (bytesPerSec / 1024).toFixed(2) + ' KB/s';
+};
 
 export default function VpsPanel() {
   const [samples, setSamples] = useState<Host[]>([]);
@@ -59,6 +66,10 @@ export default function VpsPanel() {
     ['ram','Memory',format(host.memory,' GiB total',2**30)],
     ['disk','Root disk',format(host.storage,' GiB total',2**30)]
   ] as const;
+  const networkCards = [
+    ['rx', 'Download (eth0 RX)', host.rx_display, styles.netRx],
+    ['tx', 'Upload (eth0 TX)', host.tx_display, styles.netTx],
+  ] as const;
   return <section className={styles.panel} aria-label="VPS monitoring">
     <header>
       <div>
@@ -96,11 +107,52 @@ export default function VpsPanel() {
         </article>;
       })}
     </div>
+    <div className={styles.netCards}>
+      {networkCards.map(([key, title, serverDisplay, accentClass]) => {
+        const current = host[key];
+        const validValues = samples
+          .map((s) => s[key])
+          .filter((v): v is number => v != null && Number.isFinite(v) && v >= 0);
+        const maxVal = validValues.length > 0 ? Math.max(...validValues, 1) : 1;
+        const peakDisplay = validValues.length > 0 ? formatSpeed(Math.max(...validValues)) : 'N/A';
+        return <article key={key} className={accentClass}>
+          <div>
+            <div className={styles.cardTitle}>{title}</div>
+            <span>Peak {peakDisplay}</span>
+          </div>
+          <b>{formatSpeed(current, serverDisplay)}</b>
+          <svg viewBox="0 0 312 54" role="img" aria-label={title + ' history, last ' + samples.length + ' samples'}>
+            {[4, 27, 50].map((y) => (
+              <path key={y} d={'M0 ' + y + ' H312'} stroke="rgba(148,163,184,0.22)" strokeDasharray="3 4" />
+            ))}
+            {samples.map((s, i) => {
+              const n = s[key];
+              if (n == null || n < 0) return null;
+              const h = Math.max(2, (n / maxVal) * 46);
+              return (
+                <rect
+                  className={styles.bar}
+                  key={s.at}
+                  x={i * 7.8}
+                  y={50 - h}
+                  width="5.5"
+                  height={h}
+                  rx="2"
+                  fill="currentColor"
+                >
+                  <title>{new Date(s.at).toLocaleTimeString()} · {formatSpeed(n)}</title>
+                </rect>
+              );
+            })}
+          </svg>
+        </article>;
+      })}
+    </div>
     <footer>
       <div>Uptime <b>{host.uptime == null ? 'N/A' : Math.floor(host.uptime/86400)+'d '+Math.floor(host.uptime/3600%24)+'h '+Math.floor(host.uptime/60%60)+'m'}</b></div>
       <div>CPU temperature <b>{format(host.temp,' °C')}</b></div>
-      <div>Download <b>{format(host.rx,' KiB/s',1024)}</b></div>
-      <div>Upload <b>{format(host.tx,' KiB/s',1024)}</b></div>
+      <div>Download <b>{formatSpeed(host.rx, host.rx_display)}</b></div>
+      <div>Upload <b>{formatSpeed(host.tx, host.tx_display)}</b></div>
     </footer>
   </section>;
 }
