@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -123,24 +129,34 @@ export function InventoryReportsView() {
   };
 
   return (
-    <div className="space-y-3 w-full font-sans text-slate-900 pb-6">
-      {/* 1. Header Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-brand-subtle border border-brand/20 text-brand flex items-center justify-center">
+    <div className="space-y-4 w-full font-sans text-slate-900 dark:text-slate-100 pb-6">
+      {/* 1. Executive Header Toolbar */}
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-blue-500/10 dark:bg-blue-500/5 blur-3xl"
+        />
+        <div className="relative flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 text-brand flex items-center justify-center">
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('POS Analytics & Reports')}</h1>
-            <p className="text-xs text-slate-500 font-medium">{translateText('Real-time terminal transaction analytics, FIFO valuation, and tender settlement records')}</p>
+            <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+              {translateText('POS Analytics & Reports')}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {translateText(
+                'Real-time terminal transaction analytics, FIFO valuation, and tender settlement records'
+              )}
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={fetchReportData}
-            className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             title={translateText('Refresh Ledger')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -148,14 +164,17 @@ export function InventoryReportsView() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-slate-500" />
+            <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <span>{translateText('Export CSV')}</span>
           </button>
           <button
             type="button"
-            onClick={() => { setThermalReportType('Z-REPORT'); setShowThermalModal(true); }}
+            onClick={() => {
+              setThermalReportType('Z-REPORT');
+              setShowThermalModal(true);
+            }}
             className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-4 h-4" />

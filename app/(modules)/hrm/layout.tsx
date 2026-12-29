@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - HRM Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -91,7 +97,11 @@ export default function HrmLayout({ children }: { children: React.ReactNode }) {
               href: '/hrm/employees',
               icon: Users,
               ...(employeeCount && employeeCount > 0
-                ? { badge: String(employeeCount), badgeColor: 'bg-purple-100 text-purple-700 font-bold' }
+                ? {
+                    badge: String(employeeCount),
+                    badgeColor:
+                      'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold',
+                  }
                 : {}),
             },
             { label: 'Departments', href: '/hrm/departments', icon: Building2 },

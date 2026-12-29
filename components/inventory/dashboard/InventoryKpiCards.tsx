@@ -1,7 +1,14 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Boxes, AlertTriangle, Truck, ShoppingCart, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Boxes, AlertTriangle, Truck, ShoppingCart } from 'lucide-react';
 import { getProductsApi, getTransfersApi, getPurchaseOrdersApi } from '@/lib/api';
 import { useTranslation } from '@/components/common';
 
@@ -79,73 +86,84 @@ export function InventoryKpiCards() {
       title: translateText('Total Stock Valuation'),
       value: `$${kpiData.stockValuation.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       subtitle: translateText('Live FIFO Cost Basis'),
-      change: translateText('Calculated from inventory'),
       isPositive: true,
       icon: Boxes,
-      color: 'text-amber-600',
-      bg: 'bg-amber-100',
+      gradient: 'from-amber-500 to-orange-600',
+      glow: 'bg-amber-500/15',
     },
     {
       title: translateText('Low Stock SKU Alerts'),
       value: `${kpiData.lowStockCount} ${translateText('Items')}`,
-      subtitle: translateText('At or Below Buffer Level'),
-      change: kpiData.lowStockCount > 0 ? translateText('Requires replenishment') : translateText('All stocks healthy'),
+      subtitle:
+        kpiData.lowStockCount > 0 ? translateText('Requires replenishment') : translateText('All stocks healthy'),
       isPositive: kpiData.lowStockCount === 0,
       icon: AlertTriangle,
-      color: 'text-rose-600',
-      bg: 'bg-rose-100',
+      gradient: 'from-rose-500 to-pink-600',
+      glow: 'bg-rose-500/15',
     },
     {
       title: translateText('In-Transit Transfers'),
       value: `${kpiData.inTransitCount} ${translateText('Shipments')}`,
-      subtitle: translateText('Moving Between Outlets'),
-      change: kpiData.inTransitCount > 0 ? translateText('Active in transit') : translateText('No pending transfers'),
+      subtitle:
+        kpiData.inTransitCount > 0 ? translateText('Active in transit') : translateText('No pending transfers'),
       isPositive: true,
       icon: Truck,
-      color: 'text-blue-600',
-      bg: 'bg-blue-100',
+      gradient: 'from-blue-500 to-indigo-600',
+      glow: 'bg-blue-500/15',
     },
     {
       title: translateText('Open Purchase Orders'),
       value: `$${kpiData.openPoAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       subtitle: `${kpiData.openPoCount} ${translateText('Pending POs')}`,
-      change: translateText('Real-time vendor orders'),
       isPositive: true,
       icon: ShoppingCart,
-      color: 'text-purple-600',
-      bg: 'bg-purple-100',
+      gradient: 'from-purple-500 to-violet-600',
+      glow: 'bg-purple-500/15',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       {cards.map((c, idx) => {
         const IconComp = c.icon;
         return (
-          <div
+          <motion.div
             key={idx}
-            className="bg-white p-5 rounded-2xl flex flex-col justify-between"
+            whileHover={{ y: -3 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2.5"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider">{c.title}</span>
-              <div className={`w-9 h-9 rounded-full ${c.bg} ${c.color} flex items-center justify-center shrink-0`}>
-                <IconComp className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="my-3">
-              {loading ? (
-                <div className="h-8 w-24 bg-slate-100 rounded-lg animate-pulse" />
-              ) : (
-                <p className="text-2xl font-black font-mono tracking-tight">{c.value}</p>
-              )}
-              <p className="text-xs font-medium mt-0.5">{c.subtitle}</p>
-            </div>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-              <span className={`font-extrabold ${c.isPositive ? 'text-emerald-700' : 'text-rose-700'}`}>
-                {c.change}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full ${c.glow} blur-xl`}
+            />
+            <div className="relative min-w-0 space-y-0.5">
+              <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                {c.title}
               </span>
+              {loading ? (
+                <div className="h-6 w-20 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              ) : (
+                <p className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100 truncate">
+                  {c.value}
+                </p>
+              )}
+              <p
+                className={`text-[10px] font-semibold truncate ${
+                  c.isPositive
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {c.subtitle}
+              </p>
             </div>
-          </div>
+            <div
+              className={`relative w-8 h-8 rounded-xl bg-gradient-to-br ${c.gradient} text-white flex items-center justify-center shrink-0 shadow-sm`}
+            >
+              <IconComp className="w-4 h-4" />
+            </div>
+          </motion.div>
         );
       })}
     </div>

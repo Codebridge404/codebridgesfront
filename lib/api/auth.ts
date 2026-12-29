@@ -653,3 +653,71 @@ export async function checkEmailVerificationApi(email?: string) {
     body: JSON.stringify(email ? { email } : {}),
   });
 }
+
+// -------------------------------------------------------------
+// Multi-Organization Switcher
+// -------------------------------------------------------------
+
+export interface UserOrganizationItem {
+  id: number;
+  uuid?: string | null;
+  name: string;
+  slug?: string | null;
+  logo_url?: string | null;
+  role_slug: string;
+  role_name: string;
+  is_active: boolean;
+}
+
+export async function getUserOrganizationsApi(): Promise<{
+  organizations: UserOrganizationItem[];
+  activeTenantId: number | null;
+}> {
+  const res = await apiFetch('/auth/organizations', { method: 'GET' });
+  const list: UserOrganizationItem[] = Array.isArray(res?.data) ? res.data : [];
+  return {
+    organizations: list,
+    activeTenantId: typeof res?.active_tenant_id === 'number' ? res.active_tenant_id : null,
+  };
+}
+
+export async function switchOrganizationApi(tenantId: number) {
+  await ensureCsrfCookie();
+  const res = await apiFetch('/auth/switch-organization', {
+    method: 'POST',
+    body: JSON.stringify({ tenant_id: tenantId }),
+  });
+
+  const authToken = res?.access_token || res?.token || res?.data?.access_token || res?.data?.token;
+  const refreshToken = res?.refresh_token || res?.data?.refresh_token;
+  const user = res?.user || res?.data?.user;
+
+  if (authToken) {
+    setAuthToken(authToken);
+  }
+  if (refreshToken) {
+    setRefreshToken(refreshToken);
+  }
+  if (user) {
+    setAuthUser(user);
+  }
+
+  if (typeof window !== 'undefined' && user) {
+    const orgName = user?.tenant_name || user?.company_name || '';
+    const logoUrl = user?.tenant_logo_url || user?.logo_url || null;
+    if (orgName) {
+      localStorage.setItem('active_org', orgName);
+      localStorage.setItem('cb_active_org_name', orgName);
+    }
+    if (logoUrl) {
+      localStorage.setItem('cb_active_org_logo', logoUrl);
+    } else {
+      localStorage.removeItem('cb_active_org_logo');
+    }
+    window.dispatchEvent(new CustomEvent('cb_org_changed', { detail: { orgName, logoUrl, tenantId } }));
+    window.dispatchEvent(new CustomEvent('cb_modules_changed'));
+    window.dispatchEvent(new CustomEvent('cb_user_updated', { detail: user }));
+  }
+
+  return res;
+}

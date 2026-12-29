@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React from 'react';
@@ -36,9 +42,9 @@ export function ProductCatalogTableRow({
   const isActive = p.is_active !== false;
 
   return (
-    <tr className="group hover:bg-[#d6e9fa] transition-colors text-xs">
+    <tr className="group hover:bg-blue-50/60 dark:hover:bg-slate-800/60 transition-colors text-xs">
       {/* Pinned Column 1: Product & SKU */}
-      <td className="sticky left-0 z-10 bg-canvas group-hover:bg-[#d6e9fa] transition-colors px-3 py-3 w-[190px] min-w-[190px] max-w-[190px]">
+      <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-blue-50/60 dark:group-hover:bg-slate-800/60 transition-colors px-3 py-3 w-[190px] min-w-[190px] max-w-[190px]">
         <div
           onClick={() => onViewDetail?.(p)}
           className="flex items-center gap-2.5 cursor-pointer group/title"
@@ -48,18 +54,18 @@ export function ProductCatalogTableRow({
             <img
               src={p.image_url}
               alt={p.name}
-              className="w-7 h-7 rounded-lg object-cover border border-slate-200 shrink-0 group-hover/title:scale-105 transition-transform"
+              className="w-7 h-7 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0 group-hover/title:scale-105 transition-transform"
             />
           ) : (
-            <div className="w-7 h-7 rounded-lg bg-brand-subtle text-brand flex items-center justify-center font-black text-xs shrink-0 border border-brand/20 group-hover/title:bg-brand group-hover/title:text-white transition-colors">
+            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-brand dark:text-blue-300 flex items-center justify-center font-black text-xs shrink-0 border border-blue-200/80 dark:border-blue-800/60 group-hover/title:bg-brand group-hover/title:text-white transition-colors">
               {(p.name || 'P')[0]?.toUpperCase()}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <div className="font-black text-slate-900 text-xs truncate group-hover/title:text-brand transition-colors" title={p.name}>
+            <div className="font-black text-slate-900 dark:text-slate-100 text-xs truncate group-hover/title:text-brand transition-colors" title={p.name}>
               {p.name}
             </div>
-            <div className="font-mono text-[10px] text-slate-500 font-bold truncate">
+            <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold truncate">
               {p.sku || 'SKU-N/A'}
             </div>
           </div>
@@ -67,14 +73,14 @@ export function ProductCatalogTableRow({
       </td>
 
       {/* Pinned Column 2: Category & Brand */}
-      <td className="sticky left-[190px] z-10 bg-canvas group-hover:bg-[#d6e9fa] transition-colors px-3 py-3 w-[120px] min-w-[120px] max-w-[120px]">
+      <td className="sticky left-[190px] z-10 bg-white dark:bg-slate-900 group-hover:bg-blue-50/60 dark:group-hover:bg-slate-800/60 transition-colors px-3 py-3 w-[120px] min-w-[120px] max-w-[120px]">
         <div className="space-y-0.5">
-          <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-slate-200/60 text-slate-800 border border-slate-300/60 truncate inline-block max-w-[100px]">
+          <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 truncate inline-block max-w-[100px]">
             {p.category_name || p.category?.name || p.category || translateText('General')}
           </span>
           {(p.brand_name || p.brand?.name) && (
             <span
-              className="block text-[9px] font-bold text-slate-500 truncate max-w-[100px]"
+              className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[100px]"
               title={`${translateText('Brand:')} ${p.brand_name || p.brand?.name}`}
             >
               🏷️ {p.brand_name || p.brand?.name}
@@ -84,13 +90,13 @@ export function ProductCatalogTableRow({
       </td>
 
       {/* Pinned Column 3: Actions (stay with after category) */}
-      <td className="sticky left-[310px] z-10 bg-canvas group-hover:bg-[#d6e9fa] transition-colors px-2 py-3 w-[155px] min-w-[155px] max-w-[155px] border-r border-slate-300/80 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.04)]">
+      <td className="sticky left-[310px] z-10 bg-white dark:bg-slate-900 group-hover:bg-blue-50/60 dark:group-hover:bg-slate-800/60 transition-colors px-2 py-3 w-[155px] min-w-[155px] max-w-[155px] border-r border-slate-200/80 dark:border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-center gap-1">
           {onViewDetail && (
             <button
               type="button"
               onClick={() => onViewDetail(p)}
-              className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
+              className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors inline-flex items-center cursor-pointer border border-slate-200 dark:border-slate-700"
               title={translateText('View Product Specifications & Detail')}
             >
               <Eye className="w-3 h-3" />
@@ -100,7 +106,7 @@ export function ProductCatalogTableRow({
             <button
               type="button"
               onClick={() => onAdjustStock(p)}
-              className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-amber-100 text-slate-700 hover:text-amber-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
+              className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors inline-flex items-center cursor-pointer border border-slate-200 dark:border-slate-700"
               title={translateText('Quick Adjust Stock Count')}
             >
               <SlidersHorizontal className="w-3 h-3" />
@@ -110,7 +116,7 @@ export function ProductCatalogTableRow({
             <button
               type="button"
               onClick={() => onViewMovements(p)}
-              className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-blue-100 text-slate-700 hover:text-blue-800 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
+              className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-300 hover:text-blue-800 dark:hover:text-blue-300 transition-colors inline-flex items-center cursor-pointer border border-slate-200 dark:border-slate-700"
               title={translateText('View Stock Movement Audit Ledger')}
             >
               <History className="w-3 h-3" />
@@ -119,7 +125,7 @@ export function ProductCatalogTableRow({
           <button
             type="button"
             onClick={() => onEdit?.(p)}
-            className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-brand-subtle text-slate-800 hover:text-brand font-bold text-[11px] transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-slate-800 dark:text-slate-300 hover:text-brand font-bold text-[11px] transition-colors inline-flex items-center cursor-pointer border border-slate-200 dark:border-slate-700"
             title={translateText('Edit SKU Details')}
           >
             <Edit3 className="w-3 h-3" />
@@ -127,7 +133,7 @@ export function ProductCatalogTableRow({
           <button
             type="button"
             onClick={() => onDelete?.(p)}
-            className="p-1.5 rounded-lg bg-slate-200/60 hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition-colors inline-flex items-center cursor-pointer border border-slate-300/60"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors inline-flex items-center cursor-pointer border border-slate-200 dark:border-slate-700"
             title={translateText('Delete Product SKU')}
           >
             <Trash2 className="w-3 h-3" />
@@ -140,10 +146,10 @@ export function ProductCatalogTableRow({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
             isOutOfStock
-              ? 'bg-rose-50 text-rose-700 border border-rose-200'
+              ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
               : isLowStock
-              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+              : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
           }`}
         >
           <span
@@ -156,12 +162,12 @@ export function ProductCatalogTableRow({
       </td>
 
       {/* Scrollable Column 5: Selling Price */}
-      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-black text-slate-900">
+      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-black text-slate-900 dark:text-slate-100">
         ${selling.toFixed(2)}
       </td>
 
       {/* Scrollable Column 6: Cost Price */}
-      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-bold text-slate-500">
+      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-bold text-slate-500 dark:text-slate-400">
         ${cost.toFixed(2)}
       </td>
 
@@ -170,8 +176,8 @@ export function ProductCatalogTableRow({
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
             marginDollar >= 0
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
-              : 'bg-rose-50 text-rose-700 border border-rose-200/80'
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
+              : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60'
           }`}
         >
           {marginDollar >= 0 ? '+' : ''}${marginDollar.toFixed(2)} ({marginPercent.toFixed(0)}%)
@@ -179,34 +185,34 @@ export function ProductCatalogTableRow({
       </td>
 
       {/* Scrollable Column 8: Min Buffer Threshold */}
-      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-semibold text-slate-700">
+      <td className="px-3.5 py-3 w-[120px] min-w-[120px] font-mono font-semibold text-slate-700 dark:text-slate-300">
         {minBuffer > 0 ? `${minBuffer} ${translateText('units')}` : `0 ${translateText('units')}`}
       </td>
 
       {/* Scrollable Column 9: Total Inventory Valuation */}
-      <td className="px-3.5 py-3 w-[130px] min-w-[130px] font-mono font-bold text-slate-700">
+      <td className="px-3.5 py-3 w-[130px] min-w-[130px] font-mono font-bold text-slate-700 dark:text-slate-300">
         ${totalValuation.toFixed(2)}
       </td>
 
       {/* Scrollable Column 10: Barcode */}
       <td className="px-3.5 py-3 w-[140px] min-w-[140px]">
         {p.barcode ? (
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-200/60 text-slate-800 font-bold border border-slate-300/60">
+          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold border border-slate-200 dark:border-slate-700">
             {p.barcode}
           </span>
         ) : (
-          <span className="text-slate-400 font-mono">—</span>
+          <span className="text-slate-400 dark:text-slate-600 font-mono">—</span>
         )}
       </td>
 
       {/* Scrollable Column 11: Description */}
       <td className="px-3.5 py-3 w-[180px] min-w-[180px]">
         {p.description ? (
-          <span className="text-slate-600 truncate block max-w-[160px]" title={p.description}>
+          <span className="text-slate-600 dark:text-slate-400 truncate block max-w-[160px]" title={p.description}>
             {p.description}
           </span>
         ) : (
-          <span className="text-slate-300">—</span>
+          <span className="text-slate-300 dark:text-slate-700">—</span>
         )}
       </td>
 
@@ -216,18 +222,18 @@ export function ProductCatalogTableRow({
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
               isActive
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
             }`}
           >
             {isActive ? translateText('Active') : translateText('Inactive')}
           </span>
           {p.expiry_date && (
             <span
-              className={`block text-[9px] font-mono font-bold px-1.5 py-0.2 rounded border truncate ${
+              className={`block text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border truncate ${
                 new Date(p.expiry_date) < new Date()
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
               }`}
               title={`${translateText('Expiry:')} ${String(p.expiry_date).split('T')[0]}`}
             >

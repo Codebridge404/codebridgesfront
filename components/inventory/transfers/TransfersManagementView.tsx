@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -38,31 +44,41 @@ export function TransfersManagementView() {
   const handleReceiveTransfer = async (id: string | number) => {
     try {
       await receiveTransferApi(String(id));
-      toast.success('Shipment received and stock balances successfully allocated at destination hub!');
+      toast.success(
+        translateText('Shipment received and stock balances successfully allocated at destination hub!')
+      );
       handleRefresh();
     } catch (err: any) {
       console.error('Failed to mark transfer received:', err);
-      toast.error(err?.message || 'Failed to confirm transfer receipt.');
+      toast.error(err?.message || translateText('Failed to confirm transfer receipt.'));
     }
   };
 
   return (
-    <div className="space-y-3 w-full font-sans text-slate-900 pb-6">
-      {/* 1. Header Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-brand-subtle border border-brand/20 text-brand flex items-center justify-center">
+    <div className="space-y-4 w-full font-sans text-slate-900 dark:text-slate-100 pb-6">
+      {/* 1. Executive Header Toolbar */}
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-blue-500/10 dark:bg-blue-500/5 blur-3xl"
+        />
+        <div className="relative flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 text-brand flex items-center justify-center">
             <Truck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Transfers & Shipments')}</h1>
-            <p className="text-xs text-slate-500 font-medium">
-              {translateText('Inter-warehouse logistics, route dispatch manifests, and in-transit custody verification')}
+            <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+              {translateText('Transfers & Shipments')}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {translateText(
+                'Inter-warehouse logistics, route dispatch manifests, and in-transit custody verification'
+              )}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start md:self-auto">
+        <div className="relative flex items-center gap-2.5 self-start md:self-auto">
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
@@ -75,7 +91,7 @@ export function TransfersManagementView() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             title={translateText('Refresh Transfer Log')}
           >
             <RefreshCw className="w-4 h-4" />
@@ -95,7 +111,7 @@ export function TransfersManagementView() {
         outlets={outlets}
         products={products}
         onTransferCreated={() => {
-          toast.success('Stock transfer dispatched successfully!');
+          toast.success(translateText('Stock transfer dispatched successfully!'));
           handleRefresh();
         }}
       />

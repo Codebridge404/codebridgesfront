@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -104,7 +110,7 @@ export function ProductsCatalogView() {
   };
 
   return (
-    <div className="h-full flex flex-col w-full font-sans text-slate-900 overflow-hidden">
+    <div className="h-full flex flex-col w-full font-sans text-slate-900 dark:text-slate-100 overflow-hidden">
       {/* 1. Interactive Product Catalog Table */}
       <ProductCatalogTable
         products={products}

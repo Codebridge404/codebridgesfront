@@ -1,13 +1,13 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Launchpad UI Redesign
+ * Date: 2026-12-29
+ * Task: Unify Launchpad into a single view (remove My Apps / Add & Manage Apps tabs)
  */
 
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Store, LayoutGrid, Building2 } from 'lucide-react';
+import { Store, LayoutGrid, Building2, Plus } from 'lucide-react';
 import { AppHeader } from '@/components/header/AppHeader';
 import { LaunchpadActiveModules } from './LaunchpadActiveModules';
 import { LaunchpadCatalogGrid } from './LaunchpadCatalogGrid';
@@ -60,7 +60,6 @@ export function CodeBridgesOnboardingLaunchpad() {
   const [showPosProfileModal, setShowPosProfileModal] = useState(false);
   const [pendingPosModuleId, setPendingPosModuleId] = useState<string | null>(null);
   const [showCreateOrgModal, setShowCreateOrgModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'my-apps' | 'manage'>('my-apps');
 
   const loadCatalog = useCallback(async () => {
     try {
@@ -443,28 +442,14 @@ export function CodeBridgesOnboardingLaunchpad() {
             </div>
 
             {!userIsEmployee && !isSuperAdmin && (
-              <div className="relative z-10 inline-flex items-center p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 self-start sm:self-auto shrink-0">
+              <div className="relative z-10 flex items-center gap-2 self-start sm:self-auto shrink-0">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('my-apps')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === 'my-apps'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
+                  onClick={() => setShowCreateOrgModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.97] text-white text-xs font-extrabold shadow-sm shadow-brand/20 transition-all cursor-pointer"
                 >
-                  {translateText('My Apps')} ({activeRunningModules.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('manage')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === 'manage'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  {translateText('Add / Manage Apps')}
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                  <span>{translateText('Create Organization')}</span>
                 </button>
               </div>
             )}
@@ -472,7 +457,7 @@ export function CodeBridgesOnboardingLaunchpad() {
         )}
 
         {/* Global Onboarding Callout Banner: Only prompt personal accounts / owners without organization */}
-        {!userIsEmployee && !activeOrg && (
+        {isAuthenticated && !userIsEmployee && !isSuperAdmin && !hasOrganization && (
           <CreateOrgCalloutBanner
             user={user}
             onOpenModal={() => setShowCreateOrgModal(true)}
@@ -480,35 +465,18 @@ export function CodeBridgesOnboardingLaunchpad() {
           />
         )}
 
-        {/* Calm Primary View: My Apps OR Add / Manage Apps */}
-        {activeTab === 'my-apps' || userIsEmployee || isSuperAdmin || !isAuthenticated ? (
-          <LaunchpadActiveModules
-            activeModules={activeRunningModules}
-            userRole={user?.role}
-            user={user}
-            hasOrganization={hasOrganization}
-            isTogglingModule={isTogglingModule}
-            onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
-          />
-        ) : (
-          <LaunchpadCatalogGrid
-            catalogModules={visibleCatalogModules}
-            moduleAccess={moduleAccess}
-            hasPendingPayment={hasPendingPayment}
-            loading={loadingCatalog}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            userRole={user?.role}
-            isModuleEnabled={isModuleEnabled}
-            isTogglingModule={isTogglingModule}
-            onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
-          />
-        )}
+        {/* Unified Single-Page Launchpad: Active Apps + All Platform Modules */}
+        <LaunchpadActiveModules
+          activeModules={activeRunningModules}
+          userRole={user?.role}
+          user={user}
+          hasOrganization={hasOrganization}
+          isTogglingModule={isTogglingModule}
+          onToggleModule={handleToggleModule}
+          onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+        />
 
-        {/* For guests (signed out), show available apps below */}
-        {!isAuthenticated && (
+        {(!isAuthenticated || (!userIsEmployee && !isSuperAdmin)) && (
           <LaunchpadCatalogGrid
             catalogModules={visibleCatalogModules}
             moduleAccess={moduleAccess}

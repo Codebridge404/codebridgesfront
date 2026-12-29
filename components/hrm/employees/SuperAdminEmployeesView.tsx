@@ -1,22 +1,14 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-11-05
- * Task: BD-0146
+ * Date: 2026-12-29
+ * Task: Wave 2B - HRM Suite Redesign
  */
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Briefcase,
-  UserPlus,
-  Search,
-  Filter,
-  X,
-  CheckCircle2,
-  AlertCircle,
-} from 'lucide-react';
+import { Briefcase, UserPlus, Search, Filter } from 'lucide-react';
 import {
   getEmployeesApi,
   createEmployeeApi,
@@ -29,10 +21,12 @@ import { EmployeeModal } from './EmployeeModal';
 import { EmployeeMetricsCards } from './EmployeeMetricsCards';
 import { EmployeeCardGrid } from './EmployeeCardGrid';
 import { EmployeeLifecycleDrawer } from './EmployeeLifecycleDrawer';
-import { useTranslation } from '@/components/common';
+import { useConfirm, useToast, useTranslation } from '@/components/common';
 
 export const SuperAdminEmployeesView: React.FC = () => {
   const { translateText } = useTranslation();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [employees, setEmployees] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -56,10 +50,6 @@ export const SuperAdminEmployeesView: React.FC = () => {
     salary: '450',
   });
   const [saving, setSaving] = useState(false);
-  const [notification, setNotification] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
 
   useEffect(() => {
     loadEmployees();
@@ -132,7 +122,6 @@ export const SuperAdminEmployeesView: React.FC = () => {
     e.preventDefault();
     try {
       setSaving(true);
-      setNotification(null);
 
       const payload = {
         first_name: formData.first_name,
@@ -148,37 +137,38 @@ export const SuperAdminEmployeesView: React.FC = () => {
 
       if (editingEmployee) {
         await updateEmployeeApi(editingEmployee.id, payload);
-        setNotification({ type: 'success', message: translateText('Employee profile updated') });
+        toast.success(translateText('Employee profile updated'));
       } else {
         await createEmployeeApi(payload);
-        setNotification({ type: 'success', message: translateText('New employee onboarded') });
+        toast.success(translateText('New employee onboarded'));
       }
 
       setIsModalOpen(false);
       loadEmployees();
     } catch (err: any) {
-      setNotification({
-        type: 'error',
-        message: err.message || translateText('Operation failed. Check server connection.'),
-      });
+      toast.error(err?.message || translateText('Operation failed. Check server connection.'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteEmployee = async (emp: any) => {
-    if (!confirm(`${translateText('Are you sure you want to terminate/remove')} "${emp.first_name} ${emp.last_name}"?`)) return;
+    const confirmed = await confirm({
+      title: translateText('Terminate Staff Record'),
+      description: `${translateText('Are you sure you want to terminate/remove')} "${emp.first_name} ${emp.last_name}"?`,
+      variant: 'danger',
+      confirmText: translateText('Remove'),
+      cancelText: translateText('Cancel'),
+    });
+    if (!confirmed) return;
 
     try {
       setLoading(true);
       await deleteEmployeeApi(emp.id);
-      setNotification({ type: 'success', message: translateText('Employee removed from records') });
+      toast.success(translateText('Employee removed from records'));
       loadEmployees();
     } catch (err: any) {
-      setNotification({
-        type: 'error',
-        message: err.message || translateText('Failed to remove employee.'),
-      });
+      toast.error(err?.message || translateText('Failed to remove employee.'));
       setLoading(false);
     }
   };
@@ -188,33 +178,38 @@ export const SuperAdminEmployeesView: React.FC = () => {
   const totalPayroll = employees.reduce((acc, curr) => acc + (parseFloat(curr.salary) || 0), 0);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header Bar */}
-      <motion.div
-        initial={{ opacity: 0, x: -15 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
-            <Briefcase className="w-6 h-6 text-brand" />
-            {translateText('Human Resources & Employee Directory')}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {translateText('Track staff profiles, payroll allocations, departmental structures, and store placement')}
-          </p>
+    <div className="space-y-4 max-w-7xl mx-auto text-slate-900 dark:text-slate-100">
+      {/* Executive Header Card */}
+      <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-rose-500/10 dark:bg-rose-500/15 blur-3xl"
+        />
+        <div className="flex items-center gap-3 relative z-10">
+          <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/60 flex items-center justify-center shrink-0">
+            <Briefcase className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-slate-100">
+              {translateText('Human Resources & Employee Directory')}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {translateText(
+                'Track staff profiles, payroll allocations, departmental structures, and store placement'
+              )}
+            </p>
+          </div>
         </div>
 
         <motion.button
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           onClick={handleOpenCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto"
+          className="relative z-10 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-xs shadow-md shadow-brand/20 transition-colors flex items-center gap-2 self-start sm:self-auto cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           {translateText('Onboard New Employee')}
         </motion.button>
-      </motion.div>
+      </div>
 
       {/* Metrics Cards */}
       <EmployeeMetricsCards
@@ -223,51 +218,28 @@ export const SuperAdminEmployeesView: React.FC = () => {
         totalPayroll={totalPayroll}
       />
 
-      {/* Notifications */}
-      {notification && (
-        <div
-          className={`p-3.5 rounded-xl text-xs font-semibold flex items-center justify-between shadow-xs ${
-            notification.type === 'success'
-              ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border border-rose-200 text-rose-800'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {notification.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600" />
-            )}
-            <span>{notification.message}</span>
-          </div>
-          <button onClick={() => setNotification(null)}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* Search & Department Filters Toolbar */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row items-center justify-between gap-3">
         <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder={translateText('Search employee name, code, or email...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand font-medium"
           />
         </form>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <Filter className="w-4 h-4 text-slate-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <Filter className="w-4 h-4 text-slate-400 dark:text-slate-500" />
             {translateText('Department')}:
           </div>
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           >
             <option value="">{translateText('All Departments')}</option>
             {departments.map((d) => (

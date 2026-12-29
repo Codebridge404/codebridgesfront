@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -71,15 +77,15 @@ export function StockWarehousesView() {
 
   const handleDeleteWarehouse = async (wh: any) => {
     const confirmed = await confirm({
-      title: 'Decommission Warehouse Hub',
-      description: `Are you sure you want to permanently decommission and delete "${wh.name}"? All active stock records assigned to this warehouse will be decommissioned.`,
+      title: translateText('Decommission Warehouse Hub'),
+      description: `${translateText('Are you sure you want to permanently decommission and delete')} "${wh.name}"? ${translateText('All active stock records assigned to this warehouse will be decommissioned.')}`,
       variant: 'danger',
-      confirmText: 'Decommission Hub',
+      confirmText: translateText('Decommission Hub'),
       details: [
-        { label: 'Hub Name', value: wh.name },
-        { label: 'Location', value: wh.location || 'N/A' },
-        { label: 'Total Valuation', value: wh.valuation || '$0.00' },
-        { label: 'Tracked SKUs', value: `${wh.skusCount || 0} items` },
+        { label: translateText('Hub Name'), value: wh.name },
+        { label: translateText('Location'), value: wh.location || translateText('N/A') },
+        { label: translateText('Total Valuation'), value: wh.valuation || '$0.00' },
+        { label: translateText('Tracked SKUs'), value: `${wh.skusCount || 0} ${translateText('items')}` },
       ],
     });
 
@@ -87,11 +93,13 @@ export function StockWarehousesView() {
 
     try {
       await deleteOutletApi(wh.id);
-      toast.success(`Warehouse hub "${wh.name}" was successfully decommissioned.`);
+      toast.success(
+        `${translateText('Warehouse hub')} "${wh.name}" ${translateText('was successfully decommissioned.')}`
+      );
       handleRefresh();
     } catch (err: any) {
       console.error('Failed to decommission warehouse hub:', err);
-      toast.error(err?.message || 'Failed to decommission warehouse hub.');
+      toast.error(err?.message || translateText('Failed to decommission warehouse hub.'));
     }
   };
 
@@ -106,12 +114,14 @@ export function StockWarehousesView() {
         quantity: Number(receiveForm.quantity),
         unit_cost: Number(receiveForm.unit_cost) || 0,
       });
-      toast.success(`Successfully received ${receiveForm.quantity} units for PO #${receiveForm.po_number}`);
+      toast.success(
+        `${translateText('Successfully received')} ${receiveForm.quantity} ${translateText('units for PO')} #${receiveForm.po_number}`
+      );
       setIsReceiveOpen(false);
       handleRefresh();
     } catch (err: any) {
       console.error('Failed to receive stock shipment:', err);
-      toast.error(err?.message || 'Failed to record stock shipment.');
+      toast.error(err?.message || translateText('Failed to record stock shipment.'));
     } finally {
       setSavingStock(false);
     }
@@ -128,50 +138,60 @@ export function StockWarehousesView() {
         quantity: Number(adjustForm.quantity),
         notes: adjustForm.notes,
       });
-      toast.success(`Stock adjustment recorded successfully (${adjustForm.type} ${adjustForm.quantity} units)`);
+      toast.success(
+        `${translateText('Stock adjustment recorded successfully')} (${adjustForm.type} ${adjustForm.quantity} ${translateText('units')})`
+      );
       setIsAdjustOpen(false);
       handleRefresh();
     } catch (err: any) {
       console.error('Failed to adjust stock:', err);
-      toast.error(err?.message || 'Failed to record stock adjustment.');
+      toast.error(err?.message || translateText('Failed to record stock adjustment.'));
     } finally {
       setSavingStock(false);
     }
   };
 
   return (
-    <div className="space-y-3 w-full font-sans text-slate-900 pb-6">
-      {/* 1. Header Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-brand-subtle border border-brand/20 text-brand flex items-center justify-center">
+    <div className="space-y-4 w-full font-sans text-slate-900 dark:text-slate-100 pb-6">
+      {/* 1. Executive Header Toolbar */}
+      <div className="relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-500/10 dark:bg-amber-500/5 blur-3xl"
+        />
+        <div className="relative flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
             <Warehouse className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">{translateText('Stock & Multi-Warehouse Hubs')}</h1>
-            <p className="text-xs text-slate-500 font-medium">
-              {translateText('Real-time multi-location stock allocations, cold storage balances, and replenishment reorder alerts')}
+            <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+              {translateText('Stock & Multi-Warehouse Hubs')}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {translateText(
+                'Real-time multi-location stock allocations, cold storage balances, and replenishment reorder alerts'
+              )}
             </p>
           </div>
         </div>
 
         {/* Action Button Group */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+        <div className="relative flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
           <button
             type="button"
             onClick={() => setIsAdjustOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5 text-slate-500" />
+            <Sliders className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>{translateText('Adjust Stock')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsReceiveOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>{translateText('Receive Stock')}</span>
           </button>
 
@@ -187,7 +207,7 @@ export function StockWarehousesView() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             title={translateText('Refresh Warehouse Balances')}
           >
             <RefreshCw className="w-4 h-4" />
@@ -214,7 +234,7 @@ export function StockWarehousesView() {
         isOpen={isAddHubOpen}
         onClose={() => setIsAddHubOpen(false)}
         onSaved={(name) => {
-          toast.success(`Warehouse hub "${name}" successfully registered!`);
+          toast.success(`${translateText('Warehouse hub')} "${name}" ${translateText('successfully registered!')}`);
           handleRefresh();
         }}
       />
@@ -224,7 +244,7 @@ export function StockWarehousesView() {
         onClose={() => setEditingHub(null)}
         editingWarehouse={editingHub}
         onSaved={(name) => {
-          toast.success(`Warehouse hub "${name}" updated successfully!`);
+          toast.success(`${translateText('Warehouse hub')} "${name}" ${translateText('updated successfully!')}`);
           handleRefresh();
         }}
       />

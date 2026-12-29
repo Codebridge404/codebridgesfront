@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-25
- * Task: Launchpad UI Redesign
+ * Date: 2026-12-29
+ * Task: Fix duplicate Subscribe badge/button and standardize Enable/Disable wording on Launchpad cards
  */
 
 'use client';
@@ -195,16 +195,14 @@ export function LaunchpadCatalogGrid({
                         <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{translateText('Active')}</span>
                       </span>
-                    ) : isLockedByBilling ? (
+                    ) : isLockedByBilling && hasPendingPayment ? (
                       <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/30 flex items-center gap-1">
                         <Lock className="w-3 h-3" />
-                        <span>
-                          {hasPendingPayment ? translateText('Pending Payment') : translateText('Subscribe')}
-                        </span>
+                        <span>{translateText('Pending Payment')}</span>
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700/80">
-                        {translateText('Not Activated')}
+                        {translateText('Disabled')}
                       </span>
                     )}
 
@@ -225,7 +223,7 @@ export function LaunchpadCatalogGrid({
                             type="button"
                             onClick={() => onToggleModule(mod.id, false)}
                             disabled={isProcessing}
-                            title={translateText('Deactivate Module')}
+                            title={translateText('Disable')}
                             className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:bg-slate-800/80 dark:border-slate-700/80 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/15 border border-slate-200/80 active:scale-[0.93] transition-all cursor-pointer disabled:opacity-50"
                           >
                             {isProcessing ? (
@@ -249,11 +247,11 @@ export function LaunchpadCatalogGrid({
                         <button
                           type="button"
                           onClick={onOpenSubscriptionModal}
-                          className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-200 dark:border-amber-500/30 font-extrabold text-xs active:scale-[0.95] transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-brand-subtle dark:bg-brand/15 hover:bg-brand dark:hover:bg-brand text-brand dark:text-blue-400 hover:text-white dark:hover:text-white border border-brand/20 dark:border-brand/30 font-extrabold text-xs active:scale-[0.95] transition-all flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Lock className="w-3 h-3" />
+                          <Plus className="w-3 h-3" />
                           <span>
-                            {hasPendingPayment ? translateText('Complete Payment') : translateText('Subscribe')}
+                            {hasPendingPayment ? translateText('Complete Payment') : translateText('Enable')}
                           </span>
                         </button>
                       ) : (
@@ -268,7 +266,7 @@ export function LaunchpadCatalogGrid({
                           ) : (
                             <Plus className="w-3 h-3" />
                           )}
-                          <span>{translateText('Enable Service')}</span>
+                          <span>{translateText('Enable')}</span>
                         </button>
                       )}
                     </div>

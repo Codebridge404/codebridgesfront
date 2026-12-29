@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-28
- * Task: Role-Aware Profile Dropdown Redesign (Platform Operator, Organization Admin, Employee & Personal)
+ * Date: 2026-12-29
+ * Task: Role-Aware Profile Dropdown + Multi-Organization Switcher
  */
 
 'use client';
@@ -26,9 +26,17 @@ import {
   Building2,
   Plus,
   Sliders,
+  ArrowLeftRight,
+  Loader2,
 } from 'lucide-react';
 import { useTranslation } from '@/components/common/LanguageContext';
-import { updateLanguagePreferenceApi } from '@/lib/api/auth';
+import { useToast } from '@/components/common';
+import {
+  updateLanguagePreferenceApi,
+  getUserOrganizationsApi,
+  switchOrganizationApi,
+  UserOrganizationItem,
+} from '@/lib/api/auth';
 import {
   isPlatformOperator,
   isOrgAdmin,
@@ -71,9 +79,12 @@ export function UserProfileDropdown({
   onOpenCreateOrg,
 }: UserProfileDropdownProps) {
   const { language, translateText } = useTranslation();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [expandedSub, setExpandedSub] = useState<'language' | 'theme' | null>(null);
+  const [expandedSub, setExpandedSub] = useState<'language' | 'theme' | 'org' | null>(null);
   const [prefs, setPrefs] = useState<UserThemePreferences>(DEFAULT_PREFERENCES);
+  const [organizations, setOrganizations] = useState<UserOrganizationItem[]>([]);
+  const [switchingOrgId, setSwitchingOrgId] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync theme preferences from localStorage
@@ -93,6 +104,44 @@ export function UserProfileDropdown({
     window.addEventListener('cb_theme_updated', syncPrefs);
     return () => window.removeEventListener('cb_theme_updated', syncPrefs);
   }, [open]);
+
+  // Fetch user's organization memberships when dropdown opens (for multi-org & dual-hat platform staff switching)
+  useEffect(() => {
+    if (!open || !user) return;
+    let cancelled = false;
+    getUserOrganizationsApi()
+      .then(({ organizations: list }) => {
+        if (!cancelled) setOrganizations(list);
+      })
+      .catch(() => {
+        // silent fallback if user has no memberships or offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, user]);
+
+  const handleSwitchOrganization = async (org: UserOrganizationItem, navigateToLaunchpad = false) => {
+    if ((!navigateToLaunchpad && org.is_active) || switchingOrgId !== null) return;
+    setSwitchingOrgId(org.id);
+    try {
+      await switchOrganizationApi(org.id);
+      toast.success(`${translateText('Switched to')} ${org.name}`);
+      setOpen(false);
+      setExpandedSub(null);
+      if (typeof window !== 'undefined') {
+        if (navigateToLaunchpad) {
+          window.location.href = '/launchpad';
+        } else {
+          window.location.reload();
+        }
+      }
+    } catch (err: any) {
+      toast.error(err?.message || translateText('Failed to switch organization.'));
+    } finally {
+      setSwitchingOrgId(null);
+    }
+  };
 
   // Close on click-outside & Escape
   useEffect(() => {
@@ -336,6 +385,52 @@ export function UserProfileDropdown({
                     )}
                   </div>
                 )}
+
+                {/* Dual-Hat Internal Company Workspace Switcher for Platform Operators */}
+                {organizations.length > 0 && (
+                  <div className="pt-2 mt-1 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
+                    <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 px-1">
+                      {translateText('My Company Workspace')}
+                    </p>
+                    {organizations.map((org) => {
+                      const isSwitching = switchingOrgId === org.id;
+                      return (
+                        <button
+                          key={org.id}
+                          type="button"
+                          disabled={switchingOrgId !== null}
+                          onClick={() => handleSwitchOrganization(org, true)}
+                          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-left text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                        >
+                          {org.logo_url ? (
+                            <img
+                              src={org.logo_url}
+                              alt={org.name}
+                              className="w-6 h-6 rounded-lg object-cover border border-slate-200/80 dark:border-slate-700 shrink-0"
+                            />
+                          ) : (
+                            <span className="w-6 h-6 rounded-lg bg-brand-subtle dark:bg-brand/20 text-brand dark:text-blue-400 text-[10px] font-black flex items-center justify-center shrink-0">
+                              {org.name.charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                              {org.name}
+                            </p>
+                            <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate capitalize">
+                              {org.role_name || org.role_slug}
+                            </p>
+                          </div>
+                          {isSwitching ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-brand shrink-0" />
+                          ) : (
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -367,6 +462,74 @@ export function UserProfileDropdown({
                   </div>
                 </div>
 
+                {/* Multi-Organization Switcher (shown when user belongs to 2+ organizations) */}
+                {organizations.length > 1 && (
+                  <div className="pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedSub(expandedSub === 'org' ? null : 'org')}
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ArrowLeftRight className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0" />
+                        <span>{translateText('Switch organization')}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 dark:text-slate-500">
+                        <span>{organizations.length}</span>
+                        <ChevronRight
+                          className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            expandedSub === 'org' ? 'rotate-90 text-brand' : ''
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {expandedSub === 'org' && (
+                      <div className="mt-1 ml-2 pl-2.5 border-l border-slate-200/90 dark:border-slate-800 space-y-0.5 max-h-44 overflow-y-auto">
+                        {organizations.map((org) => {
+                          const isSwitching = switchingOrgId === org.id;
+                          return (
+                            <button
+                              key={org.id}
+                              type="button"
+                              disabled={org.is_active || switchingOrgId !== null}
+                              onClick={() => handleSwitchOrganization(org)}
+                              className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-colors ${
+                                org.is_active
+                                  ? 'bg-brand/10 dark:bg-brand/15 text-brand dark:text-blue-300 cursor-default'
+                                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'
+                              }`}
+                            >
+                              {org.logo_url ? (
+                                <img
+                                  src={org.logo_url}
+                                  alt={org.name}
+                                  className="w-5 h-5 rounded-md object-cover border border-slate-200/80 dark:border-slate-700 shrink-0"
+                                />
+                              ) : (
+                                <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-black flex items-center justify-center shrink-0">
+                                  {org.name.charAt(0).toUpperCase()}
+                                </span>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[11px] font-bold truncate">{org.name}</p>
+                                <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate capitalize">
+                                  {org.role_name || org.role_slug}
+                                </p>
+                              </div>
+                              {isSwitching ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-brand shrink-0" />
+                              ) : org.is_active ? (
+                                <Check className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0" />
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Only Organization Admins/Owners see Settings & Members */}
                 {orgAdmin && (
                   <div className="ml-4 pl-3.5 border-l border-slate-200/90 dark:border-slate-800 space-y-0.5 pt-0.5">
@@ -386,6 +549,19 @@ export function UserProfileDropdown({
                       <Users className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                       <span>{translateText('Members')}</span>
                     </Link>
+                    {onOpenCreateOrg && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeMenu();
+                          onOpenCreateOrg();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-brand dark:text-blue-400 hover:bg-brand/10 dark:hover:bg-brand/15 transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span>{translateText('Create Organization')}</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

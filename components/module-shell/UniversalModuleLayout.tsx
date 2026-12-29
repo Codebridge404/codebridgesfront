@@ -135,8 +135,8 @@ export function UniversalModuleLayout({
 
   if (!authChecked) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-canvas font-sans text-slate-700">
-        <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500">
+      <div className="h-screen w-screen flex items-center justify-center bg-canvas font-sans text-slate-700 dark:text-slate-200">
+        <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>{translateText('Verifying workspace permissions...')}</span>
         </div>
@@ -145,7 +145,7 @@ export function UniversalModuleLayout({
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-canvas flex flex-col font-sans text-slate-800">
+    <div className="h-screen w-screen overflow-hidden bg-canvas flex flex-col font-sans text-slate-800 dark:text-slate-100">
       {/* 1. Impersonation & Platform Announcement Banners */}
       <ImpersonationBanner />
       <PlatformAnnouncementBanner />
@@ -177,17 +177,17 @@ export function UniversalModuleLayout({
         <main className={`flex-1 min-w-0 h-full flex flex-col overflow-y-auto overflow-x-hidden bg-transparent ${mainClassName || 'p-1 sm:p-1.5 lg:p-2'}`}>
           {!isAuthorized ? (
             <div className="h-full flex items-center justify-center p-6">
-              <div className="bg-white p-8 rounded-3xl border border-rose-200/90 shadow-lg max-w-md w-full text-center space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center mx-auto shadow-xs">
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-rose-200/90 dark:border-rose-900/60 shadow-lg max-w-md w-full text-center space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto shadow-xs">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                  <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight">
                     {translateText('Access Restricted')}
                   </h2>
-                  <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 leading-relaxed">
                     {translateText('Your staff account does not have permission to access the')}{' '}
-                    <strong className="text-slate-800 font-semibold">{moduleTitle}</strong>{' '}
+                    <strong className="text-slate-800 dark:text-slate-200 font-semibold">{translateText(moduleTitle)}</strong>{' '}
                     {translateText('suite. Please contact your organization administrator to assign this module.')}
                   </p>
                 </div>
@@ -204,24 +204,24 @@ export function UniversalModuleLayout({
             </div>
           ) : !isEnabled ? (
             <div className="h-full flex items-center justify-center p-6">
-              <div className="bg-white p-8 rounded-3xl border border-slate-200/90 shadow-lg max-w-md w-full text-center space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center mx-auto shadow-xs">
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-lg max-w-md w-full text-center space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-xs">
                   <Lock className="w-7 h-7" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                    {moduleTitle} {translateText('is Disabled')}
+                  <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                    {translateText(moduleTitle)} {translateText('is Disabled')}
                   </h2>
-                  <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 leading-relaxed">
                     {translateText('This module is currently deactivated for workspace')}{' '}
-                    <strong className="text-slate-800 font-semibold">{activeOrg}</strong>.
+                    <strong className="text-slate-800 dark:text-slate-200 font-semibold">{activeOrg}</strong>.
                   </p>
                 </div>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-center gap-2.5 justify-center">
                   <Link
                     href="/launchpad"
-                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors text-center cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors text-center cursor-pointer"
                   >
                     {translateText('Back to Launchpad')}
                   </Link>

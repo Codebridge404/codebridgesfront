@@ -297,6 +297,10 @@ export function isEmployee(user?: UserAuthProfile | null): boolean {
     'cashier',
     'inventory_clerk',
     'accountant',
+    'hr_manager',
+    'hr_admin',
+    'crm_manager',
+    'sales_manager',
     'outlet_manager',
     'supervisor',
     'meeting_organizer',
@@ -379,14 +383,23 @@ export function getUserAssignedModules(user?: UserAuthProfile | null): string[] 
     permissions.some((p) => p.startsWith('hrm.'))
   ) {
     inferred.add('hrm');
+    inferred.add('meetings');
   }
 
   if (
     slug.includes('crm') ||
+    slug.includes('sales') ||
     slug.includes('loyalty') ||
     permissions.some((p) => p.startsWith('crm.'))
   ) {
     inferred.add('crm');
+    inferred.add('meetings');
+  }
+
+  // Dual-hat Platform Operators belonging to an internal company workspace (e.g. CodeBridges HQ) get ESS/HRM & Meetings
+  if (isPlatformOperator(user) && user.tenant_id) {
+    inferred.add('hrm');
+    inferred.add('meetings');
   }
 
   return Array.from(inferred);
