@@ -36,6 +36,7 @@ export function PlanEditorModal({
   const { translateText } = useTranslation();
   const [name, setName] = useState('');
   const [tierCode, setTierCode] = useState('');
+  const [planType, setPlanType] = useState<'family' | 'module' | ''>('family');
   const [currency, setCurrency] = useState('USD');
   const [priceMonthly, setPriceMonthly] = useState('0');
   const [priceAnnual, setPriceAnnual] = useState('0');
@@ -55,6 +56,13 @@ export function PlanEditorModal({
     if (editingPlan) {
       setName(editingPlan.name);
       setTierCode(editingPlan.tier_code || activeTiers[0]?.code || '');
+      setPlanType(
+        editingPlan.plan_type === 'module'
+          ? 'module'
+          : editingPlan.plan_type === 'family'
+            ? 'family'
+            : ''
+      );
       setCurrency(editingPlan.currency || currencyList[0] || 'USD');
       setPriceMonthly(String(editingPlan.priceMonthly));
       setPriceAnnual(String(editingPlan.priceAnnual));
@@ -69,6 +77,7 @@ export function PlanEditorModal({
       const firstTier = activeTiers[0];
       setName('');
       setTierCode(firstTier?.code || '');
+      setPlanType('family');
       setCurrency(currencyList[0] || 'USD');
       setPriceMonthly('0');
       setPriceAnnual('0');
@@ -103,10 +112,19 @@ export function PlanEditorModal({
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const paidModuleKeys = new Set(
+      availableModules.filter((m) => !m.is_core).map((m) => m.module_key)
+    );
+    const submittedModuleKeys =
+      planType === 'module'
+        ? selectedModuleKeys.filter((k) => paidModuleKeys.has(k))
+        : selectedModuleKeys;
+
     await onSave(
       {
         name: name.trim(),
         tier_code: tierCode,
+        plan_type: planType === '' ? null : planType,
         currency,
         priceMonthly: parseFloat(priceMonthly) || 0,
         priceAnnual: parseFloat(priceAnnual) || 0,
@@ -114,7 +132,7 @@ export function PlanEditorModal({
         maxRegisters: Math.max(1, parseInt(maxRegisters, 10) || 1),
         maxStaff: Math.max(1, parseInt(maxStaff, 10) || 1),
         modulesIncluded,
-        module_keys: selectedModuleKeys,
+        module_keys: submittedModuleKeys,
         popular,
         is_active: isActive,
       },
@@ -136,7 +154,7 @@ export function PlanEditorModal({
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">{translateText('Plan Name *')}</label>
                 <input
@@ -146,6 +164,29 @@ export function PlanEditorModal({
                   onChange={(e) => setName(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200"
                 />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">{translateText('Plan Type *')}</label>
+                <select
+                  value={planType}
+                  onChange={(e) => {
+                    const nextType = e.target.value as 'family' | 'module' | '';
+                    setPlanType(nextType);
+                    if (nextType === 'module') {
+                      const paidKeys = new Set(
+                        availableModules.filter((m) => !m.is_core).map((m) => m.module_key)
+                      );
+                      setSelectedModuleKeys((prev) => prev.filter((k) => paidKeys.has(k)));
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"
+                >
+                  {editingPlan && editingPlan.plan_type == null && (
+                    <option value="">{translateText('Legacy (Keep Unclassified)')}</option>
+                  )}
+                  <option value="family">{translateText('Family Plan')}</option>
+                  <option value="module">{translateText('Individual Module')}</option>
+                </select>
               </div>
               <div>
                 <label className="block font-bold text-slate-700 mb-1">{translateText('Client Tier Mapping')}</label>
@@ -224,7 +265,13 @@ export function PlanEditorModal({
                   <div className="flex items-center gap-2 text-[11px] font-bold">
                     <button
                       type="button"
-                      onClick={() => setSelectedModuleKeys(availableModules.map((m) => m.module_key))}
+                      onClick={() =>
+                        setSelectedModuleKeys(
+                          availableModules
+                            .filter((m) => (planType === 'module' ? !m.is_core : true))
+                            .map((m) => m.module_key)
+                        )
+                      }
                       className="text-brand hover:underline cursor-pointer"
                     >
                       {translateText('Select All')}
@@ -233,7 +280,11 @@ export function PlanEditorModal({
                     <button
                       type="button"
                       onClick={() =>
-                        setSelectedModuleKeys(availableModules.filter((m) => m.is_core).map((m) => m.module_key))
+                        setSelectedModuleKeys(
+                          planType === 'module'
+                            ? []
+                            : availableModules.filter((m) => m.is_core).map((m) => m.module_key)
+                        )
                       }
                       className="text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
@@ -243,7 +294,11 @@ export function PlanEditorModal({
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-xl border border-slate-200 bg-slate-50/50">
                   {availableModules.map((mod) => {
-                    const checked = selectedModuleKeys.includes(mod.module_key) || mod.is_core;
+                    const isCoreDisabled = mod.is_core;
+                    const checked =
+                      planType === 'module'
+                        ? !mod.is_core && selectedModuleKeys.includes(mod.module_key)
+                        : selectedModuleKeys.includes(mod.module_key) || mod.is_core;
                     return (
                       <label
                         key={mod.module_key}
@@ -254,7 +309,7 @@ export function PlanEditorModal({
                         <input
                           type="checkbox"
                           checked={checked}
-                          disabled={mod.is_core}
+                          disabled={isCoreDisabled}
                           onChange={(e) => {
                             if (e.target.checked) {
                               setSelectedModuleKeys((prev) => Array.from(new Set([...prev, mod.module_key])));

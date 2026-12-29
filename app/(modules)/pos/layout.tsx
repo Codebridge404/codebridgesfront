@@ -10,7 +10,13 @@ import React, { useEffect, useState } from 'react';
 import { Loader2, Monitor } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UniversalModuleLayout } from '@/components/module-shell';
-import { getAuthToken, getAuthUser, isModuleEnabledForOrg } from '@/lib/api';
+import {
+  getAuthToken,
+  getAuthUser,
+  getPlatformBillingSubscriptionApi,
+  getTenantModuleEntitlementsApi,
+} from '@/lib/api';
+import { canonicalModuleId } from '@/lib/modules';
 import { canUserAccessModule, isOrgAdmin, isSuperAdmin } from '@/lib/rbac';
 import { POSSidebar } from '@/components/sidebars/POSSidebar';
 
@@ -56,13 +62,26 @@ export default function PosLayout({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const activeOrg =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('active_org') || authUser?.tenant_name || authUser?.company_name || ''
-          : authUser?.tenant_name || '';
+      if (!isSuperAdmin(authUser)) {
+        const checkAccess = isOrgAdmin(authUser)
+          ? getPlatformBillingSubscriptionApi()
+          : getTenantModuleEntitlementsApi();
 
-      if (activeOrg && !isSuperAdmin(authUser) && !isModuleEnabledForOrg(activeOrg, 'pos')) {
-        router.replace('/pos/dashboard');
+        checkAccess
+          .then((res) => {
+            const accessList = Array.isArray(res?.data?.module_access) ? res.data.module_access : [];
+            const posAccess = accessList.find(
+              (a) => canonicalModuleId(a.module_id) === canonicalModuleId('pos-management')
+            );
+            if (!posAccess?.unlocked) {
+              router.replace('/organization/billing/renew?module=pos-management');
+              return;
+            }
+            setStandaloneChecked(true);
+          })
+          .catch(() => {
+            router.replace('/organization/billing/renew?module=pos-management');
+          });
         return;
       }
 

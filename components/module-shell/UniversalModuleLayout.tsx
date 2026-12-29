@@ -6,15 +6,26 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Lock, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, CreditCard, Loader2, Lock, ShieldAlert } from 'lucide-react';
 import { ModuleSuiteHeader } from './ModuleSuiteHeader';
 import { UniversalModuleSidebar, NavSection } from './UniversalModuleSidebar';
 import { ImpersonationBanner, PlatformAnnouncementBanner, CreateOrgCalloutBanner } from '@/components/ui';
-import { getAuthUser, getAuthToken, isModuleEnabledForOrg, enableModuleForOrg, getModuleDefaultLogo } from '@/lib/api';
-import { isEmployee, canUserAccessModule, canUserManageModules } from '@/lib/rbac';
+import { SubscriptionHubModal } from '@/components/ui/SubscriptionHubModal';
+import {
+  getAuthUser,
+  getAuthToken,
+  isModuleEnabledForOrg,
+  enableModuleForOrg,
+  getModuleDefaultLogo,
+  getPlatformBillingSubscriptionApi,
+  getTenantModuleEntitlementsApi,
+  ModuleAccessItem,
+} from '@/lib/api';
+import { canonicalModuleId, fetchAndSyncModulesForOrg } from '@/lib/modules';
+import { isEmployee, isOrgAdmin, isSuperAdmin, canUserAccessModule, canUserManageModules } from '@/lib/rbac';
 import { useConfirm, useTranslation } from '@/components/common';
 import { PosBusinessProfileModal } from '@/components/pos/onboarding/PosBusinessProfileModal';
 import {
@@ -51,12 +62,70 @@ export function UniversalModuleLayout({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeOrg, setActiveOrg] = useState<string>('');
   const [authChecked, setAuthChecked] = useState<boolean>(false);
+  const [billingChecked, setBillingChecked] = useState<boolean>(currentModuleId === 'organization');
+  const [isBillingLocked, setIsBillingLocked] = useState<boolean>(false);
+  const [hasPendingPayment, setHasPendingPayment] = useState<boolean>(false);
+  const [billingAccessItem, setBillingAccessItem] = useState<ModuleAccessItem | null>(null);
+  const [showRenewModal, setShowRenewModal] = useState<boolean>(false);
   const [isEnabled, setIsEnabled] = useState<boolean>(true);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [showPosProfileModal, setShowPosProfileModal] = useState<boolean>(false);
   const router = useRouter();
   const confirm = useConfirm();
+
+  const verifyLiveBillingAccess = useCallback(
+    async (userObj: any, organization: string) => {
+      if (currentModuleId === 'organization' || isSuperAdmin(userObj)) {
+        setIsBillingLocked(false);
+        setBillingAccessItem(null);
+        setBillingChecked(true);
+        return;
+      }
+
+      try {
+        const res = isOrgAdmin(userObj)
+          ? await getPlatformBillingSubscriptionApi()
+          : await getTenantModuleEntitlementsApi();
+        const data = res?.data as any;
+        const accessList: ModuleAccessItem[] = Array.isArray(data?.module_access) ? data.module_access : [];
+        const targetCanonical = canonicalModuleId(currentModuleId);
+        const match =
+          accessList.find((a) => canonicalModuleId(a.module_id) === targetCanonical) ?? null;
+
+        const pending =
+          data?.subscription?.status === 'pending' ||
+          (Array.isArray(data?.subscriptions) &&
+            data.subscriptions.some((sub: { status?: string }) => sub.status === 'pending'));
+        setHasPendingPayment(pending);
+        setBillingAccessItem(match);
+
+        // Fail-closed: if the module is in the paid matrix and not unlocked, block access
+        const unlocked = match ? match.unlocked === true : false;
+        setIsBillingLocked(!unlocked);
+        if (unlocked && organization) {
+          setIsEnabled(true);
+        } else if (!unlocked) {
+          setIsEnabled(false);
+          if (isOrgAdmin(userObj)) {
+            router.replace(`/organization/billing/renew?module=${encodeURIComponent(targetCanonical)}`);
+          }
+        }
+      } catch {
+        // Fail-closed if billing verification fails for a paid module
+        setIsBillingLocked(true);
+        setIsEnabled(false);
+        if (isOrgAdmin(userObj)) {
+          router.replace(
+            `/organization/billing/renew?module=${encodeURIComponent(canonicalModuleId(currentModuleId))}`
+          );
+        }
+      } finally {
+        setBillingChecked(true);
+      }
+    },
+    [currentModuleId, router]
+  );
 
   const handleConfirmPosProfile = async (selectedType: PosBusinessTypeId) => {
     setShowPosProfileModal(false);
@@ -93,6 +162,7 @@ export function UniversalModuleLayout({
     // Role-Based Module Access Check for all non-privileged roles (employees, meeting_organizer, customer, etc.)
     if (!canUserAccessModule(user, currentModuleId)) {
       setIsAuthorized(false);
+      setBillingChecked(true);
       setAuthChecked(true);
       return;
     }
@@ -112,16 +182,19 @@ export function UniversalModuleLayout({
     };
 
     setIsEnabled(checkModuleEnabled(org));
+    verifyLiveBillingAccess(user, org);
 
     const handleOrgChange = (e: any) => {
       const newOrg = e.detail?.orgName || localStorage.getItem('active_org') || '';
       setActiveOrg(newOrg);
       setIsEnabled(checkModuleEnabled(newOrg));
+      verifyLiveBillingAccess(user, newOrg);
     };
 
     const handleModulesChange = () => {
       const currentOrg = localStorage.getItem('active_org') || org;
       setIsEnabled(checkModuleEnabled(currentOrg));
+      verifyLiveBillingAccess(user, currentOrg);
     };
 
     window.addEventListener('cb_org_changed', handleOrgChange);
@@ -131,9 +204,9 @@ export function UniversalModuleLayout({
       window.removeEventListener('cb_org_changed', handleOrgChange);
       window.removeEventListener('cb_modules_changed', handleModulesChange);
     };
-  }, [router, currentModuleId]);
+  }, [router, currentModuleId, verifyLiveBillingAccess]);
 
-  if (!authChecked) {
+  if (!authChecked || !billingChecked) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-canvas font-sans text-slate-700 dark:text-slate-200">
         <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -150,6 +223,29 @@ export function UniversalModuleLayout({
       <ImpersonationBanner />
       <PlatformAnnouncementBanner />
       {!isEmployee(currentUser) && <CreateOrgCalloutBanner className="mx-4 mt-2" />}
+      {!isBillingLocked && billingAccessItem?.status === 'past_due' && (
+        <div className="mx-4 mt-2 px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              {translateText('Your subscription for')} {moduleTitle}{' '}
+              {translateText('is past due and in its 14-day grace period.')}
+              {billingAccessItem.grace_period_ends_at
+                ? ` ${translateText('Access locks on')} ${new Date(
+                    billingAccessItem.grace_period_ends_at
+                  ).toLocaleDateString()}.`
+                : ''}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowRenewModal(true)}
+            className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] cursor-pointer transition-colors"
+          >
+            {translateText('Pay Again / Renew Now')}
+          </button>
+        </div>
+      )}
 
       {/* 2. Top Header Bar */}
       <ModuleSuiteHeader
@@ -199,6 +295,60 @@ export function UniversalModuleLayout({
                   >
                     {translateText('Return to Launchpad')}
                   </Link>
+                </div>
+              </div>
+            </div>
+          ) : isBillingLocked ? (
+            <div className="h-full flex items-center justify-center p-6">
+              <div className="bg-white dark:bg-[#111827] p-8 rounded-3xl border border-amber-200/90 dark:border-amber-500/30 shadow-lg max-w-md w-full text-center space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-xs">
+                  <Lock className="w-7 h-7" />
+                </div>
+                <div>
+                  <span className="inline-block mb-2 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                    {hasPendingPayment
+                      ? translateText('Pending Payment')
+                      : translateText('Subscription Expired / Locked')}
+                  </span>
+                  <h2 className="text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight">
+                    {moduleTitle} {translateText('Requires Active Subscription')}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                    {translateText(
+                      'Access to this module has been disabled because the subscription expired or has not been paid for'
+                    )}{' '}
+                    <strong className="text-slate-800 dark:text-slate-200 font-semibold">
+                      {activeOrg || translateText('your workspace')}
+                    </strong>
+                    . {translateText('Complete payment to unlock access immediately.')}
+                  </p>
+                </div>
+
+                <div className="pt-2 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowRenewModal(true)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs shadow-md shadow-brand/20 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>{translateText('Pay Again / Renew Subscription')}</span>
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/organization/billing/renew?module=${encodeURIComponent(
+                        canonicalModuleId(currentModuleId)
+                      )}`}
+                      className="flex-1 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-bold text-xs transition-colors text-center"
+                    >
+                      {translateText('Open Renewal Page')}
+                    </Link>
+                    <Link
+                      href="/launchpad"
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors text-center"
+                    >
+                      {translateText('Launchpad')}
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -272,6 +422,22 @@ export function UniversalModuleLayout({
           )}
         </main>
       </div>
+
+      <SubscriptionHubModal
+        isOpen={showRenewModal}
+        onClose={() => {
+          setShowRenewModal(false);
+          verifyLiveBillingAccess(currentUser, activeOrg);
+          if (activeOrg) {
+            fetchAndSyncModulesForOrg(activeOrg).catch(() => {});
+          }
+        }}
+        user={currentUser}
+        activeOrgName={activeOrg}
+        initialModuleId={
+          currentModuleId !== 'organization' ? canonicalModuleId(currentModuleId) : null
+        }
+      />
     </div>
   );
 }

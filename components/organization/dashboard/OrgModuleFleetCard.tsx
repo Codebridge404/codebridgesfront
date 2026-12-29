@@ -17,31 +17,61 @@ import {
   ArrowRight,
   RefreshCw,
   ShieldCheck,
+  Lock,
 } from 'lucide-react';
+import {
+  getAuthUser,
+  getPlatformBillingSubscriptionApi,
+  ModuleAccessItem,
+} from '@/lib/api';
 import { updateTenantModulesApi } from '@/lib/api/tenants';
 import { getPlatformModulesApi } from '@/lib/api/modules';
 import { ICON_MAP } from '@/components/platform/modules/PlatformModuleModal';
-import { canonicalModuleId } from '@/lib/modules';
+import { canonicalModuleId, fetchAndSyncModulesForOrg } from '@/lib/modules';
 import { useConfirm, useTranslation } from '@/components/common';
 import { ModuleCard } from '@/components/ui';
+import { SubscriptionHubModal } from '@/components/ui/SubscriptionHubModal';
 import { CatalogModule } from '@/components/launchpad/types';
 
 interface OrgModuleFleetCardProps {
   orgName: string;
   enabledModules: string[];
   onModulesUpdated: (updated: string[]) => void;
+  onOpenSubscriptionModal?: (moduleId?: string) => void;
 }
 
 export function OrgModuleFleetCard({
   orgName,
   enabledModules,
   onModulesUpdated,
+  onOpenSubscriptionModal,
 }: OrgModuleFleetCardProps) {
   const { translateText } = useTranslation();
   const confirm = useConfirm();
   const [modules, setModules] = useState<CatalogModule[]>([]);
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [moduleAccess, setModuleAccess] = useState<ModuleAccessItem[]>([]);
+  const [hasPendingPayment, setHasPendingPayment] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
+  const [selectedSubscribeModuleId, setSelectedSubscribeModuleId] = useState<string | null>(null);
+
+  const loadBillingAccess = useCallback(async () => {
+    try {
+      const billing = await getPlatformBillingSubscriptionApi();
+      const data = billing?.data;
+      setModuleAccess(Array.isArray(data?.module_access) ? data.module_access : []);
+      const pending =
+        data?.subscription?.status === 'pending' ||
+        (Array.isArray(data?.subscriptions) &&
+          data.subscriptions.some((sub) => sub.status === 'pending'));
+      setHasPendingPayment(pending);
+    } catch {
+      setModuleAccess([]);
+      setHasPendingPayment(false);
+    }
+  }, []);
 
   const loadModules = useCallback(async () => {
     try {
@@ -63,9 +93,7 @@ export function OrgModuleFleetCard({
           icon: ICON_MAP[r.icon] || Store,
           logoUrl: r.logo_url || undefined,
           href: r.href,
-          isCore:
-            r.id === 'bill-subscription' ||
-            (Boolean(r.is_core) && r.id !== 'pos-management' && r.id !== 'inventory-suite'),
+          isCore: Boolean(r.is_core) && r.id !== 'pos-management' && r.id !== 'inventory-suite',
         }));
       setModules(mapped);
     } catch (err) {
@@ -77,8 +105,22 @@ export function OrgModuleFleetCard({
   }, []);
 
   useEffect(() => {
+    setUser(getAuthUser());
     loadModules();
-  }, [loadModules]);
+    loadBillingAccess();
+  }, [loadModules, loadBillingAccess]);
+
+  const openSubscribeForModule = useCallback(
+    (moduleId?: string) => {
+      if (onOpenSubscriptionModal) {
+        onOpenSubscriptionModal(moduleId);
+        return;
+      }
+      setSelectedSubscribeModuleId(moduleId ?? null);
+      setShowSubscriptionModal(true);
+    },
+    [onOpenSubscriptionModal]
+  );
 
   const handleToggleModule = async (module: CatalogModule) => {
     const moduleId = module.id;
@@ -108,12 +150,38 @@ export function OrgModuleFleetCard({
         window.dispatchEvent(new CustomEvent('cb_modules_changed', { detail: { orgName, updated } }));
       }
       onModulesUpdated(updated);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to toggle module:', err);
+      if (
+        err?.status === 403 &&
+        ['PAYMENT_REQUIRED', 'SUBSCRIPTION_EXPIRED', 'MODULE_NOT_SUBSCRIBED'].includes(err?.code)
+      ) {
+        openSubscribeForModule(module.id);
+      }
     } finally {
       setTogglingId(null);
     }
   };
+
+  const isSuperAdmin = user?.role === 'super_admin';
+
+  const isModuleUnlockedAndEnabled = useCallback(
+    (module: CatalogModule) => {
+      const accessItem = moduleAccess.find(
+        (a) => canonicalModuleId(a.module_id) === canonicalModuleId(module.id)
+      );
+      const isLockedByBilling =
+        !isSuperAdmin && !module.isCore && accessItem?.unlocked !== true;
+      if (isLockedByBilling) return false;
+      return (
+        module.isCore ||
+        enabledModules.some((m) => canonicalModuleId(m) === canonicalModuleId(module.id))
+      );
+    },
+    [moduleAccess, isSuperAdmin, enabledModules]
+  );
+
+  const activeModulesCount = modules.filter(isModuleUnlockedAndEnabled).length;
 
   return (
     <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all space-y-4 select-none">
@@ -124,7 +192,7 @@ export function OrgModuleFleetCard({
               {translateText('Subscribed Modules Hub')}
             </h3>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-subtle dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 dark:border-brand/30 tabular-nums">
-              {enabledModules.length} {translateText('Subscribed')}
+              {activeModulesCount} {translateText('Subscribed')}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
@@ -157,9 +225,16 @@ export function OrgModuleFleetCard({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {modules.map((module) => {
+            const accessItem = moduleAccess.find(
+              (a) => canonicalModuleId(a.module_id) === canonicalModuleId(module.id)
+            );
+            const isSuperAdmin = user?.role === 'super_admin';
+            const isLockedByBilling =
+              !isSuperAdmin && !module.isCore && accessItem?.unlocked !== true;
             const isEnabled =
-              module.isCore ||
-              enabledModules.some((m) => canonicalModuleId(m) === canonicalModuleId(module.id));
+              !isLockedByBilling &&
+              (module.isCore ||
+                enabledModules.some((m) => canonicalModuleId(m) === canonicalModuleId(module.id)));
             const isBusy = togglingId === module.id;
 
             return (
@@ -181,6 +256,15 @@ export function OrgModuleFleetCard({
                         <ShieldCheck className="w-3 h-3 text-brand dark:text-blue-400" />
                         <span>{translateText('Built-in Core')}</span>
                       </span>
+                    ) : isLockedByBilling ? (
+                      <span className="text-[10px] font-black text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-200 dark:border-amber-500/30 flex items-center gap-1">
+                        <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                        <span>
+                          {hasPendingPayment
+                            ? translateText('Pending Payment')
+                            : translateText('Subscribe')}
+                        </span>
+                      </span>
                     ) : isEnabled ? (
                       <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
@@ -201,6 +285,19 @@ export function OrgModuleFleetCard({
                           <span>{translateText('Launch')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
+                      ) : isLockedByBilling ? (
+                        <button
+                          type="button"
+                          onClick={() => openSubscribeForModule(module.id)}
+                          className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-200 dark:border-amber-500/30 font-extrabold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.98]"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>
+                            {hasPendingPayment
+                              ? translateText('Complete Payment')
+                              : translateText('Subscribe')}
+                          </span>
+                        </button>
                       ) : isEnabled ? (
                         <>
                           <button
@@ -247,6 +344,27 @@ export function OrgModuleFleetCard({
             );
           })}
         </div>
+      )}
+
+      {!onOpenSubscriptionModal && (
+        <SubscriptionHubModal
+          isOpen={showSubscriptionModal}
+          onClose={() => {
+            setShowSubscriptionModal(false);
+            setSelectedSubscribeModuleId(null);
+            loadBillingAccess();
+            if (orgName) {
+              fetchAndSyncModulesForOrg(orgName)
+                .then((mods) => {
+                  if (Array.isArray(mods)) onModulesUpdated(mods);
+                })
+                .catch(() => {});
+            }
+          }}
+          user={user}
+          activeOrgName={orgName}
+          initialModuleId={selectedSubscribeModuleId}
+        />
       )}
     </div>
   );
