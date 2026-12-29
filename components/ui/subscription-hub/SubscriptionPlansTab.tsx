@@ -6,7 +6,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   CheckCircle2,
   CreditCard,
@@ -31,6 +31,8 @@ import { useToast, useTranslation } from '@/components/common';
 
 interface SubscriptionPlansTabProps {
   plans: SubscriptionPlan[];
+  initialSelectedPlan?: SubscriptionPlan | null;
+  initialModuleKey?: string | null;
   currentPlan?: SubscriptionPlan;
   activeSubscription: PlatformSubscriptionRecord | null;
   subscriptions?: PlatformSubscriptionRecord[];
@@ -44,6 +46,8 @@ interface SubscriptionPlansTabProps {
 
 export function SubscriptionPlansTab({
   plans,
+  initialSelectedPlan = null,
+  initialModuleKey = null,
   currentPlan,
   activeSubscription,
   subscriptions = [],
@@ -57,7 +61,9 @@ export function SubscriptionPlansTab({
   const { translateText } = useTranslation();
   const toast = useToast();
 
-  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(
+    initialSelectedPlan ?? null
+  );
   const [selectedProviderId, setSelectedProviderId] = useState<number>(providers[0]?.id ?? 0);
   const [promoCode, setPromoCode] = useState('');
   const [scheduleAfterExisting, setScheduleAfterExisting] = useState(true);
@@ -65,10 +71,48 @@ export function SubscriptionPlansTab({
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [createdPayment, setCreatedPayment] = useState<PlatformPaymentRecord | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
+  const lastInitialPlanIdRef = useRef<string | number | null>(initialSelectedPlan?.id ?? null);
+  const openedFromInitialModuleRef = useRef<boolean>(Boolean(initialSelectedPlan && initialModuleKey));
+  const [requestedModuleUnavailable, setRequestedModuleUnavailable] = useState(false);
 
   const hasActiveModuleSub = subscriptions.some((s) => s.plan_type === 'module' && s.status === 'active');
 
+  useEffect(() => {
+    const nextId = initialSelectedPlan?.id ?? null;
+    if (initialSelectedPlan && nextId !== lastInitialPlanIdRef.current) {
+      lastInitialPlanIdRef.current = nextId;
+      openedFromInitialModuleRef.current = Boolean(initialModuleKey);
+      setRequestedModuleUnavailable(false);
+      setSelectedPlan(initialSelectedPlan);
+      setSelectedProviderId((prev) => prev || (providers[0]?.id ?? 0));
+      setPromoCode('');
+      setScheduleAfterExisting(initialSelectedPlan.plan_type === 'family' && hasActiveModuleSub);
+      setCheckoutError(null);
+      setCreatedPayment(null);
+    } else if (
+      openedFromInitialModuleRef.current &&
+      (!initialSelectedPlan || !initialModuleKey)
+    ) {
+      lastInitialPlanIdRef.current = null;
+      if (!createdPayment) {
+        setRequestedModuleUnavailable(true);
+        setCheckoutError(
+          translateText('The requested module is no longer available on this plan. Please select a plan again.')
+        );
+      }
+    }
+  }, [initialSelectedPlan, initialModuleKey, providers, hasActiveModuleSub, createdPayment, translateText]);
+
+  useEffect(() => {
+    const isStillValid = providers.some((p) => p.id === selectedProviderId);
+    if (!isStillValid) {
+      setSelectedProviderId(providers[0]?.id ?? 0);
+    }
+  }, [providers, selectedProviderId]);
+
   const openCheckoutForPlan = (plan: SubscriptionPlan) => {
+    openedFromInitialModuleRef.current = false;
+    setRequestedModuleUnavailable(false);
     setSelectedPlan(plan);
     setSelectedProviderId(providers[0]?.id ?? 0);
     setPromoCode('');
@@ -77,10 +121,28 @@ export function SubscriptionPlansTab({
     setCreatedPayment(null);
   };
 
+  const hasValidProvider = providers.some((p) => p.id === selectedProviderId);
+  const resolvedCheckoutModuleKey =
+    selectedPlan?.plan_type === 'module'
+      ? openedFromInitialModuleRef.current
+        ? (initialModuleKey && selectedPlan.module_keys?.includes(initialModuleKey) ? initialModuleKey : undefined)
+        : (initialModuleKey && selectedPlan.module_keys?.includes(initialModuleKey)
+            ? initialModuleKey
+            : selectedPlan.module_keys?.[0])
+      : undefined;
+  const isModuleSelectionValid =
+    selectedPlan?.plan_type !== 'module' || (!requestedModuleUnavailable && Boolean(resolvedCheckoutModuleKey));
+
   const handleConfirmCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlan) return;
-    if (!selectedProviderId) {
+    if (!isModuleSelectionValid) {
+      setCheckoutError(
+        translateText('The requested module is no longer available on this plan. Please select a plan again.')
+      );
+      return;
+    }
+    if (!hasValidProvider) {
       setCheckoutError(translateText('No active payment provider is configured. Please contact platform support.'));
       return;
     }
@@ -88,13 +150,12 @@ export function SubscriptionPlansTab({
     setSubmitting(true);
     setCheckoutError(null);
     try {
-      const moduleId = selectedPlan.plan_type === 'module' ? selectedPlan.module_keys?.[0] : undefined;
       const res = await initiatePlatformCheckoutApi({
         plan_id: Number(selectedPlan.id),
         provider_account_id: Number(selectedProviderId),
         promo_code: promoCode.trim() || undefined,
         billing_cycle: billingPeriod,
-        module_id: moduleId,
+        module_id: resolvedCheckoutModuleKey,
         schedule_after_existing: selectedPlan.plan_type === 'family' && hasActiveModuleSub ? scheduleAfterExisting : undefined,
       });
 
@@ -241,6 +302,68 @@ export function SubscriptionPlansTab({
               </div>
             </div>
 
+            {/* Billing Cycle Selector (Monthly / Yearly) */}
+            <div className="space-y-2">
+              <label className="text-xs font-extrabold text-slate-700 dark:text-slate-200 block">
+                {translateText('Billing Cycle')}
+              </label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onToggleBillingPeriod('monthly')}
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    billingPeriod === 'monthly'
+                      ? 'bg-white dark:bg-[#111827] border-brand ring-2 ring-brand/15 shadow-xs'
+                      : 'bg-white/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div>
+                    <p className="text-xs font-black text-slate-900 dark:text-slate-50">
+                      {translateText('Monthly')}
+                    </p>
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {currency === 'USD' ? '$' : `${currency} `}
+                      {selectedPlan.priceMonthly.toFixed(2)}/{translateText('mo')}
+                    </p>
+                  </div>
+                  {billingPeriod === 'monthly' && (
+                    <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleBillingPeriod('annual')}
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    billingPeriod === 'annual'
+                      ? 'bg-white dark:bg-[#111827] border-brand ring-2 ring-brand/15 shadow-xs'
+                      : 'bg-white/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-black text-slate-900 dark:text-slate-50">
+                        {translateText('Yearly')}
+                      </p>
+                      {selectedPlan.priceMonthly > 0 &&
+                        selectedPlan.priceAnnual < selectedPlan.priceMonthly * 12 && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">
+                            {translateText('Save')}
+                          </span>
+                        )}
+                    </div>
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {currency === 'USD' ? '$' : `${currency} `}
+                      {selectedPlan.priceAnnual.toFixed(2)}/{translateText('yr')}
+                    </p>
+                  </div>
+                  {billingPeriod === 'annual' && (
+                    <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
+                  )}
+                </button>
+              </div>
+            </div>
+
             {checkoutError && (
               <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -328,7 +451,7 @@ export function SubscriptionPlansTab({
 
               <button
                 type="submit"
-                disabled={submitting || providers.length === 0}
+                disabled={submitting || !hasValidProvider || !isModuleSelectionValid}
                 className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer disabled:opacity-50 inline-flex items-center gap-2 shrink-0"
               >
                 {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

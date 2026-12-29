@@ -170,6 +170,15 @@ export async function getTenantBillingProvidersApi(): Promise<{
   return await apiFetch('/billing/providers');
 }
 
+export async function getTenantModuleEntitlementsApi(): Promise<{
+  success: boolean;
+  data: {
+    module_access: ModuleAccessItem[];
+  };
+}> {
+  return await apiFetch('/billing/entitlements');
+}
+
 export async function getPlatformBillingSubscriptionApi(): Promise<{
   success: boolean;
   data: {

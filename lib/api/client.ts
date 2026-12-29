@@ -360,6 +360,20 @@ export async function apiFetchRaw(endpoint: string, options: RequestInit = {}): 
   return response;
 }
 
+function buildApiError(res: Response, data: any): Error {
+  const errMsg =
+    data?.message ||
+    data?.error ||
+    (data?.errors
+      ? Object.values(data.errors).flat().join(', ')
+      : `Request failed with status ${res.status}`);
+  const apiError: any = new Error(errMsg);
+  apiError.status = res.status;
+  apiError.code = data?.code;
+  apiError.payload = data;
+  return apiError;
+}
+
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
   const token = getAuthToken();
   const baseUrl = getApiUrl();
@@ -450,8 +464,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
                   const retryRes = await fetch(`${baseUrl}${endpoint}`, { credentials: 'include', ...options, headers });
                   const retryData = await parseResponseData(retryRes);
                   if (!retryRes.ok) {
-                    const errMsg = retryData?.message || retryData?.error || `Request failed with status ${retryRes.status}`;
-                    reject(new Error(errMsg));
+                    reject(buildApiError(retryRes, retryData));
                   } else {
                     resolve(retryData);
                   }
@@ -494,23 +507,30 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
               setRefreshToken(newRefreshToken);
             }
             onRefreshed(newAuthToken);
+            isRefreshing = false;
 
-            // Transparently retry original request with the fresh token
+            // Transparently retry original request with the fresh token (outside refresh catch so 4xx/5xx does NOT log out)
             headers['Authorization'] = `Bearer ${newAuthToken}`;
             const retryRes = await fetch(`${baseUrl}${endpoint}`, { credentials: 'include', ...options, headers });
             const retryData = await parseResponseData(retryRes);
             if (!retryRes.ok) {
-              const errMsg = retryData?.message || retryData?.error || `Request failed with status ${retryRes.status}`;
-              throw new Error(errMsg);
+              throw buildApiError(retryRes, retryData);
             }
             return retryData;
           } else {
             onRefreshed(null);
             handleSessionExpired();
           }
-        } catch {
-          onRefreshed(null);
-          handleSessionExpired();
+        } catch (refreshOrRetryErr: any) {
+          if (refreshOrRetryErr?.status && refreshOrRetryErr.status !== 401) {
+            throw refreshOrRetryErr;
+          }
+          if (isRefreshing) {
+            onRefreshed(null);
+            handleSessionExpired();
+          } else {
+            throw refreshOrRetryErr;
+          }
         } finally {
           isRefreshing = false;
         }

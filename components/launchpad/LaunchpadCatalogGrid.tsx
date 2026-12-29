@@ -25,7 +25,7 @@ interface LaunchpadCatalogGridProps {
   isTogglingModule: string | null;
   userRole?: string;
   onToggleModule: (moduleId: string, enable: boolean) => void;
-  onOpenSubscriptionModal?: () => void;
+  onOpenSubscriptionModal?: (moduleId?: string) => void;
 }
 
 export function LaunchpadCatalogGrid({
@@ -248,7 +248,7 @@ export function LaunchpadCatalogGrid({
                       ) : isLockedByBilling ? (
                         <button
                           type="button"
-                          onClick={onOpenSubscriptionModal}
+                          onClick={() => onOpenSubscriptionModal?.(mod.id)}
                           className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-200 dark:border-amber-500/30 font-extrabold text-xs active:scale-[0.95] transition-all flex items-center gap-1.5 cursor-pointer"
                         >
                           <Lock className="w-3 h-3" />

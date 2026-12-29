@@ -40,7 +40,7 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { getAuthUser } from '@/lib/api';
-import { getEnabledModulesForOrg, canonicalModuleId } from '@/lib/modules';
+import { getEnabledModulesForOrg, canonicalModuleId, fetchAndSyncModulesForOrg } from '@/lib/modules';
 import { SYSTEM_VERSION_DISPLAY } from '@/lib/version';
 
 export interface OrganizationSidebarProps {
@@ -83,6 +83,13 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
           '';
         setOrgName(stored);
         setEnabledModules(stored ? getEnabledModulesForOrg(stored) : []);
+        if (stored) {
+          fetchAndSyncModulesForOrg(stored)
+            .then((mods) => {
+              if (Array.isArray(mods)) setEnabledModules(mods);
+            })
+            .catch(() => {});
+        }
       } else {
         setOrgName('');
         setEnabledModules([]);
@@ -139,7 +146,12 @@ export function OrganizationSidebar({ sidebarOpen }: OrganizationSidebarProps) {
             name: 'Apps & Modules',
             href: '/organization/modules',
             icon: Grid,
-            badge: enabledModules.length > 0 ? String(enabledModules.length) : undefined,
+            badge: suiteItems.length > 0 ? String(suiteItems.length) : undefined,
+          },
+          {
+            name: 'Renew & Billing',
+            href: '/organization/billing/renew',
+            icon: CreditCard,
           },
         ],
       },

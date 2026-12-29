@@ -52,6 +52,8 @@ export function CodeBridgesOnboardingLaunchpad() {
   const [enabledModules, setEnabledModules] = useState<string[]>([]);
   const [moduleAccess, setModuleAccess] = useState<ModuleAccessItem[]>([]);
   const [hasPendingPayment, setHasPendingPayment] = useState(false);
+  const [selectedSubscribeModuleId, setSelectedSubscribeModuleId] = useState<string | null>(null);
+  const [pendingSubscribeModuleId, setPendingSubscribeModuleId] = useState<string | null>(null);
   const [catalogModules, setCatalogModules] = useState<CatalogModule[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -210,6 +212,11 @@ export function CodeBridgesOnboardingLaunchpad() {
       localStorage.setItem('pos_user', JSON.stringify(updatedUser));
       localStorage.setItem('active_org', newOrg.name);
     }
+    if (pendingSubscribeModuleId !== null) {
+      setSelectedSubscribeModuleId(pendingSubscribeModuleId || null);
+      setPendingSubscribeModuleId(null);
+      setShowSubscriptionModal(true);
+    }
   };
 
   const handleLogout = async () => {
@@ -317,13 +324,31 @@ export function CodeBridgesOnboardingLaunchpad() {
   );
   const hasOrgOrSuperAdmin = Boolean(user && (user.tenant_id || user.role === 'super_admin'));
 
+  const handleOpenSubscribeFlow = (moduleId?: string) => {
+    if (!isAuthenticated) {
+      toast.info(translateText('Please sign in to subscribe to a module or plan.'));
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login';
+      }
+      return;
+    }
+
+    if (!hasOrganization && !isSuperAdmin) {
+      setPendingSubscribeModuleId(moduleId ?? '');
+      setShowCreateOrgModal(true);
+      return;
+    }
+
+    setSelectedSubscribeModuleId(moduleId ?? null);
+    setShowSubscriptionModal(true);
+  };
+
   const isModuleEnabled = (modId: string) => {
     if (!isAuthenticated || !user) return false;
     // Platform Super Admin without an active organization context has global access
     if (user.role === 'super_admin' && !activeOrg) return true;
     const targetCanonical = canonicalModuleId(modId);
     if (!targetCanonical) return false;
-    if (targetCanonical === 'bill-subscription') return hasOrgOrSuperAdmin;
     const canonicalEnabled = enabledModules.map(canonicalModuleId);
     return canonicalEnabled.includes(targetCanonical);
   };
@@ -365,9 +390,13 @@ export function CodeBridgesOnboardingLaunchpad() {
       {isAuthenticated && user && !userIsEmployee && hasOrgOrSuperAdmin && (
         <SubscriptionHubModal
           isOpen={showSubscriptionModal}
-          onClose={() => setShowSubscriptionModal(false)}
+          onClose={() => {
+            setShowSubscriptionModal(false);
+            setSelectedSubscribeModuleId(null);
+          }}
           user={user}
           activeOrgName={displayOrgName}
+          initialModuleId={selectedSubscribeModuleId}
         />
       )}
 
@@ -503,7 +532,7 @@ export function CodeBridgesOnboardingLaunchpad() {
             isModuleEnabled={isModuleEnabled}
             isTogglingModule={isTogglingModule}
             onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+            onOpenSubscriptionModal={handleOpenSubscribeFlow}
           />
         )}
 
@@ -520,7 +549,7 @@ export function CodeBridgesOnboardingLaunchpad() {
             isModuleEnabled={isModuleEnabled}
             isTogglingModule={isTogglingModule}
             onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+            onOpenSubscriptionModal={handleOpenSubscribeFlow}
           />
         )}
       </main>

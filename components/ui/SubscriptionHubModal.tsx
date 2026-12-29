@@ -28,12 +28,14 @@ import { SubscriptionPlansTab } from './subscription-hub/SubscriptionPlansTab';
 import { SubscriptionInvoicesTab } from './subscription-hub/SubscriptionInvoicesTab';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common/LanguageContext';
+import { canonicalModuleId } from '@/lib/modules';
 
 interface SubscriptionHubModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
   activeOrgName?: string;
+  initialModuleId?: string | null;
 }
 
 export function SubscriptionHubModal({
@@ -41,9 +43,12 @@ export function SubscriptionHubModal({
   onClose,
   user,
   activeOrgName,
+  initialModuleId = null,
 }: SubscriptionHubModalProps) {
   const { translateText } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [initialModulePlan, setInitialModulePlan] = useState<SubscriptionPlan | null>(null);
+  const [initialModuleKey, setInitialModuleKey] = useState<string | null>(null);
   const [subscription, setSubscription] = useState<PlatformSubscriptionRecord | null>(null);
   const [subscriptions, setSubscriptions] = useState<PlatformSubscriptionRecord[]>([]);
   const [moduleAccess, setModuleAccess] = useState<ModuleAccessItem[]>([]);
@@ -62,8 +67,9 @@ export function SubscriptionHubModal({
       setLoading(true);
     }
     try {
-      const [plansRes, subRes, paymentsRes, providersRes] = await Promise.allSettled([
+      const [plansRes, modulePlansRes, subRes, paymentsRes, providersRes] = await Promise.allSettled([
         getTenantSubscriptionPlansApi('family'),
+        initialModuleId ? getTenantSubscriptionPlansApi('module') : Promise.resolve({ success: true, data: [] }),
         getPlatformBillingSubscriptionApi(),
         getPlatformBillingPaymentsApi(),
         getTenantBillingProvidersApi(),
@@ -73,6 +79,29 @@ export function SubscriptionHubModal({
         const raw = plansRes.value;
         const list: SubscriptionPlan[] = Array.isArray(raw) ? raw : raw?.data || [];
         setPlans(list.filter((p) => p.plan_type === 'family'));
+      }
+
+      if (initialModuleId && modulePlansRes.status === 'fulfilled') {
+        const rawMod = modulePlansRes.value;
+        const modList: SubscriptionPlan[] = Array.isArray(rawMod) ? rawMod : rawMod?.data || [];
+        let matchedKey: string | null = null;
+        const matched =
+          modList.find((p) => {
+            if (p.plan_type !== 'module' || !Array.isArray(p.module_keys)) return false;
+            const foundKey = p.module_keys.find(
+              (k) => canonicalModuleId(k) === canonicalModuleId(initialModuleId)
+            );
+            if (foundKey) {
+              matchedKey = foundKey;
+              return true;
+            }
+            return false;
+          }) ?? null;
+        setInitialModulePlan(matched);
+        setInitialModuleKey(matchedKey);
+      } else {
+        setInitialModulePlan(null);
+        setInitialModuleKey(null);
       }
 
       if (subRes.status === 'fulfilled' && subRes.value?.data) {
@@ -100,12 +129,15 @@ export function SubscriptionHubModal({
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [initialModuleId]);
 
   useEffect(() => {
     if (!isOpen) return;
+    if (initialModuleId) {
+      setActiveTab('plans');
+    }
     loadBillingData(false);
-  }, [isOpen, loadBillingData]);
+  }, [isOpen, initialModuleId, loadBillingData]);
 
   // Escape key close
   useEffect(() => {
@@ -267,6 +299,8 @@ export function SubscriptionHubModal({
               ) : activeTab === 'plans' ? (
                 <SubscriptionPlansTab
                   plans={plans}
+                  initialSelectedPlan={initialModulePlan}
+                  initialModuleKey={initialModuleKey}
                   currentPlan={currentPlan}
                   activeSubscription={subscription}
                   subscriptions={subscriptions}
