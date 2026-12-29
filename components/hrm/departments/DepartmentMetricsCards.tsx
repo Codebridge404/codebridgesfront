@@ -1,7 +1,13 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - HRM Suite Redesign
+ */
+
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Building2, Users, Briefcase } from 'lucide-react';
 import { useTranslation } from '@/components/common';
 
@@ -17,46 +23,65 @@ export const DepartmentMetricsCards: React.FC<DepartmentMetricsCardsProps> = ({
   avgStaff,
 }) => {
   const { translateText } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
+
+  const cards = [
+    {
+      label: translateText('Departments Configured'),
+      value: totalDepts,
+      icon: Building2,
+      glow: 'bg-blue-500/10',
+      badge: 'from-blue-600 to-indigo-500 shadow-blue-500/25',
+      valueColor: 'text-slate-900 dark:text-slate-100',
+    },
+    {
+      label: translateText('Assigned Employees'),
+      value: totalStaffAcrossDepts,
+      icon: Users,
+      glow: 'bg-emerald-500/10',
+      badge: 'from-emerald-500 to-teal-500 shadow-emerald-500/25',
+      valueColor: 'text-emerald-600 dark:text-emerald-400',
+    },
+    {
+      label: translateText('Average Staff / Dept'),
+      value: avgStaff,
+      icon: Briefcase,
+      glow: 'bg-rose-500/10',
+      badge: 'from-rose-500 to-pink-500 shadow-rose-500/25',
+      valueColor: 'text-brand dark:text-blue-400',
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
-      >
-        <div>
-          <h4 className="text-xl font-extrabold text-slate-900">{totalDepts}</h4>
-          <p className="text-xs text-slate-500 font-medium">{translateText('Departments Configured')}</p>
-        </div>
-        <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">
-          <Building2 className="w-5 h-5" />
-        </div>
-      </motion.div>
-
-      <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
-      >
-        <div>
-          <h4 className="text-xl font-extrabold text-emerald-600">{totalStaffAcrossDepts}</h4>
-          <p className="text-xs text-slate-500 font-medium">{translateText('Assigned Employees')}</p>
-        </div>
-        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-          <Users className="w-5 h-5" />
-        </div>
-      </motion.div>
-
-      <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
-      >
-        <div>
-          <h4 className="text-xl font-extrabold text-brand">{avgStaff}</h4>
-          <p className="text-xs text-slate-500 font-medium">{translateText('Average Staff / Dept')}</p>
-        </div>
-        <div className="w-10 h-10 rounded-xl bg-brand-subtle text-brand flex items-center justify-center font-bold">
-          <Briefcase className="w-5 h-5" />
-        </div>
-      </motion.div>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      {cards.map((c, idx) => {
+        const IconComp = c.icon;
+        return (
+          <motion.div
+            key={idx}
+            whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+            className="group relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-shadow flex items-center justify-between gap-2.5"
+          >
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full ${c.glow} blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300`}
+            />
+            <div className="min-w-0 relative z-10">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                {c.label}
+              </p>
+              <h4 className={`text-lg font-black tabular-nums leading-snug ${c.valueColor}`}>
+                {c.value}
+              </h4>
+            </div>
+            <div
+              className={`relative z-10 w-8 h-8 rounded-xl bg-gradient-to-br ${c.badge} text-white shadow-sm flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3`}
+            >
+              <IconComp className="w-4 h-4" />
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 };

@@ -1,13 +1,14 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-21
- * Task: QA-CONSOLIDATE-DUPLICATES - Dedicated InventoryDashboard replacing duplicated POSDashboard
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
  */
 
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   Boxes,
   AlertTriangle,
@@ -142,14 +143,18 @@ export function InventoryDashboard() {
       }
 
       if (failedCount === 5) {
-        setErrorMsg('Unable to reach Inventory & Operations endpoints. Please check service connectivity.');
+        setErrorMsg(
+          translateText(
+            'Unable to reach Inventory & Operations endpoints. Please check service connectivity.'
+          )
+        );
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to load inventory telemetry.');
+      setErrorMsg(err?.message || translateText('Failed to load inventory telemetry.'));
     } finally {
       setLoading(false);
     }
-  }, [selectedOutletId]);
+  }, [selectedOutletId, translateText]);
 
   useEffect(() => {
     loadOutlets();
@@ -206,33 +211,39 @@ export function InventoryDashboard() {
   ];
 
   return (
-    <div className="space-y-6 w-full font-sans pb-10">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-black uppercase tracking-wider text-emerald-700">
+    <div className="space-y-5 w-full font-sans pb-10">
+      {/* Executive Header Banner */}
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-500/10 dark:bg-amber-500/5 blur-3xl"
+        />
+        <div className="relative space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
             <Boxes className="w-3 h-3" />
             <span>{translateText('Inventory & Supply Chain')}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
             {translateText('Inventory Command Dashboard')}
           </h1>
-          <p className="text-xs text-slate-500 font-medium">
-            {translateText('Live warehouse stock balances, reorder alerts, incoming purchase orders, and inter-branch transfers.')}
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            {translateText(
+              'Live warehouse stock balances, reorder alerts, incoming purchase orders, and inter-branch transfers.'
+            )}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="relative flex flex-wrap items-center gap-2.5 shrink-0">
           {outlets.length > 0 && (
             <select
               value={selectedOutletId}
               onChange={(e) => setSelectedOutletId(e.target.value)}
-              aria-label="Select Outlet"
-              className="px-3 py-2 rounded-2xl border border-slate-300/80 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/20"
+              aria-label={translateText('Select Outlet')}
+              className="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/20"
             >
               {outlets.map((o) => (
                 <option key={String(o.id ?? o.uuid)} value={String(o.id ?? o.uuid)}>
-                  {o.name || o.code || `Outlet #${o.id}`}
+                  {o.name || o.code || `${translateText('Outlet')} #${o.id}`}
                 </option>
               ))}
             </select>
@@ -242,7 +253,7 @@ export function InventoryDashboard() {
             type="button"
             onClick={loadDashboardData}
             disabled={loading}
-            className="p-2.5 rounded-2xl border border-slate-300/80 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+            className="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
             title={translateText('Refresh Inventory Data')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
@@ -250,7 +261,7 @@ export function InventoryDashboard() {
 
           <Link
             href="/inventory/purchase-orders"
-            className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold transition-colors inline-flex items-center gap-1.5 shadow-sm shadow-brand/20"
           >
             <ClipboardList className="w-4 h-4" />
             <span>{translateText('Purchase Orders')}</span>
@@ -259,111 +270,161 @@ export function InventoryDashboard() {
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-          <div className="space-y-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+      {/* Standard Dashboard KPI Cards (docs/unique.md §5) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <motion.div
+          whileHover={{ y: -3 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2.5"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-emerald-500/15 blur-xl"
+          />
+          <div className="relative min-w-0 space-y-0.5">
+            <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
               {translateText('Tracked SKUs & Units')}
             </span>
             {loading ? (
-              <div className="h-7 w-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-6 w-20 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" />
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-slate-900">{metrics.totalSkus.toLocaleString()}</span>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  {metrics.totalUnits.toLocaleString()} units
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+                  {metrics.totalSkus.toLocaleString()}
+                </span>
+                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  {metrics.totalUnits.toLocaleString()} {translateText('units')}
                 </span>
               </div>
             )}
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Active balances in selected branch')}</p>
+            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate">
+              {translateText('Active balances in selected branch')}
+            </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-            <Boxes className="w-6 h-6" />
+          <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Boxes className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-          <div className="space-y-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <motion.div
+          whileHover={{ y: -3 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2.5"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-500/15 blur-xl"
+          />
+          <div className="relative min-w-0 space-y-0.5">
+            <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
               {translateText('Low / Out of Stock')}
             </span>
             {loading ? (
-              <div className="h-7 w-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-6 w-20 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" />
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-slate-900">{metrics.lowStockItems.length}</span>
-                <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                  {metrics.outOfStockCount} empty
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+                  {metrics.lowStockItems.length}
+                </span>
+                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                  {metrics.outOfStockCount} {translateText('empty')}
                 </span>
               </div>
             )}
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Below safety reorder threshold')}</p>
+            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate">
+              {translateText('Below safety reorder threshold')}
+            </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-            <TrendingDown className="w-6 h-6" />
+          <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <TrendingDown className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-          <div className="space-y-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <motion.div
+          whileHover={{ y: -3 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2.5"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-blue-500/15 blur-xl"
+          />
+          <div className="relative min-w-0 space-y-0.5">
+            <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
               {translateText('Inbound POs & Transfers')}
             </span>
             {loading ? (
-              <div className="h-7 w-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-6 w-20 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" />
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-slate-900">{metrics.openPosCount}</span>
-                <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
-                  {metrics.activeTransfersCount} transfers
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+                  {metrics.openPosCount}
+                </span>
+                <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                  {metrics.activeTransfersCount} {translateText('transfers')}
                 </span>
               </div>
             )}
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Pending replenishment & dispatch')}</p>
+            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate">
+              {translateText('Pending replenishment & dispatch')}
+            </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
-            <Truck className="w-6 h-6" />
+          <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Truck className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-          <div className="space-y-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <motion.div
+          whileHover={{ y: -3 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2.5"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-rose-500/15 blur-xl"
+          />
+          <div className="relative min-w-0 space-y-0.5">
+            <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
               {translateText('Expiry Watchlist')}
             </span>
             {loading ? (
-              <div className="h-7 w-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-6 w-20 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" />
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-slate-900">{metrics.expiredCount}</span>
-                <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                  FEFO
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+                  {metrics.expiredCount}
+                </span>
+                <span className="text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                  {translateText('FEFO')}
                 </span>
               </div>
             )}
-            <p className="text-[11px] text-slate-400 font-medium">{translateText('Expired or soon-to-expire lots')}</p>
+            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate">
+              {translateText('Expired or soon-to-expire lots')}
+            </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
-            <CalendarX2 className="w-6 h-6" />
+          <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <CalendarX2 className="w-4 h-4" />
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Main Operational Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Low-Stock Watchlist */}
-        <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col">
+        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
-              <h2 className="text-sm font-black text-slate-900">{translateText('Low-Stock & Reorder Watchlist')}</h2>
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                {translateText('Low-Stock & Reorder Watchlist')}
+              </h2>
             </div>
             <Link
               href="/inventory/stock-warehouses"
@@ -377,35 +438,42 @@ export function InventoryDashboard() {
           {loading ? (
             <div className="space-y-2.5">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-11 rounded-xl bg-slate-100 animate-pulse" />
+                <div key={n} className="h-11 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
               ))}
             </div>
           ) : metrics.lowStockItems.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-              <p className="text-xs font-bold text-slate-700">{translateText('All stock levels are healthy')}</p>
-              <p className="text-[11px] text-slate-400">{translateText('No SKUs are currently below their reorder threshold.')}</p>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                {translateText('All stock levels are healthy')}
+              </p>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                {translateText('No SKUs are currently below their reorder threshold.')}
+              </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {metrics.lowStockItems.slice(0, 6).map((item, idx) => {
                 const name = item.product_name || item.product?.name || `SKU #${item.product_id ?? idx + 1}`;
                 const sku = item.sku || item.product?.sku || '—';
                 const qty = Number(item.available ?? item.quantity ?? 0);
                 return (
-                  <div key={String(item.id ?? item.product_id ?? idx)} className="py-2.5 flex items-center justify-between gap-3">
+                  <div
+                    key={String(item.id ?? item.product_id ?? idx)}
+                    className="py-2.5 flex items-center justify-between gap-3"
+                  >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 truncate">{name}</p>
-                      <p className="text-[11px] text-slate-400 font-mono truncate">{sku}</p>
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{name}</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono truncate">{sku}</p>
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-black shrink-0 ${
                         qty <= 0
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
+                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
                       }`}
                     >
-                      {qty} left
+                      {qty} {translateText('left')}
                     </span>
                   </div>
                 );
@@ -415,11 +483,13 @@ export function InventoryDashboard() {
         </div>
 
         {/* Recent Stock Movements */}
-        <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col">
+        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-indigo-600" />
-              <h2 className="text-sm font-black text-slate-900">{translateText('Recent Stock Movements')}</h2>
+              <Activity className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                {translateText('Recent Stock Movements')}
+              </h2>
             </div>
             <Link
               href="/inventory/reports"
@@ -433,33 +503,37 @@ export function InventoryDashboard() {
           {loading ? (
             <div className="space-y-2.5">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-11 rounded-xl bg-slate-100 animate-pulse" />
+                <div key={n} className="h-11 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
               ))}
             </div>
           ) : movements.length === 0 ? (
             <div className="py-10 text-center space-y-1">
-              <p className="text-xs font-bold text-slate-700">{translateText('No recent stock movements')}</p>
-              <p className="text-[11px] text-slate-400">{translateText('Receipts, adjustments, and transfers will appear here.')}</p>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                {translateText('No recent stock movements')}
+              </p>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                {translateText('Receipts, adjustments, and transfers will appear here.')}
+              </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {movements.slice(0, 6).map((m, idx) => {
-                const name = m.product_name || m.product?.name || m.reference || 'Stock Movement';
+                const name = m.product_name || m.product?.name || m.reference || translateText('Stock Movement');
                 const qty = Number(m.delta ?? m.quantity ?? 0);
                 const isPositive = qty >= 0;
                 return (
                   <div key={String(m.id ?? idx)} className="py-2.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 truncate">{name}</p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{name}</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
                         {(m.type || 'adjustment').toUpperCase()} {m.reference ? `• ${m.reference}` : ''}
                       </p>
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-black shrink-0 ${
                         isPositive
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-700 border border-slate-200'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                       }`}
                     >
                       {isPositive ? `+${qty}` : qty}
@@ -473,8 +547,8 @@ export function InventoryDashboard() {
       </div>
 
       {/* Quick Module Shortcuts */}
-      <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3">
+      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
           {translateText('Inventory Operations Shortcuts')}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
@@ -484,10 +558,10 @@ export function InventoryDashboard() {
               <Link
                 key={ql.href}
                 href={ql.href}
-                className="p-3 rounded-2xl border border-slate-200/80 hover:bg-brand-subtle/30 transition-all flex flex-col items-center justify-center text-center gap-2 group"
+                className="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50/60 dark:hover:bg-slate-800 transition-all flex flex-col items-center justify-center text-center gap-2 group"
               >
-                <Icon className="w-4 h-4 text-slate-500 group-hover:text-brand transition-colors" />
-                <span className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900">
+                <Icon className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-brand transition-colors" />
+                <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100">
                   {translateText(ql.label)}
                 </span>
               </Link>

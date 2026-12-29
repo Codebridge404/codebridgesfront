@@ -1,7 +1,14 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Financial Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { DollarSign, ArrowDownLeft, ArrowUpRight, Wallet, Loader2 } from 'lucide-react';
+import { animate, motion, useReducedMotion } from 'framer-motion';
+import { DollarSign, ArrowDownLeft, ArrowUpRight, Wallet } from 'lucide-react';
 import {
   getBankAccountsApi,
   getExpensesApi,
@@ -10,8 +17,34 @@ import {
 } from '@/lib/api';
 import { useTranslation } from '@/components/common';
 
+function AnimatedCurrency({ value }: { value: number }) {
+  const prefersReducedMotion = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplay(value);
+      return;
+    }
+    const controls = animate(0, value, {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplay(latest),
+    });
+    return () => controls.stop();
+  }, [value, prefersReducedMotion]);
+
+  const sign = display < 0 ? '-' : '';
+  return (
+    <>
+      {sign}${Math.abs(display).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+    </>
+  );
+}
+
 export function AccountingKpiCards() {
   const { translateText } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     liquidCash: 0,
@@ -97,79 +130,109 @@ export function AccountingKpiCards() {
     loadKpiData();
   }, []);
 
+  if (loading) {
+    return (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {[...Array(4)].map((_, i) => (
+          <div
+            key={i}
+            className="bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_8px_rgba(15,23,42,0.03)] animate-pulse flex items-center justify-between gap-2"
+          >
+            <div className="space-y-1.5 flex-1">
+              <div className="h-2.5 bg-slate-100 dark:bg-slate-800 rounded w-24" />
+              <div className="h-5 bg-slate-100 dark:bg-slate-800 rounded w-20" />
+              <div className="h-2.5 bg-slate-100 dark:bg-slate-800 rounded w-28" />
+            </div>
+            <div className="w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-xl shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   const cards = [
     {
       title: translateText('Total Liquid Cash'),
-      value: loading ? '...' : `$${metrics.liquidCash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: metrics.liquidCash,
       subtitle: `${metrics.bankAccountsCount} ${translateText(metrics.bankAccountsCount === 1 ? 'Connected Bank Account' : 'Connected Bank Accounts')}`,
-      change: translateText('Real-time ledger balance'),
-      isPositive: true,
       icon: Wallet,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-100',
+      glow: 'bg-emerald-500/10',
+      badge: 'from-emerald-500 to-teal-600 shadow-emerald-600/20',
+      subColor: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: translateText('Accounts Receivable (AR)'),
-      value: loading ? '...' : `$${metrics.accountsReceivable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: metrics.accountsReceivable,
       subtitle: `${metrics.arCount} ${translateText(metrics.arCount === 1 ? 'Uncollected Order' : 'Uncollected Orders')}`,
-      change: translateText('Customer pending payments'),
-      isPositive: true,
       icon: ArrowDownLeft,
-      color: 'text-blue-600',
-      bg: 'bg-blue-100',
+      glow: 'bg-brand/10',
+      badge: 'from-brand to-blue-600 shadow-brand/20',
+      subColor: 'text-blue-600 dark:text-blue-400',
     },
     {
       title: translateText('Accounts Payable (AP)'),
-      value: loading ? '...' : `$${metrics.accountsPayable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: metrics.accountsPayable,
       subtitle: `${metrics.apCount} ${translateText(metrics.apCount === 1 ? 'Active Purchase Order' : 'Active Purchase Orders')}`,
-      change: translateText('Vendor disbursement commitments'),
-      isPositive: false,
       icon: ArrowUpRight,
-      color: 'text-amber-600',
-      bg: 'bg-amber-100',
+      glow: 'bg-amber-500/10',
+      badge: 'from-amber-500 to-orange-500 shadow-amber-500/20',
+      subColor: 'text-amber-600 dark:text-amber-400',
     },
     {
       title: translateText('Operating Net Profit (MTD)'),
-      value: loading ? '...' : `$${metrics.netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: metrics.netProfit,
       subtitle: translateText(metrics.netProfit >= 0 ? 'Positive Operating Cash Flow' : 'Deficit / Overhead High'),
-      change: translateText('Gross revenue minus recorded expenses'),
-      isPositive: metrics.netProfit >= 0,
       icon: DollarSign,
-      color: 'text-purple-600',
-      bg: 'bg-purple-100',
+      glow: metrics.netProfit >= 0 ? 'bg-indigo-500/10' : 'bg-rose-500/10',
+      badge: metrics.netProfit >= 0 ? 'from-indigo-500 to-violet-600 shadow-indigo-500/20' : 'from-rose-500 to-red-600 shadow-rose-500/20',
+      subColor: metrics.netProfit >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400',
     },
   ];
 
+  const cardMotion = (index: number) => ({
+    initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    whileHover: prefersReducedMotion ? undefined : { y: -3 },
+    whileTap: prefersReducedMotion ? undefined : { scale: 0.99 },
+    transition: {
+      type: 'spring' as const,
+      stiffness: 360,
+      damping: 26,
+      delay: prefersReducedMotion ? 0 : index * 0.05,
+    },
+  });
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       {cards.map((c, idx) => {
         const IconComp = c.icon;
         return (
-          <div
+          <motion.div
             key={idx}
-            className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            {...cardMotion(idx)}
+            className="relative overflow-hidden bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_12px_26px_-10px_rgba(37,99,235,0.16)] dark:hover:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.45)] transition-shadow flex items-center justify-between gap-2.5 select-none group cursor-default"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{c.title}</span>
-              <div className={`w-9 h-9 rounded-xl ${c.bg} ${c.color} flex items-center justify-center`}>
-                <IconComp className="w-4 h-4" />
-              </div>
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full ${c.glow} blur-xl opacity-70 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300`}
+            />
+            <div className="min-w-0 relative z-10">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                {c.title}
+              </p>
+              <p className="text-lg font-black tracking-tight text-slate-900 dark:text-slate-100 tabular-nums leading-snug">
+                <AnimatedCurrency value={c.value} />
+              </p>
+              <p className={`text-[10px] font-semibold truncate ${c.subColor}`}>
+                {c.subtitle}
+              </p>
             </div>
-
-            <div className="my-3">
-              <p className="text-2xl font-black text-slate-900 tracking-tight font-mono">{c.value}</p>
-              <p className="text-xs text-slate-400 font-semibold">{c.subtitle}</p>
+            <div
+              className={`w-8 h-8 rounded-xl bg-gradient-to-br ${c.badge} text-white shadow-sm flex items-center justify-center shrink-0 relative z-10 group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-200`}
+            >
+              <IconComp className="w-4 h-4" />
             </div>
-
-            <div className="pt-2 border-t border-slate-100 flex items-center gap-1 text-[11px] font-extrabold text-slate-500">
-              {loading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
-              ) : (
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-              )}
-              <span>{c.change}</span>
-            </div>
-          </div>
+          </motion.div>
         );
       })}
     </div>

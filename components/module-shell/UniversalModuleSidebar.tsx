@@ -139,16 +139,16 @@ export function UniversalModuleSidebar({
       {/* Footer */}
       <div className={SIDEBAR_FOOTER}>
         {sidebarOpen ? (
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
+          <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-semibold truncate text-slate-500">{displayModuleName}</span>
-              <span className="text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded bg-slate-200/60 shrink-0">
+              <span className="font-semibold truncate text-slate-500 dark:text-slate-400">{displayModuleName}</span>
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-400 px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-800 shrink-0">
                 {SYSTEM_VERSION_DISPLAY}
               </span>
             </div>
             <Link
               href="/launchpad"
-              className="text-[11px] font-bold text-slate-500 hover:text-brand flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+              className="text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-brand dark:hover:text-blue-400 flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
               title={translateText('Launchpad')}
             >
               <span>{translateText('Launchpad')}</span>

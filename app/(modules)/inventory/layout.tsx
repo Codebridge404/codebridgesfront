@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-18
- * Task: ISSUe-FE-57 - Inventory Layout Header & Outlet Badge Accuracy
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
  */
 
 'use client';
@@ -109,14 +109,14 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
           href: '/inventory/transfers',
           icon: Truck,
           badge: counts.activeTransfers > 0 ? String(counts.activeTransfers) : undefined,
-          badgeColor: 'bg-blue-100 text-blue-700',
+          badgeColor: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
         },
         {
           label: 'Purchase Orders (POs)',
           href: '/inventory/purchase-orders',
           icon: ShoppingCart,
           badge: counts.activePos > 0 ? String(counts.activePos) : undefined,
-          badgeColor: 'bg-purple-100 text-purple-700',
+          badgeColor: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
         },
         {
           label: 'Suppliers & Vendors',
@@ -146,7 +146,7 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
       moduleTitle="Inventory & Supply Chain"
       moduleIcon={Boxes}
       moduleBadge="CORE"
-      moduleBadgeColor="bg-emerald-100 text-emerald-800"
+      moduleBadgeColor="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
       sidebarSections={inventorySidebarSections}
     >
       {children}

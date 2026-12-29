@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React from 'react';
@@ -18,51 +24,66 @@ export const ExpiredMetricsCards: React.FC<ExpiredMetricsCardsProps> = ({
 }) => {
   const { translateText } = useTranslation();
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
+        whileHover={{ y: -3 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        className="relative overflow-hidden px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between"
       >
-        <div>
-          <h4 className="text-xl font-extrabold text-rose-600">{expiredCount}</h4>
-          <p className="text-xs text-slate-500 font-medium">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-rose-500/15 blur-xl"
+        />
+        <div className="relative">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
             {translateText('Expired Inventory Units')}
           </p>
+          <h4 className="text-lg font-black tabular-nums text-rose-600 dark:text-rose-400">{expiredCount}</h4>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-          <AlertOctagon className="w-5 h-5" />
+        <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-sm">
+          <AlertOctagon className="w-4 h-4" />
         </div>
       </motion.div>
 
       <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
+        whileHover={{ y: -3 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        className="relative overflow-hidden px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between"
       >
-        <div>
-          <h4 className="text-xl font-extrabold text-amber-600">{expiringSoonCount}</h4>
-          <p className="text-xs text-slate-500 font-medium">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-500/15 blur-xl"
+        />
+        <div className="relative">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
             {translateText('Expiring Soon (< 30 Days)')}
           </p>
+          <h4 className="text-lg font-black tabular-nums text-amber-600 dark:text-amber-400">{expiringSoonCount}</h4>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-          <AlertTriangle className="w-5 h-5" />
+        <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-sm">
+          <AlertTriangle className="w-4 h-4" />
         </div>
       </motion.div>
 
       <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between"
+        whileHover={{ y: -3 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        className="relative overflow-hidden px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between"
       >
-        <div>
-          <h4 className="text-xl font-extrabold text-slate-900">
-            ${totalWastageValuation.toFixed(2)}
-          </h4>
-          <p className="text-xs text-slate-500 font-medium">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full bg-slate-500/15 blur-xl"
+        />
+        <div className="relative">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
             {translateText('Potential Valuation Loss')}
           </p>
+          <h4 className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+            ${totalWastageValuation.toFixed(2)}
+          </h4>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">
-          <XCircle className="w-5 h-5" />
+        <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 text-white flex items-center justify-center shadow-sm">
+          <XCircle className="w-4 h-4" />
         </div>
       </motion.div>
     </div>

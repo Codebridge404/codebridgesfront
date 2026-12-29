@@ -1,3 +1,9 @@
+/**
+ * Author: Antigravity Team
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
+ */
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -91,10 +97,10 @@ export function WarehouseLevelsMatrix({
                   : '$0.00',
                 icon: isCentral ? Warehouse : isColdStorage ? Snowflake : Store,
                 color: isCentral
-                  ? 'text-brand bg-brand-subtle'
+                  ? 'text-brand bg-blue-50 dark:bg-blue-950/50 dark:text-blue-300'
                   : isColdStorage
-                  ? 'text-blue-700 bg-blue-50'
-                  : 'text-emerald-700 bg-emerald-50',
+                  ? 'text-blue-700 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-300'
+                  : 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300',
               };
             })
           );
@@ -114,13 +120,13 @@ export function WarehouseLevelsMatrix({
   }, []);
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <h3 className="font-extrabold text-sm text-slate-900">
+          <h3 className="font-extrabold text-sm text-slate-900 dark:text-slate-100">
             {translateText('Warehouse Stock Levels')}
           </h3>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             {translateText('Real-time capacity, active SKU counts, and live location valuations')}
           </p>
         </div>
@@ -131,22 +137,22 @@ export function WarehouseLevelsMatrix({
       </div>
 
       {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+        <div className="py-12 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 gap-2">
           <Loader2 className="w-6 h-6 animate-spin text-brand" />
           <span className="text-xs font-bold">
             {translateText('Querying live warehouse stock levels...')}
           </span>
         </div>
       ) : warehouses.length === 0 ? (
-        <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center mx-auto">
+        <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-brand flex items-center justify-center mx-auto">
             <Warehouse className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1">
-            <h4 className="font-black text-sm text-slate-900">
+            <h4 className="font-black text-sm text-slate-900 dark:text-slate-100">
               {translateText('No Warehouse Locations Registered')}
             </h4>
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
               {translateText('This organization does not have any physical warehouses or retail outlets configured yet.')}
             </p>
           </div>
@@ -176,7 +182,7 @@ export function WarehouseLevelsMatrix({
             return (
               <div
                 key={wh.id}
-                className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-3 flex flex-col justify-between hover:shadow-md transition-all"
+                className="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50 space-y-3 flex flex-col justify-between hover:shadow-md transition-all"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between">
@@ -184,14 +190,14 @@ export function WarehouseLevelsMatrix({
                       <IconComp className="w-5 h-5" />
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-200 text-slate-700">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                         {translateText(wh.type)}
                       </span>
                       {onEditWarehouse && (
                         <button
                           type="button"
                           onClick={() => onEditWarehouse(wh)}
-                          className="p-1 rounded-lg text-slate-400 hover:text-brand hover:bg-white transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-slate-400 hover:text-brand hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
                           title={translateText('Edit Warehouse Hub')}
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -201,7 +207,7 @@ export function WarehouseLevelsMatrix({
                         <button
                           type="button"
                           onClick={() => onDeleteWarehouse(wh)}
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
                           title={translateText('Decommission Warehouse Hub')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -211,18 +217,18 @@ export function WarehouseLevelsMatrix({
                   </div>
 
                   <div>
-                    <h4 className="font-extrabold text-xs text-slate-900 leading-snug">{wh.name}</h4>
-                    <p className="text-[11px] text-slate-400 font-medium">{wh.location}</p>
+                    <h4 className="font-extrabold text-xs text-slate-900 dark:text-slate-100 leading-snug">{wh.name}</h4>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">{wh.location}</p>
                   </div>
                 </div>
 
                 {/* Capacity Bar */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-slate-500">{translateText('Storage Capacity:')}</span>
-                    <span className="text-slate-900">{wh.capacityPct}%</span>
+                    <span className="text-slate-500 dark:text-slate-400">{translateText('Storage Capacity:')}</span>
+                    <span className="text-slate-900 dark:text-slate-100">{wh.capacityPct}%</span>
                   </div>
-                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         wh.capacityPct > 85 ? 'bg-rose-500' : 'bg-brand'
@@ -233,18 +239,18 @@ export function WarehouseLevelsMatrix({
                 </div>
 
                 {/* Valuation & SKUs */}
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-400 font-semibold block">
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">
                       {translateText('Total Valuation')}
                     </span>
-                    <span className="font-black text-slate-900 font-mono">{wh.valuation}</span>
+                    <span className="font-black text-slate-900 dark:text-slate-100 font-mono">{wh.valuation}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-400 font-semibold block">
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">
                       {translateText('Tracked SKUs')}
                     </span>
-                    <span className="font-black text-slate-700 font-mono">
+                    <span className="font-black text-slate-700 dark:text-slate-300 font-mono">
                       {wh.skusCount} {translateText('items')}
                     </span>
                   </div>

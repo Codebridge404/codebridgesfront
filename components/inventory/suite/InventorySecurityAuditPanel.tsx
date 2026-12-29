@@ -1,7 +1,7 @@
 /**
  * Author: Antigravity Team
- * Date: 2026-12-18
- * Task: Inventory-Phase-5 - Master Data Audit Trail (#34)
+ * Date: 2026-12-29
+ * Task: Wave 2B - Inventory Suite Redesign
  */
 
 'use client';
@@ -35,16 +35,16 @@ export function InventorySecurityAuditPanel() {
   }, [translateText]);
 
   return (
-    <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs space-y-3">
-      <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2"><History className="w-4 h-4 text-brand" />{translateText('Master Data Revision Audit Trail')}</h3>
-      {error && <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">{error}</div>}
-      {loading ? <div className="py-4 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div> : (
+    <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none space-y-3 text-slate-900 dark:text-slate-100">
+      <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2"><History className="w-4 h-4 text-brand" />{translateText('Master Data Revision Audit Trail')}</h3>
+      {error && <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-xs font-semibold">{error}</div>}
+      {loading ? <div className="py-4 text-center"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400 dark:text-slate-500" /></div> : (
         <div className="overflow-x-auto max-h-72">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b"><tr><th className="px-3 py-2 text-left">{translateText('Timestamp')}</th><th className="px-3 py-2 text-left">{translateText('User')}</th><th className="px-3 py-2 text-left">{translateText('IP')}</th><th className="px-3 py-2 text-left">{translateText('Action')}</th><th className="px-3 py-2 text-left">{translateText('Target')}</th></tr></thead>
-            <tbody className="divide-y">
-              {logs.map((l) => <tr key={l.id}><td className="px-3 py-1.5 font-mono text-slate-500">{String(l.created_at).slice(0, 19).replace('T', ' ')}</td><td className="px-3 py-1.5">{l.user_name || '-'}</td><td className="px-3 py-1.5 font-mono text-slate-500">{l.ip_address || '-'}</td><td className="px-3 py-1.5 font-mono">{translateText(String(l.action).replace(/_/g, ' '))}</td><td className="px-3 py-1.5">{translateText(String(l.entity_type).replace(/_/g, ' '))} #{l.entity_id}</td></tr>)}
-              {logs.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-slate-400">{translateText('No audit revisions recorded yet.')}</td></tr>}
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"><tr><th className="px-3 py-2 text-left">{translateText('Timestamp')}</th><th className="px-3 py-2 text-left">{translateText('User')}</th><th className="px-3 py-2 text-left">{translateText('IP')}</th><th className="px-3 py-2 text-left">{translateText('Action')}</th><th className="px-3 py-2 text-left">{translateText('Target')}</th></tr></thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {logs.map((l) => <tr key={l.id}><td className="px-3 py-1.5 font-mono text-slate-500 dark:text-slate-400">{String(l.created_at).slice(0, 19).replace('T', ' ')}</td><td className="px-3 py-1.5">{l.user_name || '-'}</td><td className="px-3 py-1.5 font-mono text-slate-500 dark:text-slate-400">{l.ip_address || '-'}</td><td className="px-3 py-1.5 font-mono">{translateText(String(l.action).replace(/_/g, ' '))}</td><td className="px-3 py-1.5">{translateText(String(l.entity_type).replace(/_/g, ' '))} #{l.entity_id}</td></tr>)}
+              {logs.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-slate-400 dark:text-slate-500">{translateText('No audit revisions recorded yet.')}</td></tr>}
             </tbody>
           </table>
         </div>
