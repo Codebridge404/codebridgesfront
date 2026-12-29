@@ -494,32 +494,16 @@ export function CodeBridgesOnboardingLaunchpad() {
           />
         )}
 
-        {/* Calm Primary View: My Apps OR Add / Manage Apps */}
-        {activeTab === 'my-apps' || userIsEmployee || isSuperAdmin || !isAuthenticated ? (
-          <LaunchpadActiveModules
-            activeModules={activeRunningModules}
-            userRole={user?.role}
-            user={user}
-            hasOrganization={hasOrganization}
-            isTogglingModule={isTogglingModule}
-            onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
-          />
-        ) : (
-          <LaunchpadCatalogGrid
-            catalogModules={visibleCatalogModules}
-            moduleAccess={moduleAccess}
-            hasPendingPayment={hasPendingPayment}
-            loading={loadingCatalog}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            userRole={user?.role}
-            isModuleEnabled={isModuleEnabled}
-            isTogglingModule={isTogglingModule}
-            onToggleModule={handleToggleModule}
-            onOpenSubscriptionModal={handleOpenSubscribeFlow}
-          />
-        )}
+        {/* Primary Active Apps View */}
+        <LaunchpadActiveModules
+          activeModules={activeRunningModules}
+          userRole={user?.role}
+          user={user}
+          hasOrganization={hasOrganization}
+          isTogglingModule={isTogglingModule}
+          onToggleModule={handleToggleModule}
+          onOpenSubscriptionModal={() => setShowSubscriptionModal(true)}
+        />
 
         {(!isAuthenticated || (!userIsEmployee && !isSuperAdmin)) && (
           <LaunchpadCatalogGrid
