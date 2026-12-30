@@ -34,36 +34,118 @@ export function getApiUrl(): string {
   return 'http://127.0.0.1:8080/api/v1';
 }
 
-export function getAuthToken(): string | null {
+// In-memory auth token storage (XSS-hardened: tokens are NEVER persisted in localStorage)
+let inMemoryAccessToken: string | null = null;
+let inMemoryRefreshToken: string | null = null;
+let bootstrapPromise: Promise<boolean> | null = null;
+
+function purgeLegacyLocalStorageTokens() {
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('pos_token');
+    try {
+      localStorage.removeItem('pos_token');
+      localStorage.removeItem('pos_refresh_token');
+    } catch {}
   }
-  return null;
+}
+
+export function resetInMemoryAuthTokens() {
+  inMemoryAccessToken = null;
+  inMemoryRefreshToken = null;
+  bootstrapPromise = null;
+}
+
+/**
+ * Restore an in-memory access token after a full browser reload (F5) using the HttpOnly refresh cookie.
+ * Never reads or writes tokens in localStorage.
+ */
+export async function bootstrapAuthSession(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  purgeLegacyLocalStorageTokens();
+  if (inMemoryAccessToken) return true;
+  if (!getAuthUser()) return false;
+
+  if (bootstrapPromise) return bootstrapPromise;
+
+  bootstrapPromise = (async () => {
+    try {
+      const baseUrl = getApiUrl();
+      const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
+      const xsrf = getCookieValue('XSRF-TOKEN');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-App-Key': appKey,
+      };
+      if (xsrf) {
+        headers['X-XSRF-TOKEN'] = xsrf;
+      }
+
+      const res = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify(inMemoryRefreshToken ? { refresh_token: inMemoryRefreshToken } : {}),
+      });
+
+      const data = await parseResponseData(res);
+      const newAccessToken =
+        data?.token ||
+        data?.access_token ||
+        data?.data?.token ||
+        data?.data?.access_token;
+      const newRefreshToken =
+        data?.refresh_token ||
+        data?.data?.refresh_token;
+      const refreshedUser = data?.user || data?.data?.user;
+
+      if (res.ok && newAccessToken) {
+        setAuthToken(newAccessToken);
+        if (newRefreshToken) {
+          setRefreshToken(newRefreshToken);
+        }
+        if (refreshedUser) {
+          setAuthUser(refreshedUser);
+        }
+        return true;
+      }
+
+      if (res.status === 401 || res.status === 422) {
+        removeAuthToken();
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      bootstrapPromise = null;
+    }
+  })();
+
+  return bootstrapPromise;
+}
+
+export function getAuthToken(): string | null {
+  return inMemoryAccessToken;
 }
 
 export function setAuthToken(token: string) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('pos_token', token);
-  }
+  inMemoryAccessToken = token || null;
+  purgeLegacyLocalStorageTokens();
 }
 
 export function getRefreshToken(): string | null {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('pos_refresh_token');
-  }
-  return null;
+  return inMemoryRefreshToken;
 }
 
 export function setRefreshToken(token: string) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('pos_refresh_token', token);
-  }
+  inMemoryRefreshToken = token || null;
+  purgeLegacyLocalStorageTokens();
 }
 
 export function removeAuthToken() {
+  inMemoryAccessToken = null;
+  inMemoryRefreshToken = null;
   if (typeof window !== 'undefined') {
-    localStorage.removeItem('pos_token');
-    localStorage.removeItem('pos_refresh_token');
+    purgeLegacyLocalStorageTokens();
     localStorage.removeItem('pos_user');
     localStorage.removeItem('active_org');
     localStorage.removeItem('cb_active_org_name');
@@ -454,7 +536,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     ) {
       const refreshToken = getRefreshToken();
 
-      if (refreshToken) {
+      if (refreshToken || getAuthUser()) {
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
             subscribeTokenRefresh(async (newToken) => {
@@ -480,15 +562,20 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
 
         isRefreshing = true;
         try {
+          const xsrf = getCookieValue('XSRF-TOKEN');
+          const refreshHeaders: Record<string, string> = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-App-Key': appKey,
+          };
+          if (xsrf) {
+            refreshHeaders['X-XSRF-TOKEN'] = xsrf;
+          }
           const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
             method: 'POST',
             credentials: 'include',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'X-App-Key': appKey,
-            },
-            body: JSON.stringify({ refresh_token: refreshToken }),
+            headers: refreshHeaders,
+            body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
           });
 
           const refreshData = await parseResponseData(refreshRes);

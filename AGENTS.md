@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Authentication & Browser Security Policy (Mandatory)
+
+- **Never store auth tokens in `localStorage` or `sessionStorage`**: Access tokens live strictly in JS memory (`lib/api/client.ts`), and page reloads restore sessions via `bootstrapAuthSession()` calling `POST /api/v1/auth/refresh` using `HttpOnly; SameSite=Lax` cookies (`__Host-cb_refresh` on HTTPS).
+- **CSRF & Cookies**: Always send `credentials: 'include'` and `X-XSRF-TOKEN` on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+- **XSS & Headers**: Preserve CSP and security headers in `next.config.ts`. Never pass user-controlled input into `dangerouslySetInnerHTML` or `innerHTML`.
+- See `docs/AUTH_COOKIE_SECURITY.md` for full architecture and verification commands.

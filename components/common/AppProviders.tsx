@@ -5,20 +5,32 @@
  */
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ToastProvider } from './ToastContext';
 import { ConfirmProvider } from './ConfirmContext';
 import { LoadingProvider } from './LoadingContext';
 import { LanguageProvider } from './LanguageContext';
 import { GlobalMaintenanceBanner } from './GlobalMaintenanceBanner';
 import { syncBrowserSessionLocation } from '@/lib/sessionLocation';
+import { bootstrapAuthSession, getAuthToken, getAuthUser } from '@/lib/api/client';
 import {
   applyUserThemePreferences,
   getUserThemePreferences,
 } from '@/components/settings/UserSettingsModal';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
+  const [sessionReady, setSessionReady] = useState(false);
+
   useEffect(() => {
+    let active = true;
+    const initSession = async () => {
+      if (getAuthUser() && !getAuthToken()) {
+        await bootstrapAuthSession();
+      }
+      if (active) setSessionReady(true);
+    };
+    void initSession();
+
     const syncTheme = () => {
       applyUserThemePreferences(getUserThemePreferences());
     };
@@ -48,6 +60,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     window.addEventListener('cb_user_updated', handleUserSync);
 
     return () => {
+      active = false;
       mediaQuery?.removeEventListener?.('change', handleSystemChange);
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('cb_theme_updated', syncTheme);
@@ -61,7 +74,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <ConfirmProvider>
           <LoadingProvider>
             <GlobalMaintenanceBanner />
-            {children}
+            {sessionReady ? (
+              children
+            ) : (
+              <div className="min-h-screen w-full flex items-center justify-center bg-canvas text-xs font-bold text-slate-500">
+                Restoring secure session...
+              </div>
+            )}
           </LoadingProvider>
         </ConfirmProvider>
       </ToastProvider>

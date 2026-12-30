@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { createElement } from 'react';
 import { afterEach, vi } from 'vitest';
+import { resetInMemoryAuthTokens } from '@/lib/api/client';
 
 // Keep the router identity stable across re-renders, as in the App Router.
 export const router = {
@@ -22,6 +23,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   localStorage.clear();
   sessionStorage.clear();
+  resetInMemoryAuthTokens();
   document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
   window.history.replaceState(null, '', '/');
 });
