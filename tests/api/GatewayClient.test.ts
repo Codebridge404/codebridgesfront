@@ -4,7 +4,7 @@ import {
   initiatePlatformCheckoutApi,
 } from '@/lib/api/billing';
 import {
-  getAuthToken, getRefreshToken, setAuthToken, setAuthUser, setRefreshToken,
+  bootstrapAuthSession, getAuthToken, getRefreshToken, setAuthToken, setAuthUser, setRefreshToken,
 } from '@/lib/api/client';
 import { closeShiftApi, getActiveShiftApi, openShiftApi, recordCashMovementApi } from '@/lib/api/shifts';
 import { baseUrl, mockGateway } from './http';
@@ -97,6 +97,34 @@ describe('Tenant API requests', () => {
     expect(new Headers(requests.mock.calls[2][1]?.headers).get('Authorization')).toBe('Bearer new-session');
     expect(getAuthToken()).toBe('new-session');
     expect(getRefreshToken()).toBe('new-refresh');
+    // XSS protection: tokens must NEVER be stored in localStorage
+    expect(localStorage.getItem('pos_token')).toBeNull();
+    expect(localStorage.getItem('pos_refresh_token')).toBeNull();
+    // CSRF protection: refresh request must send X-XSRF-TOKEN with credentials: 'include'
+    expect(requests.mock.calls[1][1]?.credentials).toBe('include');
+    expect(new Headers(requests.mock.calls[1][1]?.headers).get('X-XSRF-TOKEN')).toBe('test-xsrf');
+  });
+
+  it('bootstraps an in-memory access token on page reload using the HttpOnly refresh cookie without localStorage', async () => {
+    const requests = mockGateway();
+    setAuthUser({ id: 31, role: 'organization', tenant_id: 13 });
+    expect(getAuthToken()).toBeNull();
+    requests.mockResolvedValueOnce(
+      Response.json({ access_token: 'cookie-restored-jwt', user: { id: 31, role: 'organization', tenant_id: 13 } })
+    );
+
+    await expect(bootstrapAuthSession()).resolves.toBe(true);
+    expect(getAuthToken()).toBe('cookie-restored-jwt');
+    expect(localStorage.getItem('pos_token')).toBeNull();
+    expect(localStorage.getItem('pos_refresh_token')).toBeNull();
+    expect(requests).toHaveBeenCalledExactlyOnceWith(
+      baseUrl + '/auth/refresh',
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({ 'X-XSRF-TOKEN': 'test-xsrf' }),
+      })
+    );
   });
 });
 

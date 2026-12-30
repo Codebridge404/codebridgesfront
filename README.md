@@ -45,6 +45,7 @@ CodeBridges Web Client delivers a unified workspace for business owners, manager
 - **Bilingual Experience**: Seamless switching between English and Khmer across navigation, forms, and reports.
 - **Role-Aware Navigation**: Adaptive workspaces and launchpad views showing only the modules and actions available to each user.
 - **Real-Time Live Data**: Powered directly by the CodeBridges backend platform with strict multi-tenant isolation.
+- **Hardened Browser Security**: In-memory access tokens (never stored in `localStorage`), `HttpOnly` `SameSite=Lax` (`__Host-` on HTTPS) refresh cookies with rotation and reuse revocation, CSRF protection (`X-XSRF-TOKEN`), CSP/XSS headers, and explicit CORS allowlists. See [docs/AUTH_COOKIE_SECURITY.md](docs/AUTH_COOKIE_SECURITY.md).
 
 ---
 
