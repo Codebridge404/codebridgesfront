@@ -9,6 +9,7 @@ import { apiFetch } from './client';
 export interface UserSessionItem {
   id: number;
   uuid: string;
+  session_uuid?: string;
   tenant_id?: number | null;
   tenant_name?: string | null;
   user_id: number;
@@ -17,11 +18,18 @@ export interface UserSessionItem {
   api_client_id?: number | null;
   client_name?: string | null;
   client_type?: string | null;
+  auth_scope?: string | null;
   user_device_id?: number | null;
   device_uuid?: string | null;
   device_name?: string | null;
+  platform?: string | null;
+  os_family?: string | null;
+  browser?: string | null;
   login_ip?: string | null;
+  login_ip_address?: string | null;
   ip_address: string;
+  last_ip_address?: string | null;
+  last_ip_changed_at?: string | null;
   location?: string | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -32,11 +40,40 @@ export interface UserSessionItem {
   is_active: boolean;
   revocation_reason?: string | null;
   active_refresh_token_id?: number | null;
+  token_rotation_count?: number;
   total_refresh_tokens_issued?: number;
   expires_at?: string | null;
   revoked_at?: string | null;
   last_seen_at?: string | null;
   created_at: string;
+}
+
+export interface SessionIpHistoryItem {
+  id: number;
+  previous_ip_address?: string | null;
+  ip_address: string;
+  location?: string | null;
+  location_source?: string | null;
+  isp_asn?: string | null;
+  risk_level?: string | null;
+  user_agent?: string | null;
+  event_type?: string | null;
+  observed_at: string;
+}
+
+export interface SessionIpHistoryResponse {
+  status: string;
+  data: SessionIpHistoryItem[];
+  meta?: {
+    session_uuid?: string;
+    login_ip_address?: string | null;
+    last_ip_address?: string | null;
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  message?: string;
 }
 
 export interface UserSessionStats {
@@ -72,7 +109,10 @@ export interface UserSessionsResponse {
 /**
  * Fetch paginated list of user sessions.
  */
-export async function getUserSessionsApi(params: UserSessionQueryParams = {}): Promise<UserSessionsResponse> {
+export async function getUserSessionsApi(
+  params: UserSessionQueryParams = {},
+  options?: { signal?: AbortSignal }
+): Promise<UserSessionsResponse> {
   const query = new URLSearchParams();
 
   if (params.status && params.status !== 'all') {
@@ -98,7 +138,26 @@ export async function getUserSessionsApi(params: UserSessionQueryParams = {}): P
   }
 
   const qs = query.toString();
-  return await apiFetch(`/user-sessions${qs ? `?${qs}` : ''}`);
+  return await apiFetch(`/user-sessions${qs ? `?${qs}` : ''}`, options?.signal ? { signal: options.signal } : undefined);
+}
+
+/**
+ * Get paginated IP change history for a specific session.
+ */
+export async function getUserSessionIpHistoryApi(
+  id: number | string,
+  params: { page?: number; per_page?: number } = {},
+  options?: { signal?: AbortSignal }
+): Promise<SessionIpHistoryResponse> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.per_page) query.set('per_page', String(params.per_page));
+  const qs = query.toString();
+
+  return await apiFetch(
+    `/user-sessions/${encodeURIComponent(String(id))}/ip-history${qs ? `?${qs}` : ''}`,
+    options?.signal ? { signal: options.signal } : undefined
+  );
 }
 
 /**

@@ -5,4 +5,7 @@
  */
 
 export { ActiveSessionsStudioView } from './ActiveSessionsStudioView';
+export { IpAddressHistoryDialog } from './IpAddressHistoryDialog';
+export { SessionDetailsDialog } from './SessionDetailsDialog';
+export * from './sessionHelpers';
 

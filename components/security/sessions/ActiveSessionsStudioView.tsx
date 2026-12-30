@@ -6,7 +6,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MonitorSmartphone,
@@ -34,6 +34,7 @@ import {
   MapPin,
   ExternalLink,
   Activity,
+  History,
 } from 'lucide-react';
 import {
   getUserSessionsApi,
@@ -47,6 +48,17 @@ import { useToast, useConfirm, useTranslation } from '@/components/common';
 import { StudioSubSidebar } from '@/components/common/StudioSubSidebar';
 import { RefreshTokensPanel } from './RefreshTokensPanel';
 import { Portal } from '@/components/ui/Portal';
+import { IpAddressHistoryDialog } from './IpAddressHistoryDialog';
+import { SessionDetailsDialog } from './SessionDetailsDialog';
+import {
+  formatLocationSource,
+  formatOsLabel,
+  formatReadableDeviceName,
+  getLatestIp,
+  getLoginIp,
+  groupSessionsByVerifiedDevice,
+  normalizeOsFamily,
+} from './sessionHelpers';
 
 export function ActiveSessionsStudioView() {
   const toast = useToast();
@@ -62,6 +74,10 @@ export function ActiveSessionsStudioView() {
   // Filters
   const [statusFilter, setStatusFilter] = useState<'active' | 'revoked' | 'expired' | 'all'>('active');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [osFilter, setOsFilter] = useState<string>('all');
+  const [orgFilter, setOrgFilter] = useState<string>('all');
+  const [dateRangeFilter, setDateRangeFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
   const [page, setPage] = useState(1);
   const [perPage] = useState(25);
   const [totalCount, setTotalCount] = useState(0);
@@ -69,10 +85,22 @@ export function ActiveSessionsStudioView() {
 
   // Inspector & Action Modals
   const [inspectingSession, setInspectingSession] = useState<UserSessionItem | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<{ id: string | number; label: string } | null>(null);
   const [revokingSession, setRevokingSession] = useState<UserSessionItem | null>(null);
   const [revokeReason, setRevokeReason] = useState('administrative_revocation');
   const [actionLoading, setActionLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const requestSeqRef = useRef(0);
+  const lastFocusRefreshRef = useRef(0);
+
+  // Debounce search input (250ms) to avoid excessive API requests
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -88,42 +116,72 @@ export function ActiveSessionsStudioView() {
     }
   }, []);
 
-  const fetchSessions = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await getUserSessionsApi({
-        status: statusFilter,
-        search: searchQuery,
-        page,
-        per_page: perPage,
-      });
+  const fetchSessions = useCallback(
+    async (signal?: AbortSignal) => {
+      const seq = ++requestSeqRef.current;
+      try {
+        setLoading(true);
+        const res = await getUserSessionsApi(
+          {
+            status: statusFilter,
+            search: debouncedSearch,
+            page,
+            per_page: perPage,
+          },
+          { signal }
+        );
 
-      if (res?.data && Array.isArray(res.data)) {
-        setSessions(res.data);
-        if (res.meta) {
-          setTotalCount(res.meta.total);
-          setLastPage(res.meta.last_page);
+        // Ignore stale or aborted responses
+        if (signal?.aborted || seq !== requestSeqRef.current) return;
+
+        if (res?.data && Array.isArray(res.data)) {
+          setSessions(res.data);
+          if (res.meta) {
+            setTotalCount(res.meta.total);
+            setLastPage(res.meta.last_page);
+          }
+        } else {
+          setSessions([]);
         }
-      } else {
+      } catch (err: unknown) {
+        if ((err as { name?: string })?.name === 'AbortError' || signal?.aborted || seq !== requestSeqRef.current) {
+          return;
+        }
+        const message = err instanceof Error ? err.message : undefined;
+        console.error('Failed to fetch user sessions:', err);
+        toast.error(message || translateText('Failed to load user sessions.'));
         setSessions([]);
+      } finally {
+        if (!signal?.aborted && seq === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : undefined;
-      console.error('Failed to fetch user sessions:', err);
-      toast.error(message || translateText('Failed to load user sessions.'));
-      setSessions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [statusFilter, searchQuery, page, perPage, toast, translateText]);
+    },
+    [statusFilter, debouncedSearch, page, perPage, toast, translateText]
+  );
 
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
 
   useEffect(() => {
-    fetchSessions();
+    const controller = new AbortController();
+    fetchSessions(controller.signal);
+    return () => controller.abort();
   }, [fetchSessions]);
+
+  // Background refetch on window focus (throttled to at most once every 15s)
+  useEffect(() => {
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusRefreshRef.current < 15000) return;
+      lastFocusRefreshRef.current = now;
+      fetchStats();
+      fetchSessions();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [fetchStats, fetchSessions]);
 
   // Escape-key close for active modals
   useEffect(() => {
@@ -232,41 +290,53 @@ export function ActiveSessionsStudioView() {
     }
   };
 
-  const groupedDevices = Object.values(
-    sessions.reduce<
-      Record<
-        string,
-        {
-          key: string;
-          deviceName: string;
-          deviceUuid?: string | null;
-          userDeviceId?: number | null;
-          userName: string;
-          userEmail: string;
-          ips: string[];
-          items: UserSessionItem[];
-        }
-      >
-    >((acc, s) => {
-      const key = s.device_uuid || (s.user_device_id ? `device-${s.user_device_id}` : `session-${s.id}`);
-      if (!acc[key]) {
-        acc[key] = {
-          key,
-          deviceName: s.device_name || s.client_name || translateText('Generic Device'),
-          deviceUuid: s.device_uuid,
-          userDeviceId: s.user_device_id,
-          userName: s.user_name || translateText('Anonymous User'),
-          userEmail: s.user_email || `${translateText('User')} #${s.user_id}`,
-          ips: [],
-          items: [],
-        };
+  const availableOrgs = useMemo(() => {
+    const names = new Set<string>();
+    for (const s of sessions) {
+      if (s.tenant_name) names.add(s.tenant_name);
+    }
+    return Array.from(names).sort();
+  }, [sessions]);
+
+  const filteredSessions = useMemo(() => {
+    const nowMs = Date.now();
+    return sessions.filter((s) => {
+      if (osFilter !== 'all') {
+        const fam = normalizeOsFamily(s.os_family, s.platform, s.user_agent);
+        if (fam !== osFilter) return false;
       }
-      if (s.login_ip && !acc[key].ips.includes(s.login_ip)) acc[key].ips.push(s.login_ip);
-      if (s.ip_address && !acc[key].ips.includes(s.ip_address)) acc[key].ips.push(s.ip_address);
-      acc[key].items.push(s);
-      return acc;
-    }, {})
+      if (orgFilter !== 'all' && (s.tenant_name || '') !== orgFilter) {
+        return false;
+      }
+      if (dateRangeFilter !== 'all' && s.created_at) {
+        const createdMs = new Date(s.created_at).getTime();
+        const maxAgeMs =
+          dateRangeFilter === '24h'
+            ? 86400 * 1000
+            : dateRangeFilter === '7d'
+              ? 7 * 86400 * 1000
+              : 30 * 86400 * 1000;
+        if (nowMs - createdMs > maxAgeMs) return false;
+      }
+      return true;
+    });
+  }, [sessions, osFilter, orgFilter, dateRangeFilter]);
+
+  const groupedDevices = useMemo(() => groupSessionsByVerifiedDevice(filteredSessions), [filteredSessions]);
+
+  const uniqueActiveDevicesCount = useMemo(
+    () => groupedDevices.filter((g) => g.activeCount > 0).length,
+    [groupedDevices]
   );
+
+  const suspiciousSessionsCount = useMemo(() => {
+    const duplicateActiveExtra = groupedDevices.reduce(
+      (sum, g) => sum + (g.hasDuplicateActiveSessions ? g.activeCount : 0),
+      0
+    );
+    const replayRevoked = sessions.filter((s) => s.revocation_reason === 'replay_attack_detected').length;
+    return duplicateActiveExtra + replayRevoked;
+  }, [groupedDevices, sessions]);
 
   return (
     <div className="flex flex-col gap-3 w-full font-sans md:h-[calc(100vh-5.5rem)] md:overflow-hidden pb-4 md:pb-0">
@@ -365,45 +435,61 @@ export function ActiveSessionsStudioView() {
         <RefreshTokensPanel />
       ) : (
         <div className="space-y-3">
-          {/* 4 Sleek Compact Animated KPI Cards (~76px tall) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {/* Metric 1: Active Live Sessions */}
+          {/* 6 Summary KPI Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
+            {/* 1. Total Active Sessions */}
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-shadow flex items-center justify-between gap-2.5 select-none"
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
             >
-              <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 blur-2xl" />
               <div className="relative min-w-0">
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                  {translateText('Active Live Sessions')}
+                  {translateText('Total Active Sessions')}
                 </p>
                 <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
                   {statsLoading ? '...' : stats?.active_sessions ?? 0}
                 </p>
-                <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                  </span>
-                  <span>{translateText('Online')}</span>
+                <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  {translateText('Verified Live')}
                 </p>
               </div>
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 flex items-center justify-center shrink-0">
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm flex items-center justify-center shrink-0">
                 <Activity className="w-4 h-4" />
               </div>
             </motion.div>
 
-            {/* Metric 2: Active Users */}
+            {/* 2. Unique Active Devices */}
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-shadow flex items-center justify-between gap-2.5 select-none"
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
             >
-              <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-brand/15 dark:bg-brand/20 blur-2xl" />
               <div className="relative min-w-0">
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                  {translateText('Active Users')}
+                  {translateText('Unique Active Devices')}
+                </p>
+                <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
+                  {loading ? '...' : uniqueActiveDevicesCount}
+                </p>
+                <p className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  {translateText('Current Page')}
+                </p>
+              </div>
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm flex items-center justify-center shrink-0">
+                <Laptop className="w-4 h-4" />
+              </div>
+            </motion.div>
+
+            {/* 3. Online Users */}
+            <motion.div
+              whileHover={{ y: -3 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
+            >
+              <div className="relative min-w-0">
+                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                  {translateText('Online Users')}
                 </p>
                 <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
                   {statsLoading ? '...' : stats?.active_users_count ?? 0}
@@ -412,41 +498,39 @@ export function ActiveSessionsStudioView() {
                   {translateText('Authenticated')}
                 </p>
               </div>
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-sm shadow-brand/25 flex items-center justify-center shrink-0">
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-sm flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
               </div>
             </motion.div>
 
-            {/* Metric 3: Revoked Sessions */}
+            {/* 4. Suspicious Sessions */}
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-shadow flex items-center justify-between gap-2.5 select-none"
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
             >
-              <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-rose-500/15 dark:bg-rose-500/20 blur-2xl" />
               <div className="relative min-w-0">
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                  {translateText('Revoked Sessions')}
+                  {translateText('Suspicious Sessions')}
                 </p>
                 <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
-                  {statsLoading ? '...' : stats?.revoked_sessions ?? 0}
+                  {loading ? '...' : suspiciousSessionsCount}
                 </p>
-                <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
-                  {translateText('Terminated')}
+                <p className="text-[10px] font-semibold text-orange-600 dark:text-orange-400 mt-0.5">
+                  {translateText('Duplicates / Replay')}
                 </p>
               </div>
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-sm shadow-rose-500/25 flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-4 h-4" />
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-sm flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4" />
               </div>
             </motion.div>
 
-            {/* Metric 4: Expired Sessions */}
+            {/* 5. Expired Sessions */}
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-shadow flex items-center justify-between gap-2.5 select-none"
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
             >
-              <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-500/15 dark:bg-amber-500/20 blur-2xl" />
               <div className="relative min-w-0">
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                   {translateText('Expired Sessions')}
@@ -458,48 +542,116 @@ export function ActiveSessionsStudioView() {
                   {translateText('Past TTL')}
                 </p>
               </div>
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 flex items-center justify-center shrink-0">
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
+              </div>
+            </motion.div>
+
+            {/* 6. Revoked Sessions */}
+            <motion.div
+              whileHover={{ y: -3 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              className="relative overflow-hidden px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none flex items-center justify-between gap-2 select-none"
+            >
+              <div className="relative min-w-0">
+                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                  {translateText('Revoked Sessions')}
+                </p>
+                <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
+                  {statsLoading ? '...' : stats?.revoked_sessions ?? 0}
+                </p>
+                <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
+                  {translateText('Terminated')}
+                </p>
+              </div>
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-sm flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-4 h-4" />
               </div>
             </motion.div>
           </div>
 
-          {/* Search & Status Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white dark:bg-slate-900/85 px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['active', 'revoked', 'expired', 'all'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(tab);
-                    setPage(1);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
-                    statusFilter === tab
-                      ? 'bg-brand text-white shadow-xs'
-                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60'
-                  }`}
-                >
-                  {tab === 'all'
-                    ? translateText('All Sessions')
-                    : `${translateText(tab)} ${translateText('Sessions')}`}
-                </button>
-              ))}
-            </div>
+          {/* Search & Multi-Facet Filter Bar */}
+          <div className="flex flex-col gap-2.5 bg-white dark:bg-slate-900/85 px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['active', 'revoked', 'expired', 'all'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(tab);
+                      setPage(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                      statusFilter === tab
+                        ? 'bg-brand text-white shadow-xs'
+                        : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60'
+                    }`}
+                  >
+                    {tab === 'all'
+                      ? translateText('All Sessions')
+                      : `${translateText(tab)} ${translateText('Sessions')}`}
+                  </button>
+                ))}
+              </div>
 
-            <div className="relative min-w-[240px]">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-              <input
-                type="text"
-                placeholder={translateText('Search by device, IP, user name...')}
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white dark:focus:bg-slate-900 font-medium transition-colors"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label={translateText('Filter by OS')}
+                  value={osFilter}
+                  onChange={(e) => setOsFilter(e.target.value)}
+                  className="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-semibold"
+                >
+                  <option value="all">{translateText('All OS')}</option>
+                  <option value="macos">macOS</option>
+                  <option value="windows">Windows</option>
+                  <option value="linux">Linux</option>
+                  <option value="ios">iOS</option>
+                  <option value="android">Android</option>
+                </select>
+
+                {availableOrgs.length > 0 && (
+                  <select
+                    aria-label={translateText('Filter by Organization')}
+                    value={orgFilter}
+                    onChange={(e) => setOrgFilter(e.target.value)}
+                    className="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-semibold"
+                  >
+                    <option value="all">{translateText('All Organizations')}</option>
+                    {availableOrgs.map((org) => (
+                      <option key={org} value={org}>
+                        {org}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <select
+                  aria-label={translateText('Filter by Date Range')}
+                  value={dateRangeFilter}
+                  onChange={(e) => setDateRangeFilter(e.target.value as 'all' | '24h' | '7d' | '30d')}
+                  className="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-semibold"
+                >
+                  <option value="all">{translateText('All Time')}</option>
+                  <option value="24h">{translateText('Last 24 Hours')}</option>
+                  <option value="7d">{translateText('Last 7 Days')}</option>
+                  <option value="30d">{translateText('Last 30 Days')}</option>
+                </select>
+
+                <div className="relative min-w-[220px] flex-1 sm:flex-none">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <input
+                    type="text"
+                    placeholder={translateText('Search user, email, IP, UUID...')}
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPage(1);
+                    }}
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white dark:focus:bg-slate-900 font-medium transition-colors"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -542,9 +694,15 @@ export function ActiveSessionsStudioView() {
                               <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[10px] font-black">
                                 {activeCount} {translateText('active')} / {group.items.length} {translateText('total')}
                               </span>
+                              {group.hasDuplicateActiveSessions && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-[10px] font-black">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  {translateText('Duplicate Active Sessions')}
+                                </span>
+                              )}
                             </div>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                              {group.userName} · {group.userEmail}
+                              {group.userName} · {group.userEmail} · {[group.osLabel, group.browser, group.clientName].filter(Boolean).join(' • ')}
                             </p>
                             {group.deviceUuid && (
                               <p className="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-0.5">
@@ -555,15 +713,15 @@ export function ActiveSessionsStudioView() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {group.ips.map((ip) => (
-                            <span
-                              key={ip}
-                              className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-semibold inline-flex items-center gap-1"
-                            >
-                              <Globe className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-                              {ip}
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono text-[10px] font-bold inline-flex items-center gap-1">
+                            <Globe className="w-3 h-3 text-slate-400" />
+                            {translateText('Latest IP')}: {group.latestIp}
+                          </span>
+                          {group.loginIp && group.loginIp !== '—' && group.loginIp !== group.latestIp && (
+                            <span className="px-2 py-0.5 rounded-md bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-mono text-[10px]">
+                              {translateText('Login IP')}: {group.loginIp}
                             </span>
-                          ))}
+                          )}
                         </div>
                       </div>
 
@@ -655,7 +813,7 @@ export function ActiveSessionsStudioView() {
                           </p>
                         </td>
                       </tr>
-                    ) : sessions.length === 0 ? (
+                    ) : filteredSessions.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-16 text-center text-slate-400 dark:text-slate-500">
                           <MonitorSmartphone className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
@@ -668,9 +826,20 @@ export function ActiveSessionsStudioView() {
                         </td>
                       </tr>
                     ) : (
-                      sessions.map((session) => (
+                      filteredSessions.map((session) => {
+                        const latestIp = getLatestIp(session);
+                        const loginIp = getLoginIp(session);
+                        const readableDevice = formatReadableDeviceName(session);
+                        const osLabel = formatOsLabel(session.os_family, session.platform, session.user_agent);
+                        const locSource = formatLocationSource(session.location_source);
+                        const rotationCount =
+                          typeof session.token_rotation_count === 'number'
+                            ? session.token_rotation_count
+                            : Math.max(0, (session.total_refresh_tokens_issued ?? 1) - 1);
+
+                        return (
                         <tr
-                          key={session.id}
+                          key={session.uuid || session.id}
                           className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors"
                         >
                           {/* PINNED: User & Org */}
@@ -691,7 +860,7 @@ export function ActiveSessionsStudioView() {
                             </div>
                           </td>
 
-                          {/* Device & Client (Unpinned / Scrollable) */}
+                          {/* Device & Application (Readable name, OS, browser, app — never raw UA) */}
                           <td className="py-3.5 px-4 min-w-[210px]">
                             <div className="flex items-start gap-2.5">
                               <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0 mt-0.5">
@@ -699,25 +868,32 @@ export function ActiveSessionsStudioView() {
                               </div>
                               <div className="min-w-0">
                                 <p className="font-bold text-slate-900 dark:text-white text-xs truncate">
-                                  {session.device_name || session.client_name || translateText('Generic Device')}
+                                  {readableDevice}
                                 </p>
-                                <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium capitalize truncate">
-                                  {session.client_type
-                                    ? session.client_type.replace('_', ' ')
-                                    : translateText('Web Browser')}
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                                  {[osLabel, session.browser].filter(Boolean).join(' • ')}
+                                </p>
+                                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium truncate">
+                                  {session.client_name ||
+                                    (session.client_type
+                                      ? session.client_type.replace('_', ' ')
+                                      : translateText('Web Application'))}
                                 </p>
                               </div>
                             </div>
                           </td>
 
-                          {/* IP & Location */}
+                          {/* IP & Location (Latest IP primary, Login IP secondary, Last IP Change, Location Source) */}
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-1">
                               <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                <span>{session.ip_address}</span>
+                                <span className="text-[10px] font-sans font-bold text-slate-500 dark:text-slate-400">
+                                  {translateText('Latest IP')}:
+                                </span>
+                                <span>{latestIp}</span>
                                 <button
                                   type="button"
-                                  onClick={() => handleCopy(session.ip_address, `ip-${session.id}`)}
+                                  onClick={() => handleCopy(latestIp, `ip-${session.id}`)}
                                   className="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer transition-colors"
                                   title={translateText('Copy IP')}
                                 >
@@ -728,62 +904,57 @@ export function ActiveSessionsStudioView() {
                                   )}
                                 </button>
                               </div>
-                              {session.location ? (
-                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                                  <MapPin className="w-3 h-3 text-brand dark:text-blue-400 shrink-0" />
-                                  <span title={session.location}>{session.location}</span>
-                                  {session.location_source && (
-                                    <span className="px-1 py-0.5 rounded text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/60 shrink-0">
-                                      {session.location_source === 'gps' ? 'GPS' : 'IP'}
-                                    </span>
-                                  )}
-                                  {session.latitude != null && session.longitude != null && (
-                                    <a
-                                      href={`https://www.google.com/maps?q=${session.latitude},${session.longitude}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-brand dark:text-blue-400 hover:underline inline-flex items-center gap-0.5 text-[10px] font-extrabold shrink-0"
-                                      title={translateText('Open exact area on Google Maps')}
-                                    >
-                                      <ExternalLink className="w-2.5 h-2.5" />
-                                    </a>
-                                  )}
-                                </div>
-                              ) : (
-                                <p className="text-[10px] text-slate-400 dark:text-slate-500 italic">
-                                  {translateText('Location unavailable')}
-                                </p>
-                              )}
-                              {session.login_ip && session.login_ip !== session.ip_address && (
+                              {loginIp && loginIp !== '—' && loginIp !== latestIp && (
                                 <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                                  {translateText('Login IP')}: {session.login_ip}
+                                  {translateText('Login IP')}: {loginIp}
                                 </p>
                               )}
-                              <p
-                                className="text-[10px] text-slate-400 dark:text-slate-500 max-w-[280px] truncate"
-                                title={session.user_agent}
-                              >
-                                {session.user_agent}
-                              </p>
+                              {session.last_ip_changed_at && (
+                                <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                                  {translateText('Last IP Change')}: {formatRelativeTime(session.last_ip_changed_at)}
+                                </p>
+                              )}
+                              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                                <MapPin className="w-3 h-3 text-brand dark:text-blue-400 shrink-0" />
+                                <span title={session.location || translateText('Location unavailable')}>
+                                  {session.location || translateText('Unknown')}
+                                </span>
+                                <span
+                                  title={translateText(locSource.description)}
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-black uppercase border shrink-0 ${
+                                    locSource.type === 'gps'
+                                      ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200'
+                                      : locSource.type === 'ip'
+                                        ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-700/60'
+                                  }`}
+                                >
+                                  {locSource.label}
+                                </span>
+                                {session.latitude != null && session.longitude != null && (
+                                  <a
+                                    href={`https://www.google.com/maps?q=${session.latitude},${session.longitude}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-brand dark:text-blue-400 hover:underline inline-flex items-center gap-0.5 text-[10px] font-extrabold shrink-0"
+                                    title={translateText('Open area on Google Maps')}
+                                  >
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </a>
+                                )}
+                              </div>
                             </div>
                           </td>
 
                           {/* Session & Device ID */}
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="space-y-1 font-mono text-[11px]">
-                              <p className="font-bold text-slate-700 dark:text-slate-200">
-                                {translateText('Session')} #{session.id}
+                              <p className="font-bold text-slate-700 dark:text-slate-200" title={session.session_uuid || session.uuid}>
+                                {translateText('Session')}: {(session.session_uuid || session.uuid || String(session.id)).slice(0, 12)}...
                               </p>
-                              {session.uuid && (
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400" title={session.uuid}>
-                                  {translateText('UUID')}: {session.uuid.slice(0, 14)}...
-                                </p>
-                              )}
-                              {session.user_device_id && (
-                                <p className="text-[10px] text-slate-400 dark:text-slate-500">
-                                  {translateText('Device')} #{session.user_device_id}
-                                </p>
-                              )}
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400" title={session.device_uuid || ''}>
+                                {translateText('Device')}: {session.device_uuid ? `${session.device_uuid.slice(0, 12)}...` : session.user_device_id ? `#${session.user_device_id}` : '—'}
+                              </p>
                             </div>
                           </td>
 
@@ -805,7 +976,7 @@ export function ActiveSessionsStudioView() {
                                 </p>
                               )}
                               <span className="inline-block text-[10px] font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-                                {session.total_refresh_tokens_issued ?? 1} {translateText('tokens rotated')}
+                                {rotationCount} {translateText('rotations')}
                               </span>
                             </div>
                           </td>
@@ -840,14 +1011,30 @@ export function ActiveSessionsStudioView() {
 
                           {/* Actions */}
                           <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-2">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => setInspectingSession(session)}
                                 className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-                                title={translateText('Inspect Session Telemetry')}
+                                title={translateText('Session Details')}
+                                aria-label={translateText('Session Details')}
                               >
                                 <Eye className="w-3.5 h-3.5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setHistoryTarget({
+                                    id: session.session_uuid || session.uuid || session.id,
+                                    label: `${readableDevice} · ${session.user_email || session.user_name || ''}`,
+                                  })
+                                }
+                                className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-blue-500/15 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer"
+                                title={translateText('IP History')}
+                                aria-label={translateText('IP History')}
+                              >
+                                <History className="w-3.5 h-3.5" />
                               </button>
 
                               {session.status === 'active' && (
@@ -867,7 +1054,8 @@ export function ActiveSessionsStudioView() {
                             </div>
                           </td>
                         </tr>
-                      ))
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
@@ -912,201 +1100,25 @@ export function ActiveSessionsStudioView() {
         </div>
       </div>
 
-      {/* 4. Session Forensic Inspector Modal */}
-      <Portal>
-        <AnimatePresence>
-          {inspectingSession && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) setInspectingSession(null);
-              }}
-              className="fixed inset-0 z-[9999] bg-slate-950/35 dark:bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-700/70 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-              >
-                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/90">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-sm shadow-brand/25 flex items-center justify-center shrink-0">
-                      <MonitorSmartphone className="w-4.5 h-4.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                        {translateText('Session Forensic Inspector')}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
-                        {translateText('UUID')}: {inspectingSession.uuid}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setInspectingSession(null)}
-                    className="p-1.5 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                    aria-label={translateText('Close Inspector')}
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+      {/* 4. Reusable Session Details & IP History Dialogs */}
+      <SessionDetailsDialog
+        session={inspectingSession}
+        onClose={() => setInspectingSession(null)}
+        onOpenIpHistory={(sess) => {
+          setInspectingSession(null);
+          setHistoryTarget({
+            id: sess.session_uuid || sess.uuid || sess.id,
+            label: `${formatReadableDeviceName(sess)} · ${sess.user_email || sess.user_name || ""}`,
+          });
+        }}
+      />
 
-                <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
-                      <p className="text-[10px] uppercase font-extrabold text-slate-400 dark:text-slate-500">
-                        {translateText('Authenticated User')}
-                      </p>
-                      <p className="font-extrabold text-slate-900 dark:text-white">{inspectingSession.user_name}</p>
-                      <p className="text-slate-500 dark:text-slate-400 font-mono break-all">
-                        {inspectingSession.user_email}
-                      </p>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
-                      <p className="text-[10px] uppercase font-extrabold text-slate-400 dark:text-slate-500">
-                        {translateText('Client Application')}
-                      </p>
-                      <p className="font-extrabold text-slate-900 dark:text-white">
-                        {inspectingSession.client_name || translateText('Standard Web Console')}
-                      </p>
-                      <p className="text-slate-500 dark:text-slate-400 font-mono">
-                        {translateText('Type')}: {inspectingSession.client_type || 'web'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2">
-                    <p className="text-[10px] uppercase font-extrabold text-slate-400 dark:text-slate-500">
-                      {translateText('Network & Device Identity')}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('IP Address')}:
-                        </span>{' '}
-                        <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
-                          {inspectingSession.ip_address}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Device UUID')}:
-                        </span>{' '}
-                        <span className="font-mono text-slate-800 dark:text-slate-100 break-all">
-                          {inspectingSession.device_uuid || translateText('N/A')}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-xs pt-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <MapPin className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0" />
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Area Location')}:
-                        </span>{' '}
-                        <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
-                          {inspectingSession.location || translateText('Unavailable (local/private IP)')}
-                        </span>
-                      </div>
-                      {inspectingSession.latitude != null && inspectingSession.longitude != null && (
-                        <a
-                          href={`https://www.google.com/maps?q=${inspectingSession.latitude},${inspectingSession.longitude}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 hover:bg-brand/15 dark:hover:bg-brand/30 font-extrabold text-[10px] shrink-0 transition-colors"
-                        >
-                          <span>{translateText('View Map')}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                    <div>
-                      <span className="text-slate-500 dark:text-slate-400 font-medium">
-                        {translateText('Full User Agent')}:
-                      </span>
-                      <p className="font-mono text-[11px] text-slate-600 dark:text-slate-300 break-all mt-1 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/70">
-                        {inspectingSession.user_agent}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2">
-                    <p className="text-[10px] uppercase font-extrabold text-slate-400 dark:text-slate-500">
-                      {translateText('Token Rotation & Lifecycle')}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Session Status')}:
-                        </span>{' '}
-                        <span className="font-bold text-slate-900 dark:text-white uppercase text-[10px] bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded">
-                          {translateText(inspectingSession.status)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Tokens Rotated')}:
-                        </span>{' '}
-                        <span className="font-bold text-slate-900 dark:text-white font-mono">
-                          {inspectingSession.total_refresh_tokens_issued ?? 1}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Session Created')}:
-                        </span>{' '}
-                        <span className="text-slate-700 dark:text-slate-300">{inspectingSession.created_at}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">
-                          {translateText('Expires At')}:
-                        </span>{' '}
-                        <span className="text-slate-700 dark:text-slate-300">
-                          {inspectingSession.expires_at || translateText('Session TTL')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {inspectingSession.permissions && inspectingSession.permissions.length > 0 && (
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2">
-                      <p className="text-[10px] uppercase font-extrabold text-slate-400 dark:text-slate-500">
-                        {translateText('Scoped Token Permissions')}
-                      </p>
-                      <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto custom-scrollbar">
-                        {inspectingSession.permissions.map((perm) => (
-                          <span
-                            key={perm}
-                            className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/70 font-mono text-[10px] text-slate-700 dark:text-slate-300"
-                          >
-                            {perm}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end bg-slate-50/70 dark:bg-slate-900/90">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setInspectingSession(null)}
-                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors cursor-pointer"
-                  >
-                    {translateText('Close Inspector')}
-                  </motion.button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Portal>
+      <IpAddressHistoryDialog
+        open={Boolean(historyTarget)}
+        sessionId={historyTarget?.id ?? null}
+        sessionLabel={historyTarget?.label}
+        onClose={() => setHistoryTarget(null)}
+      />
 
       {/* 5. Revoke Single Session Confirmation Modal */}
       <Portal>
