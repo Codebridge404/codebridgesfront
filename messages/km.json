@@ -99,6 +99,7 @@
     "passkeyLogin": "ចូលដោយប្រើ Passkey",
     "passkeyWaiting": "កំពុងរង់ចាំ Passkey...",
     "passkeyFailed": "ការចូលដោយប្រើ Passkey បរាជ័យ ឬត្រូវបានបោះបង់។",
+    "passkeyCancelled": "ការចូលដោយប្រើ Passkey ត្រូវបានបោះបង់។ សូមព្យាយាមម្តងទៀត ឬចូលដោយប្រើពាក្យសម្ងាត់។",
     "noAccount": "មិនទាន់មានគណនីមែនទេ?",
     "registerHere": "បង្កើតគណនីថ្មី",
     "alreadyRegistered": "មានគណនីរួចហើយមែនទេ?",
