@@ -5,6 +5,11 @@ import { getAuthToken, getAuthUser } from '@/lib/api/client';
 import { baseUrl, mockGateway } from '../api/http';
 import { router } from '../setup';
 
+const mockGetPasskeyAssertion = vi.fn();
+vi.mock('@/lib/webauthn', () => ({
+  isWebAuthnSupported: () => true,
+  getPasskeyAssertion: (...args: any[]) => mockGetPasskeyAssertion(...args),
+}));
 vi.mock('@/components/common', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/components/auth/QuickFillSection', () => ({ QuickFillSection: () => null }));
 vi.mock('@/lib/sessionLocation', () => ({ syncBrowserSessionLocation: vi.fn() }));
@@ -55,5 +60,24 @@ describe('Sign in through the API client', () => {
     mockGateway().mockResolvedValueOnce(Response.json({ access_token: 'test-session' }));
     submitLogin('https://elsewhere.test');
     await waitFor(() => expect(router.push).toHaveBeenCalledExactlyOnceWith('/launchpad'));
+  });
+
+  it('shows a user-friendly message when the browser passkey prompt is cancelled', async () => {
+    mockGateway().mockResolvedValueOnce(
+      Response.json({
+        data: { challenge_id: 'pk-1', options: { challenge: 'abc' } },
+      })
+    );
+    const webauthnErr = new Error(
+      'The operation either timed out or was not allowed. See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.'
+    );
+    webauthnErr.name = 'NotAllowedError';
+    mockGetPasskeyAssertion.mockRejectedValueOnce(webauthnErr);
+
+    render(<LoginForm />);
+    fireEvent.click(await screen.findByRole('button', { name: 'auth.passkeyLogin' }));
+
+    expect(await screen.findByText('auth.passkeyCancelled')).toBeInTheDocument();
+    expect(screen.queryByText(/w3\.org\/TR\/webauthn/i)).not.toBeInTheDocument();
   });
 });

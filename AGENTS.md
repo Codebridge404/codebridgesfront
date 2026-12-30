@@ -22,3 +22,17 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **CSRF & Cookies**: Always send `credentials: 'include'` and `X-XSRF-TOKEN` on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
 - **XSS & Headers**: Preserve CSP and security headers in `next.config.ts`. Never pass user-controlled input into `dangerouslySetInnerHTML` or `innerHTML`.
 - See `docs/AUTH_COOKIE_SECURITY.md` for full architecture and verification commands.
+
+## Automatic UI Page Test & API Test Rule (Mandatory)
+
+Whenever creating or significantly modifying any page (`app/**/page.tsx`, `app/**/layout.tsx`), feature view, modal, or API client helper (`lib/api/**`) in `codebridgesfront`:
+
+1. **Auto-Create UI Page Test (`tests/ui/<PageOrFeatureName>.test.tsx`)**:
+   - Use **Vitest + React Testing Library** (`@testing-library/react`, `fireEvent`).
+   - Verify initial render, key user interactions (forms, buttons, filters, modals), loading/empty/error states, and role/permission or subscription/billing guards.
+   - Mock network calls cleanly and never store auth tokens in `localStorage`.
+2. **Auto-Create API Test (`tests/api/<FeatureOrApiName>.test.ts`)**:
+   - Create a dedicated API test file (or extend `tests/api/FrontendApiContracts.test.ts` / `tests/api/GatewayClient.test.ts`) for every endpoint connected to the page.
+   - Verify exact endpoint path, HTTP method, request payload, `credentials: 'include'`, `X-XSRF-TOKEN` on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`), response handling, and error status preservation (`401`, `403`, `422`, `429`).
+3. **Mandatory Verification Gate**:
+   - Run `npx vitest run` and `npx tsc --noEmit` after creating or updating the UI and its tests, and confirm all tests and type checks pass before finishing.

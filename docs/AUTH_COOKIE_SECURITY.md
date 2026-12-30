@@ -78,7 +78,7 @@ When a user logs out (`POST /api/v1/auth/logout`):
 - **CSRF Protection (`lib/api/client.ts`)**:
   - All API requests use `credentials: 'include'`.
   - State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) automatically attach `X-XSRF-TOKEN` from the `XSRF-TOKEN` cookie.
-- **Explicit CORS Allowlists (`auth-service/config/cors.php`)**:
+- **Explicit CORS Allowlists (`auth-service/config/cors.php` & `operations-service/config/cors.php`)**:
   - `supports_credentials => true`.
   - Explicit `allowed_origins`, `allowed_methods`, and `allowed_headers` (no `*` wildcards).
   - Explicitly allows required custom headers (`X-Device-Id`, `X-XSRF-TOKEN`, `X-CSRF-TOKEN`, `X-App-Key`, `X-Tenant-ID`, `X-Tenant-Workspace`, `X-Target-Tenant-ID`, `X-2FA-Code`, `X-Grant-Token`, `X-Reauth-Password`, `X-Bakong-Token`, `X-Step-Up-Token`, `X-Idempotency-Key`, `Cache-Control`, `Pragma`).

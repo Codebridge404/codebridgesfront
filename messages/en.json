@@ -99,6 +99,7 @@
     "passkeyLogin": "Sign in with Passkey",
     "passkeyWaiting": "Waiting for Passkey...",
     "passkeyFailed": "Passkey sign-in failed or was cancelled.",
+    "passkeyCancelled": "Passkey sign-in was cancelled. Try again or sign in with your password.",
     "noAccount": "Don't have an account?",
     "registerHere": "Create one",
     "alreadyRegistered": "Already have an account?",

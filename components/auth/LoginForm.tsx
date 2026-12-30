@@ -148,8 +148,19 @@ export function LoginForm() {
 
       router.push(safeRedirectUrl);
     } catch (err: any) {
-      console.error('Passkey Login Error:', err);
-      setError(err?.message || t('auth.passkeyFailed'));
+      const errName = String(err?.name || '');
+      const rawMessage = String(err?.message || '');
+      const isCancelledOrTimeout =
+        errName === 'NotAllowedError' ||
+        errName === 'AbortError' ||
+        /timed out or was not allowed|webauthn-2|not allowed|aborted|cancelled|canceled/i.test(rawMessage);
+
+      if (isCancelledOrTimeout) {
+        setError(t('auth.passkeyCancelled'));
+      } else {
+        console.error('Passkey Login Error:', err);
+        setError(rawMessage || t('auth.passkeyFailed'));
+      }
     } finally {
       setPasskeyLoading(false);
     }
