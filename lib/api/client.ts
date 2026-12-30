@@ -70,22 +70,35 @@ export async function bootstrapAuthSession(): Promise<boolean> {
     try {
       const baseUrl = getApiUrl();
       const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
-      const xsrf = getCookieValue('XSRF-TOKEN');
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-App-Key': appKey,
+
+      const sendRefresh = async () => {
+        const xsrf = getCookieValue('XSRF-TOKEN');
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-App-Key': appKey,
+        };
+        if (xsrf) {
+          headers['X-XSRF-TOKEN'] = xsrf;
+        }
+
+        return fetch(`${baseUrl}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify(inMemoryRefreshToken ? { refresh_token: inMemoryRefreshToken } : {}),
+        });
       };
-      if (xsrf) {
-        headers['X-XSRF-TOKEN'] = xsrf;
+
+      if (!getCookieValue('XSRF-TOKEN')) {
+        await ensureCsrfCookie();
       }
 
-      const res = await fetch(`${baseUrl}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-        headers,
-        body: JSON.stringify(inMemoryRefreshToken ? { refresh_token: inMemoryRefreshToken } : {}),
-      });
+      let res = await sendRefresh();
+      if (res.status === 419) {
+        await ensureCsrfCookie();
+        res = await sendRefresh();
+      }
 
       const data = await parseResponseData(res);
       const newAccessToken =
