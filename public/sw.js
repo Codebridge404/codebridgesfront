@@ -1,5 +1,5 @@
 // CodeBridges POS Offline-First Service Worker
-const CACHE_NAME = 'codebridge-pos-v2';
+const CACHE_NAME = 'codebridge-pos-v3';
 const STATIC_ASSETS = [
   '/pos/pos-terminal',
   '/pos/customer-display',
@@ -39,12 +39,14 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Never intercept local development requests, Next.js build chunks, API endpoints, or root redirect
+  // Never intercept cross-origin requests, local dev, Next.js build chunks, API/Sanctum endpoints, or root redirect
   if (
+    url.origin !== self.location.origin ||
     url.hostname === 'localhost' ||
     url.hostname === '127.0.0.1' ||
     url.pathname === '/' ||
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/sanctum/') ||
     url.pathname.startsWith('/_next/')
   ) {
     return;
@@ -64,11 +66,13 @@ self.addEventListener('fetch', (event) => {
         return cachedResponse;
       }
 
-      return fetch(event.request).catch(() => {
+      return fetch(event.request).catch(async () => {
         // If offline and request is an HTML page navigation, fallback to cached pos-terminal
         if (event.request.mode === 'navigate') {
-          return caches.match('/pos/pos-terminal');
+          const fallback = await caches.match('/pos/pos-terminal');
+          if (fallback) return fallback;
         }
+        return Response.error();
       });
     })
   );
