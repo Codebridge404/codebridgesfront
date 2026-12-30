@@ -31,5 +31,10 @@ jobs:
           npm test
           npm run lint || true
 
-      - name: Build Next.js Application
-        run: npm run build
+      - name: Build for Cloudflare (demo branch)
+        if: (github.event_name == 'push' && github.ref_name == 'demo') || (github.event_name == 'pull_request' && github.base_ref == 'demo')
+        run: npm run cf:build
+
+      - name: Build Next.js Application (non-demo branches)
+        if: (github.event_name == 'push' && github.ref_name != 'demo') || (github.event_name == 'pull_request' && github.base_ref != 'demo')
+        run: npm run build:next
