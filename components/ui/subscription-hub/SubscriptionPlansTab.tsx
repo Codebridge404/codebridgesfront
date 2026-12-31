@@ -70,18 +70,31 @@ export function SubscriptionPlansTab({
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [createdPayment, setCreatedPayment] = useState<PlatformPaymentRecord | null>(null);
+  const [checkoutMeta, setCheckoutMeta] = useState<{
+    change_type?: 'new' | 'renewal' | 'upgrade' | 'downgrade' | 'switch' | null;
+    proration_credit?: number;
+    scheduled_starts_at?: string | null;
+  } | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
   const lastInitialPlanIdRef = useRef<string | number | null>(initialSelectedPlan?.id ?? null);
-  const openedFromInitialModuleRef = useRef<boolean>(Boolean(initialSelectedPlan && initialModuleKey));
+  const [openedFromInitialModule, setOpenedFromInitialModule] = useState<boolean>(
+    Boolean(initialSelectedPlan && initialModuleKey)
+  );
   const [requestedModuleUnavailable, setRequestedModuleUnavailable] = useState(false);
 
   const hasActiveModuleSub = subscriptions.some((s) => s.plan_type === 'module' && s.status === 'active');
+
+  const activeFamilySub =
+    subscriptions.find((s) => s.plan_type === 'family' && s.status === 'active' && Boolean(s.expires_at)) ||
+    (activeSubscription?.plan_type === 'family' && activeSubscription.status === 'active' && activeSubscription.expires_at
+      ? activeSubscription
+      : null);
 
   useEffect(() => {
     const nextId = initialSelectedPlan?.id ?? null;
     if (initialSelectedPlan && nextId !== lastInitialPlanIdRef.current) {
       lastInitialPlanIdRef.current = nextId;
-      openedFromInitialModuleRef.current = Boolean(initialModuleKey);
+      setOpenedFromInitialModule(Boolean(initialModuleKey));
       setRequestedModuleUnavailable(false);
       setSelectedPlan(initialSelectedPlan);
       setSelectedProviderId((prev) => prev || (providers[0]?.id ?? 0));
@@ -89,8 +102,9 @@ export function SubscriptionPlansTab({
       setScheduleAfterExisting(initialSelectedPlan.plan_type === 'family' && hasActiveModuleSub);
       setCheckoutError(null);
       setCreatedPayment(null);
+      setCheckoutMeta(null);
     } else if (
-      openedFromInitialModuleRef.current &&
+      openedFromInitialModule &&
       (!initialSelectedPlan || !initialModuleKey)
     ) {
       lastInitialPlanIdRef.current = null;
@@ -101,7 +115,7 @@ export function SubscriptionPlansTab({
         );
       }
     }
-  }, [initialSelectedPlan, initialModuleKey, providers, hasActiveModuleSub, createdPayment, translateText]);
+  }, [initialSelectedPlan, initialModuleKey, openedFromInitialModule, providers, hasActiveModuleSub, createdPayment, translateText]);
 
   useEffect(() => {
     const isStillValid = providers.some((p) => p.id === selectedProviderId);
@@ -111,7 +125,7 @@ export function SubscriptionPlansTab({
   }, [providers, selectedProviderId]);
 
   const openCheckoutForPlan = (plan: SubscriptionPlan) => {
-    openedFromInitialModuleRef.current = false;
+    setOpenedFromInitialModule(false);
     setRequestedModuleUnavailable(false);
     setSelectedPlan(plan);
     setSelectedProviderId(providers[0]?.id ?? 0);
@@ -119,12 +133,13 @@ export function SubscriptionPlansTab({
     setScheduleAfterExisting(plan.plan_type === 'family' && hasActiveModuleSub);
     setCheckoutError(null);
     setCreatedPayment(null);
+    setCheckoutMeta(null);
   };
 
   const hasValidProvider = providers.some((p) => p.id === selectedProviderId);
   const resolvedCheckoutModuleKey =
     selectedPlan?.plan_type === 'module'
-      ? openedFromInitialModuleRef.current
+      ? openedFromInitialModule
         ? (initialModuleKey && selectedPlan.module_keys?.includes(initialModuleKey) ? initialModuleKey : undefined)
         : (initialModuleKey && selectedPlan.module_keys?.includes(initialModuleKey)
             ? initialModuleKey
@@ -161,6 +176,11 @@ export function SubscriptionPlansTab({
 
       if (res?.data?.payment) {
         setCreatedPayment(res.data.payment);
+        setCheckoutMeta({
+          change_type: res.data.change_type ?? null,
+          proration_credit: Number(res.data.proration_credit ?? 0),
+          scheduled_starts_at: res.data.scheduled_starts_at ?? null,
+        });
         toast.success(translateText('Checkout initiated! Complete payment to activate your plan.'));
         await onCheckoutCompleted();
       } else {
@@ -185,6 +205,33 @@ export function SubscriptionPlansTab({
     const planPrice = billingPeriod === 'monthly' ? selectedPlan.priceMonthly : selectedPlan.priceAnnual;
     const currency = selectedPlan.currency || 'USD';
 
+    // Determine expected Family plan transition for pre-checkout preview
+    let familyPreviewType: 'renewal' | 'upgrade' | 'downgrade' | null = null;
+    if (selectedPlan.plan_type === 'family' && activeFamilySub && activeFamilySub.expires_at) {
+      const expiresAtMs = new Date(activeFamilySub.expires_at).getTime();
+      if (!Number.isNaN(expiresAtMs) && expiresAtMs > Date.now()) {
+        const samePlan =
+          activeFamilySub.plan_id != null && Number(activeFamilySub.plan_id) === Number(selectedPlan.id);
+        if (samePlan) {
+          familyPreviewType = 'renewal';
+        } else {
+          const existingMonthlyRate =
+            activeFamilySub.billing_cycle === 'annual'
+              ? Number(activeFamilySub.agreed_price || 0) / 12
+              : Number(activeFamilySub.agreed_price || 0);
+          const targetMonthlyRate =
+            billingPeriod === 'annual'
+              ? Number(selectedPlan.priceAnnual || 0) / 12
+              : Number(selectedPlan.priceMonthly || 0);
+          if (targetMonthlyRate > existingMonthlyRate) {
+            familyPreviewType = 'upgrade';
+          } else if (targetMonthlyRate < existingMonthlyRate) {
+            familyPreviewType = 'downgrade';
+          }
+        }
+      }
+    }
+
     return (
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
@@ -193,6 +240,7 @@ export function SubscriptionPlansTab({
             onClick={() => {
               setSelectedPlan(null);
               setCreatedPayment(null);
+              setCheckoutMeta(null);
               setCheckoutError(null);
             }}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
@@ -216,12 +264,45 @@ export function SubscriptionPlansTab({
                   {translateText('Checkout Order Created')}
                 </h4>
                 <p className="text-xs text-emerald-800/90 dark:text-emerald-300/90 mt-0.5">
-                  {translateText(
-                    'Complete the payment with your selected provider using the reference below. Your plan activates automatically once verified.'
-                  )}
+                  {checkoutMeta?.change_type === 'downgrade' && checkoutMeta?.scheduled_starts_at
+                    ? translateText(
+                        'Complete the payment below to schedule your downgrade. Your current plan stays active until it expires.'
+                      )
+                    : translateText(
+                        'Complete the payment with your selected provider using the reference below. Your plan activates automatically once verified.'
+                      )}
                 </p>
               </div>
             </div>
+
+            {checkoutMeta?.change_type === 'upgrade' && Number(checkoutMeta?.proration_credit || 0) > 0 && (
+              <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200/90 dark:border-blue-500/25 text-xs text-blue-900 dark:text-blue-200 flex items-center justify-between gap-3">
+                <span className="font-bold">
+                  {translateText('Proration Credit Applied (Unused Current Plan)')}
+                </span>
+                <span className="font-black text-emerald-700 dark:text-emerald-300 shrink-0">
+                  -{createdPayment.expected_currency} {Number(checkoutMeta.proration_credit).toFixed(2)}
+                </span>
+              </div>
+            )}
+
+            {checkoutMeta?.change_type === 'downgrade' && checkoutMeta?.scheduled_starts_at && (
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/25 text-xs text-amber-900 dark:text-amber-200">
+                <span className="font-black">{translateText('Scheduled Downgrade')}:</span>{' '}
+                {translateText('Starts on')}{' '}
+                <span className="font-bold">
+                  {new Date(checkoutMeta.scheduled_starts_at).toLocaleDateString()}
+                </span>
+                . {translateText('Your current Family plan remains active until then.')}
+              </div>
+            )}
+
+            {checkoutMeta?.change_type === 'renewal' && (
+              <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/90 dark:border-indigo-500/25 text-xs text-indigo-900 dark:text-indigo-200">
+                <span className="font-black">{translateText('Plan Renewal')}:</span>{' '}
+                {translateText('Extends your existing subscription expiration date once payment is verified.')}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-emerald-200/80 dark:border-slate-800">
@@ -301,6 +382,39 @@ export function SubscriptionPlansTab({
                 </p>
               </div>
             </div>
+
+            {familyPreviewType === 'upgrade' && (
+              <div className="p-3.5 rounded-2xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 text-xs text-blue-900 dark:text-blue-200 space-y-0.5">
+                <p className="font-black">{translateText('Prorated Upgrade')}</p>
+                <p className="text-blue-800/90 dark:text-blue-300/90">
+                  {translateText(
+                    'Unused credit from your active Family plan is automatically deducted by the server. Your upgraded plan runs for 1 full billing cycle upon payment.'
+                  )}
+                </p>
+              </div>
+            )}
+
+            {familyPreviewType === 'downgrade' && activeFamilySub?.expires_at && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
+                <p className="font-black">{translateText('Scheduled Downgrade')}</p>
+                <p className="text-amber-800/90 dark:text-amber-300/90">
+                  {translateText('Your current plan stays active until')}{' '}
+                  <span className="font-bold">
+                    {new Date(activeFamilySub.expires_at).toLocaleDateString()}
+                  </span>
+                  . {translateText('This plan will start automatically after it expires.')}
+                </p>
+              </div>
+            )}
+
+            {familyPreviewType === 'renewal' && (
+              <div className="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/25 text-xs text-indigo-900 dark:text-indigo-200 space-y-0.5">
+                <p className="font-black">{translateText('Same-Plan Renewal')}</p>
+                <p className="text-indigo-800/90 dark:text-indigo-300/90">
+                  {translateText('Renewing adds another billing cycle to your current expiration date.')}
+                </p>
+              </div>
+            )}
 
             {/* Billing Cycle Selector (Monthly / Yearly) */}
             <div className="space-y-2">

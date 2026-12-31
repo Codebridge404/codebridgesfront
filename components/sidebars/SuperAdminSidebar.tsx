@@ -32,6 +32,7 @@ import {
   Building2,
   Layers,
   CreditCard,
+  XCircle,
   Users,
   BarChart3,
   LifeBuoy,
@@ -131,6 +132,12 @@ export const platformNavGroups: NavGroup[] = [
         name: 'Subscriptions',
         href: '/super-admin/finance/billing',
         icon: CreditCard,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/finance/billing'],
+      },
+      {
+        name: 'Cancellations',
+        href: '/super-admin/finance/cancellations',
+        icon: XCircle,
         requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/finance/billing'],
       },
       {

@@ -373,21 +373,34 @@ export function TenantTableRow({
               <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                 {tenant.subscription.plan_name}
               </span>
-              {subStatusConf && (
+              {tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end ? (
+                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">
+                  {translateText('Cancellation Scheduled')}
+                </span>
+              ) : subStatusConf ? (
                 <span
                   className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border ${subStatusConf.color}`}
                 >
                   {translateText(subStatusConf.label)}
                 </span>
-              )}
+              ) : null}
             </div>
             <div className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
               ${Number(tenant.subscription.price ?? 0).toLocaleString()}/
               {tenant.subscription.billing_cycle}
             </div>
             {subExpires && (
-              <div className="text-[10px] text-slate-400 dark:text-slate-500">
-                {translateText('Expires')} {subExpires}
+              <div
+                className={`text-[10px] ${
+                  tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end
+                    ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              >
+                {tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end
+                  ? translateText('Access ends on')
+                  : translateText('Expires')}{' '}
+                {subExpires}
               </div>
             )}
           </div>
@@ -744,16 +757,32 @@ export function TenantGridCard({
           </div>
           {tenant.subscription ? (
             <div>
-              <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
-                {tenant.subscription.plan_name}{' '}
-                <span className="font-mono text-slate-500 dark:text-slate-400">
-                  (${Number(tenant.subscription.price ?? 0).toLocaleString()}/
-                  {tenant.subscription.billing_cycle})
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
+                  {tenant.subscription.plan_name}{' '}
+                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                    (${Number(tenant.subscription.price ?? 0).toLocaleString()}/
+                    {tenant.subscription.billing_cycle})
+                  </span>
                 </span>
+                {tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end && (
+                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">
+                    {translateText('Cancellation Scheduled')}
+                  </span>
+                )}
               </div>
               {subExpires && (
-                <div className="text-[10px] text-slate-400 dark:text-slate-500">
-                  {translateText('Expires')} {subExpires}
+                <div
+                  className={`text-[10px] ${
+                    tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end
+                      ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                      : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  {tenant.subscription.status === 'active' && tenant.subscription.cancel_at_period_end
+                    ? translateText('Access ends on')
+                    : translateText('Expires')}{' '}
+                  {subExpires}
                 </div>
               )}
             </div>

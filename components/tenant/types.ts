@@ -23,6 +23,8 @@ export interface TenantSubscription {
   status: string;
   expires_at: string | null;
   trial_ends_at?: string | null;
+  cancel_at_period_end?: boolean;
+  cancelled_at?: string | null;
 }
 
 export interface Tenant {

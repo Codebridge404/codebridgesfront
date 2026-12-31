@@ -6,31 +6,47 @@
 
 'use client';
 
-import React from 'react';
-import { Clock, AlertTriangle, CheckCircle2, Layers } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock, AlertTriangle, CheckCircle2, Layers, RotateCcw, XCircle, Loader2 } from 'lucide-react';
 import { SubscriptionPlan } from '@/components/finance/billing/types';
-import { PlatformSubscriptionRecord, PlatformPaymentRecord, TenantBillingUsage } from '@/lib/api';
+import {
+  PlatformSubscriptionRecord,
+  PlatformPaymentRecord,
+  TenantBillingUsage,
+  resumePlatformSubscriptionApi,
+} from '@/lib/api';
 import { AppIcons } from '@/components/ui/icons';
-import { useTranslation } from '@/components/common';
+import { useToast, useTranslation } from '@/components/common';
+import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 
 interface SubscriptionCapacityTabProps {
   currentPlan?: SubscriptionPlan;
   subscription: PlatformSubscriptionRecord | null;
+  subscriptions?: PlatformSubscriptionRecord[];
   usage: TenantBillingUsage | null;
   pendingPayment: PlatformPaymentRecord | null;
   onNavigateToPlans: () => void;
   onNavigateToInvoices: () => void;
+  onSubscriptionUpdated?: () => Promise<void>;
 }
 
 export function SubscriptionCapacityTab({
   currentPlan,
   subscription,
+  subscriptions = [],
   usage,
   pendingPayment,
   onNavigateToPlans,
   onNavigateToInvoices,
+  onSubscriptionUpdated,
 }: SubscriptionCapacityTabProps) {
   const { translateText } = useTranslation();
+  const toast = useToast();
+  const [cancelTarget, setCancelTarget] = useState<{
+    sub: PlatformSubscriptionRecord;
+    name: string;
+  } | null>(null);
+  const [resumingUuid, setResumingUuid] = useState<string | null>(null);
 
   const outletsUsed = usage?.outlets_used ?? 0;
   const maxOutlets = Math.max(1, usage?.max_outlets ?? currentPlan?.maxOutlets ?? 1);
@@ -44,6 +60,43 @@ export function SubscriptionCapacityTab({
   const avgUsagePct = Math.round((outletPct + staffPct) / 2);
 
   const subStatus = (subscription?.status || 'active').toLowerCase();
+  const isCancelScheduled = subStatus === 'active' && Boolean(subscription?.cancel_at_period_end);
+  const isCancelled = subStatus === 'cancelled';
+  const canCancelPrimary =
+    subscription !== null &&
+    Boolean(subscription.uuid) &&
+    (subscription.available_actions?.can_cancel ??
+      (subStatus === 'active' &&
+        !isCancelScheduled &&
+        Boolean(subscription.expires_at) &&
+        new Date(subscription.expires_at!).getTime() > Date.now()));
+  const canResumePrimary =
+    subscription !== null &&
+    Boolean(subscription.uuid) &&
+    (subscription.available_actions?.can_resume ?? isCancelScheduled);
+
+  const handleResumeSubscription = async (target: PlatformSubscriptionRecord) => {
+    if (!target.uuid) return;
+    setResumingUuid(target.uuid);
+    try {
+      const res = await resumePlatformSubscriptionApi(target.uuid);
+      toast.success(
+        res?.message || translateText('Subscription cancellation reversed. Your plan will remain active.')
+      );
+      if (onSubscriptionUpdated) {
+        await onSubscriptionUpdated();
+      }
+    } catch (err: any) {
+      toast.error(err?.message || translateText('Unable to undo cancellation right now.'));
+    } finally {
+      setResumingUuid(null);
+    }
+  };
+
+  const independentModuleSubs = subscriptions.filter(
+    (s) => s.plan_type === 'module' && s.status === 'active' && s.id !== subscription?.id
+  );
+
   const priceDisplay =
     subscription?.agreed_price !== undefined && subscription?.agreed_price !== null
       ? Number(subscription.agreed_price)
@@ -55,12 +108,27 @@ export function SubscriptionCapacityTab({
     ? Math.ceil((new Date(subscription.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
     : null;
 
-  const statusBadgeClass =
-    subStatus === 'active'
-      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25'
-      : subStatus === 'pending' || subStatus === 'trial'
-      ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25'
-      : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/25';
+  const formattedExpiryDate = subscription?.expires_at
+    ? new Date(subscription.expires_at).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : null;
+
+  const statusBadgeClass = isCancelScheduled
+    ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25'
+    : subStatus === 'active'
+    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25'
+    : subStatus === 'pending' || subStatus === 'trial'
+    ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25'
+    : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/25';
+
+  const statusLabel = isCancelScheduled
+    ? translateText('Cancellation Scheduled')
+    : isCancelled
+    ? translateText('Cancelled')
+    : translateText(subStatus.replace('_', ' '));
 
   return (
     <div className="space-y-5">
@@ -100,24 +168,37 @@ export function SubscriptionCapacityTab({
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${statusBadgeClass}`}
             >
-              {subStatus === 'active' ? (
+              {isCancelScheduled ? (
+                <Clock className="w-3 h-3" />
+              ) : isCancelled ? (
+                <XCircle className="w-3 h-3" />
+              ) : subStatus === 'active' ? (
                 <CheckCircle2 className="w-3 h-3" />
               ) : (
                 <AlertTriangle className="w-3 h-3" />
               )}
-              {translateText(subStatus.replace('_', ' '))}
+              {statusLabel}
             </span>
           </div>
           <h4 className="text-lg font-black text-slate-900 dark:text-slate-50">
             {currentPlan?.name || subscription?.plan_name || translateText('Standard Workspace')}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {subscription?.expires_at ? (
+            {isCancelled ? (
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                {translateText('Your subscription has ended.')}
+              </span>
+            ) : isCancelScheduled && formattedExpiryDate ? (
+              <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                {translateText('Access ends on')}{' '}
+                <strong className="font-black">{formattedExpiryDate}</strong>.
+              </span>
+            ) : subscription?.expires_at ? (
               daysRemaining !== null && daysRemaining >= 0 ? (
                 <>
                   {translateText('Current cycle ends on')}{' '}
                   <strong className="text-slate-700 dark:text-slate-200">
-                    {new Date(subscription.expires_at).toLocaleDateString()}
+                    {formattedExpiryDate}
                   </strong>{' '}
                   ({daysRemaining} {translateText('days remaining')})
                 </>
@@ -125,7 +206,7 @@ export function SubscriptionCapacityTab({
                 <>
                   {translateText('Expired on')}{' '}
                   <strong className="text-rose-600 dark:text-rose-400">
-                    {new Date(subscription.expires_at).toLocaleDateString()}
+                    {formattedExpiryDate}
                   </strong>
                 </>
               )
@@ -135,9 +216,9 @@ export function SubscriptionCapacityTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          {priceDisplay !== null && (
-            <div className="text-right">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          {priceDisplay !== null && !isCancelled && (
+            <div className="text-right mr-1">
               <span className="text-xl font-black text-slate-900 dark:text-slate-50">
                 {currency === 'USD' ? '$' : `${currency} `}
                 {priceDisplay.toFixed(2)}
@@ -148,15 +229,143 @@ export function SubscriptionCapacityTab({
               </span>
             </div>
           )}
-          <button
-            type="button"
-            onClick={onNavigateToPlans}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer active:scale-95"
-          >
-            {translateText('Change Plan')}
-          </button>
+
+          {isCancelled ? (
+            <>
+              <button
+                type="button"
+                onClick={onNavigateToPlans}
+                className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                {translateText('Resubscribe')}
+              </button>
+              <button
+                type="button"
+                onClick={onNavigateToInvoices}
+                className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition-all cursor-pointer"
+              >
+                {translateText('View Receipts')}
+              </button>
+            </>
+          ) : canResumePrimary && subscription ? (
+            <button
+              type="button"
+              onClick={() => handleResumeSubscription(subscription)}
+              disabled={resumingUuid === subscription.uuid}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer disabled:opacity-60"
+            >
+              {resumingUuid === subscription.uuid ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="w-3.5 h-3.5" />
+              )}
+              <span>{translateText('Undo Cancellation')}</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onNavigateToPlans}
+                className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                {translateText('Upgrade Plan')}
+              </button>
+              {canCancelPrimary && subscription && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCancelTarget({
+                      sub: subscription,
+                      name: currentPlan?.name || subscription.plan_name || translateText('Subscription'),
+                    })
+                  }
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition-all cursor-pointer"
+                >
+                  {translateText('Cancel Plan')}
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
+
+      {/* Independent Active Module Subscriptions */}
+      {independentModuleSubs.length > 0 && (
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <h4 className="text-xs font-black text-slate-900 dark:text-slate-50">
+            {translateText('Active Individual Module Subscriptions')}
+          </h4>
+          <div className="space-y-2">
+            {independentModuleSubs.map((modSub) => {
+              const modCancelScheduled = Boolean(modSub.cancel_at_period_end);
+              const modExpiry = modSub.expires_at
+                ? new Date(modSub.expires_at).toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                : null;
+              return (
+                <div
+                  key={modSub.uuid || modSub.id}
+                  className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black text-slate-900 dark:text-slate-50">
+                        {modSub.plan_name || modSub.module_ids?.join(', ') || translateText('Module Plan')}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase border ${
+                          modCancelScheduled
+                            ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25'
+                            : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25'
+                        }`}
+                      >
+                        {modCancelScheduled
+                          ? translateText('Cancellation Scheduled')
+                          : translateText('Active')}
+                      </span>
+                    </div>
+                    {modExpiry && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {modCancelScheduled ? translateText('Access ends on') : translateText('Expires on')}{' '}
+                        <span className="font-bold">{modExpiry}</span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="shrink-0">
+                    {modCancelScheduled ? (
+                      <button
+                        type="button"
+                        onClick={() => handleResumeSubscription(modSub)}
+                        disabled={resumingUuid === modSub.uuid}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-60"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>{translateText('Undo Cancellation')}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCancelTarget({
+                            sub: modSub,
+                            name: modSub.plan_name || modSub.module_ids?.join(', ') || translateText('Module Plan'),
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-extrabold cursor-pointer"
+                      >
+                        {translateText('Cancel Plan')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Live Multi-Tenant Capacity & Quotas */}
       <div className="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 space-y-4">
@@ -244,6 +453,19 @@ export function SubscriptionCapacityTab({
           </div>
         </div>
       </div>
+
+      {cancelTarget && (
+        <CancelSubscriptionModal
+          subscription={cancelTarget.sub}
+          planDisplayName={cancelTarget.name}
+          onClose={() => setCancelTarget(null)}
+          onCancelled={async () => {
+            if (onSubscriptionUpdated) {
+              await onSubscriptionUpdated();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
