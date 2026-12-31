@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SubscriptionPlansTab } from '@/components/ui/subscription-hub/SubscriptionPlansTab';
+import { SubscriptionCapacityTab } from '@/components/ui/subscription-hub/SubscriptionCapacityTab';
+import { SubscriptionInvoicesTab } from '@/components/ui/subscription-hub/SubscriptionInvoicesTab';
+import { RefundRequestsPanel } from '@/components/finance/billing/RefundRequestsPanel';
 import { OrgModuleFleetCard } from '@/components/organization/dashboard/OrgModuleFleetCard';
 import RenewSubscriptionPage from '@/app/organization/billing/renew/page';
 import { SubscriptionPlan } from '@/components/finance/billing/types';
@@ -24,6 +27,12 @@ vi.mock('@/components/common/LanguageContext', () => ({
 
 const mockCreateCheckout = vi.fn();
 const mockGetPlatformBillingSubscription = vi.fn();
+const mockCancelPlatformSubscription = vi.fn();
+const mockResumePlatformSubscription = vi.fn();
+const mockGetTenantRefundRequests = vi.fn();
+const mockRequestPlatformRefund = vi.fn();
+const mockGetSuperAdminRefundRequests = vi.fn();
+const mockReviewSuperAdminRefundRequest = vi.fn();
 const mockGetAuthUser = vi.fn();
 const mockGetPlatformModules = vi.fn();
 const mockUpdateTenantModules = vi.fn();
@@ -31,7 +40,23 @@ const mockUpdateTenantModules = vi.fn();
 vi.mock('@/lib/api', () => ({
   initiatePlatformCheckoutApi: (...args: any[]) => mockCreateCheckout(...args),
   getPlatformBillingSubscriptionApi: (...args: any[]) => mockGetPlatformBillingSubscription(...args),
+  cancelPlatformSubscriptionApi: (...args: any[]) => mockCancelPlatformSubscription(...args),
+  resumePlatformSubscriptionApi: (...args: any[]) => mockResumePlatformSubscription(...args),
+  getTenantRefundRequestsApi: (...args: any[]) => mockGetTenantRefundRequests(...args),
+  requestPlatformRefundApi: (...args: any[]) => mockRequestPlatformRefund(...args),
+  getSuperAdminRefundRequestsApi: (...args: any[]) => mockGetSuperAdminRefundRequests(...args),
+  reviewSuperAdminRefundRequestApi: (...args: any[]) => mockReviewSuperAdminRefundRequest(...args),
   getAuthUser: (...args: any[]) => mockGetAuthUser(...args),
+}));
+
+vi.mock('@/lib/api/billing', () => ({
+  cancelPlatformSubscriptionApi: (...args: any[]) => mockCancelPlatformSubscription(...args),
+  resumePlatformSubscriptionApi: (...args: any[]) => mockResumePlatformSubscription(...args),
+  getSubscriptionRefundPreviewApi: vi.fn().mockResolvedValue({ success: true, data: { eligible: false } }),
+  getTenantRefundRequestsApi: (...args: any[]) => mockGetTenantRefundRequests(...args),
+  requestPlatformRefundApi: (...args: any[]) => mockRequestPlatformRefund(...args),
+  getSuperAdminRefundRequestsApi: (...args: any[]) => mockGetSuperAdminRefundRequests(...args),
+  reviewSuperAdminRefundRequestApi: (...args: any[]) => mockReviewSuperAdminRefundRequest(...args),
 }));
 
 vi.mock('@/lib/api/modules', () => ({
@@ -465,5 +490,403 @@ describe('Subscription & Billing UI Tests', () => {
     expect(submitBtn).toBeDisabled();
     fireEvent.click(submitBtn);
     expect(mockCreateCheckout).not.toHaveBeenCalled();
+  });
+
+  it('SubscriptionPlansTab shows Prorated Upgrade preview and server-verified proration credit after checkout', async () => {
+    const starterFamilyPlan: SubscriptionPlan = {
+      ...sampleModulePlan,
+      id: 101,
+      name: 'Starter Family',
+      slug: 'starter-family',
+      plan_type: 'family',
+      priceMonthly: 19,
+      priceAnnual: 190,
+      module_keys: [],
+    };
+    const businessFamilyPlan: SubscriptionPlan = {
+      ...sampleModulePlan,
+      id: 102,
+      name: 'Business Family',
+      slug: 'business-family',
+      plan_type: 'family',
+      priceMonthly: 39,
+      priceAnnual: 390,
+      module_keys: [],
+    };
+
+    mockCreateCheckout.mockResolvedValueOnce({
+      success: true,
+      data: {
+        tenant_subscription_id: 202,
+        change_type: 'upgrade',
+        proration_credit: 190,
+        scheduled_starts_at: null,
+        payment: {
+          id: 901,
+          uuid: 'pay-901',
+          merchant_reference: 'CB-SUB-UPG-200',
+          expected_amount: '200.00',
+          expected_currency: 'USD',
+          status: 'pending',
+        },
+      },
+    });
+
+    render(
+      <SubscriptionPlansTab
+        plans={[starterFamilyPlan, businessFamilyPlan]}
+        activeSubscription={{
+          id: 201,
+          uuid: 'sub-201',
+          tenant_id: 13,
+          plan_id: 101,
+          plan_name: 'Starter Family',
+          plan_type: 'family',
+          billing_cycle: 'annual',
+          agreed_price: 190,
+          currency: 'USD',
+          status: 'active',
+          starts_at: '2026-12-31T09:00:00Z',
+          expires_at: '2027-12-31T09:00:00Z',
+        }}
+        subscriptions={[
+          {
+            id: 201,
+            uuid: 'sub-201',
+            tenant_id: 13,
+            plan_id: 101,
+            plan_name: 'Starter Family',
+            plan_type: 'family',
+            billing_cycle: 'annual',
+            agreed_price: 190,
+            currency: 'USD',
+            status: 'active',
+            starts_at: '2026-12-31T09:00:00Z',
+            expires_at: '2027-12-31T09:00:00Z',
+          },
+        ]}
+        providers={sampleProviders}
+        billingPeriod="annual"
+        onToggleBillingPeriod={vi.fn()}
+        onCheckoutCompleted={vi.fn().mockResolvedValue(undefined)}
+        onViewInvoices={vi.fn()}
+        initialSelectedPlan={businessFamilyPlan}
+      />
+    );
+
+    expect(screen.getByText('Prorated Upgrade')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Proceed to Payment/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Proration Credit Applied/i)).toBeInTheDocument();
+      expect(screen.getByText('-USD 190.00')).toBeInTheDocument();
+      expect(screen.getByText('USD 200.00')).toBeInTheDocument();
+    });
+  });
+
+  it('SubscriptionPlansTab shows Scheduled Downgrade preview and start date after checkout', async () => {
+    const starterFamilyPlan: SubscriptionPlan = {
+      ...sampleModulePlan,
+      id: 101,
+      name: 'Starter Family',
+      slug: 'starter-family',
+      plan_type: 'family',
+      priceMonthly: 19,
+      priceAnnual: 190,
+      module_keys: [],
+    };
+    const businessFamilyPlan: SubscriptionPlan = {
+      ...sampleModulePlan,
+      id: 102,
+      name: 'Business Family',
+      slug: 'business-family',
+      plan_type: 'family',
+      priceMonthly: 39,
+      priceAnnual: 390,
+      module_keys: [],
+    };
+
+    mockCreateCheckout.mockResolvedValueOnce({
+      success: true,
+      data: {
+        tenant_subscription_id: 203,
+        change_type: 'downgrade',
+        proration_credit: 0,
+        scheduled_starts_at: '2027-12-31T09:00:00Z',
+        payment: {
+          id: 902,
+          uuid: 'pay-902',
+          merchant_reference: 'CB-SUB-DOWN-190',
+          expected_amount: '190.00',
+          expected_currency: 'USD',
+          status: 'pending',
+        },
+      },
+    });
+
+    render(
+      <SubscriptionPlansTab
+        plans={[starterFamilyPlan, businessFamilyPlan]}
+        activeSubscription={{
+          id: 202,
+          uuid: 'sub-202',
+          tenant_id: 13,
+          plan_id: 102,
+          plan_name: 'Business Family',
+          plan_type: 'family',
+          billing_cycle: 'annual',
+          agreed_price: 390,
+          currency: 'USD',
+          status: 'active',
+          starts_at: '2026-12-31T09:00:00Z',
+          expires_at: '2027-12-31T09:00:00Z',
+        }}
+        subscriptions={[
+          {
+            id: 202,
+            uuid: 'sub-202',
+            tenant_id: 13,
+            plan_id: 102,
+            plan_name: 'Business Family',
+            plan_type: 'family',
+            billing_cycle: 'annual',
+            agreed_price: 390,
+            currency: 'USD',
+            status: 'active',
+            starts_at: '2026-12-31T09:00:00Z',
+            expires_at: '2027-12-31T09:00:00Z',
+          },
+        ]}
+        providers={sampleProviders}
+        billingPeriod="annual"
+        onToggleBillingPeriod={vi.fn()}
+        onCheckoutCompleted={vi.fn().mockResolvedValue(undefined)}
+        onViewInvoices={vi.fn()}
+        initialSelectedPlan={starterFamilyPlan}
+      />
+    );
+
+    expect(screen.getByText('Scheduled Downgrade')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Proceed to Payment/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Scheduled Downgrade/i)).toBeInTheDocument();
+      expect(screen.getByText(/Your current Family plan remains active until then/i)).toBeInTheDocument();
+    });
+  });
+
+  it('SubscriptionCapacityTab supports Cancel Plan modal, Undo Cancellation, and Cancelled state actions', async () => {
+    const onUpdated = vi.fn().mockResolvedValue(undefined);
+    const onPlans = vi.fn();
+    const onInvoices = vi.fn();
+
+    mockCancelPlatformSubscription.mockResolvedValueOnce({
+      success: true,
+      message: 'Subscription cancellation scheduled.',
+      data: { status: 'active', cancel_at_period_end: true },
+    });
+
+    const activeSub = {
+      id: 301,
+      uuid: 'sub-uuid-301',
+      tenant_id: 13,
+      plan_id: 102,
+      plan_name: 'Business Family',
+      plan_type: 'family' as const,
+      billing_cycle: 'annual',
+      agreed_price: 390,
+      currency: 'USD',
+      status: 'active',
+      starts_at: '2026-12-31T09:00:00Z',
+      expires_at: '2027-12-31T09:00:00Z',
+      cancel_at_period_end: false,
+      available_actions: { can_cancel: true, can_resume: false, can_resubscribe: false },
+    };
+
+    const { rerender } = render(
+      <SubscriptionCapacityTab
+        subscription={activeSub}
+        subscriptions={[activeSub]}
+        usage={null}
+        pendingPayment={null}
+        onNavigateToPlans={onPlans}
+        onNavigateToInvoices={onInvoices}
+        onSubscriptionUpdated={onUpdated}
+      />
+    );
+
+    // 1. Active state: click Cancel Plan -> modal opens -> submit cancellation
+    fireEvent.click(screen.getByRole('button', { name: /Cancel Plan/i }));
+    expect(screen.getByText('Cancel your subscription?')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Missing features'));
+    fireEvent.change(screen.getByLabelText(/Additional feedback/i), {
+      target: { value: 'Switching next year' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Cancellation/i }));
+
+    await waitFor(() => {
+      expect(mockCancelPlatformSubscription).toHaveBeenCalledWith('sub-uuid-301', {
+        reason: 'missing_features',
+        feedback: 'Switching next year',
+        confirm: true,
+      });
+      expect(onUpdated).toHaveBeenCalled();
+    });
+
+    // 2. Scheduled cancellation state: shows Cancellation Scheduled + Undo Cancellation
+    mockResumePlatformSubscription.mockResolvedValueOnce({
+      success: true,
+      message: 'Subscription cancellation reversed.',
+      data: { status: 'active', cancel_at_period_end: false },
+    });
+
+    const scheduledSub = {
+      ...activeSub,
+      cancel_at_period_end: true,
+      available_actions: { can_cancel: false, can_resume: true, can_resubscribe: false },
+    };
+
+    rerender(
+      <SubscriptionCapacityTab
+        subscription={scheduledSub}
+        subscriptions={[scheduledSub]}
+        usage={null}
+        pendingPayment={null}
+        onNavigateToPlans={onPlans}
+        onNavigateToInvoices={onInvoices}
+        onSubscriptionUpdated={onUpdated}
+      />
+    );
+
+    expect(screen.getByText('Cancellation Scheduled')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Undo Cancellation/i }));
+
+    await waitFor(() => {
+      expect(mockResumePlatformSubscription).toHaveBeenCalledWith('sub-uuid-301');
+    });
+
+    // 3. Cancelled state: shows Cancelled, Your subscription has ended, Resubscribe & View Receipts
+    const cancelledSub = {
+      ...activeSub,
+      status: 'cancelled',
+      cancel_at_period_end: false,
+      cancelled_at: '2027-12-31T09:00:00Z',
+      available_actions: { can_cancel: false, can_resume: false, can_resubscribe: true },
+    };
+
+    rerender(
+      <SubscriptionCapacityTab
+        subscription={cancelledSub}
+        subscriptions={[]}
+        usage={null}
+        pendingPayment={null}
+        onNavigateToPlans={onPlans}
+        onNavigateToInvoices={onInvoices}
+        onSubscriptionUpdated={onUpdated}
+      />
+    );
+
+    expect(screen.getByText('Your subscription has ended.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Resubscribe/i }));
+    expect(onPlans).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /View Receipts/i }));
+    expect(onInvoices).toHaveBeenCalled();
+  });
+
+  it('SubscriptionInvoicesTab submits refund request within 14 days and RefundRequestsPanel approves with provider reference', async () => {
+    mockGetTenantRefundRequests.mockResolvedValue({ success: true, data: [] });
+    mockRequestPlatformRefund.mockResolvedValueOnce({
+      success: true,
+      message: 'Refund request submitted.',
+      data: { uuid: 'ref-req-1', status: 'pending' },
+    });
+
+    const recentPaidAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    render(
+      <SubscriptionInvoicesTab
+        payments={[
+          {
+            id: 501,
+            uuid: 'pay-uuid-501',
+            tenant_subscription_id: 301,
+            provider_account_id: 1,
+            merchant_reference: 'CB-SUB-REFUND-501',
+            expected_amount: '390.00',
+            expected_currency: 'USD',
+            paid_amount: '390.00',
+            paid_currency: 'USD',
+            status: 'paid',
+            paid_at: recentPaidAt,
+          },
+        ]}
+        activeOrgName="Sok Enterprise"
+        onRefresh={vi.fn()}
+      />
+    );
+
+    const requestBtn = await screen.findByRole('button', { name: /Request Refund/i });
+    fireEvent.click(requestBtn);
+    expect(screen.getByText('Request a Refund')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Submit Refund Request/i }));
+
+    await waitFor(() => {
+      expect(mockRequestPlatformRefund).toHaveBeenCalledWith('pay-uuid-501', {
+        refund_type: 'full',
+        requested_amount: undefined,
+        reason: 'accidental_purchase',
+        details: undefined,
+      });
+    });
+
+    // Super Admin Refund Approval Queue
+    mockGetSuperAdminRefundRequests.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 1,
+          uuid: 'ref-req-1',
+          tenant_id: 14,
+          tenant_name: 'Sok Enterprise',
+          tenant_subscription_id: 301,
+          subscription_payment_id: 501,
+          merchant_reference: 'CB-SUB-REFUND-501',
+          payment_paid_amount: '390.00',
+          plan_name: 'Business Family',
+          refund_type: 'full',
+          requested_amount: '390.00',
+          currency: 'USD',
+          reason: 'accidental_purchase',
+          status: 'pending',
+        },
+      ],
+    });
+    mockReviewSuperAdminRefundRequest.mockResolvedValueOnce({
+      success: true,
+      message: 'Refund approved and recorded.',
+      data: { uuid: 'ref-req-1', status: 'approved' },
+    });
+
+    render(<RefundRequestsPanel />);
+
+    const approveBtn = await screen.findByRole('button', { name: /^Approve$/i });
+    fireEvent.click(approveBtn);
+
+    fireEvent.change(screen.getByPlaceholderText('e.g. BAKONG-TXN-12345'), {
+      target: { value: 'BAKONG-TXN-999' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Approval/i }));
+
+    await waitFor(() => {
+      expect(mockReviewSuperAdminRefundRequest).toHaveBeenCalledWith('ref-req-1', {
+        approve: true,
+        approved_amount: 390,
+        provider_reference: 'BAKONG-TXN-999',
+        admin_notes: undefined,
+        revoke_access: true,
+      });
+    });
   });
 });

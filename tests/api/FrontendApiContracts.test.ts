@@ -12,6 +12,20 @@ import {
   getTenantBillingProvidersApi,
   getPlatformBillingSubscriptionApi,
   initiatePlatformCheckoutApi,
+  cancelPlatformSubscriptionApi,
+  resumePlatformSubscriptionApi,
+  getTenantRefundRequestsApi,
+  requestPlatformRefundApi,
+  getSuperAdminRefundRequestsApi,
+  reviewSuperAdminRefundRequestApi,
+  getSuperAdminCancellationsApi,
+  superAdminCancelSubscriptionApi,
+  superAdminResumeSubscriptionApi,
+  superAdminRestoreDefaultPlanApi,
+  getBillingSummaryApi,
+  getBillingHistoryApi,
+  getSubscriptionRefundPreviewApi,
+  withdrawRefundRequestApi,
   getPlatformBillingPaymentsApi,
   getExpiringSubscriptionsApi,
   getPlatformPromoCodesApi,
@@ -50,12 +64,34 @@ describe('Frontend -> Backend API Connection & Contract Tests', () => {
     await getPlatformBillingPaymentsApi();
     expect(mockApiFetch).toHaveBeenCalledWith('/billing/payments');
 
-    await initiatePlatformCheckoutApi({
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: {
+        tenant_subscription_id: 202,
+        change_type: 'upgrade',
+        proration_credit: 190,
+        scheduled_starts_at: null,
+        payment: {
+          id: 901,
+          uuid: 'pay-901',
+          merchant_reference: 'CB-SUB-UPG-200',
+          expected_amount: '200.00',
+          expected_currency: 'USD',
+          status: 'pending',
+        },
+      },
+    });
+
+    const checkoutRes = await initiatePlatformCheckoutApi({
       plan_id: 19,
       provider_account_id: 3,
       billing_cycle: 'annual',
       module_id: 'pos-management',
     });
+
+    expect(checkoutRes.data.change_type).toBe('upgrade');
+    expect(checkoutRes.data.proration_credit).toBe(190);
+    expect(checkoutRes.data.scheduled_starts_at).toBeNull();
 
     const checkoutCall = mockApiFetch.mock.calls.find((c) => c[0] === '/billing/checkout');
     expect(checkoutCall).toBeTruthy();
@@ -70,6 +106,96 @@ describe('Frontend -> Backend API Connection & Contract Tests', () => {
     expect(parsedBody).not.toHaveProperty('price');
     expect(parsedBody).not.toHaveProperty('total');
     expect(parsedBody).not.toHaveProperty('amount');
+
+    await cancelPlatformSubscriptionApi('sub-uuid-99', {
+      reason: 'too_expensive',
+      feedback: 'Reducing spend',
+      confirm: true,
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/subscriptions/sub-uuid-99/cancel',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          reason: 'too_expensive',
+          feedback: 'Reducing spend',
+          confirm: true,
+        }),
+      })
+    );
+
+    await resumePlatformSubscriptionApi('sub-uuid-99');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/subscriptions/sub-uuid-99/resume',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await getTenantRefundRequestsApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/refund-requests');
+
+    await requestPlatformRefundApi('pay-uuid-99', {
+      refund_type: 'partial',
+      requested_amount: 50,
+      reason: 'technical_issues',
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/payments/pay-uuid-99/refund-request',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await getSuperAdminRefundRequestsApi('pending');
+    expect(mockApiFetch).toHaveBeenCalledWith('/super-admin/billing/refund-requests?status=pending');
+
+    await reviewSuperAdminRefundRequestApi('ref-uuid-1', {
+      approve: true,
+      approved_amount: 50,
+      provider_reference: 'BAKONG-50',
+      revoke_access: false,
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/refund-requests/ref-uuid-1/review',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await getSuperAdminCancellationsApi('scheduled');
+    expect(mockApiFetch).toHaveBeenCalledWith('/super-admin/billing/cancellations?filter=scheduled');
+
+    await superAdminCancelSubscriptionApi('sub-uuid-1', {
+      mode: 'immediate',
+      reason: 'admin_cancellation',
+      confirm: true,
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/subscriptions/sub-uuid-1/cancel',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await superAdminResumeSubscriptionApi('sub-uuid-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/subscriptions/sub-uuid-1/resume',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await superAdminRestoreDefaultPlanApi(14, 'Restore free tier');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/tenants/14/restore-default-plan',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await getBillingSummaryApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/summary');
+
+    await getBillingHistoryApi({ q: 'CB-SUB', payment_status: 'paid' });
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/history?q=CB-SUB&payment_status=paid');
+
+    await getSubscriptionRefundPreviewApi('sub-uuid-1');
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/subscriptions/sub-uuid-1/refund-preview');
+
+    await withdrawRefundRequestApi('ref-uuid-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/refunds/ref-uuid-1/withdraw',
+      expect.objectContaining({ method: 'POST' })
+    );
   });
 
   it('connects Subscription Plan catalog & Super Admin CRUD APIs', async () => {

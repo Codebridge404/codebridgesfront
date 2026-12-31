@@ -26,6 +26,15 @@ export interface PlatformSubscriptionRecord {
   expires_at: string | null;
   grace_period_ends_at?: string | null;
   suspended_at?: string | null;
+  cancel_at_period_end?: boolean;
+  cancel_requested_at?: string | null;
+  cancellation_reason?: string | null;
+  cancelled_at?: string | null;
+  available_actions?: {
+    can_cancel: boolean;
+    can_resume: boolean;
+    can_resubscribe: boolean;
+  };
   module_ids?: string[];
 }
 
@@ -206,6 +215,9 @@ export async function initiatePlatformCheckoutApi(payload: {
   data: {
     tenant_subscription_id: number;
     payment: PlatformPaymentRecord;
+    change_type?: 'new' | 'renewal' | 'upgrade' | 'downgrade' | 'switch' | null;
+    proration_credit?: number;
+    scheduled_starts_at?: string | null;
   };
 }> {
   return await apiFetch('/billing/checkout', {
@@ -219,6 +231,353 @@ export async function getPlatformBillingPaymentsApi(): Promise<{
   data: PlatformPaymentRecord[];
 }> {
   return await apiFetch('/billing/payments');
+}
+
+export type CancellationReasonCode =
+  | 'too_expensive'
+  | 'purchased_wrong_plan'
+  | 'duplicate_payment'
+  | 'missing_features'
+  | 'technical_issues'
+  | 'switching_platform'
+  | 'no_longer_needed'
+  | 'business_closed'
+  | 'other';
+
+export async function cancelPlatformSubscriptionApi(
+  subscriptionUuid: string,
+  payload: {
+    reason: CancellationReasonCode;
+    feedback?: string;
+    confirm: boolean;
+    request_refund?: boolean;
+  }
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: PlatformSubscriptionRecord & {
+    refund_request?: {
+      uuid: string;
+      refund_reference?: string | null;
+      status: string;
+      refund_type: string;
+      original_amount: number;
+      requested_amount: number;
+      currency: string;
+    } | null;
+  };
+}> {
+  return await apiFetch(`/billing/subscriptions/${encodeURIComponent(subscriptionUuid)}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resumePlatformSubscriptionApi(
+  subscriptionUuid: string
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: PlatformSubscriptionRecord;
+}> {
+  return await apiFetch(`/billing/subscriptions/${encodeURIComponent(subscriptionUuid)}/resume`, {
+    method: 'POST',
+  });
+}
+
+export type RefundReasonCode =
+  | 'accidental_purchase'
+  | 'duplicate_charge'
+  | 'missing_features'
+  | 'technical_issues'
+  | 'not_as_expected'
+  | 'other';
+
+export interface SubscriptionRefundRequestRecord {
+  id: number;
+  uuid: string;
+  refund_reference?: string | null;
+  tenant_id: number;
+  tenant_name?: string | null;
+  tenant_code?: string | null;
+  tenant_subscription_id: number;
+  subscription_payment_id: number;
+  payment_uuid?: string | null;
+  merchant_reference?: string | null;
+  payment_paid_amount?: string | number | null;
+  plan_name?: string | null;
+  subscription_status?: string | null;
+  requester_name?: string | null;
+  requester_email?: string | null;
+  refund_type: 'full' | 'partial' | 'prorated';
+  original_amount?: string | number;
+  requested_amount: string | number;
+  approved_amount?: string | number | null;
+  refunded_amount?: string | number;
+  currency: string;
+  reason: string;
+  details?: string | null;
+  status: 'pending' | 'approved' | 'processing' | 'reconciling' | 'completed' | 'rejected' | 'failed' | 'cancelled';
+  provider_reference?: string | null;
+  admin_notes?: string | null;
+  rejection_reason?: string | null;
+  reviewed_at?: string | null;
+  processed_at?: string | null;
+  completed_at?: string | null;
+  created_at?: string | null;
+}
+
+export interface BillingCurrencySummary {
+  currency: string;
+  total_paid: number;
+  total_refunded: number;
+  refund_pending: number;
+  net_paid: number;
+}
+
+export interface BillingHistoryItem {
+  id: number;
+  uuid: string;
+  merchant_reference: string;
+  tran_id?: string | null;
+  expected_amount: string | number;
+  paid_amount?: string | number | null;
+  expected_currency: string;
+  paid_currency?: string | null;
+  payment_status: string;
+  paid_at?: string | null;
+  verified_at?: string | null;
+  created_at?: string | null;
+  subscription_id: number;
+  subscription_uuid?: string | null;
+  plan_name?: string | null;
+  plan_type?: string | null;
+  billing_cycle?: string | null;
+  subscription_status?: string | null;
+  discount_amount?: string | number | null;
+  service_starts_at?: string | null;
+  service_ends_at?: string | null;
+  provider_name?: string | null;
+  provider_code?: string | null;
+  refund_status?: string | null;
+  refund_reference?: string | null;
+  refunded_amount: number;
+  remaining_refundable_amount: number;
+}
+
+export interface SubscriptionRefundPreview {
+  eligible: boolean;
+  policy: 'full' | 'prorated' | 'none';
+  payment_uuid?: string | null;
+  merchant_reference?: string | null;
+  original_amount: number;
+  remaining_refundable_amount: number;
+  estimated_refund_amount: number;
+  currency: string;
+  service_starts_at?: string | null;
+  service_ends_at?: string | null;
+  reason_if_ineligible?: string | null;
+}
+
+export async function getBillingSummaryApi(): Promise<{
+  success: boolean;
+  data: {
+    currencies: BillingCurrencySummary[];
+    primary: BillingCurrencySummary;
+  };
+}> {
+  return await apiFetch('/billing/summary');
+}
+
+export async function getBillingHistoryApi(params?: {
+  q?: string;
+  payment_status?: string;
+  refund_status?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  per_page?: number;
+}): Promise<{
+  success: boolean;
+  data: BillingHistoryItem[];
+  pagination?: { current_page: number; last_page: number; per_page: number; total: number };
+}> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set('q', params.q);
+  if (params?.payment_status && params.payment_status !== 'all') sp.set('payment_status', params.payment_status);
+  if (params?.refund_status && params.refund_status !== 'all') sp.set('refund_status', params.refund_status);
+  if (params?.from) sp.set('from', params.from);
+  if (params?.to) sp.set('to', params.to);
+  if (params?.page) sp.set('page', String(params.page));
+  if (params?.per_page) sp.set('per_page', String(params.per_page));
+  const qs = sp.toString() ? `?${sp.toString()}` : '';
+  return await apiFetch(`/billing/history${qs}`);
+}
+
+export async function getSubscriptionRefundPreviewApi(subscriptionUuid: string): Promise<{
+  success: boolean;
+  data: SubscriptionRefundPreview;
+}> {
+  return await apiFetch(`/billing/subscriptions/${encodeURIComponent(subscriptionUuid)}/refund-preview`);
+}
+
+export async function withdrawRefundRequestApi(refundUuid: string): Promise<{
+  success: boolean;
+  message?: string;
+  data: SubscriptionRefundRequestRecord;
+}> {
+  return await apiFetch(`/billing/refunds/${encodeURIComponent(refundUuid)}/withdraw`, {
+    method: 'POST',
+  });
+}
+
+export async function getTenantRefundRequestsApi(): Promise<{
+  success: boolean;
+  data: SubscriptionRefundRequestRecord[];
+}> {
+  return await apiFetch('/billing/refund-requests');
+}
+
+export async function requestPlatformRefundApi(
+  paymentUuid: string,
+  payload: {
+    refund_type?: 'full' | 'partial';
+    requested_amount?: number;
+    reason: RefundReasonCode;
+    details?: string;
+  }
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: SubscriptionRefundRequestRecord;
+}> {
+  return await apiFetch(`/billing/payments/${encodeURIComponent(paymentUuid)}/refund-request`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getSuperAdminRefundRequestsApi(
+  status?: 'pending' | 'approved' | 'rejected'
+): Promise<{
+  success: boolean;
+  data: SubscriptionRefundRequestRecord[];
+}> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+  return await apiFetch(`/super-admin/billing/refund-requests${qs}`);
+}
+
+export async function reviewSuperAdminRefundRequestApi(
+  requestUuid: string,
+  payload: {
+    approve: boolean;
+    approved_amount?: number;
+    provider_reference?: string;
+    admin_notes?: string;
+    revoke_access?: boolean;
+  }
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: SubscriptionRefundRequestRecord;
+}> {
+  return await apiFetch(`/super-admin/billing/refund-requests/${encodeURIComponent(requestUuid)}/review`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface SuperAdminCancellationItem {
+  id: number;
+  uuid: string;
+  tenant_id: number;
+  tenant_name: string;
+  tenant_code?: string | null;
+  client_tier: string;
+  workspace_status: string;
+  plan_id: number | null;
+  plan_name: string | null;
+  plan_type?: 'module' | 'family' | null;
+  status: string;
+  billing_cycle: string;
+  agreed_price: string | number;
+  currency: string;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  cancelled_at?: string | null;
+  cancel_at_period_end: boolean;
+  cancel_requested_at?: string | null;
+  cancellation_reason?: string | null;
+  cancellation_feedback?: string | null;
+  outlets_used: number;
+  max_outlets: number;
+  users_used: number;
+  max_users: number;
+  max_registers: number;
+  licensed_modules: string[];
+  licensed_modules_count: number;
+}
+
+export async function getSuperAdminCancellationsApi(
+  filter?: 'all' | 'scheduled' | 'active' | 'cancelled'
+): Promise<{
+  success: boolean;
+  data: SuperAdminCancellationItem[];
+}> {
+  const qs = filter && filter !== 'all' ? `?filter=${encodeURIComponent(filter)}` : '';
+  return await apiFetch(`/super-admin/billing/cancellations${qs}`);
+}
+
+export async function superAdminCancelSubscriptionApi(
+  subscriptionUuid: string,
+  payload: {
+    mode: 'period_end' | 'immediate';
+    reason: string;
+    feedback?: string;
+    confirm: boolean;
+  }
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: {
+    subscription: PlatformSubscriptionRecord;
+    quotas?: { max_outlets: number; max_users: number; max_registers: number };
+    enabled_modules?: string[];
+  };
+}> {
+  return await apiFetch(`/super-admin/billing/subscriptions/${encodeURIComponent(subscriptionUuid)}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function superAdminResumeSubscriptionApi(
+  subscriptionUuid: string
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: PlatformSubscriptionRecord;
+}> {
+  return await apiFetch(`/super-admin/billing/subscriptions/${encodeURIComponent(subscriptionUuid)}/resume`, {
+    method: 'POST',
+  });
+}
+
+export async function superAdminRestoreDefaultPlanApi(
+  tenantId: number,
+  reason?: string
+): Promise<{
+  success: boolean;
+  message?: string;
+  data: {
+    quotas: { max_outlets: number; max_users: number; max_registers: number };
+    enabled_modules: string[];
+  };
+}> {
+  return await apiFetch(`/super-admin/billing/tenants/${tenantId}/restore-default-plan`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
 }
 
 // ---------------------------------------------------------------------------

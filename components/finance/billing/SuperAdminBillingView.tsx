@@ -50,6 +50,7 @@ import { PlanEditorModal } from './PlanEditorModal';
 import { TierEditorModal } from './TierEditorModal';
 import { AssignTenantPlanModal } from './AssignTenantPlanModal';
 import { RenewalRadarAndPromoPanel } from './RenewalRadarAndPromoPanel';
+import { RefundRequestsPanel } from './RefundRequestsPanel';
 
 function AnimatedNumber({
   value,
@@ -107,7 +108,7 @@ export function SuperAdminBillingView() {
   const [tenants, setTenants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<
-    'plans' | 'subscribers' | 'tiers' | 'radar' | 'promos' | 'providers'
+    'plans' | 'subscribers' | 'tiers' | 'radar' | 'promos' | 'providers' | 'refunds'
   >('plans');
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [tenantSearch, setTenantSearch] = useState('');
@@ -363,6 +364,7 @@ export function SuperAdminBillingView() {
     { key: 'radar', label: translateText('Renewal Radar') },
     { key: 'promos', label: translateText('Promo Codes') },
     { key: 'providers', label: translateText('Providers & Overrides') },
+    { key: 'refunds', label: translateText('Refund Requests') },
   ];
 
   return (
@@ -830,6 +832,14 @@ export function SuperAdminBillingView() {
             </div>
           )}
         </div>
+      )}
+
+      {tab === 'refunds' && (
+        <RefundRequestsPanel
+          onToast={(message, type) => {
+            showToast(message, type || 'success');
+          }}
+        />
       )}
 
       <PlanEditorModal

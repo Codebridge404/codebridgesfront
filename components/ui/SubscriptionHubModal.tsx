@@ -291,10 +291,14 @@ export function SubscriptionHubModal({
                 <SubscriptionCapacityTab
                   currentPlan={currentPlan}
                   subscription={subscription}
+                  subscriptions={subscriptions}
                   usage={usage}
                   pendingPayment={pendingPayment}
                   onNavigateToPlans={() => setActiveTab('plans')}
                   onNavigateToInvoices={() => setActiveTab('invoices')}
+                  onSubscriptionUpdated={async () => {
+                    await loadBillingData(true);
+                  }}
                 />
               ) : activeTab === 'plans' ? (
                 <SubscriptionPlansTab
