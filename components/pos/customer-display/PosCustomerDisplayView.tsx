@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Store,
   Maximize2,
@@ -20,6 +21,7 @@ import { CfdPaymentCard } from './CfdPaymentCard';
 import { useTranslation } from '@/components/common';
 
 export function PosCustomerDisplayView() {
+  const router = useRouter();
   const { translateText } = useTranslation();
   const [cart, setCart] = useState<any[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
@@ -200,7 +202,7 @@ export function PosCustomerDisplayView() {
               if (typeof window !== 'undefined' && window.opener) {
                 window.close();
               } else {
-                window.location.href = '/pos/settings?tab=terminals';
+                router.push('/pos/settings?tab=terminals');
               }
             }}
             className="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-700 hover:bg-rose-900/40 hover:text-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"

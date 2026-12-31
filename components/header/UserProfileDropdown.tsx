@@ -131,6 +131,7 @@ export function UserProfileDropdown({
       setExpandedSub(null);
       if (typeof window !== 'undefined') {
         if (navigateToLaunchpad) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard reload to reset tenant-scoped caches
           window.location.href = '/launchpad';
         } else {
           window.location.reload();

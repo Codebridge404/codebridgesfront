@@ -253,6 +253,7 @@ function handleIpOrWafBlocked(data: any) {
   } catch {}
   if (window.location.pathname !== '/access-blocked') {
     isRedirectingToBlocked = true;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- non-React API client hard redirect
     window.location.href = '/access-blocked';
   }
 }
@@ -268,6 +269,7 @@ function handleSessionExpired() {
     const isPublic = PUBLIC_ROUTES.some((p) => p === currentPath || (p !== '/' && currentPath.startsWith(p)));
     if (!isPublic) {
       isRedirectingToLogin = true;
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- non-React API client hard redirect on session expiry
       window.location.href = `/login?redirect=${encodeURIComponent(currentPath)}`;
     }
   }

@@ -7,6 +7,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Store, LayoutGrid, Building2, Plus } from 'lucide-react';
 import { AppHeader } from '@/components/header/AppHeader';
 import { LaunchpadActiveModules } from './LaunchpadActiveModules';
@@ -43,6 +44,7 @@ import { isEmployee, canUserAccessModule } from '@/lib/rbac';
 import { CatalogModule } from './types';
 
 export function CodeBridgesOnboardingLaunchpad() {
+  const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
   const { language, translateText } = useTranslation();
@@ -326,9 +328,7 @@ export function CodeBridgesOnboardingLaunchpad() {
   const handleOpenSubscribeFlow = (moduleId?: string) => {
     if (!isAuthenticated) {
       toast.info(translateText('Please sign in to subscribe to a module or plan.'));
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
+      router.push('/login');
       return;
     }
 
