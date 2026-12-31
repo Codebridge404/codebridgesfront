@@ -67,6 +67,7 @@ export function RegisterTenantForm() {
     try {
       await logoutApi();
     } catch {}
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard reload after logout
     window.location.href = '/launchpad';
   };
 
@@ -172,10 +173,12 @@ export function RegisterTenantForm() {
             registeredTenant={registeredTenant}
             onLaunchHub={() => {
               localStorage.setItem('active_org', registeredTenant.name);
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard reload to hydrate new tenant context
               window.location.href = `/launchpad?action=enable&org=${encodeURIComponent(registeredTenant.name)}`;
             }}
             onEnterAdmin={() => {
               localStorage.setItem('active_org', registeredTenant.name);
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard reload to hydrate new tenant context
               window.location.href = '/launchpad';
             }}
           />

@@ -16,6 +16,7 @@ import {
   Settings,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { getKdsTicketsApi, updateKdsStatusApi, bumpKdsTicketApi, getKdsStreamUrl } from '@/lib/api';
 import { posAudio } from '@/hooks/usePosAudio';
 import { useTranslation } from '@/components/common';
@@ -34,6 +35,7 @@ export interface KdsTicket {
 }
 
 export function KitchenDisplayView() {
+  const router = useRouter();
   const { translateText } = useTranslation();
   const [tickets, setTickets] = useState<KdsTicket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -387,7 +389,7 @@ export function KitchenDisplayView() {
               if (typeof window !== 'undefined' && window.opener) {
                 window.close();
               } else {
-                window.location.href = '/pos/settings?tab=terminals';
+                router.push('/pos/settings?tab=terminals');
               }
             }}
             className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
