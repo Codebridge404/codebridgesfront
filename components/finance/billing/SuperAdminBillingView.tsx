@@ -51,6 +51,7 @@ import { TierEditorModal } from './TierEditorModal';
 import { AssignTenantPlanModal } from './AssignTenantPlanModal';
 import { RenewalRadarAndPromoPanel } from './RenewalRadarAndPromoPanel';
 import { RefundRequestsPanel } from './RefundRequestsPanel';
+import { SuperAdminAddonsPanel } from './SuperAdminAddonsPanel';
 
 function AnimatedNumber({
   value,
@@ -108,7 +109,7 @@ export function SuperAdminBillingView() {
   const [tenants, setTenants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<
-    'plans' | 'subscribers' | 'tiers' | 'radar' | 'promos' | 'providers' | 'refunds'
+    'plans' | 'addons' | 'subscribers' | 'tiers' | 'radar' | 'promos' | 'providers' | 'refunds'
   >('plans');
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [tenantSearch, setTenantSearch] = useState('');
@@ -125,10 +126,10 @@ export function SuperAdminBillingView() {
   const [assignTarget, setAssignTarget] = useState<any | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setToast({ type, message });
     setTimeout(() => setToast(null), 4000);
-  };
+  }, []);
 
   const loadAll = useCallback(async () => {
     try {
@@ -359,6 +360,7 @@ export function SuperAdminBillingView() {
 
   const tabs: Array<{ key: typeof tab; label: string; count?: number }> = [
     { key: 'plans', label: translateText('Plans & Tiers Catalog') },
+    { key: 'addons', label: translateText('Add-on Pricing') },
     { key: 'subscribers', label: translateText('Tenant Subscribers'), count: tenants.length },
     { key: 'tiers', label: translateText('Client Tiers'), count: tiers.length },
     { key: 'radar', label: translateText('Renewal Radar') },
@@ -707,6 +709,10 @@ export function SuperAdminBillingView() {
             </table>
           </div>
         </div>
+      ) : tab === 'addons' ? (
+        <SuperAdminAddonsPanel onToast={showToast} />
+      ) : tab === 'refunds' ? (
+        <RefundRequestsPanel onToast={showToast} />
       ) : (
         <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -832,14 +838,6 @@ export function SuperAdminBillingView() {
             </div>
           )}
         </div>
-      )}
-
-      {tab === 'refunds' && (
-        <RefundRequestsPanel
-          onToast={(message, type) => {
-            showToast(message, type || 'success');
-          }}
-        />
       )}
 
       <PlanEditorModal

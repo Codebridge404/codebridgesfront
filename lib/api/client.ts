@@ -118,8 +118,26 @@ export async function bootstrapAuthSession(): Promise<boolean> {
         }
         if (refreshedUser) {
           setAuthUser(refreshedUser);
+          if (typeof window !== 'undefined') {
+            const orgName = refreshedUser?.tenant_name || refreshedUser?.company_name || '';
+            const logoUrl = refreshedUser?.tenant_logo_url || refreshedUser?.logo_url || null;
+            if (orgName) {
+              localStorage.setItem('active_org', orgName);
+              localStorage.setItem('cb_active_org_name', orgName);
+            }
+            if (logoUrl) {
+              localStorage.setItem('cb_active_org_logo', logoUrl);
+            } else {
+              localStorage.removeItem('cb_active_org_logo');
+            }
+          }
         }
         return true;
+      }
+
+      if (res.status === 403 && SUSPENDED_ERROR_CODES.has(String(data?.code || ''))) {
+        handleAccountOrWorkspaceSuspended(data?.message);
+        return false;
       }
 
       if (res.status === 401 || res.status === 422) {
@@ -255,6 +273,36 @@ function handleIpOrWafBlocked(data: any) {
     isRedirectingToBlocked = true;
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- non-React API client hard redirect
     window.location.href = '/access-blocked';
+  }
+}
+
+const SUSPENDED_ERROR_CODES = new Set([
+  'TENANT_SUSPENDED',
+  'WORKSPACE_SUSPENDED',
+  'ACCOUNT_SUSPENDED',
+  'ACCOUNT_DEACTIVATED',
+  'ACCOUNT_INACTIVE',
+]);
+
+function handleAccountOrWorkspaceSuspended(message?: string) {
+  if (isRedirectingToLogin) return;
+  if (typeof window !== 'undefined') {
+    removeAuthToken();
+    try {
+      sessionStorage.setItem(
+        'cb_suspend_reason',
+        message || 'Your organization or account has been suspended. Please contact your administrator.'
+      );
+    } catch {
+      // ignore storage errors
+    }
+
+    const currentPath = window.location.pathname;
+    if (currentPath !== '/login') {
+      isRedirectingToLogin = true;
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- non-React API client hard redirect on suspension
+      window.location.href = '/login?reason=suspended';
+    }
   }
 }
 
@@ -538,6 +586,19 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
           detail: data.maintenance || { message: data.message },
         })
       );
+    }
+
+    // Immediately sign out across all pages if the organization or account is suspended/deactivated
+    if (
+      (response.status === 403 || response.status === 401) &&
+      SUSPENDED_ERROR_CODES.has(String(data?.code || '')) &&
+      typeof window !== 'undefined' &&
+      !endpoint.startsWith('/auth/login') &&
+      !endpoint.startsWith('/auth/register') &&
+      !endpoint.startsWith('/auth/passkeys/login') &&
+      !endpoint.startsWith('/auth/2fa/verify-login')
+    ) {
+      handleAccountOrWorkspaceSuspended(data?.message);
     }
 
     // Check if 401 Unauthorized can be silently resolved via Refresh Token

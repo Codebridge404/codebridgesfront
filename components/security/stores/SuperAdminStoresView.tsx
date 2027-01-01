@@ -8,9 +8,19 @@ import {
   Search,
   CheckCircle2,
   AlertCircle,
+  Lock,
+  Sparkles,
   X,
 } from 'lucide-react';
-import { getOutletsApi, createOutletApi, updateOutletApi, deleteOutletApi } from '@/lib/api';
+import {
+  getOutletsApi,
+  createOutletApi,
+  updateOutletApi,
+  getPlatformBillingSubscriptionApi,
+  getAuthUser,
+  TenantBillingUsage,
+} from '@/lib/api';
+import { SubscriptionHubModal } from '@/components/ui/SubscriptionHubModal';
 import { StoreModal } from './StoreModal';
 import { StoreMetricsCards } from './StoreMetricsCards';
 import { StoreCardGrid } from './StoreCardGrid';
@@ -19,6 +29,8 @@ import { useTranslation } from '@/components/common';
 export const SuperAdminStoresView: React.FC = () => {
   const { translateText } = useTranslation();
   const [stores, setStores] = useState<any[]>([]);
+  const [billingUsage, setBillingUsage] = useState<TenantBillingUsage | null>(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -46,8 +58,16 @@ export const SuperAdminStoresView: React.FC = () => {
   const loadStores = async () => {
     try {
       setLoading(true);
-      const res = await getOutletsApi(search || undefined);
-      setStores(res.data || []);
+      const [outletsRes, billingRes] = await Promise.allSettled([
+        getOutletsApi(search || undefined),
+        getPlatformBillingSubscriptionApi(),
+      ]);
+      if (outletsRes.status === 'fulfilled') {
+        setStores(outletsRes.value.data || []);
+      }
+      if (billingRes.status === 'fulfilled' && billingRes.value?.data?.usage) {
+        setBillingUsage(billingRes.value.data.usage);
+      }
     } catch (err: any) {
       console.error('Failed to load store outlets:', err);
     } finally {
@@ -140,7 +160,10 @@ export const SuperAdminStoresView: React.FC = () => {
     }
   };
 
-  const totalStores = stores.length;
+  const totalStores = billingUsage?.outlets_used ?? stores.length;
+  const maxStores = billingUsage?.max_outlets ?? null;
+  const maxRegisters = billingUsage?.max_registers ?? null;
+  const isStoreLimitReached = maxStores !== null && maxStores > 0 && totalStores >= maxStores;
   const activeStores = stores.filter((s) => s.is_active).length;
   const totalRegisters = stores.reduce((acc, curr) => acc + (curr.registers_count || 0), 0);
 
@@ -153,31 +176,73 @@ export const SuperAdminStoresView: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
             <Building2 className="w-6 h-6 text-brand" />
             {translateText('Retail Branches & Store Outlets')}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {translateText('Configure multi-location branches, thermal receipt headers, and branch terminal assignments')}
           </p>
         </div>
 
         <motion.button
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={isStoreLimitReached ? undefined : { scale: 1.03 }}
+          whileTap={isStoreLimitReached ? undefined : { scale: 0.97 }}
           onClick={handleOpenCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+          disabled={isStoreLimitReached}
+          title={
+            isStoreLimitReached
+              ? translateText('Store limit reached for your current subscription plan. Upgrade to add more outlets.')
+              : undefined
+          }
+          className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 self-start sm:self-auto ${
+            isStoreLimitReached
+              ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+              : 'bg-brand hover:bg-brand-hover text-white shadow-md shadow-brand/20 cursor-pointer'
+          }`}
         >
-          <Plus className="w-4 h-4" />
-          {translateText('Create New Store')}
+          {isStoreLimitReached ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {isStoreLimitReached
+            ? `${translateText('Store Limit Reached')} (${totalStores}/${maxStores})`
+            : translateText('Create New Store')}
         </motion.button>
       </motion.div>
+
+      {/* Subscription Quota Limit Banner */}
+      {isStoreLimitReached && (
+        <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs">
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-extrabold text-amber-900 dark:text-amber-200">
+                {translateText('Store Outlet Quota Reached')} ({totalStores} / {maxStores})
+              </p>
+              <p className="text-amber-800/90 dark:text-amber-300/90 font-medium">
+                {translateText(
+                  'Your current subscription plan allows up to'
+                )}{' '}
+                <strong>{maxStores}</strong> {translateText('store outlet(s). Upgrade your plan to add more branches.')}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowUpgradeModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{translateText('Upgrade Plan')}</span>
+          </button>
+        </div>
+      )}
 
       {/* Metrics Cards */}
       <StoreMetricsCards
         totalStores={totalStores}
         activeStores={activeStores}
         totalRegisters={totalRegisters}
+        maxStores={maxStores}
+        maxRegisters={maxRegisters}
       />
 
       {/* Notifications */}
@@ -233,6 +298,16 @@ export const SuperAdminStoresView: React.FC = () => {
         setFormData={setFormData}
         onSave={handleSaveStore}
         saving={saving}
+      />
+
+      <SubscriptionHubModal
+        isOpen={showUpgradeModal}
+        onClose={() => {
+          setShowUpgradeModal(false);
+          loadStores();
+        }}
+        user={getAuthUser()}
+        initialTab="plans"
       />
     </div>
   );

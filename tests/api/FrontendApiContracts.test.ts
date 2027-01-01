@@ -31,6 +31,16 @@ import {
   getPlatformPromoCodesApi,
   getPlatformPaymentProvidersApi,
   overridePlatformPaymentApi,
+  getBillingAddonsApi,
+  getActiveBillingAddonsApi,
+  previewBillingAddonsApi,
+  checkoutBillingAddonsApi,
+  cancelBillingAddonApi,
+  getBillingUsageApi,
+  getSuperAdminAddonsApi,
+  createSuperAdminAddonApi,
+  updateSuperAdminAddonApi,
+  toggleSuperAdminAddonStatusApi,
 } from '@/lib/api/billing';
 import {
   getSuperAdminTenantsApi,
@@ -47,6 +57,17 @@ import {
   getPlatformModulesApi,
   getSuperAdminModulesApi,
 } from '@/lib/api/modules';
+import {
+  getCatalogIndustriesApi,
+  getCatalogCategoryTemplatesApi,
+  getCatalogProductTemplatesApi,
+  enableCatalogTemplateApi,
+  bulkEnableCatalogTemplatesApi,
+  updateProductStatusApi,
+  updateCategoryStatusApi,
+  createAdminCategoryTemplateApi,
+  updateAdminProductTemplateApi,
+} from '@/lib/api/catalog';
 
 describe('Frontend -> Backend API Connection & Contract Tests', () => {
   beforeEach(() => {
@@ -277,5 +298,131 @@ describe('Frontend -> Backend API Connection & Contract Tests', () => {
 
     await getPlatformPromoCodesApi({});
     expect(mockApiFetch).toHaveBeenCalledWith('/super-admin/promo-codes');
+  });
+
+  it('connects Organization & Super Admin Subscription Add-on and Usage APIs', async () => {
+    await getBillingAddonsApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/addons');
+
+    await getActiveBillingAddonsApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/addons/active');
+
+    await getBillingUsageApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/billing/usage');
+
+    await previewBillingAddonsApi([{ addon_id: 1, quantity: 2 }]);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/addons/preview',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ items: [{ addon_id: 1, quantity: 2 }] }),
+      })
+    );
+
+    await checkoutBillingAddonsApi({
+      provider_account_id: 3,
+      items: [{ addon_id: 1, quantity: 2 }],
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/addons/checkout',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          provider_account_id: 3,
+          items: [{ addon_id: 1, quantity: 2 }],
+        }),
+      })
+    );
+
+    await cancelBillingAddonApi('addon-sub-uuid-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/billing/addons/addon-sub-uuid-1/cancel',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await getSuperAdminAddonsApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/super-admin/billing/addons');
+
+    await createSuperAdminAddonApi({
+      name: 'Extra Store Outlet',
+      code: 'addon_outlet',
+      resource_type: 'outlet',
+      units_per_quantity: 1,
+      monthly_price: 5,
+      annual_price: 50,
+      currency: 'USD',
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/addons',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await updateSuperAdminAddonApi('addon-uuid-1', {
+      name: 'Extra Store Outlet',
+      code: 'addon_outlet',
+      resource_type: 'outlet',
+      monthly_price: 6,
+      annual_price: 60,
+    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/addons/addon-uuid-1',
+      expect.objectContaining({ method: 'PUT' })
+    );
+
+    await toggleSuperAdminAddonStatusApi('addon-uuid-1', false);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/super-admin/billing/addons/addon-uuid-1/status',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ is_active: false }),
+      })
+    );
+  });
+
+  it('connects Industry-Based Catalog Templates & Status Toggle APIs', async () => {
+    await getCatalogIndustriesApi();
+    expect(mockApiFetch).toHaveBeenCalledWith('/catalog/industries');
+
+    await getCatalogCategoryTemplatesApi({ industry_code: 'restaurant_cafe_bar' });
+    expect(mockApiFetch).toHaveBeenCalledWith('/catalog/templates/categories?industry_code=restaurant_cafe_bar');
+
+    await getCatalogProductTemplatesApi({ industry_code: 'restaurant_cafe_bar', q: 'Latte' });
+    expect(mockApiFetch).toHaveBeenCalledWith('/catalog/templates/products?industry_code=restaurant_cafe_bar&q=Latte');
+
+    await enableCatalogTemplateApi({ product_template_id: 101, selling_price: 2.5, stock: 100 });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/catalog/templates/enable',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await bulkEnableCatalogTemplatesApi([{ product_template_id: 101, selling_price: 2.5 }]);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/catalog/templates/bulk-enable',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await updateProductStatusApi(101, false);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/products/101/status',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_active: false }) })
+    );
+
+    await updateCategoryStatusApi(10, false);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/categories/10/status',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_active: false }) })
+    );
+
+    await createAdminCategoryTemplateApi({ industry_type_id: 2, name: 'Drinks' });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/catalog/admin/categories',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    await updateAdminProductTemplateApi(101, { is_active: false });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/catalog/admin/products/101',
+      expect.objectContaining({ method: 'PUT' })
+    );
   });
 });

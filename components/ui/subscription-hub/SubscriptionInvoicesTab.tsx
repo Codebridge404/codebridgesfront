@@ -12,6 +12,7 @@ import {
   PlatformPaymentRecord,
   RefundReasonCode,
   SubscriptionRefundRequestRecord,
+  getAuthUser,
   getTenantRefundRequestsApi,
   requestPlatformRefundApi,
 } from '@/lib/api';
@@ -99,34 +100,136 @@ export function SubscriptionInvoicesTab({
     }
   };
 
-  const handleDownloadReceipt = (p: PlatformPaymentRecord) => {
-    const lines = [
-      'CODEBRIDGES ENTERPRISE - SUBSCRIPTION PAYMENT RECEIPT',
-      '------------------------------------------------------',
-      `Workspace:          ${activeOrgName || 'Workspace'}`,
-      `Merchant Reference: ${p.merchant_reference}`,
-      `Transaction ID:     ${p.tran_id || 'Pending'}`,
-      `Status:             ${String(p.status || '').toUpperCase()}`,
-      `Expected Amount:    ${p.expected_currency} ${Number(p.expected_amount).toFixed(2)}`,
-      `Paid Amount:        ${
-        p.paid_amount !== null && p.paid_amount !== undefined
-          ? `${p.paid_currency || p.expected_currency} ${Number(p.paid_amount).toFixed(2)}`
-          : '—'
-      }`,
-      `Paid At:            ${p.paid_at ? new Date(p.paid_at).toLocaleString() : '—'}`,
-      `Verified At:        ${p.verified_at ? new Date(p.verified_at).toLocaleString() : '—'}`,
-      '------------------------------------------------------',
-    ].join('\n');
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
-    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+  const formatInvoiceDate = (iso?: string | null, withTime = false) => {
+    if (!iso) return withTime ? 'Unpaid' : new Date().toISOString().slice(0, 10);
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return withTime ? 'Unpaid' : new Date().toISOString().slice(0, 10);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    if (!withTime) return `${yyyy}-${mm}-${dd}`;
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+  };
+
+  const handleDownloadReceipt = (p: PlatformPaymentRecord) => {
+    const authUser = getAuthUser?.() || null;
+    const invoiceNo = `INV-${String(p.id).padStart(6, '0')}`;
+    const currency = p.paid_currency || p.expected_currency || 'USD';
+    const totalAmount = Number(p.paid_amount ?? p.expected_amount ?? 0).toFixed(2);
+    const rawStatus = String(p.status || 'pending').toLowerCase();
+    const displayStatus = rawStatus === 'paid' ? 'VERIFIED' : rawStatus.toUpperCase();
+    const issuedDate = formatInvoiceDate(p.created_at || p.paid_at || p.verified_at, false);
+    const paidDate = p.paid_at ? formatInvoiceDate(p.paid_at, true) : 'Unpaid';
+    const rawCycle = p.tenant_subscription?.billing_cycle || 'monthly';
+    const cycleLabel = rawCycle.charAt(0).toUpperCase() + rawCycle.slice(1);
+    const providerName = p.provider_account?.name || 'Platform Billing';
+
+    const billToName = activeOrgName || authUser?.tenant_name || authUser?.company_name || 'Workspace';
+    const billToEmail = authUser?.email || '';
+    const billToAddress = authUser?.tenant?.address || authUser?.address || '';
+
+    const rowsHtml =
+      Array.isArray(p.items) && p.items.length > 0
+        ? p.items
+            .map(
+              (item) => `
+      <tr>
+        <td>${escapeHtml(item.description)}</td>
+        <td>${escapeHtml(cycleLabel)}</td>
+        <td>${escapeHtml(providerName)}</td>
+        <td>${escapeHtml(Number(item.total_amount).toFixed(2))}</td>
+      </tr>`
+            )
+            .join('')
+        : `
+      <tr>
+        <td>${escapeHtml(p.tenant_subscription?.plan_name || 'Platform Subscription')}</td>
+        <td>${escapeHtml(cycleLabel)}</td>
+        <td>${escapeHtml(providerName)}</td>
+        <td>${escapeHtml(totalAmount)}</td>
+      </tr>`;
+
+    const billToLines = [billToName, billToEmail, billToAddress]
+      .filter(Boolean)
+      .map((line) => escapeHtml(String(line)))
+      .join('<br>');
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tax Invoice ${escapeHtml(invoiceNo)}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #111827; margin: 32px; background: #ffffff; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e5e7eb; padding-bottom: 16px; gap: 24px; }
+  h1 { margin: 0 0 10px 0; font-size: 28px; color: #0f172a; }
+  h3 { margin: 24px 0 8px 0; font-size: 16px; color: #0f172a; }
+  p { margin: 4px 0; line-height: 1.5; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+  th, td { border: 1px solid #d1d5db; padding: 12px; text-align: left; font-size: 14px; }
+  th { background: #f3f4f6; font-weight: 700; color: #111827; }
+  .total { text-align: right; font-size: 18px; font-weight: 700; margin-top: 16px; color: #0f172a; }
+  .actions { margin-top: 24px; text-align: right; }
+  .print-btn { padding: 8px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #0f172a; color: #ffffff; font-weight: 600; cursor: pointer; }
+  @media print { .actions { display: none; } body { margin: 16px; } }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>CodeBridges Tax Invoice</h1>
+      <p>Invoice #: <strong>${escapeHtml(invoiceNo)}</strong><br>Reference: ${escapeHtml(p.merchant_reference)}</p>
+    </div>
+    <div>
+      <p>Status: <strong>${escapeHtml(displayStatus)}</strong><br>Issued: ${escapeHtml(issuedDate)}<br>Paid: ${escapeHtml(paidDate)}</p>
+    </div>
+  </div>
+  <div>
+    <h3>Bill To</h3>
+    <p>${billToLines}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Billing Cycle</th>
+        <th>Provider</th>
+        <th>Amount (${escapeHtml(currency)})</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+  </table>
+  <p class="total">Total: ${escapeHtml(currency)} ${escapeHtml(totalAmount)}</p>
+  <div class="actions">
+    <button type="button" class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `receipt-${p.merchant_reference}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tax-invoice-${invoiceNo}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
 
   const statusPill = (status: string) => {
@@ -211,8 +314,30 @@ export function SubscriptionInvoicesTab({
                     <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                       {displayDate ? new Date(displayDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className="p-3.5 font-mono text-[11px] text-slate-700 dark:text-slate-300">
-                      {p.merchant_reference}
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                          {p.merchant_reference}
+                        </span>
+                        {Array.isArray(p.items) && p.items.some((it) => it.item_type === 'addon') && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold uppercase">
+                            {translateText('Add-ons')}
+                          </span>
+                        )}
+                      </div>
+                      {Array.isArray(p.items) && p.items.length > 0 ? (
+                        <ul className="mt-1 space-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          {p.items.map((item) => (
+                            <li key={item.id}>
+                              • {item.description} — {item.currency} {Number(item.total_amount).toFixed(2)}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : p.tenant_subscription?.plan_name ? (
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          {p.tenant_subscription.plan_name}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="p-3.5 font-black text-slate-900 dark:text-slate-50 whitespace-nowrap">
                       {p.expected_currency} {Number(p.expected_amount).toFixed(2)}

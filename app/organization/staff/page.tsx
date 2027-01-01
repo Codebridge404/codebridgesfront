@@ -18,6 +18,9 @@ import {
   Store,
   KeyRound,
   Building2,
+  Lock,
+  Sparkles,
+  AlertCircle,
   X,
 } from 'lucide-react';
 import {
@@ -28,6 +31,8 @@ import {
   getRolePermissionsApi,
   getRolesApi,
   getAuthUser,
+  getPlatformBillingSubscriptionApi,
+  TenantBillingUsage,
 } from '@/lib/api';
 import { UserFormModal, PermissionsMatrixModal, UserFormData } from '@/components/security/users';
 import { useConfirm, useToast, useTranslation } from '@/components/common';
@@ -40,6 +45,7 @@ import {
 import { PendingInvitationsCard } from '@/components/organization/staff/PendingInvitationsCard';
 import { OrgStaffTransferPanel } from '@/components/organization/suite/OrgStaffTransferPanel';
 import { Portal } from '@/components/ui/Portal';
+import { SubscriptionHubModal } from '@/components/ui/SubscriptionHubModal';
 
 export default function OrganizationStaffPage() {
   const confirm = useConfirm();
@@ -48,6 +54,8 @@ export default function OrganizationStaffPage() {
 
   const [staff, setStaff] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
+  const [billingUsage, setBillingUsage] = useState<TenantBillingUsage | null>(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Add Staff Popup Modal State (with 2 options: Create or Invite)
@@ -74,10 +82,11 @@ export default function OrganizationStaffPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [usersRes, outletsRes, rolesRes] = await Promise.allSettled([
+      const [usersRes, outletsRes, rolesRes, billingRes] = await Promise.allSettled([
         getUsersApi('all', undefined, 'staff'),
         getOutletsApi(),
         getRolesApi(),
+        getPlatformBillingSubscriptionApi(),
       ]);
       if (usersRes.status === 'fulfilled') {
         const d = usersRes.value?.data ?? usersRes.value;
@@ -92,6 +101,9 @@ export default function OrganizationStaffPage() {
         if (Array.isArray(rd)) {
           setDynamicRoles(rd);
         }
+      }
+      if (billingRes.status === 'fulfilled' && billingRes.value?.data?.usage) {
+        setBillingUsage(billingRes.value.data.usage);
       }
     } finally {
       setLoading(false);
@@ -450,18 +462,73 @@ export default function OrganizationStaffPage() {
 
             <button
               type="button"
+              disabled={
+                billingUsage !== null &&
+                billingUsage.max_staff > 0 &&
+                (billingUsage.staff_used ?? staff.length) >= billingUsage.max_staff
+              }
               onClick={() => {
                 setAddModalTab('create');
                 setShowAddModal(true);
               }}
-              className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-extrabold text-xs transition-all flex items-center gap-2 shadow-sm shadow-brand/20 cursor-pointer active:scale-95"
+              className={`px-4 py-2.5 rounded-2xl font-extrabold text-xs transition-all flex items-center gap-2 ${
+                billingUsage !== null &&
+                billingUsage.max_staff > 0 &&
+                (billingUsage.staff_used ?? staff.length) >= billingUsage.max_staff
+                  ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                  : 'bg-brand hover:bg-brand-hover text-white shadow-sm shadow-brand/20 cursor-pointer active:scale-95'
+              }`}
             >
-              <UserPlus className="w-4 h-4" />
-              <span>{translateText('Add Staff Member')}</span>
+              {billingUsage !== null &&
+              billingUsage.max_staff > 0 &&
+              (billingUsage.staff_used ?? staff.length) >= billingUsage.max_staff ? (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>
+                    {translateText('Seat Limit Reached')} ({billingUsage.staff_used ?? staff.length}/
+                    {billingUsage.max_staff})
+                  </span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="w-4 h-4" />
+                  <span>{translateText('Add Staff Member')}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
       </header>
+
+      {/* Subscription Staff Limit Banner */}
+      {billingUsage !== null &&
+        billingUsage.max_staff > 0 &&
+        (billingUsage.staff_used ?? staff.length) >= billingUsage.max_staff && (
+          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs">
+              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-extrabold text-amber-900 dark:text-amber-200">
+                  {translateText('Staff Seat Limit Reached')} ({billingUsage.staff_used ?? staff.length} /{' '}
+                  {billingUsage.max_staff})
+                </p>
+                <p className="text-amber-800/90 dark:text-amber-300/90 font-medium">
+                  {translateText('Your current subscription plan allows up to')}{' '}
+                  <strong>{billingUsage.max_staff}</strong>{' '}
+                  {translateText('team member(s). Upgrade your plan to invite more staff.')}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowUpgradeModal(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{translateText('Upgrade Plan')}</span>
+            </button>
+          </div>
+        )}
 
       {/* 2. Standard Compact KPI Ribbon */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -481,7 +548,9 @@ export default function OrganizationStaffPage() {
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-black tabular-nums text-slate-900 dark:text-slate-50">
-                {staff.length}
+                {billingUsage?.max_staff
+                  ? `${billingUsage.staff_used ?? staff.length} / ${billingUsage.max_staff}`
+                  : staff.length}
               </span>
               <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded-md border border-emerald-200/80 dark:border-emerald-500/30">
                 {activeCount} {translateText('active')}
@@ -615,6 +684,16 @@ export default function OrganizationStaffPage() {
           }}
         />
       </div>
+      <SubscriptionHubModal
+        isOpen={showUpgradeModal}
+        onClose={() => {
+          setShowUpgradeModal(false);
+          loadData();
+        }}
+        user={getAuthUser()}
+        activeOrgName={orgName}
+        initialTab="plans"
+      />
     </div>
   );
 }

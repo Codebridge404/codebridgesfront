@@ -113,12 +113,13 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
       (s.device_type === 'mobile' || readableName === 'iPhone' || readableName === 'Android Phone');
 
     const nestedSessions = Array.isArray(s.sessions) ? s.sessions : [];
-    const activeNested = nestedSessions.filter((child: any) => child.is_active !== false && !child.revoked_at);
-    const displaySessions = activeNested.length > 0 ? activeNested : nestedSessions;
-    const primarySession = activeNested[0] || nestedSessions[0] || null;
+    const activeNested = nestedSessions.filter(
+      (child: any) => child.is_active !== false && !child.revoked_at && child.status !== 'revoked' && child.status !== 'expired'
+    );
+    const displaySessions = activeNested;
+    const primarySession = activeNested[0] || null;
     const isExpanded = Boolean(expandedIds[String(s.id)]);
     const latestIp = getLatestIp(primarySession || s);
-    const loginIp = getLoginIp(primarySession || s);
     const locSource = formatLocationSource(s.location_source || primarySession?.location_source);
     const activeCount = typeof s.active_sessions_count === 'number' ? s.active_sessions_count : activeNested.length || 1;
     const hasDuplicateActive = activeCount > 1;
@@ -183,11 +184,6 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
                   <Globe className="w-3 h-3 text-slate-400 dark:text-slate-500" />
                   {translateText('Latest IP')}: {latestIp}
                 </span>
-                {loginIp && loginIp !== '—' && loginIp !== latestIp && (
-                  <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                    {translateText('Login IP')}: {loginIp}
-                  </span>
-                )}
                 <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
                   <MapPin className="w-3 h-3 text-brand" />
                   {s.location || translateText('Unknown')}
@@ -216,11 +212,6 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3 text-slate-400" />
                     {translateText('Last active')}: {new Date(s.last_seen_at || s.last_used_at).toLocaleString()}
-                  </span>
-                )}
-                {primarySession?.expires_at && (
-                  <span>
-                    {translateText('Expires')}: {new Date(primarySession.expires_at).toLocaleDateString()}
                   </span>
                 )}
               </div>
@@ -253,7 +244,7 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
               <span>{translateText('IP History')}</span>
             </button>
 
-            {nestedSessions.length > 0 && (
+            {displaySessions.length > 0 && (
               <button
                 type="button"
                 onClick={() => toggleExpand(String(s.id))}
@@ -284,9 +275,8 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
 
         {isExpanded && displaySessions.length > 0 && (
           <div className="border-t border-slate-200/60 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 px-3.5 py-2.5 space-y-2 rounded-b-2xl">
-            {nestedSessions.map((child: any) => {
+            {displaySessions.map((child: any) => {
               const childLatestIp = getLatestIp(child);
-              const childLoginIp = getLoginIp(child);
               return (
                 <div
                   key={String(child.uuid || child.id)}
@@ -297,19 +287,9 @@ export const ActiveSessionsCard: React.FC<ActiveSessionsCardProps> = ({
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
                         {translateText('Latest IP')}: {childLatestIp}
                       </span>
-                      {childLoginIp && childLoginIp !== '—' && childLoginIp !== childLatestIp && (
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                          ({translateText('Login IP')}: {childLoginIp})
-                        </span>
-                      )}
                       {child.is_current && (
                         <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[10px]">
                           {translateText('Current session')}
-                        </span>
-                      )}
-                      {child.status && child.status !== 'active' && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-[10px] uppercase">
-                          {child.status}
                         </span>
                       )}
                     </div>

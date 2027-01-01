@@ -59,7 +59,20 @@ export function LoginForm() {
 
   useEffect(() => {
     setPasskeySupported(isWebAuthnSupported());
-  }, []);
+    if (searchParams.get('reason') === 'suspended') {
+      let msg = 'Your organization or account has been suspended. Please contact your administrator.';
+      try {
+        const stored = sessionStorage.getItem('cb_suspend_reason');
+        if (stored) {
+          msg = stored;
+          sessionStorage.removeItem('cb_suspend_reason');
+        }
+      } catch {
+        // ignore storage errors
+      }
+      setError(msg);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

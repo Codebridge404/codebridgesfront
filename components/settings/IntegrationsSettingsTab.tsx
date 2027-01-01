@@ -97,8 +97,8 @@ export function IntegrationsSettingsTab({
     if (setSmsApiKey) setSmsApiKey(val);
   };
 
-  return (
-    <form onSubmit={onSave} className="space-y-6">
+  const content = (
+    <>
       {/* Bakong KHQR Container */}
       <div className="p-6 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none space-y-5">
         <div className="space-y-1">
@@ -277,6 +277,16 @@ export function IntegrationsSettingsTab({
           </button>
         </div>
       </div>
-    </form>
+    </>
   );
+
+  if (onSave) {
+    return (
+      <form onSubmit={onSave} className="space-y-6">
+        {content}
+      </form>
+    );
+  }
+
+  return <div className="space-y-6">{content}</div>;
 }

@@ -208,3 +208,213 @@ export async function splitBillApi(data: SplitBillPayload) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Industry-Based Catalog Templates & Status Toggles
+// ---------------------------------------------------------------------------
+
+export interface IndustryTypeRecord {
+  id: number;
+  uuid: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  icon?: string | null;
+  is_active: boolean;
+  sort_order: number;
+  categories_count: number;
+  subcategories_count: number;
+  items_count: number;
+}
+
+export interface CategoryTemplateSubRecord {
+  id: number;
+  uuid: string;
+  parent_id: number | null;
+  name: string;
+  slug: string;
+  image_url?: string | null;
+  is_active: boolean;
+  items_count: number;
+  already_enabled?: boolean;
+}
+
+export interface CategoryTemplateRecord {
+  id: number;
+  uuid: string;
+  industry_type_id: number;
+  name: string;
+  slug: string;
+  image_url?: string | null;
+  is_active: boolean;
+  items_count: number;
+  already_enabled?: boolean;
+  subcategories: CategoryTemplateSubRecord[];
+}
+
+export interface ProductTemplateRecord {
+  id: number;
+  uuid: string;
+  category_template_id: number;
+  category_name?: string | null;
+  parent_category_name?: string | null;
+  industry_code?: string | null;
+  name: string;
+  slug: string;
+  item_type: 'product' | 'service' | string;
+  description?: string | null;
+  image_url?: string | null;
+  suggested_price: number | null;
+  currency: string;
+  barcode?: string | null;
+  is_active: boolean;
+  already_enabled?: boolean;
+  tenant_product_id?: number | null;
+  tenant_selling_price?: number | null;
+  tenant_is_active?: boolean | null;
+}
+
+export async function getCatalogIndustriesApi(includeInactive = false): Promise<{
+  status: string;
+  data: IndustryTypeRecord[];
+}> {
+  const qs = includeInactive ? '?include_inactive=1' : '';
+  return await apiFetch(`/catalog/industries${qs}`);
+}
+
+export async function getCatalogCategoryTemplatesApi(params: {
+  industry_type_id?: number;
+  industry_code?: string;
+  include_inactive?: boolean;
+}): Promise<{ status: string; data: CategoryTemplateRecord[] }> {
+  const qs = new URLSearchParams();
+  if (params.industry_type_id) qs.set('industry_type_id', String(params.industry_type_id));
+  if (params.industry_code) qs.set('industry_code', params.industry_code);
+  if (params.include_inactive) qs.set('include_inactive', '1');
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return await apiFetch(`/catalog/templates/categories${suffix}`);
+}
+
+export async function getCatalogProductTemplatesApi(params: {
+  industry_type_id?: number;
+  industry_code?: string;
+  category_template_id?: number;
+  q?: string;
+  per_page?: number;
+  page?: number;
+  include_inactive?: boolean;
+}): Promise<{
+  status: string;
+  data: ProductTemplateRecord[];
+  meta?: { current_page: number; last_page: number; per_page: number; total: number };
+}> {
+  const qs = new URLSearchParams();
+  if (params.industry_type_id) qs.set('industry_type_id', String(params.industry_type_id));
+  if (params.industry_code) qs.set('industry_code', params.industry_code);
+  if (params.category_template_id) qs.set('category_template_id', String(params.category_template_id));
+  if (params.q) qs.set('q', params.q);
+  if (params.per_page) qs.set('per_page', String(params.per_page));
+  if (params.page) qs.set('page', String(params.page));
+  if (params.include_inactive) qs.set('include_inactive', '1');
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return await apiFetch(`/catalog/templates/products${suffix}`);
+}
+
+export async function enableCatalogTemplateApi(payload: {
+  product_template_id: number;
+  name?: string;
+  selling_price?: number;
+  cost_price?: number;
+  stock?: number;
+  outlet_id?: number;
+  sku?: string;
+  barcode?: string;
+}) {
+  return await apiFetch('/catalog/templates/enable', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function bulkEnableCatalogTemplatesApi(
+  items: Array<{
+    product_template_id: number;
+    selling_price?: number;
+    cost_price?: number;
+    stock?: number;
+    outlet_id?: number;
+  }>
+) {
+  return await apiFetch('/catalog/templates/bulk-enable', {
+    method: 'POST',
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function updateProductStatusApi(id: number, isActive: boolean) {
+  return await apiFetch(`/products/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_active: isActive }),
+  });
+}
+
+export async function updateCategoryStatusApi(id: number, isActive: boolean) {
+  return await apiFetch(`/categories/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_active: isActive }),
+  });
+}
+
+export async function createAdminCategoryTemplateApi(payload: {
+  industry_type_id: number;
+  parent_id?: number | null;
+  name: string;
+  slug?: string;
+  is_active?: boolean;
+}) {
+  return await apiFetch('/catalog/admin/categories', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminCategoryTemplateApi(
+  id: number,
+  payload: { name?: string; is_active?: boolean; sort_order?: number }
+) {
+  return await apiFetch(`/catalog/admin/categories/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createAdminProductTemplateApi(payload: {
+  category_template_id: number;
+  name: string;
+  item_type?: 'product' | 'service';
+  description?: string;
+  suggested_price?: number | null;
+  currency?: string;
+  is_active?: boolean;
+}) {
+  return await apiFetch('/catalog/admin/products', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminProductTemplateApi(
+  id: number,
+  payload: {
+    name?: string;
+    item_type?: 'product' | 'service';
+    description?: string;
+    suggested_price?: number | null;
+    is_active?: boolean;
+  }
+) {
+  return await apiFetch(`/catalog/admin/products/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
