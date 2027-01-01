@@ -117,6 +117,12 @@ export const platformNavGroups: NavGroup[] = [
         requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/modules'],
       },
       {
+        name: 'Master Catalog',
+        href: '/super-admin/platform/catalog-templates',
+        icon: Layers,
+        requiredPermission: SUPER_ADMIN_ROUTE_PERMISSIONS['/super-admin/platform/modules'],
+      },
+      {
         name: 'Quotas & Limits',
         href: '/super-admin/platform/quotas',
         icon: Sliders,

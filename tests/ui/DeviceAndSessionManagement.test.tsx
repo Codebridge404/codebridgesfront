@@ -430,6 +430,10 @@ describe('Frontend Device & Session Management Upgrade Tests', () => {
       expect(screen.getByText('Duplicate Active Sessions')).toBeInTheDocument();
       expect(screen.getByText('GPS')).toBeInTheDocument();
       expect(screen.getByText('IP')).toBeInTheDocument();
+      // Only Latest IP is displayed (Login IP and Expires are hidden)
+      expect(screen.getAllByText(/Latest IP: 187\.14\.114\.20/i).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Login IP:/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Expires:/i)).not.toBeInTheDocument();
 
       // Sign Out All Other Devices button enabled & fires callback
       fireEvent.click(screen.getByRole('button', { name: /Sign Out All Other Devices/i }));

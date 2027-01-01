@@ -25,6 +25,7 @@ import { AppIcons } from '@/components/ui/icons';
 import { modalBackdrop, modalContent } from '@/lib/animations';
 import { SubscriptionCapacityTab } from './subscription-hub/SubscriptionCapacityTab';
 import { SubscriptionPlansTab } from './subscription-hub/SubscriptionPlansTab';
+import { SubscriptionAddonsTab } from './subscription-hub/SubscriptionAddonsTab';
 import { SubscriptionInvoicesTab } from './subscription-hub/SubscriptionInvoicesTab';
 import { Portal } from '@/components/ui/Portal';
 import { useTranslation } from '@/components/common/LanguageContext';
@@ -36,6 +37,7 @@ interface SubscriptionHubModalProps {
   user: any;
   activeOrgName?: string;
   initialModuleId?: string | null;
+  initialTab?: 'quotas' | 'plans' | 'addons' | 'invoices';
 }
 
 export function SubscriptionHubModal({
@@ -44,6 +46,7 @@ export function SubscriptionHubModal({
   user,
   activeOrgName,
   initialModuleId = null,
+  initialTab = 'quotas',
 }: SubscriptionHubModalProps) {
   const { translateText } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
@@ -58,7 +61,7 @@ export function SubscriptionHubModal({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
-  const [activeTab, setActiveTab] = useState<'quotas' | 'plans' | 'invoices'>('quotas');
+  const [activeTab, setActiveTab] = useState<'quotas' | 'plans' | 'addons' | 'invoices'>('quotas');
 
   const loadBillingData = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
@@ -135,9 +138,11 @@ export function SubscriptionHubModal({
     if (!isOpen) return;
     if (initialModuleId) {
       setActiveTab('plans');
+    } else {
+      setActiveTab(initialTab);
     }
     loadBillingData(false);
-  }, [isOpen, initialModuleId, loadBillingData]);
+  }, [isOpen, initialModuleId, initialTab, loadBillingData]);
 
   // Escape key close
   useEffect(() => {
@@ -262,6 +267,17 @@ export function SubscriptionHubModal({
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab('addons')}
+                className={`py-3.5 border-b-2 transition-colors cursor-pointer ${
+                  activeTab === 'addons'
+                    ? 'border-brand text-brand dark:text-blue-400'
+                    : 'border-transparent hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                {translateText('Purchase Add-ons')}
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab('invoices')}
                 className={`py-3.5 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'invoices'
@@ -295,6 +311,7 @@ export function SubscriptionHubModal({
                   usage={usage}
                   pendingPayment={pendingPayment}
                   onNavigateToPlans={() => setActiveTab('plans')}
+                  onNavigateToAddons={() => setActiveTab('addons')}
                   onNavigateToInvoices={() => setActiveTab('invoices')}
                   onSubscriptionUpdated={async () => {
                     await loadBillingData(true);
@@ -312,6 +329,15 @@ export function SubscriptionHubModal({
                   providers={providers}
                   billingPeriod={billingPeriod}
                   onToggleBillingPeriod={setBillingPeriod}
+                  onCheckoutCompleted={async () => {
+                    await loadBillingData(true);
+                  }}
+                  onViewInvoices={() => setActiveTab('invoices')}
+                />
+              ) : activeTab === 'addons' ? (
+                <SubscriptionAddonsTab
+                  activeSubscription={subscription}
+                  providers={providers}
                   onCheckoutCompleted={async () => {
                     await loadBillingData(true);
                   }}

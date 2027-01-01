@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle, RefreshCw, Loader2, RotateCcw, AlertCircle } from 'lucide-react';
 import {
   getSuperAdminRefundRequestsApi,
@@ -15,6 +15,10 @@ interface RefundRequestsPanelProps {
 
 export function RefundRequestsPanel({ onToast }: RefundRequestsPanelProps) {
   const { translateText } = useTranslation();
+  const onToastRef = useRef(onToast);
+  useEffect(() => {
+    onToastRef.current = onToast;
+  }, [onToast]);
   const [items, setItems] = useState<SubscriptionRefundRequestRecord[]>([]);
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [loading, setLoading] = useState(true);
@@ -33,11 +37,11 @@ export function RefundRequestsPanel({ onToast }: RefundRequestsPanelProps) {
       const res = await getSuperAdminRefundRequestsApi(filter === 'all' ? undefined : filter);
       setItems(Array.isArray(res?.data) ? res.data : []);
     } catch (err: any) {
-      onToast?.(err?.message || translateText('Failed to load refund requests.'), 'error');
+      onToastRef.current?.(err?.message || translateText('Failed to load refund requests.'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [filter, onToast, translateText]);
+  }, [filter, translateText]);
 
   useEffect(() => {
     loadRequests();

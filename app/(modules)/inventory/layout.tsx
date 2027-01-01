@@ -85,6 +85,7 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
     {
       items: [
         { label: 'Inventory Dashboard', href: '/inventory/dashboard', icon: LayoutDashboard },
+        { label: 'Catalog Library', href: '/inventory/catalog-library', icon: Award, badge: 'Templates' },
         { label: 'Products & SKUs', href: '/inventory/products', icon: Package, badge: 'Live Catalog' },
         { label: 'Categories & Taxonomy', href: '/inventory/categories', icon: Tags },
         { label: 'Brands Directory', href: '/inventory/brands', icon: Award },

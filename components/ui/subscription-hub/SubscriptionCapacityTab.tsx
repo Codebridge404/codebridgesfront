@@ -26,6 +26,7 @@ interface SubscriptionCapacityTabProps {
   usage: TenantBillingUsage | null;
   pendingPayment: PlatformPaymentRecord | null;
   onNavigateToPlans: () => void;
+  onNavigateToAddons?: () => void;
   onNavigateToInvoices: () => void;
   onSubscriptionUpdated?: () => Promise<void>;
 }
@@ -37,6 +38,7 @@ export function SubscriptionCapacityTab({
   usage,
   pendingPayment,
   onNavigateToPlans,
+  onNavigateToAddons,
   onNavigateToInvoices,
   onSubscriptionUpdated,
 }: SubscriptionCapacityTabProps) {
@@ -270,6 +272,15 @@ export function SubscriptionCapacityTab({
               >
                 {translateText('Upgrade Plan')}
               </button>
+              {onNavigateToAddons && (
+                <button
+                  type="button"
+                  onClick={onNavigateToAddons}
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-brand/30 dark:border-blue-500/30 hover:bg-brand-subtle dark:hover:bg-blue-500/10 text-brand dark:text-blue-400 text-xs font-extrabold transition-all cursor-pointer active:scale-95"
+                >
+                  + {translateText('Purchase Add-ons')}
+                </button>
+              )}
               {canCancelPrimary && subscription && (
                 <button
                   type="button"

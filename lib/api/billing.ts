@@ -50,6 +50,18 @@ export interface ModuleAccessItem {
   grace_period_ends_at: string | null;
 }
 
+export interface PlatformPaymentLineItem {
+  id: number;
+  subscription_payment_id: number;
+  tenant_subscription_addon_id?: number | null;
+  item_type: 'addon' | 'plan' | string;
+  description: string;
+  quantity: number;
+  unit_price: string | number;
+  total_amount: string | number;
+  currency: string;
+}
+
 export interface PlatformPaymentRecord {
   id: number;
   uuid: string;
@@ -66,6 +78,18 @@ export interface PlatformPaymentRecord {
   verified_at?: string | null;
   applied_at?: string | null;
   expires_at?: string | null;
+  created_at?: string | null;
+  items?: PlatformPaymentLineItem[];
+  tenant_subscription?: {
+    id: number;
+    plan_name: string | null;
+    billing_cycle?: string | null;
+  } | null;
+  provider_account?: {
+    id: number;
+    name: string;
+    provider: string;
+  } | null;
 }
 
 export interface PlatformPaymentProvider {
@@ -577,6 +601,198 @@ export async function superAdminRestoreDefaultPlanApi(
   return await apiFetch(`/super-admin/billing/tenants/${tenantId}/restore-default-plan`, {
     method: 'POST',
     body: JSON.stringify({ reason }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 5. Subscription Add-ons (Outlets, Staff, POS Registers)
+// ---------------------------------------------------------------------------
+
+export interface SubscriptionAddonRecord {
+  id: number;
+  uuid: string;
+  name: string;
+  code: string;
+  resource_type: 'outlet' | 'staff' | 'register';
+  units_per_quantity: number;
+  monthly_price: string | number;
+  annual_price: string | number;
+  currency: string;
+  is_active: boolean;
+}
+
+export interface TenantSubscriptionAddonRecord {
+  id: number;
+  uuid: string;
+  tenant_id: number;
+  tenant_subscription_id: number;
+  subscription_addon_id: number;
+  quantity: number;
+  unit_price: string | number;
+  total_amount: string | number;
+  currency: string;
+  billing_cycle: string;
+  status: 'pending' | 'active' | 'cancelled' | 'expired';
+  auto_renew: boolean;
+  cancel_at_period_end: boolean;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  addon?: SubscriptionAddonRecord;
+}
+
+export interface AddonPreviewResponse {
+  subscription_id: number;
+  subscription_uuid: string;
+  plan_name: string | null;
+  billing_cycle: 'monthly' | 'annual';
+  currency: string;
+  proration_ratio: number;
+  expires_at: string;
+  items: Array<{
+    addon_id: number;
+    addon_uuid: string;
+    code: string;
+    name: string;
+    resource_type: 'outlet' | 'staff' | 'register';
+    quantity: number;
+    total_units: number;
+    unit_price: number;
+    full_cycle_subtotal: number;
+    prorated_subtotal: number;
+    currency: string;
+  }>;
+  full_cycle_addons_total: number;
+  amount_due_now: number;
+  current_plan_price: number;
+  next_renewal_total: number;
+}
+
+export interface BillingUsageBreakdown {
+  outlets_used: number;
+  base_outlets: number;
+  addon_outlets: number;
+  max_outlets: number;
+  staff_used: number;
+  base_staff: number;
+  addon_staff: number;
+  max_staff: number;
+  registers_used: number;
+  base_registers: number;
+  addon_registers: number;
+  max_registers: number;
+  enabled_modules_count: number;
+}
+
+export async function getBillingAddonsApi(): Promise<{
+  success: boolean;
+  data: SubscriptionAddonRecord[];
+}> {
+  return await apiFetch('/billing/addons');
+}
+
+export async function getActiveBillingAddonsApi(): Promise<{
+  success: boolean;
+  data: TenantSubscriptionAddonRecord[];
+}> {
+  return await apiFetch('/billing/addons/active');
+}
+
+export async function previewBillingAddonsApi(
+  items: Array<{ addon_id: number; quantity: number }>
+): Promise<{
+  success: boolean;
+  data: AddonPreviewResponse;
+}> {
+  return await apiFetch('/billing/addons/preview', {
+    method: 'POST',
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function checkoutBillingAddonsApi(payload: {
+  provider_account_id: number;
+  items: Array<{ addon_id: number; quantity: number }>;
+}): Promise<{
+  success: boolean;
+  message?: string;
+  data: {
+    payment: PlatformPaymentRecord;
+    addons: TenantSubscriptionAddonRecord[];
+    preview: AddonPreviewResponse;
+  };
+}> {
+  return await apiFetch('/billing/addons/checkout', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function cancelBillingAddonApi(addonUuid: string): Promise<{
+  success: boolean;
+  message?: string;
+  data: TenantSubscriptionAddonRecord;
+}> {
+  return await apiFetch(`/billing/addons/${encodeURIComponent(addonUuid)}/cancel`, {
+    method: 'POST',
+  });
+}
+
+export async function getBillingUsageApi(): Promise<{
+  success: boolean;
+  data: BillingUsageBreakdown;
+}> {
+  return await apiFetch('/billing/usage');
+}
+
+export async function getSuperAdminAddonsApi(): Promise<{
+  success: boolean;
+  data: SubscriptionAddonRecord[];
+}> {
+  return await apiFetch('/super-admin/billing/addons');
+}
+
+export async function createSuperAdminAddonApi(payload: {
+  name: string;
+  code: string;
+  resource_type: 'outlet' | 'staff' | 'register';
+  units_per_quantity?: number;
+  monthly_price: number;
+  annual_price: number;
+  currency?: string;
+  is_active?: boolean;
+}): Promise<{ success: boolean; message?: string; data: SubscriptionAddonRecord }> {
+  return await apiFetch('/super-admin/billing/addons', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSuperAdminAddonApi(
+  addonUuid: string,
+  payload: {
+    name: string;
+    code: string;
+    resource_type: 'outlet' | 'staff' | 'register';
+    units_per_quantity?: number;
+    monthly_price: number;
+    annual_price: number;
+    currency?: string;
+    is_active?: boolean;
+  }
+): Promise<{ success: boolean; message?: string; data: SubscriptionAddonRecord }> {
+  return await apiFetch(`/super-admin/billing/addons/${encodeURIComponent(addonUuid)}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function toggleSuperAdminAddonStatusApi(
+  addonUuid: string,
+  is_active: boolean
+): Promise<{ success: boolean; message?: string; data: SubscriptionAddonRecord }> {
+  return await apiFetch(`/super-admin/billing/addons/${encodeURIComponent(addonUuid)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_active }),
   });
 }
 

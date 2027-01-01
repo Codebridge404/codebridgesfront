@@ -368,8 +368,9 @@ export function SubscriptionPlansTab({
                   {selectedPlan.name}
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {translateText('Up to')} {selectedPlan.maxOutlets} {translateText('Outlets')} ·{' '}
-                  {selectedPlan.maxStaff} {translateText('Staff Accounts')}
+                  {translateText('Up to')} {selectedPlan.maxOutlets} {translateText('Store Outlets')} ·{' '}
+                  {selectedPlan.maxStaff} {translateText('Staff Accounts')} ·{' '}
+                  {selectedPlan.maxRegisters} {translateText('POS Registers')}
                 </p>
               </div>
               <div className="text-left sm:text-right">
@@ -661,13 +662,19 @@ export function SubscriptionPlansTab({
                     <li className="flex items-center gap-1.5">
                       <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>
-                        {translateText('Up to')} {p.maxOutlets} {translateText('Outlets')}
+                        {translateText('Up to')} {p.maxOutlets} {translateText('Store Outlets')}
                       </span>
                     </li>
                     <li className="flex items-center gap-1.5">
                       <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>
                         {translateText('Up to')} {p.maxStaff} {translateText('Staff Accounts')}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <AppIcons.Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      <span>
+                        {translateText('Up to')} {p.maxRegisters} {translateText('POS Registers')}
                       </span>
                     </li>
                     <li className="flex items-center gap-1.5">
