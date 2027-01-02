@@ -41,8 +41,67 @@ export interface AuditLogItem {
 }
 
 function escapeCsvCell(val: unknown): string {
-  const s = String(val ?? '');
+  let s = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+const TECHNICAL_KEYS = new Set(['module', 'source', 'tenant_id', 'user_name', 'status_code']);
+
+function humanizeLabel(raw: string): string {
+  return raw
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[._/-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function formatReadableValue(val: unknown): string {
+  if (val === null || val === undefined || val === '') return '';
+  if (typeof val === 'boolean') return val ? 'Yes' : 'No';
+  if (typeof val === 'number') return String(val);
+  if (typeof val === 'string') return val;
+  if (Array.isArray(val)) {
+    return val
+      .map((item) => formatReadableValue(item))
+      .filter(Boolean)
+      .join(', ');
+  }
+  if (typeof val === 'object') {
+    const entries = Object.entries(val as Record<string, unknown>)
+      .filter(([k, v]) => !TECHNICAL_KEYS.has(k) && v !== null && v !== undefined && v !== '')
+      .map(([k, v]) => {
+        if (k === 'input' && typeof v === 'object' && v !== null) {
+          return formatReadableValue(v);
+        }
+        const formatted = formatReadableValue(v);
+        if (!formatted) return '';
+        const label = k === 'is_active' ? 'Active' : humanizeLabel(k);
+        return `${label}: ${formatted}`;
+      })
+      .filter(Boolean);
+    return entries.join(' | ');
+  }
+  return String(val);
+}
+
+function humanizeAction(action?: string | null): string {
+  const raw = (action || 'system.event').trim();
+  const httpMatch = raw.match(/^(post|put|patch|delete)\s+api\/v\d+\/(.+)$/i);
+  if (httpMatch) {
+    const verbMap: Record<string, string> = {
+      post: 'Created / Submitted',
+      put: 'Updated',
+      patch: 'Updated',
+      delete: 'Deleted',
+    };
+    const verb = verbMap[httpMatch[1].toLowerCase()] || httpMatch[1].toUpperCase();
+    return `${verb} (${humanizeLabel(httpMatch[2])})`;
+  }
+  return humanizeLabel(raw);
 }
 
 export const SuperAdminAuditLogsView: React.FC = () => {
@@ -164,20 +223,67 @@ export const SuperAdminAuditLogsView: React.FC = () => {
       toast.warning(translateText('No audit logs to export.'));
       return;
     }
-    const headers = ['ID', 'Timestamp', 'User', 'Action', 'Module', 'IP Address'];
-    const rows = filteredLogs.map((l) =>
-      [
-        l.id,
+    const headers = [
+      'Date & Time',
+      'User',
+      'Module',
+      'Action',
+      'Item / Record',
+      'Before (Old Values)',
+      'After (New Values)',
+      'Summary',
+      'Service',
+      'IP Address',
+      'Reference ID',
+    ];
+    const rows = filteredLogs.map((l) => {
+      const payloadObj =
+        l.payload && typeof l.payload === 'object' ? (l.payload as Record<string, any>) : null;
+      const rawSource =
+        payloadObj?.source ||
+        payloadObj?.new_values?.source ||
+        (String(l.id ?? '').startsWith('ops-') ? 'operations-service' : 'auth-service');
+      const readableService =
+        rawSource === 'operations-service' ? 'Operations Service' : 'Auth Service';
+
+      const rawEntityType = payloadObj?.auditable_type || payloadObj?.entity_type || '';
+      const rawEntityId = payloadObj?.auditable_id ?? payloadObj?.entity_id ?? '';
+      const readableEntity = rawEntityType
+        ? `${humanizeLabel(String(rawEntityType))}${rawEntityId !== '' ? ` #${rawEntityId}` : ''}`
+        : rawEntityId !== ''
+          ? `#${rawEntityId}`
+          : '—';
+
+      const oldValuesText = formatReadableValue(payloadObj?.old_values ?? null) || '—';
+      const newValuesSource =
+        payloadObj?.new_values ?? payloadObj?.changes ?? payloadObj?.details ?? payloadObj;
+      const newValuesText = formatReadableValue(newValuesSource) || '—';
+
+      const readableAction = humanizeAction(l.action);
+      const summaryParts = [
+        readableEntity !== '—' ? readableEntity : null,
+        oldValuesText !== '—' ? `From: ${oldValuesText}` : null,
+        newValuesText !== '—' ? `To: ${newValuesText}` : null,
+      ].filter(Boolean);
+      const summary = summaryParts.length > 0 ? summaryParts.join(' — ') : readableAction;
+
+      return [
         l.created_at || '',
         l.user_name || 'System / Anonymous',
-        l.action || 'system.event',
-        l.module || 'system',
+        humanizeLabel(l.module || 'system'),
+        readableAction,
+        readableEntity,
+        oldValuesText,
+        newValuesText,
+        summary,
+        readableService,
         l.ip_address || '',
+        l.id,
       ]
         .map(escapeCsvCell)
-        .join(',')
-    );
-    const csv = [headers.join(','), ...rows].join('\n');
+        .join(',');
+    });
+    const csv = `\uFEFF${[headers.join(','), ...rows].join('\n')}`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

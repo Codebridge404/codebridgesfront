@@ -419,9 +419,10 @@ describe('Frontend -> Backend API Connection & Contract Tests', () => {
       expect.objectContaining({ method: 'POST' })
     );
 
-    await updateAdminProductTemplateApi(101, { is_active: false });
+    const sampleUuid = '550e8400-e29b-41d4-a716-446655440000';
+    await updateAdminProductTemplateApi(sampleUuid, { is_active: false });
     expect(mockApiFetch).toHaveBeenCalledWith(
-      '/catalog/admin/products/101',
+      `/catalog/admin/products/${sampleUuid}`,
       expect.objectContaining({ method: 'PUT' })
     );
   });

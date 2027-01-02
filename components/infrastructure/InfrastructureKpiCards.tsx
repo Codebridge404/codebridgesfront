@@ -37,7 +37,22 @@ export function InfrastructureKpiCards({
   const totalDbSize =
     telemetry?.dbSizeMb ?? Number(((authDb?.sizeMb ?? 0) + (opsDb?.sizeMb ?? 0)).toFixed(2));
   const totalTables = (authDb?.tables?.length ?? 0) + (opsDb?.tables?.length ?? 0);
-  const totalThreads = (authDb?.threadsConnected ?? 0) + (opsDb?.threadsConnected ?? 0);
+
+  const isMeasuredDb = (db?: typeof authDb): boolean => {
+    if (!db) return false;
+    const available = db.connectionsAvailable ?? db.connected;
+    return (
+      available === true &&
+      typeof db.threadsConnected === 'number' &&
+      Number.isFinite(db.threadsConnected) &&
+      db.threadsConnected >= 0
+    );
+  };
+
+  const hasCompleteDbConnections = isMeasuredDb(authDb) && isMeasuredDb(opsDb);
+  const totalDbConnections = hasCompleteDbConnections
+    ? (authDb?.threadsConnected ?? 0) + (opsDb?.threadsConnected ?? 0)
+    : null;
 
   const cards = [
     {
@@ -85,7 +100,9 @@ export function InfrastructureKpiCards({
       unit: !hasDbTelemetry ? '' : `MB · ${totalTables} ${translateText('tables')}`,
       sub: !hasDbTelemetry
         ? translateText('Awaiting DB probe')
-        : `${totalThreads} ${translateText('active threads')}`,
+        : totalDbConnections !== null
+          ? `${totalDbConnections} ${translateText('DB connections')}`
+          : `${translateText('DB connections')}: N/A`,
       subIcon: Database,
       subClass: 'text-sky-600 dark:text-sky-400',
       icon: Database,

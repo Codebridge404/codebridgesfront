@@ -121,9 +121,9 @@ export function SuperAdminCatalogTemplatesView() {
     }
   };
 
-  const handleToggleCategory = async (id: number, currentActive: boolean) => {
+  const handleToggleCategory = async (uuid: string, currentActive: boolean) => {
     try {
-      await updateAdminCategoryTemplateApi(id, { is_active: !currentActive });
+      await updateAdminCategoryTemplateApi(uuid, { is_active: !currentActive });
       toast.success(translateText('Category template status updated.'));
       await loadTemplates();
     } catch (err: any) {
@@ -133,7 +133,7 @@ export function SuperAdminCatalogTemplatesView() {
 
   const handleToggleProduct = async (item: ProductTemplateRecord) => {
     try {
-      await updateAdminProductTemplateApi(item.id, { is_active: !item.is_active });
+      await updateAdminProductTemplateApi(item.uuid, { is_active: !item.is_active });
       toast.success(translateText('Item template status updated.'));
       await loadTemplates();
     } catch (err: any) {
@@ -358,7 +358,7 @@ export function SuperAdminCatalogTemplatesView() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleToggleCategory(cat.id, cat.is_active)}
+                  onClick={() => handleToggleCategory(cat.uuid, cat.is_active)}
                   title={translateText('Toggle Category Status')}
                   className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                 >

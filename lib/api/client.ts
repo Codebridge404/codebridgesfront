@@ -38,6 +38,7 @@ export function getApiUrl(): string {
 let inMemoryAccessToken: string | null = null;
 let inMemoryRefreshToken: string | null = null;
 let bootstrapPromise: Promise<boolean> | null = null;
+const inFlightGetRequests = new Map<string, Promise<any>>();
 
 function purgeLegacyLocalStorageTokens() {
   if (typeof window !== 'undefined') {
@@ -52,6 +53,7 @@ export function resetInMemoryAuthTokens() {
   inMemoryAccessToken = null;
   inMemoryRefreshToken = null;
   bootstrapPromise = null;
+  inFlightGetRequests.clear();
 }
 
 /**
@@ -522,8 +524,35 @@ function buildApiError(res: Response, data: any): Error {
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
   const token = getAuthToken();
   const baseUrl = getApiUrl();
-  const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
   const method = (options.method || 'GET').toUpperCase();
+
+  // Deduplicate simultaneous identical GET requests (e.g., sidebar + header + page polling)
+  // to prevent accidental burst traffic from tripping backend rate limits.
+  if (method === 'GET' && !options.signal && typeof window !== 'undefined') {
+    const dedupKey = `${baseUrl}${endpoint}|${token || ''}`;
+    const existing = inFlightGetRequests.get(dedupKey);
+    if (existing) {
+      return existing;
+    }
+
+    const requestPromise = executeApiFetch(endpoint, options, token, baseUrl, method).finally(() => {
+      inFlightGetRequests.delete(dedupKey);
+    });
+    inFlightGetRequests.set(dedupKey, requestPromise);
+    return requestPromise;
+  }
+
+  return executeApiFetch(endpoint, options, token, baseUrl, method);
+}
+
+async function executeApiFetch(
+  endpoint: string,
+  options: RequestInit,
+  token: string | null,
+  baseUrl: string,
+  method: string
+): Promise<any> {
+  const appKey = process.env.NEXT_PUBLIC_APP_KEY || 'client_web_admin_cb2026';
   if (typeof window !== 'undefined' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     await ensureCsrfCookie();
   }
