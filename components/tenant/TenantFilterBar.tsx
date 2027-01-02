@@ -323,7 +323,7 @@ export function TenantFilterBar({
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder={translateText('Search by company, owner, email...')}
+              placeholder={translateText('Search code (CB-...), store, company, owner, phone...')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onRefresh()}

@@ -101,8 +101,8 @@ export function InfrastructureServicesTable({
               <th className="px-4 py-3 min-w-[165px] whitespace-nowrap">
                 {translateText('Memory & CPU')}
               </th>
-              <th className="px-4 py-3 min-w-[125px] whitespace-nowrap">
-                {translateText('Active Pool')}
+              <th className="px-4 py-3 min-w-[185px] whitespace-nowrap">
+                {translateText('Workers & Connections')}
               </th>
               <th className="px-4 py-3 min-w-[120px] text-right whitespace-nowrap">
                 {translateText('Node Health')}
@@ -187,9 +187,9 @@ export function InfrastructureServicesTable({
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <span
                         className={`font-mono font-extrabold px-2 py-0.5 rounded-lg text-xs tabular-nums ${
-                          s.latency <= 15
+                          s.latency <= 50
                             ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30'
-                            : s.latency <= 50
+                            : s.latency <= 150
                               ? 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200/70 dark:border-amber-500/30'
                               : 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200/70 dark:border-rose-500/30'
                         }`}
@@ -213,11 +213,103 @@ export function InfrastructureServicesTable({
                       </div>
                     </td>
 
-                    <td className="px-4 py-2.5 font-bold text-slate-800 dark:text-slate-100 font-mono text-xs whitespace-nowrap tabular-nums">
-                      {s.connections}{' '}
-                      <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500 font-sans">
-                        {translateText('threads')}
-                      </span>
+                    <td className="px-4 py-2.5 text-xs whitespace-nowrap tabular-nums">
+                      {(() => {
+                        const isValidCount = (v: unknown): v is number =>
+                          typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+                        const formatConnections = (allowLegacyFallback: boolean): string => {
+                          if (s.connectionsAvailable === false) return 'N/A';
+                          if (s.connectionsAvailable === true) {
+                            return isValidCount(s.connections) ? String(s.connections) : 'N/A';
+                          }
+                          // Rolling-update compatibility for older payloads without connectionsAvailable
+                          if (!allowLegacyFallback || s.status === 'offline') return 'N/A';
+                          return isValidCount(s.connections) ? String(s.connections) : 'N/A';
+                        };
+
+                        if (s.id === 'auth-service' || s.id === 'operations-service') {
+                          const workersText = isValidCount(s.fpmWorkers) ? String(s.fpmWorkers) : 'N/A';
+                          const dbConnsText = formatConnections(true);
+                          return (
+                            <div className="space-y-0.5">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {translateText('PHP-FPM workers')}:{' '}
+                                <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                  {workersText}
+                                </span>
+                              </p>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {translateText('DB connections')}:{' '}
+                                <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                  {dbConnsText}
+                                </span>
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        if (s.id === 'gateway') {
+                          return (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {translateText('Active connections')}:{' '}
+                              <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                {formatConnections(true)}
+                              </span>
+                            </p>
+                          );
+                        }
+
+                        if (s.id === 'auth-mysql-db' || s.id === 'operations-mysql-db') {
+                          return (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {translateText('DB connections')}:{' '}
+                              <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                {formatConnections(true)}
+                              </span>
+                            </p>
+                          );
+                        }
+
+                        if (s.id === 'auth-redis-cache' || s.id === 'operations-redis-cache') {
+                          return (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {translateText('Connected clients')}:{' '}
+                              <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                {formatConnections(true)}
+                              </span>
+                            </p>
+                          );
+                        }
+
+                        if (s.id === 'minio-storage') {
+                          const minioConns = formatConnections(false);
+                          if (minioConns === 'N/A') {
+                            return (
+                              <span className="font-mono font-bold text-slate-500 dark:text-slate-400">
+                                N/A
+                              </span>
+                            );
+                          }
+                          return (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {translateText('Active connections')}:{' '}
+                              <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                                {minioConns}
+                              </span>
+                            </p>
+                          );
+                        }
+
+                        return (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {translateText('Active connections')}:{' '}
+                            <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                              {formatConnections(true)}
+                            </span>
+                          </p>
+                        );
+                      })()}
                     </td>
 
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">

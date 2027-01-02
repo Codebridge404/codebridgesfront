@@ -4,7 +4,7 @@ import {
   initiatePlatformCheckoutApi,
 } from '@/lib/api/billing';
 import {
-  bootstrapAuthSession, getAuthToken, getRefreshToken, setAuthToken, setAuthUser, setRefreshToken,
+  apiFetch, bootstrapAuthSession, getAuthToken, getRefreshToken, setAuthToken, setAuthUser, setRefreshToken,
 } from '@/lib/api/client';
 import { closeShiftApi, getActiveShiftApi, openShiftApi, recordCashMovementApi } from '@/lib/api/shifts';
 import { baseUrl, mockGateway } from './http';
@@ -156,5 +156,21 @@ describe('Operations shift requests', () => {
       [baseUrl + '/shifts/4/cash-movement', 'POST', movement],
       [baseUrl + '/shifts/4/close', 'POST', closing],
     ]);
+  });
+
+  it('deduplicates simultaneous identical GET requests to prevent rate-limit bursts', async () => {
+    const requests = mockGateway();
+    requests.mockImplementation(async () => Response.json({ status: 'success', unread_count: 3 }));
+
+    const [a, b, c] = await Promise.all([
+      apiFetch('/notifications/unread-count'),
+      apiFetch('/notifications/unread-count'),
+      apiFetch('/notifications/unread-count'),
+    ]);
+
+    expect(requests).toHaveBeenCalledTimes(1);
+    expect(a.unread_count).toBe(3);
+    expect(b.unread_count).toBe(3);
+    expect(c.unread_count).toBe(3);
   });
 });

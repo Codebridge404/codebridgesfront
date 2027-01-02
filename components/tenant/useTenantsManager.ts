@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, getAuthUser } from '@/lib/api';
 import { ConfirmVariant } from '@/components/common';
@@ -92,13 +92,16 @@ export function useTenantsManager() {
     setTimeout(() => setNotification(null), 4500);
   };
 
-  const loadTenants = async () => {
+  const isFirstSearchRun = useRef(true);
+
+  const loadTenants = async (overrideSearch?: string) => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
       if (filterTier) params.append('client_tier', filterTier);
       if (filterStatus) params.append('status', filterStatus);
-      if (search) params.append('q', search);
+      const activeQuery = (overrideSearch !== undefined ? overrideSearch : search).trim();
+      if (activeQuery) params.append('q', activeQuery);
 
       const res = await apiFetch(`/super-admin/tenants?${params.toString()}`);
       if (res?.success && Array.isArray(res.data)) {
@@ -133,6 +136,46 @@ export function useTenantsManager() {
     loadTenants();
   }, [filterTier, filterStatus]);
 
+  // Fast 200ms auto-filter server sync when typing or clearing search
+  useEffect(() => {
+    if (isFirstSearchRun.current) {
+      isFirstSearchRun.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      loadTenants(search);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Instant 0ms client-side filtering on already-loaded organizations (company_code, name, store, owner, phone, email, plan)
+  const visibleTenants = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return tenants;
+    return tenants.filter((t) => {
+      const haystack = [
+        t.company_code,
+        t.name,
+        t.slug,
+        t.email,
+        t.phone,
+        t.business_type,
+        t.business_profile?.label,
+        t.country,
+        t.currency,
+        t.owner?.name,
+        t.owner?.email,
+        t.owner?.phone,
+        t.subscription?.plan_name,
+        String(t.id),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [tenants, search]);
+
   const {
     handleStartImpersonate,
     handleOpenEditModal,
@@ -152,7 +195,7 @@ export function useTenantsManager() {
   });
 
   return {
-    tenants,
+    tenants: visibleTenants,
     stats,
     loading,
     search,

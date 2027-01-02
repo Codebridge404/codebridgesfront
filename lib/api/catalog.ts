@@ -378,10 +378,10 @@ export async function createAdminCategoryTemplateApi(payload: {
 }
 
 export async function updateAdminCategoryTemplateApi(
-  id: number,
+  uuid: string,
   payload: { name?: string; is_active?: boolean; sort_order?: number }
 ) {
-  return await apiFetch(`/catalog/admin/categories/${id}`, {
+  return await apiFetch(`/catalog/admin/categories/${encodeURIComponent(uuid)}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   });
@@ -403,7 +403,7 @@ export async function createAdminProductTemplateApi(payload: {
 }
 
 export async function updateAdminProductTemplateApi(
-  id: number,
+  uuid: string,
   payload: {
     name?: string;
     item_type?: 'product' | 'service';
@@ -412,7 +412,7 @@ export async function updateAdminProductTemplateApi(
     is_active?: boolean;
   }
 ) {
-  return await apiFetch(`/catalog/admin/products/${id}`, {
+  return await apiFetch(`/catalog/admin/products/${encodeURIComponent(uuid)}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   });

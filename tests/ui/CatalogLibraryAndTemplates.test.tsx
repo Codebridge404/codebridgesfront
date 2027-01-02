@@ -153,7 +153,7 @@ describe('Industry-Based Catalog Templates UI Tests', () => {
 
     fireEvent.click(screen.getByTitle('Toggle Template Status'));
     await waitFor(() => {
-      expect(mockUpdateAdminProduct).toHaveBeenCalledWith(101, { is_active: false });
+      expect(mockUpdateAdminProduct).toHaveBeenCalledWith('prod-latte-uuid', { is_active: false });
     });
   });
 });

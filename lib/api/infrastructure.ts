@@ -14,6 +14,7 @@ export interface DatabaseClusterInfo {
   latency: number;
   sizeMb: number;
   threadsConnected: number;
+  connectionsAvailable?: boolean;
   tables: DatabaseTableInfo[];
 }
 
@@ -36,7 +37,9 @@ export interface ServiceTelemetryNode {
   uptime: string;
   memory: string;
   cpu: string;
+  fpmWorkers?: number | null;
   connections: number;
+  connectionsAvailable?: boolean;
   version: string;
 }
 
